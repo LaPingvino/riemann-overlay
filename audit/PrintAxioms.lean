@@ -60,3 +60,27 @@ import Riemann
 #print axioms Riemann.Trees.primitiveDirichletLZerosOnLine_of_erh
 #print axioms Riemann.Trees.oaiGRH_of_primitiveDirichletLZerosOnLine
 #print axioms Riemann.Trees.oaiGRH_of_erh
+#print axioms Riemann.Trees.quasiRiemannHypothesis_of_riemannHypothesis
+
+-- 452: the cyclotomic factorisation, and GRH from ERH / from OpenAI's top statement
+#print axioms Riemann.Trees.Cyclotomic.cyclotomicFactorization
+#print axioms Riemann.Trees.Cyclotomic.oaiGRH_of_erh_cyclotomic
+#print axioms Riemann.Trees.Cyclotomic.oaiGRH_of_criticalLine
+#print axioms Riemann.Trees.Cyclotomic.primitiveDirichletLZerosOnLine_of_criticalLine
+-- 452, T1–T2: every Dirichlet character
+#print axioms Riemann.Trees.eulerFactor_ne_zero
+#print axioms Riemann.Trees.LFunction_eq_zero_iff_primitive
+#print axioms Riemann.Trees.dirichletLZerosOnLine_of_primitive
+#print axioms Riemann.Trees.dirichletLNonvanishingRightOfHalf_of_primitive
+#print axioms Riemann.Trees.no_siegel_zero
+#print axioms Riemann.Trees.dirichletLZerosOnLine_iff_primitive
+#print axioms Riemann.Trees.Cyclotomic.dirichletLNonvanishingRightOfHalf_of_criticalLine
+-- 452: OpenAI's companion challenges from GRH
+#print axioms Riemann.Trees.oaiSiegelZeros_of_primitive
+#print axioms Riemann.Trees.oaiDirichletSevenEighths_of_primitive
+#print axioms Riemann.Trees.oaiQuasiRH_of_primitive
+-- 452, T4: Dedekind zeta nonvanishing
+#print axioms Riemann.Trees.Cyclotomic.dedekindZeta_ne_zero_of_one_lt_re
+#print axioms Riemann.Trees.Cyclotomic.dedekindZeta_continuation_ne_zero
+#print axioms Riemann.Trees.Cyclotomic.dedekindZeta_continuation_ne_zero_of_criticalLine
+#print axioms Riemann.Trees.Cyclotomic.cyclotomic_continuation_ne_zero_of_one_le_re

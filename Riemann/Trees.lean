@@ -88,7 +88,7 @@ def ExtendedRiemannHypothesis (K : Type*) [Field K] [NumberField K] : Prop :=
   ∀ Z : ℂ → ℂ, IsDedekindZeta K Z → ∀ s : ℂ, 0 < s.re → s.re < 1 → Z s = 0 → s.re = 1 / 2
 
 /-- OpenAI `OAI.NumberTheory.ExtendedRiemannHypothesis.CriticalLine` (`Rational.lean`),
-verbatim: the release's own top statement, which `Main.dedekindZeta_criticalLine` proves
+verbatim: the release's own top statement, which `dedekindZeta_criticalLine` (their `Main.lean`) proves
 and from which the challenge statements are derived. Unlike `ExtendedRiemannHypothesis`,
 it asserts that a continuation **exists**. -/
 def CriticalLine : Prop :=
@@ -255,7 +255,7 @@ def CyclotomicFactorization (q : ℕ) [NeZero q] : Prop :=
     NumberField.dedekindZeta (CyclotomicField q ℚ) s = ∏ χ : DirichletCharacter ℂ q, LPrim χ s
 
 /-- For a primitive `ψ`, `L(s, ψ*) = L(s, ψ)` off the pole: the level does not change, and the
-Euler factors `LFunction_changeLevel` reinserts are `1`, since `ψ*` vanishes at every prime
+Euler factors `DirichletCharacter.LFunction_changeLevel` reinserts are `1`, since `ψ*` vanishes at every prime
 dividing its own conductor. -/
 theorem LPrim_of_isPrimitive {q : ℕ} [NeZero q] {ψ : DirichletCharacter ℂ q}
     (hψ : ψ.IsPrimitive) {s : ℂ} (hs : s ≠ 1) : LPrim ψ s = ψ.LFunction s := by
@@ -359,5 +359,152 @@ theorem oaiGRH_of_erh
     (hE : ∀ (q : ℕ) [NeZero q], ExtendedRiemannHypothesis (CyclotomicField q ℚ))
     (hF : ∀ (q : ℕ) [NeZero q], CyclotomicFactorization q) : OaiGRH :=
   oaiGRH_of_primitiveDirichletLZerosOnLine (primitiveDirichletLZerosOnLine_of_erh hE hF)
+
+/-! ## The quasi-Riemann hypothesis
+
+Listed among Wikipedia's "Related problems" (`TOOLKIT.md` §1.4): some vertical strip
+`β < Re s < 1` holds no zero. It is the weakest item on that list, and follows from RH alone. -/
+
+/-- **Quasi-RH from RH**, with `β = 1/2`: no zero of `ζ` has real part in `(1/2, ∞)`. -/
+theorem quasiRiemannHypothesis_of_riemannHypothesis (hRH : RiemannHypothesis) :
+    ∃ β < (1 : ℝ), ∀ s : ℂ, riemannZeta s = 0 → 0 < s.re → s.re ≤ β := by
+  refine ⟨1 / 2, by norm_num, fun s hs h0 ↦ ?_⟩
+  have h1 : s ≠ 1 := by rintro rfl; refine riemannZeta_one_ne_zero hs
+  have htriv : ¬ ∃ n : ℕ, s = -2 * (n + 1) := by
+    rintro ⟨n, rfl⟩
+    have : (-2 * ((n : ℂ) + 1)).re = -2 * (n + 1) := by simp
+    rw [this] at h0
+    linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)]
+  rw [hRH s hs htriv h1]
+
+/-! ## Every Dirichlet character, not only the primitive ones (`TOOLKIT.md` §1.5, T1–T2)
+
+`L(s, χ) = L(s, χ*) · ∏_{p ∣ N} (1 − χ*(p) p^{−s})` (`DirichletCharacter.LFunction_changeLevel`),
+and for `Re s > 0` no factor of the finite product vanishes. So the zeros of `L(s, χ)` in the strip
+are those of `L(s, χ*)`. -/
+
+open DirichletCharacter in
+/-- An Euler factor `1 − ψ(p) p^{−s}` does not vanish for `Re s > 0`. -/
+theorem eulerFactor_ne_zero {M : ℕ} (ψ : DirichletCharacter ℂ M) {p : ℕ} (hp : p.Prime) {s : ℂ}
+    (hs : 0 < s.re) : 1 - ψ p * (p : ℂ) ^ (-s) ≠ 0 := by
+  intro h
+  have h1 : ψ p * (p : ℂ) ^ (-s) = 1 := (sub_eq_zero.mp h).symm
+  have hn : ‖(p : ℂ) ^ (-s)‖ < 1 := by
+    rw [Complex.norm_natCast_cpow_of_pos hp.pos, Complex.neg_re]
+    refine Real.rpow_lt_one_of_one_lt_of_neg (by exact_mod_cast hp.one_lt) (by linarith)
+  have := congrArg norm h1
+  rw [norm_mul, norm_one] at this
+  have hψ := ψ.norm_le_one (p : ZMod M)
+  nlinarith [norm_nonneg (ψ p), norm_nonneg ((p : ℂ) ^ (-s))]
+
+open DirichletCharacter in
+/-- Off `Re s = 0` and the pole, `L(s, χ)` vanishes exactly where `L(s, χ*)` does. -/
+theorem LFunction_eq_zero_iff_primitive {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) {s : ℂ}
+    (hs : 0 < s.re) (h : χ ≠ 1 ∨ s ≠ 1) :
+    have : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩
+    LFunction χ s = 0 ↔ LFunction χ.primitiveCharacter s = 0 := by
+  have : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩
+  have h' : χ.primitiveCharacter ≠ 1 ∨ s ≠ 1 := by
+    refine h.imp_left fun hχ h1 => hχ ?_
+    rw [← changeLevel_primitiveCharacter χ, h1, map_one]
+  have key := LFunction_changeLevel χ.conductor_dvd_level χ.primitiveCharacter h'
+  rw [changeLevel_primitiveCharacter] at key
+  rw [key, mul_eq_zero, or_iff_left]
+  rw [Finset.prod_eq_zero_iff]
+  rintro ⟨p, hp, h0⟩
+  refine eulerFactor_ne_zero _ (Nat.prime_of_mem_primeFactors hp) hs h0
+
+open DirichletCharacter in
+/-- **T1, the strip form for every χ** (Alpöge/Sernau's `DirichletLZerosOnLine`), from the
+primitive one. -/
+theorem dirichletLZerosOnLine_of_primitive (hP : PrimitiveDirichletLZerosOnLine) :
+    DirichletLZerosOnLine := by
+  intro N _ χ s h0 h1 hz
+  have : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩
+  have hs1 : s ≠ 1 := by rintro rfl; norm_num at h1
+  refine hP _ _ χ.primitiveCharacter_isPrimitive s h0 h1
+    ((LFunction_eq_zero_iff_primitive χ h0 (.inr hs1)).mp hz)
+
+open DirichletCharacter in
+/-- **T1, the nonvanishing form for every χ** (Alpöge/Sernau's `DirichletLNonvanishingRightOfHalf`,
+the form `New.grh` proves), from the primitive strip form. Closes `LEADS 450`(a) in the direction
+the trees need. -/
+theorem dirichletLNonvanishingRightOfHalf_of_primitive (hP : PrimitiveDirichletLZerosOnLine) :
+    DirichletLNonvanishingRightOfHalf := by
+  intro N _ χ s hs h hz
+  have : NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩
+  have h' : χ.primitiveCharacter ≠ 1 ∨ s ≠ 1 := by
+    refine h.imp_left fun hχ h1 => hχ ?_
+    rw [← changeLevel_primitiveCharacter χ, h1, map_one]
+  have hz' := (LFunction_eq_zero_iff_primitive χ (by linarith) h).mp hz
+  by_cases h1 : s.re < 1
+  · have := hP _ _ χ.primitiveCharacter_isPrimitive s (by linarith) h1 hz'
+    linarith
+  · refine LFunction_ne_zero_of_one_le_re _ h' (not_lt.mp h1) hz'
+
+/-- **T2, no Siegel zeros**: no `L(σ, χ)` with real `σ > ½` vanishes, apart from `ζ`'s pole. -/
+theorem no_siegel_zero (hP : PrimitiveDirichletLZerosOnLine) {N : ℕ} [NeZero N]
+    (χ : DirichletCharacter ℂ N) {σ : ℝ} (hσ : 1 / 2 < σ) (h : χ ≠ 1 ∨ σ ≠ 1) :
+    DirichletCharacter.LFunction χ σ ≠ 0 :=
+  dirichletLNonvanishingRightOfHalf_of_primitive hP N χ σ (by simpa using hσ)
+    (h.imp_right fun h1 h2 => h1 (by exact_mod_cast h2))
+
+/-- Alpöge/Sernau's two strip forms are equivalent: all characters, or primitive ones only. -/
+theorem dirichletLZerosOnLine_iff_primitive :
+    DirichletLZerosOnLine ↔ PrimitiveDirichletLZerosOnLine :=
+  ⟨primitiveDirichletLZerosOnLine_of_dirichletLZerosOnLine, dirichletLZerosOnLine_of_primitive⟩
+
+/-! ## OpenAI's companion challenges, from GRH (`TOOLKIT.md` §1.5)
+
+Three statements from `lean/ComparatorChallenges/` (github.com/openai/math at `0a7d702b`), copied
+verbatim as `Prop`s: `SiegelZeros.lean`, `QuasiRiemannHypothesis.lean` and
+`DirichletSevenEighths.lean`. OpenAI proves them unconditionally in their library. Here each
+follows from the primitive strip form in a few lines. -/
+
+/-- OpenAI `SiegelZeros.WeightedTorusJets.exists_absolute_real_zero_gap`, verbatim. -/
+def OaiSiegelZeros : Prop :=
+  ∃ c : ℝ, 0 < c ∧
+    ∀ (q : ℕ) [NeZero q], 3 ≤ q →
+    ∀ χ : DirichletCharacter ℂ q,
+      χ.IsPrimitive → χ ≠ 1 → (∀ a : ZMod q, (χ a).im = 0) →
+      ∀ β : ℝ, 0 < β → β < 1 → χ.LFunction (β : ℂ) = 0 →
+        c ≤ (1 - β) * Real.log (q : ℝ)
+
+/-- OpenAI `riemannZeta_ne_zero_of_seven_eighths_lt_re` (`QuasiRiemannHypothesis.lean`), verbatim. -/
+def OaiQuasiRH : Prop :=
+  ∀ {s : ℂ}, (7 / 8 : ℝ) < s.re → riemannZeta s ≠ 0
+
+/-- OpenAI `DirichletCharacter.LFunction_ne_zero_of_seven_eighths_lt_re`, verbatim. -/
+def OaiDirichletSevenEighths : Prop :=
+  ∀ {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {s : ℂ},
+    (7 / 8 : ℝ) < s.re → ¬ (χ = 1 ∧ s = 1) → DirichletCharacter.LFunction χ s ≠ 0
+
+/-- **Siegel zeros, OpenAI's form, from GRH**, with `c = 1/2`. A real zero in the strip sits at
+`β = 1/2`, and `log q ≥ log 3 > 1`. -/
+theorem oaiSiegelZeros_of_primitive (hP : PrimitiveDirichletLZerosOnLine) : OaiSiegelZeros := by
+  refine ⟨1 / 2, by norm_num, fun q _ hq χ hχ _ _ β h0 h1 hz => ?_⟩
+  have hβ : β = 1 / 2 := by simpa using hP q χ hχ β (by simpa using h0) (by simpa using h1) hz
+  have hlog : 1 < Real.log (q : ℝ) := by
+    rw [Real.lt_log_iff_exp_lt (by positivity)]
+    have : Real.exp 1 < 3 := lt_trans Real.exp_one_lt_d9 (by norm_num)
+    linarith [(show (3 : ℝ) ≤ q by exact_mod_cast hq)]
+  rw [hβ]; nlinarith
+
+/-- **OpenAI's Dirichlet 7/8 from GRH**: `½ < 7/8`. -/
+theorem oaiDirichletSevenEighths_of_primitive (hP : PrimitiveDirichletLZerosOnLine) :
+    OaiDirichletSevenEighths := by
+  intro q _ χ s hs hpole
+  refine dirichletLNonvanishingRightOfHalf_of_primitive hP q χ s (by linarith) ?_
+  by_contra! h
+  refine hpole h
+
+/-- **OpenAI's ζ 7/8 from GRH** (the `q = 1` case above). -/
+theorem oaiQuasiRH_of_primitive (hP : PrimitiveDirichletLZerosOnLine) : OaiQuasiRH := by
+  intro s hs
+  have h := oaiDirichletSevenEighths_of_primitive hP (1 : DirichletCharacter ℂ 1) hs
+  by_cases hs1 : s = 1
+  · subst hs1; refine riemannZeta_one_ne_zero
+  · rw [DirichletCharacter.LFunction_modOne_eq] at h
+    refine h fun h' => hs1 h'.2
 
 end Riemann.Trees

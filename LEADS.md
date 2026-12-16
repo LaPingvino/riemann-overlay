@@ -3043,7 +3043,8 @@ All of these go in `Riemann/Trees.lean`, on this repository's pin, with nothing 
 
 ## `451` — the toolkit's open edges
 
-* **(a) Prove `Trees.CyclotomicFactorization q` on this pin.** Then `oaiGRH_of_erh` needs no hypothesis but ERH. The
+* **(a) Prove `Trees.CyclotomicFactorization q` on this pin.** *(2026-12-16, `452`: **done**, as
+  `Cyclotomic.cyclotomicFactorization`. The kill condition did not fire: OpenAI's Euler product for `ζ_K` ported in 160 lines.)* Then `oaiGRH_of_erh` needs no hypothesis but ERH. The
   identity is classical (Washington, *Cyclotomic Fields*, Thm 4.3, [RECALL, UNVERIFIED] on the number). The Lean work
   is the Euler product of `NumberField.dedekindZeta` over the primes of `ℚ(ζ_q)` and the splitting of `p` in it (its
   order `f` mod `q` for `p ∤ q`), then matching each local factor `(1 − p^{−fs})^{−g}` with `∏_χ (1 − χ*(p) p^{−s})`.
@@ -3053,3 +3054,12 @@ All of these go in `Riemann/Trees.lean`, on this repository's pin, with nothing 
   `Trees.lean`, as the GRH and ERH statements were, so that §1.1's last two rows have a landing pad.
 * **(c) `R11` on §1.3.** Fetch the displayed theorems for each [RECALL] row before any of them is used. Start with BHB13,
   whose hypotheses decide `LEADS 449`(b).
+
+## `452` — after the low-hanging fruit
+
+* **(a) Landau, `ζ_K(s) ≠ 0` on `Re s = 1`, general `K`.** This closes T4 for every `K`. Alpöge's tree has the `3-4-1`
+  inequality for Hecke L (`GroundTheory.Global.HeckeCharacter.one_le_norm_dedekindZeta_pow_mul`,
+  `TateThesis/NonvanishingPrimes.lean`), so a port should start there, not from scratch. A regex search of OpenAI's index
+  found no such statement. **Kill condition:** its cone pulls in Tate's thesis beyond a session.
+* **(b) T5–T8 and the "proven, not formalised" table** (`TOOLKIT.md` §1.5) are past low-hanging. BHB13 (19/27) is the one
+  with a ledger payoff and the one most likely to hide an error.

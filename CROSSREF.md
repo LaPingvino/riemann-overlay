@@ -95,7 +95,8 @@ both Sernau editions' are **byte-identical** files (SHA-256 `79ef7ca776e42abe…
 | `Trees.primitiveDirichletLZerosOnLine_of_dirichletLZerosOnLine` | the all-characters strip form implies the primitive one |
 
 *(`451`: six more bridges, among them **`CriticalLine → RiemannHypothesis`** and **GRH from ERH given one named
-`CyclotomicFactorization` hypothesis**. The full table is `TOOLKIT.md` §1.2. Item (b) below is done.)*
+`CyclotomicFactorization` hypothesis**. *(`452`: that hypothesis is now proved, in `Riemann/TreesCyclotomic.lean`, so
+`CriticalLine → OaiGRH` holds outright.)* The full table is `TOOLKIT.md` §1.2. Item (b) below is done.)*
 
 **Not bridged here, and why.** (a) Alpöge/Sernau's `DirichletLNonvanishingRightOfHalf` against the strip forms: the
 reverse direction needs the functional equation of `L(χ, s)` and the imprimitive Euler factors. (b) `CriticalLine →

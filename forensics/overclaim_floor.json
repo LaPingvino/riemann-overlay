@@ -14,6 +14,8 @@
     "Riemann/RH.lean": 0,
     "Riemann/Transfer.lean": 0,
     "Riemann/Trees.lean": 0,
+    "Riemann/TreesCyclotomic.lean": 0,
+    "Riemann/TreesHeckeArtin.lean": 0,
     "Riemann/Zeta.lean": 3
   },
   "total": 203

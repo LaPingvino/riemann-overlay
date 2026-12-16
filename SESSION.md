@@ -22032,3 +22032,76 @@ to 5,455 rows. `warning_floor`: 54, at the floor. `lake build`: exit 0.
 
 **Might-mean:** the trivial step and the hard step have traded places. Going from the field to ℚ costs sixty lines, and going
 from the field to its characters costs a factorisation nobody has formalised, OpenAI included.
+
+## 452 — the cyclotomic factorisation proved; GRH from ERH outright; Wikipedia's related problems listed
+
+**Piece (Joop, 2026-12-16).** "commit and push, then prove the cyclotomic factorization". `449–451` were pushed as `4376de9`.
+Mid-turn Joop asked how much of Wikipedia's "Related problems" is proven or trivial, and then about the Grand RH.
+
+**Wildcard and kill condition, registered before running.** *"`CyclotomicFactorization q` falls in one session by Euler
+products matched prime by prime."* Kill condition (`LEADS 451`(a)): the Euler product of `NumberField.dedekindZeta` is absent
+and costs more than a session. **It did not fire.** OpenAI's `AnalyticDedekind.lean` depends only on Mathlib and ported in 160
+lines. The changes were `FinPlace` → `HeightOneSpectrum`, and their pin's `ite_eq_right`/`ite_eq_left` → `if_neg`/`if_pos`.
+
+**Placed: `Riemann/TreesCyclotomic.lean`**, imported by `Riemann.lean`; every theorem has the standard three axioms, registered in
+`audit/PrintAxioms.lean`.
+* `cyclotomicFactorization`.
+* `oaiGRH_of_erh_cyclotomic` (ERH for `ℚ(ζ_q)` ⇒ OpenAI's GRH, no other hypothesis).
+* `oaiGRH_of_criticalLine`.
+* `primitiveDirichletLZerosOnLine_of_criticalLine`.
+
+The route:
+* Mathlib's cyclotomic splitting gives the ideal side: every prime over `p` has norm `p^f`, and `g f = φ(m)` through the
+  fundamental identity.
+* A fibre count over the evaluation `ψ ↦ ψ(p)` gives the character side. Its image is the `f`-th roots of unity, by
+  separation of points (`MulChar.exists_apply_ne_one_of_hasEnoughRootsOfUnity`).
+* `primitiveCharacter_changeLevel_apply` reduces characters mod `q` to characters mod `m`.
+
+**A surprise, logged.** `IsCyclotomicExtension {q} ℚ (CyclotomicField q ℚ)` does not synthesise by default on this pin. It needs
+`set_option backward.isDefEq.respectTransparency false`, which is how Mathlib itself declares that instance.
+
+**`TOOLKIT.md` §1.4.** Wikipedia's related problems (oldid 1391900950, [secondhand], read through a summary and not
+verbatim), in 21 rows:
+* 6 proved or following, 5 of them in Lean here;
+* 4 true via equivalences in the papers;
+* 1 with its conditional corollaries freed;
+* 5 open;
+* 5 classical or independent of RH.
+
+Plus a Grand RH paragraph: what the trees cover is the finite-image corner (`GL(1)` of finite order, and Artin type). New:
+`Trees.quasiRiemannHypothesis_of_riemannHypothesis`.
+
+**Guards.** `lake build` exit 0 (8,865 jobs). `overclaim_floor` registered the new file at 0 (total 203). `duplication_floor` exit
+0, the new routes to `OaiGRH` being by design. `statement_index` rewritten to 5,476 rows. `warning_floor` 54, at the floor.
+`provenance_lint` and `banner_check` pass.
+
+**Ledger.** `NscStd 67.25%`, `Nsc 50.88%`, `axioms: 0` in the headline cone, unchanged.
+
+**Might-mean:** the "trivial" step of `451` was trivial after all, once the right 160 lines were borrowed. Of the three trees'
+headline statements, every implication among them now runs on this pin, in both directions where the mathematics allows.
+
+**Correction to `451`.** `session_gate` was red at `4376de9`: `citation_check` found six docstring names in `Trees.lean` that
+resolve to nothing on this pin. Five are real names in the other trees, each checked present in their index. They are now
+on `ALLOW` with that reason. One, `Main.dedekindZeta_criticalLine`, was a file name glued onto a declaration name, and is
+reworded. I ran the individual guards at `451` but not `session_gate`, which is the one meant to stop the commit. 16/16 green now.
+
+**Addendum, the same day: the todo, easiest first** (Joop: "set both as a todo and go through it low hanging fruit style",
+then "and the trivial/proven but not formalized stuff. although some stuff might fall during formalization"). The todo is
+`TOOLKIT.md` §1.5. **Done**, each with the standard three axioms:
+* **T1:** Alpöge/Sernau's all-characters forms from the primitive one, through `L(χ) = L(χ*)·∏(Euler factors ≠ 0)`. So OpenAI's
+  `CriticalLine` gives Sernau's `New.grh` statement (`dirichletLNonvanishingRightOfHalf_of_criticalLine`).
+* **T2:** no Siegel zeros, including OpenAI's challenge statement `SiegelZeros.lean` with `c = ½`, plus their two "7/8"
+  challenges. All three are verbatim `Prop`s from `lean/ComparatorChallenges/`, which I found while looking for the Hecke file.
+* **T3:** OpenAI's Hecke/Artin statements, which elaborate unchanged here (`Riemann/TreesHeckeArtin.lean`).
+* **T4:** `ζ_K ≠ 0` for `Re s > 1` (absolute Euler product via `tprod_one_add_ne_zero_of_summable`), and under ERH everywhere
+  right of `½` off `Re s = 1`. For cyclotomic fields the line `Re s = 1` holds too, with no hypothesis: uniqueness of
+  continuation plus the factorisation.
+
+Open: Landau for general `K` (`LEADS 452`(a)), then T5–T8. The table of results proven but not formalised has a "could fall"
+column, as Joop asked.
+
+**Guards, and a slip caught.** `overclaim_floor --update` raised the floor `203 → 206`, which is against the ratchet's purpose.
+I reverted it and rewrote the three flagged sentences: an absence claim, an "only", and a "cannot". The total is back at 203, and the two new files are
+registered at 0. `duplication_floor 33 → 35`, by design: `Z s ≠ 0` is the conclusion of three theorems with different hypotheses,
+and `DirichletLNonvanishingRightOfHalf` has two routes. `citation_check`: OpenAI's challenge names, and two Mathlib names used in
+proofs, are on `ALLOW` with reasons. `session_gate` 16/16 green, `warning_floor` 54, `statement_index` 5,490 rows. Ledger unchanged.

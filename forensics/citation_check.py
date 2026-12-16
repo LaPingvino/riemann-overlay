@@ -79,6 +79,18 @@ ALLOW = {
     "Zeta23.RiemannVonMangoldt.main": "zeta-23 module",
     # deleted on a ruling, and the sentence citing it says so
     "baseline_przz": "deleted at 233; the citation is historical",
+    # `452`: names in the other trees, quoted by `Riemann/Trees.lean`. None of them resolves on this pin,
+    # since the trees have different pins and cannot be imported. Each was checked present in
+    # ~/riemann-trees/index/*.jsonl (tools/trees.sh index).
+    "New.grh": "Sernau editions, grh index",
+    "OAI.NumberTheory.GRH.generalized_riemann_hypothesis": "OpenAI, oai index",
+    "OAI.NumberTheory.GRH.trivialZeros": "OpenAI, oai index",
+    "gamma_ne_zero": "OpenAI GRH.gamma_ne_zero, oai index",
+    "dedekindZeta_criticalLine": "OpenAI ExtendedRiemannHypothesis.dedekindZeta_criticalLine, oai index",
+    # OpenAI challenge statements, quoted verbatim as Props in Trees.lean (lean/ComparatorChallenges/*.lean at 0a7d702b)
+    "SiegelZeros.WeightedTorusJets.exists_absolute_real_zero_gap": "OpenAI challenge SiegelZeros.lean",
+    "riemannZeta_ne_zero_of_seven_eighths_lt_re": "OpenAI challenge QuasiRiemannHypothesis.lean",
+    "DirichletCharacter.LFunction_ne_zero_of_seven_eighths_lt_re": "OpenAI challenge DirichletSevenEighths.lean",
     # Mathlib — each resolves under `import Riemann`, kernel-checked at 301
     "Complex.cos_bound": "mathlib", "Complex.exp_bound": "mathlib",
     "cos_bound": "mathlib, short form of Complex.cos_bound",
@@ -94,6 +106,8 @@ ALLOW = {
     "Finset.sum_lt_sum": "mathlib, kernel-checked 334",
     "Nat.pair": "mathlib, kernel-checked 372 — ℕ → ℕ → ℕ",
     "Nat.unpair": "mathlib, kernel-checked 372 — ℕ → ℕ × ℕ",
+    "DirichletCharacter.LFunction_changeLevel": "mathlib, kernel-checked 451 — used in Trees.LPrim_of_isPrimitive",
+    "DirichletCharacter.LFunction_ne_zero_of_one_le_re": "mathlib, kernel-checked 452 — used in Cyclotomic.cyclotomic_continuation_ne_zero_of_one_le_re",
     # `301`: the dead name, quoted by the correction that replaced it.  Its
     # one appearance is inside that correction at `Zeta.lean:58`.  Allowing it
     # costs the guard the ability to catch a *new* use of the same dead name,

@@ -13,4 +13,6 @@ import Riemann.Capacity
 import Riemann.Optimal
 import Riemann.RH
 import Riemann.Trees
+import Riemann.TreesCyclotomic
+import Riemann.TreesHeckeArtin
 import Zeta23.PairCeiling.CeilingLaw256

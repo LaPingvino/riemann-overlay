@@ -27,18 +27,57 @@ before any of it is used).
 | `CriticalLine` (OpenAI's top statement) | `ExtendedRiemannHypothesis K`, every `K : Type` | `extendedRiemannHypothesis_of_criticalLine` | uniqueness of continuation on `ℂ ∖ {1}` |
 | `ExtendedRiemannHypothesis ℚ` | **`RiemannHypothesis`** | `riemannHypothesis_of_extendedRiemannHypothesis_rat` | `ζ_ℚ = ζ` (`dedekindZeta_rat`: one ideal of ℤ per norm), every nontrivial zero lies in the strip (`nontrivial_zero_in_strip`: functional equation) |
 | `CriticalLine` | **`RiemannHypothesis`**, the `h` of `Riemann/RH.lean` | `riemannHypothesis_of_criticalLine` | the two rows above |
-| ERH for every `ℚ(ζ_q)` **+ `CyclotomicFactorization q`** | GRH, primitive χ, strip form | `primitiveDirichletLZerosOnLine_of_erh` | `L(s, ψ*) = L(s, ψ)` for primitive `ψ` (`LPrim_of_isPrimitive`) |
+| ERH for every `ℚ(ζ_q)` + `CyclotomicFactorization q` | GRH, primitive χ, strip form | `primitiveDirichletLZerosOnLine_of_erh` | `L(s, ψ*) = L(s, ψ)` for primitive `ψ` (`LPrim_of_isPrimitive`) |
+| — | **`CyclotomicFactorization q`, every `q`** (`452`) | `Cyclotomic.cyclotomicFactorization` | Euler products matched prime by prime: Mathlib's cyclotomic splitting, a fibre count over characters, OpenAI's Euler product for `ζ_K` |
+| ERH for every `ℚ(ζ_q)` | **OpenAI's full GRH, no other hypothesis** | `Cyclotomic.oaiGRH_of_erh_cyclotomic` | the two rows above |
+| `CriticalLine` | OpenAI's GRH; Alpöge/Sernau's strip form | `Cyclotomic.oaiGRH_of_criticalLine`, `…primitiveDirichletLZerosOnLine_of_criticalLine` | textbook route, not OpenAI's Artin route |
 | the same | OpenAI's full GRH | `oaiGRH_of_erh` | plus reflection through the functional equation (`gammaFactor_ne_zero`) |
 | OpenAI's GRH | Alpöge/Sernau's primitive strip form | `primitiveDirichletLZerosOnLine_of_oaiGRH` | trivial zeros are ≤ 0 |
 
 **Is GRH "trivial" from ERH?** On paper, yes: `ζ_{ℚ(ζ_q)}(s) = ∏_{χ mod q} L(s, χ*)` makes it one line. In Lean on this
-pin, **no**. That factorisation is absent: a grep of the pin's Mathlib for `dedekindZeta` hits only its definition. So it
-enters `Trees.lean` as the one named hypothesis `CyclotomicFactorization q`, and everything else in the derivation is proved.
-OpenAI did not prove the factorisation either. They specialise their Artin theorem (Brauer induction, a 36k-line cone) to a
-cyclotomic representation. Proving `CyclotomicFactorization` on this pin is `LEADS 451`(a): with it, GRH follows from ERH
-with no hypothesis at all.
+pin it was not, because Mathlib lacks that factorisation. `451` carried it as the hypothesis `CyclotomicFactorization`.
+**`452` proved it** (`Riemann/TreesCyclotomic.lean`, about 500 lines, standard three axioms), so GRH follows from ERH, and from
+OpenAI's `CriticalLine`, with no hypothesis left. OpenAI's own tree never proves the factorisation. It gets GRH from Artin by
+Brauer induction (a 36k-line cone), so this is a second, much shorter route to the same statement.
 
 **RH, by contrast, is trivial from ERH in Lean as well.** It is about 60 lines, all on Mathlib, and done.
+
+### 1.5 Todo, easiest first (`452`, from §1.4 and the Grand RH paragraph)
+
+| # | item | what it takes | status |
+|---|---|---|---|
+| T1 | GRH for **every** Dirichlet χ, not only primitive: Alpöge's `DirichletLNonvanishingRightOfHalf` and `DirichletLZerosOnLine` (`LEADS 450`(a)) | `L(χ) = L(χ*) · ∏_{p ∣ q} (1 − χ*(p) p^{−s})`, whose factors vanish only on `Re s = 0` | **done**: `Trees.dirichletLNonvanishingRightOfHalf_of_primitive`, `…dirichletLZerosOnLine_iff_primitive`; from OpenAI: `Cyclotomic.dirichletLNonvanishingRightOfHalf_of_criticalLine` (= Sernau's `New.grh` statement) |
+| T2 | no Siegel zeros: `L(σ, χ) ≠ 0` for real `σ > ½` | a corollary of T1 | **done**: `Trees.no_siegel_zero`; OpenAI's own form `OaiSiegelZeros` with `c = ½` (`oaiSiegelZeros_of_primitive`), and their 7/8 challenges (`oaiQuasiRH_of_primitive`, `oaiDirichletSevenEighths_of_primitive`) |
+| T3 | Hecke (finite order) and Artin statements restated verbatim (`LEADS 451`(b), Grand RH's covered corner) | copying OpenAI's definitions onto this pin | **done**: `Riemann/TreesHeckeArtin.lean`, `HeckeStatement`/`ArtinStatement`, elaborates unchanged |
+| T4 | ERH as nonvanishing: `ζ_K(s) ≠ 0` for `Re s > ½` | `Re s > 1` from the Euler product (absolute convergence); `Re s = 1` is not in `CriticalLine` | **done off `Re s = 1`**: `Cyclotomic.dedekindZeta_ne_zero_of_one_lt_re`, `…continuation_ne_zero(_of_criticalLine)`. **Done on the line for cyclotomic fields**, with no hypothesis: `cyclotomic_continuation_ne_zero_of_one_le_re`. General `K` on `Re s = 1` (Landau) is still open here |
+| T5 | Lindelöf from RH | Borel–Carathéodory and Hadamard three-circles on `log ζ`; a real formalisation | open, hard |
+| T6 | `ψ(x) = x + O(√x log² x)` and prime gaps `O(√p log p)` from RH | an explicit formula; absent from Mathlib | open, hard |
+| T7 | Robin, Nyman–Beurling, Li, Weil: hold, as equivalents of RH | one paper each, the RH ⇒ criterion direction | open, hard |
+| T8 | ≥ 2/3 (Montgomery) and ≥ 19/27 (BHB13) simple zeros | pair correlation, mollifiers; `LEADS 449`(b). The one with a ledger payoff | open, very hard |
+| — | Grand RH beyond the finite-image corner: weight ≥ 2, Grössencharaktere, `GL(n ≥ 3)` | open mathematics; no tree claims it | out of reach |
+
+#### Proven on paper, not formalised: what could fall during formalisation
+
+These hold given RH/GRH/ERH, by published proofs. Formalising one is the test of that proof, and "could fall" says where
+a formalisation might find a gap, an extra hypothesis, or a constant that does not hold. All are [RECALL, UNVERIFIED] until
+`R11`.
+
+| result | needs | source | could fall? |
+|---|---|---|---|
+| `ζ_K(s) ≠ 0` on `Re s = 1`, general `K` | nothing (unconditional) | Landau 1903 | unlikely: classical, the `3-4-1` argument for `ζ_K`. **Next fruit after T4**: OpenAI's tree may already prove it |
+| Lindelöf `ζ(½+it) ≪ t^ε` | RH | Littlewood 1912 | unlikely; the work is the complex-analysis tooling |
+| `ψ(x) = x + O(√x log² x)` | RH | von Koch 1901 | unlikely for the `O`. The explicit constant (Schoenfeld 1976) is the fragile part: later work revised such constants ([RECALL]) |
+| prime gaps `p_{n+1} − p_n ≪ √p_n log p_n` | RH | Cramér 1920 | unlikely; needs the explicit formula |
+| Robin `σ(n) < e^γ n log log n`, `n > 5040` | RH | Robin 1984 | low. The `n ≤ 5040` side is a finite check |
+| Lagarias `σ(n) ≤ H_n + e^{H_n} log H_n` | RH | Lagarias 2002 | low, via Robin |
+| Nyman–Beurling, Riesz, Weil, Li `λ_n ≥ 0`, Speiser | RH (each an equivalence) | 1916–1997 | low; each an analytic argument of a few pages |
+| de Bruijn–Newman `Λ = 0` | RH (`Λ ≤ 0`) + Rodgers–Tao (`Λ ≥ 0`) | Rodgers–Tao 2020 | medium: a long paper, never formalised |
+| ≥ 2/3 simple zeros | RH | Montgomery 1973 | low for 2/3; the pair-correlation asymptotic is heavy |
+| ≥ 19/27 simple zeros | RH | Bui–Heath-Brown 2013 | **medium**: mollifier computations with many explicit terms, where an error would sit. It is also the one with a ledger payoff (`LEADS 449`(b)) |
+| least quadratic non-residue `≤ 2 log² q`; deterministic Miller–Rabin | GRH (Dirichlet) | Ankeny 1952, Bach 1990, Miller 1976 | low for `O(log² q)`; Bach's constant 2 is the delicate part |
+| effective Chebotarev, `p ≪ (log d_L)²` | ERH | Lagarias–Odlyzko 1977, LMO 1979 | low for the `O`; explicit constants are fragile |
+| Artin's primitive-root conjecture (density) | ERH for Kummer fields | Hooley 1967 | low; the density correction factor needs care. Only OpenAI's ERH covers these non-abelian fields |
+| Euclidean ⇔ PID, unit rank ≥ 1 | ERH | Weinberger 1973 | medium: an older argument that later papers refined ([RECALL]) |
 
 ### 1.3 Consequences in the literature that these proofs would unlock
 
@@ -54,6 +93,58 @@ are as marked. None of this is used anywhere in the repository yet.
 | least quadratic non-residue `≤ 2 log² q`; deterministic Miller test | GRH for Dirichlet `L` | Ankeny 1952; Bach 1990; Miller 1976 | [RECALL, UNVERIFIED] | — |
 | Artin's primitive-root conjecture | ERH for the Kummer fields `ℚ(ζ_n, a^{1/n})` | Hooley 1967 | [RECALL, UNVERIFIED] | needs ERH beyond the abelian case: only OpenAI's scope covers it |
 | rings of integers with infinite unit group: Euclidean ⇔ PID | ERH | Weinberger 1973 | [RECALL, UNVERIFIED] | — |
+
+### 1.4 Wikipedia's "Related problems", item by item
+
+Source: en.wikipedia.org/wiki/Riemann_hypothesis, oldid 1391900950, **[secondhand: Wikipedia]**. The page's §5 "Related
+problems" and its neighbours reached us as a model summary, not verbatim text, so every row's statement needs `R11` before use.
+"Status" means status given the three released proofs. The page itself carries 2026 claims about Alpöge and OpenAI;
+none of them is relied on here.
+
+| problem (page §) | status | trivial from what we have? |
+|---|---|---|
+| **Quasi-RH** (5.1): some strip `β < Re s < 1` has no zeros | follows from RH with `β = 1/2` | **yes, done**: `Trees.quasiRiemannHypothesis_of_riemannHypothesis` [proved here], three axioms |
+| **GRH, Dirichlet L** (5.2) | proved: Alpöge, Sernau, OpenAI | yes: `Trees` bridges (§1.2) |
+| no Siegel zeros (5.2, as a GRH consequence) | follows from GRH: a real zero near 1 is off the line | **yes, done**: `Trees.no_siegel_zero`, and OpenAI's statement `OaiSiegelZeros` |
+| **ERH**, Dedekind ζ (5.2) | proved: OpenAI | yes: `Trees.extendedRiemannHypothesis_of_criticalLine` |
+| ERH ⇒ GRH for abelian extensions of ℚ (5.2) | classical, via the factorisation | **yes, done** (`452`): `Cyclotomic.oaiGRH_of_erh_cyclotomic`, for the cyclotomic fields that carry every Dirichlet L |
+| RH for Hecke characters (5.2) | **finite order only** (OpenAI's `exists_heckeLFunction`); Grössencharaktere of infinite order not covered | no |
+| Grand RH, automorphic L (5.2) | open. Artin L zeros in the strip are covered (OpenAI) without automorphy | no |
+| RH for the Selberg class (5.2) | open | no |
+| Weil conjectures, function fields and varieties over `𝔽_q` (5.3) | proved classically (Hasse, Weil, Deligne), independent of these proofs | not applicable; Lean status not checked |
+| arithmetic schemes (5.4) | open in characteristic 0. The case `Spec 𝓞_K` (dimension 1) is ERH | the dimension-1 case only |
+| Selberg zeta of surfaces (5.5) | proved (Selberg 1956), independent | not applicable |
+| Ihara zeta, graphs (5.6) | equivalent to the Ramanujan property, independent of RH | not applicable |
+| Montgomery pair correlation (5.7) | open; **its RH-conditional corollaries become unconditional**: ≥ 2/3 simple zeros (Montgomery), ≥ 19/27 (BHB13, §1.3) | no: needs the paper proofs formalised, `LEADS 449`(b) |
+| all zeros simple (5.7) | open; RH says nothing about multiplicity | no |
+| Goss zeta; Iwasawa main conjecture (5.8) | Goss case proved (Sheats 1998); Iwasawa proved (Mazur–Wiles, Wiles), independent | not applicable |
+| Lindelöf, `ζ(½+it) = O(t^ε)` (3.3) | follows from RH (classical, Littlewood) | no: a real argument through Jensen and Borel–Carathéodory, not a one-liner |
+| prime gaps `O(√p log p)` (3.4) | follows from RH (Cramér 1920, [RECALL]); Cramér's conjecture is stronger and open | no |
+| the analytic criteria (3.5): Riesz, Nyman–Beurling, Weil, Li, Speiser, de Bruijn–Newman `Λ ≤ 0` | all equivalent to RH, so **all now hold**. With Rodgers–Tao `Λ ≥ 0`: `Λ = 0` | true via the equivalences in the papers; none is formalised here |
+| Robin `σ(n) < e^γ n log log n` (n > 5040), Lagarias (3.6) | equivalent to RH, so they hold | same as the row above |
+| excluded middle (3.7): Littlewood, Gauss class number, totient | already unconditional | not applicable |
+| zero-free regions (6.3) | RH gives the best possible: `σ > ½` | yes: `Trees.quasiRiemannHypothesis_of_riemannHypothesis` |
+
+**The Grand RH, in more detail** [inferred, from the trees' statements]. It asks for the zeros of every automorphic
+L-function (`GL(n)` over a number field, cuspidal) to lie on the line. The three proofs reach only part of that family:
+* **`GL(1)`.** Covered for finite-order Hecke characters (OpenAI), which includes all Dirichlet characters. Hecke characters of
+  infinite order (Grössencharaktere, such as those of CM elliptic curves) are not covered.
+* **Artin L-functions** (OpenAI, zeros in the strip). Where an Artin representation is known to be automorphic, this gives
+  GRH for that automorphic form. That includes the weight-one forms attached to odd 2-dimensional representations
+  (Langlands–Tunnell, Khare–Wintenberger, [RECALL, UNVERIFIED]). The statement needs no automorphy.
+* **Not covered:** holomorphic forms of weight ≥ 2, including Ramanujan's `Δ` and the L-functions of elliptic curves (the GRH
+  case behind BSD-type applications). Also Maass forms not of Galois type, and `GL(n)` for `n ≥ 3` beyond Artin type. None of
+  the three methods, as released, claims these.
+
+So Grand RH stays open. What the trees settle is its "finite image" corner: the L-functions whose coefficients are sums of
+roots of unity.
+
+**Tally.** Of the 21 rows:
+- 6 are proved by the three trees or follow from them, **all 6 now in Lean here** (abelian GRH and Siegel zeros added in `452`).
+- 4 hold, true via equivalences in the papers but not formalised here (the two criteria rows, Lindelöf, prime gaps).
+- 1 is open but its conditional corollaries are now unconditional (pair correlation).
+- 5 are open (Hecke of infinite order, Grand RH, Selberg class, schemes in characteristic 0, simplicity).
+- 5 are settled classically or are independent of RH (including excluded middle, already unconditional).
 
 **What none of them gives:** the multiplicity of zeros. RH places the zeros and says nothing about their order. So
 `NscStd` moves only through results like BHB13 that use RH as an *input*, never through the RH proofs themselves

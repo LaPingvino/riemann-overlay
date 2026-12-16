@@ -39,6 +39,7 @@ package main
 
 import (
 	"archive/tar"
+	"bufio"
 	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
@@ -73,6 +74,8 @@ var (
 	flagRepo    = flag.String("repo", "", "with -src: the repository URL and subdirectory, for source links")
 	flagEdition = flag.String("edition", "", "with -src: the edition's name, shown by the viewer")
 	flagComp    = flag.String("compartments", "", "compartment spec (JSON) for the fractal map, c.json")
+	flagIndex   = flag.String("index", "", "also write a per-declaration index (JSON lines: name, kind, file, line, statement, resolved statement uses) to this file, for tools/xref.py")
+	flagSrcSub  = flag.String("srcdir", "src", "with -src: the library's source subdirectory (OpenAI's slice keeps OAI/ at the root: use \".\")")
 	flagDot     = flag.Int("dot", 0, "resolve dot notation on a local (x.foo.bar) to every tree declaration ending in .foo.bar, if there are at most this many (0: off)")
 )
 
@@ -320,7 +323,7 @@ func main() {
 		case !strings.HasSuffix(name, ".lean"):
 			logf("non-.lean entry: %s (%d bytes)", name, len(data))
 			return false
-		case *flagSrc != "" && !strings.HasPrefix(name, "lean/src/"):
+		case *flagSrc != "" && *flagSrcSub != "." && !strings.HasPrefix(name, "lean/"+*flagSrcSub+"/"):
 			// Challenge.lean (the Comparator stub, five sorries) and scripts/:
 			// outside the library, imported by nothing
 			logf("outside src/, not parsed: %s", name)
@@ -378,6 +381,9 @@ func main() {
 	res.stats.Bytes = counted
 	res.stats.StreamSec = tStream.Seconds()
 	res.stats.ExtSec = tExt.Seconds()
+	if *flagIndex != "" {
+		writeIndex(res, *flagIndex)
+	}
 	var comp *compMap
 	if *flagComp != "" {
 		comp = buildCompartments(res, *flagComp)
@@ -430,7 +436,7 @@ func loadExternals(manifest, toolchain []byte) ([]extLib, []extDecl) {
 	}
 	var exts []extDecl
 	for li, lib := range libs {
-		repo := strings.TrimPrefix(lib.URL, "https://github.com/")
+		repo := strings.TrimSuffix(strings.TrimPrefix(lib.URL, "https://github.com/"), ".git")
 		ref := lib.Rev
 		if lib.Name == "lean4" {
 			ref = "refs/tags/" + lib.Rev
@@ -1238,4 +1244,46 @@ func parallelParse(walk func(fn func(name string, data []byte)) error, keep func
 	close(results)
 	<-done
 	return err
+}
+
+// writeIndex dumps one JSON object per declaration: what tools/xref.py joins
+// across trees. Statement uses are [parsed] edges (see the package comment).
+func writeIndex(r *result, path string) {
+	f, err := os.Create(path)
+	if err != nil {
+		fatal("index: %v", err)
+	}
+	defer f.Close()
+	w := bufio.NewWriterSize(f, 1<<20)
+	enc := json.NewEncoder(w)
+	enc.SetEscapeHTML(false)
+	type rec struct {
+		Name  string   `json:"name"`
+		Kind  string   `json:"kind"`
+		File  string   `json:"file"`
+		Line  int32    `json:"line"`
+		End   int32    `json:"end"`
+		Doc   string   `json:"doc,omitempty"`
+		Stmt  string   `json:"stmt,omitempty"`
+		Tree  []string `json:"tree,omitempty"`
+		Ext   []string `json:"ext,omitempty"`
+		Priv  bool     `json:"private,omitempty"`
+	}
+	for i, d := range decls {
+		x := rec{Name: d.name, Kind: d.kind, File: files[d.file].path, Line: d.declLine, End: d.endLine,
+			Doc: d.doc, Stmt: d.stmt, Priv: d.private}
+		for _, j := range r.sUses[i] {
+			x.Tree = append(x.Tree, decls[j].name)
+		}
+		for _, j := range r.sExt[i] {
+			x.Ext = append(x.Ext, r.extList[j].name)
+		}
+		if err := enc.Encode(x); err != nil {
+			fatal("index: %v", err)
+		}
+	}
+	if err := w.Flush(); err != nil {
+		fatal("index: %v", err)
+	}
+	logf("index: %d declarations -> %s", len(decls), path)
 }

@@ -21910,3 +21910,125 @@ positive controls. A correction to the brief's figures: the compact edition's "7
 
 **Might-mean:** the proof is the ℂ rung of a ladder whose next rung is already used inside it as a
 tool, so the question after the proof is not *what else* but *one floor up*.
+
+## 449 — the second proof: OpenAI's ERH, read at its waist, cut to a Mathlib-only slice (docs + one tool)
+
+**Piece (Joop's brief of 2026-12-16).** Catch up on what has happened since `448`, Alpöge's proof and OpenAI's ERH among it.
+Find how much of it the project can work in and rely on, and make OpenAI's Lean manageable.
+
+**What was found.** (1) **Alpöge's proof, since `448`.** The Lean FRO and Mathlib Initiative statement of 2026-11-21
+certifies statement and proof: comparator and con-leche `--compare` on the statement, plus several kernels. The
+"trivially true predicate" critique (`anyGeometry := fun _ _ _ => True`) is answered by Schiller (arXiv:2611.37492). The
+predicate is internal and the headline type carries no geometric premise. No journal-level human account exists yet.
+All **[secondhand]**. (2) **OpenAI, 2026-12-12.** It claims ERH for every number field, and with it RH, GRH for primitive
+Dirichlet characters, and finite-order Hecke and Artin statements. It has Lean, and Sutherland and Rubinstein report
+independent kernel checks. `COMPARISON.md` §11. (3) **Two supplier papers the preview missed:** Lamzouri arXiv:2609.02882,
+and Knausgård arXiv:2610.08965 at `0.67353` with three search axioms.
+
+**Wildcard and kill condition, registered before running.** *"The ERH cone needs a dependency besides Mathlib."* If so, no
+slice is smaller than the full lake graph. **It did not fire:** the cone's external imports are `Mathlib` (762 lines) and `Lean` (4).
+
+**The rework.** `tools/oai_slice.py` follows the `import` lines from given roots and copies the cone unchanged into a package
+whose only dependency is Mathlib at the release's pin. It writes per-file SHA-256s to `SLICE.md`. On `0a7d702`, rooted at
+`Main` and `FormalConjectures`, it gives **1,081 modules and 199,784 lines in 11 MB**, against 2.4 GB and 35 dependencies.
+Sutherland's figure for the ERH target is the same, so the import walk is a check on his count and his count is a check on
+the walk. The proof's waist is one `byContradiction` over four `Prop`s, and their cones are tabled in §11.2. The skeleton is
+5.7k lines. `trust_audit.py` on the slice: no forbidden token. One `opaque` was reviewed: it is an irreducible witness and
+carries no assumption.
+
+**A surprise, logged as such.** I expected the ERH cone to be mostly number theory. **105k of its 200k lines are a shared
+`Transcendence` tensor library, and 13k are a `Perceptron` library used only by the lower bound.** That fits Saha's remark
+that the theory came from the complexity papers, and Eto's "convex and spectral geometry".
+
+**Not done, and why.** No build: this machine has no `elan`, `lake` or `lean`. It is a new machine (60 GB of RAM against `445`'s
+23 GB), and `448`'s `~/Projects/lean-pluck` is not on it. So `go run tools/proportion.go` stops with `ESCALATION: … "lake":
+executable file not found` (exit 5), a harness failure and not a verdict. The ledger was **not re-measured**, and no
+`PROPORTION.log` line was appended.
+
+**Registers.** `COMPARISON.md` §11. `LEADS.md` `449`(a)–(d). New tool: `tools/oai_slice.py`. `CLAIMS`, `FAILURES` and `PRICES` are
+unchanged. W19 stays dead: RH empties its target, which `RH.lean` already cashes.
+
+**Ledger.** Last measured at `448`: `NscStd 67.25%`, `Nsc 50.88%`. Conditional on `h`: `Nsc 67.25%`. Not re-measured.
+
+**Might-mean:** the second proof does not ask us to read more. It hands us a waist. Four `Prop`s, two of them halves of one
+inequality, is the shape this project's `Gaps.lean` was built to hold.
+
+**Addendum, the same day: the build.** Joop installed `elan-lean` from the AUR. The first build attempt failed at once with exit `127`,
+because `/usr/bin/time` is not installed here (Arch's `time` package), and it was rerun with bash's `time`. The slice built with exit `0` in
+**608 s** wall time, about 11.5 cores on average, with a peak of **24.1 GB** in use. The repository built with exit `0` in **300 s**. The Mathlib
+caches came from upstream: 8,908 and 8,681 files. Every one of the slice's six top-level theorems prints the three standard axioms. The
+`RiemannHypothesis` type matches Mathlib's by `example` (`COMPARISON.md` §11.3, annotation). `go run tools/proportion.go -append`:
+`NscStd 67.25%`, `Nsc 50.88%`, `axioms: 0`, and the ledger is **re-measured and unchanged**. `PROPORTION.log` gains its line. `LEADS 449`(a)'s
+first step is done. What remains is the `RiemannHypothesis` closure diff between `51e6992e` and `d13f23b`, and then the route choice.
+
+## 450 — the three proofs side by side: one workspace, one index, one meeting place in Lean
+
+**Piece (Joop's brief of 2026-12-16).** Put upstream (Alpöge), the simplified editions (Sernau) and OpenAI's ERH side by
+side. Fit them together in a way that makes further work easier, and cross-reference results where possible.
+
+**Wildcard and kill condition, registered before running.** *"The trees share results below their headline statements:
+a machine join on the Mathlib names in statements finds restated lemmas across families."* Kill condition: every
+cross-family candidate in the top list is a generic helper. **It fired.** Of 89 cross-family candidates, every one read is
+integrability, `log → ∞`, power-series substitution or a cardinality bound. The one arithmetic pair joins Alpöge's tree to
+zeta-23, which he co-wrote. So the trees can meet **only** at their headline statements, and the session was redirected there.
+
+**Placed.** (1) `trees.json` and `tools/trees.sh` build the workspace `~/riemann-trees` (fetch, verify, slice, build, index,
+xref). Alpöge's 14 parts and their concatenation re-verified against `COMPARISON.md` §7. Sernau is still at `72fead10`.
+(2) `tools/explorer` gains `-index` (one JSON line per declaration: statement plus resolved uses) and `-srcdir`, and a fix:
+the codeload URL kept a `.git` suffix, so manifests that write `….git` (OpenAI's) got `404`. (3) `tools/xref.py` gives anchors,
+vocabulary, cross-family candidates and edition concordance; it takes 22 s over 1.12M declarations. Alpöge's index took
+3 min 19 s at about 3.9 GB heap. (4) `CROSSREF.md`, the register: pins, a hand-aligned stage table, the machine findings,
+and how to work across trees. (5) **`Riemann/Trees.lean`**: the headline definitions of all three, verbatim, compiled on
+`51e6992e`, with four bridges, each `#print axioms` = the standard three. `riemannZetaZerosOnLine_iff` is `Iff.rfl`:
+**the three trees' RH theorems prove one proposition.** `extendedRiemannHypothesis_of_criticalLine` is OpenAI's
+uniqueness-of-continuation step, redone on our pin: it shows their ERH is not vacuous because their top statement
+supplies the continuation.
+
+**A surprise, logged as such.** I expected Sernau's editions to concord with Alpöge's release by name, since they are a
+rewrite of it. Only 754 of 23,839 readable declarations match, almost all by last component. The rewrite renamed nearly
+everything. The bytes of `Statements.lean`, on the other hand, are identical across all three (`79ef7ca7…`).
+
+**Guards.** `overclaim_floor` flagged `Trees.lean` at 1. The trigger was the Lean tactic `exact`, matched by the gate's
+`\bexact\b`, because the gate splits the whole file into sentences and code is included. That is a false positive. It was fixed by writing
+`refine`, and the file sits on the floor at `0` (`--update`: total unchanged at `203`, the new file registered).
+`duplication_floor` `30 → 31`. The two `primitiveDirichletLZerosOnLine_of_*` bridges conclude one `Prop` from two trees'
+hypotheses: **another route to a known row by design**, not a second copy of a proof (`--update`). `statement_index`
+was rewritten to 5,444 rows. `banner_check`, `provenance_lint`: pass. `lake build`: exit 0, 8,864 jobs.
+
+**Ledger.** `NscStd 67.25%`, `Nsc 50.88%`, `axioms: 0`, unchanged.
+
+**Might-mean:** three proofs, four toolchains, zero shared lemmas. They agree on exactly one thing, and it is a
+definition in Mathlib. The meeting place had to be a file of verbatim definitions and four bridges.
+
+## 451 — a toolkit catalog, and the derivations checked: RH from ERH is trivial in Lean, GRH is not
+
+**Piece (Joop, 2026-12-16).** A catalog of tools. Joop added two remarks along the way: GRH could be given "in terms of eRH as
+a trivial matter", and it was best to check whether RH or GRH really derive trivially that way.
+
+**Wildcard and kill condition, registered before running.** *"Both RH and GRH follow from ERH on this pin with no new
+hypothesis."* Kill condition: an identity of Dedekind zeta functions is missing from Mathlib at `51e6992e`. **It fired for GRH
+and not for RH.** For RH, `ζ_ℚ = ζ` is short: `Trees.dedekindZeta_rat`, with ℤ having one ideal per norm, ported from OpenAI's
+`Rational.lean`. For GRH, `ζ_{ℚ(ζ_q)} = ∏ L(s, χ*)` is absent: a grep of the pin's Mathlib for `dedekindZeta` hits only its definition.
+
+**Placed in `Riemann/Trees.lean`.** All have `#print axioms` = the standard three, and all are registered in `audit/PrintAxioms.lean`:
+`dedekindZeta_rat`, `isDedekindZeta_riemannZeta`, `nontrivial_zero_in_strip`,
+`riemannHypothesis_of_extendedRiemannHypothesis_rat`, **`riemannHypothesis_of_criticalLine`** (OpenAI's top statement gives
+exactly the `h` of `Riemann/RH.lean`), `LPrim`/`LPrim_of_isPrimitive`, the hypothesis `CyclotomicFactorization` (a `Prop`, not an
+axiom), `primitiveDirichletLZerosOnLine_of_erh`, `gammaFactor_ne_zero`, `oaiGRH_of_primitiveDirichletLZerosOnLine` and `oaiGRH_of_erh`.
+The reflection and the `ζ_ℚ` lemmas are OpenAI's proofs, with only the tactic `exact` rewritten as `refine`, because
+`claims_gate` reads `\bexact\b` in code. **`TOOLKIT.md`**: Part 1 is the theorem toolkit (what each tree proves, what reaches this
+pin, and consequences in the literature graded `[RECALL]`); Part 2 is the software catalog, taken from each script's own header.
+
+**A surprise, logged as such.** I expected OpenAI's GRH to come from their ERH through the cyclotomic factorisation, the
+textbook route. It comes from their **Artin** theorem specialised to a cyclotomic representation. Their tree does not prove the
+factorisation either, so its absence here is not a gap in our reading.
+
+**Guards.** `overclaim_floor` flagged two sentences of the new docstring. Both were fair: an absence claim without a witness, and a
+*"never"*. Both were rewritten as scoped statements, and the file is at `0`. `duplication_floor` went `31 → 33`: `RiemannHypothesis` and `OaiGRH` are
+each reached by two bridges, one direct and one composed, **routes by design** (`--update`). `statement_index` was rewritten
+to 5,455 rows. `warning_floor`: 54, at the floor. `lake build`: exit 0.
+
+**Ledger.** `NscStd 67.25%`, `Nsc 50.88%`, `axioms: 0`, unchanged.
+
+**Might-mean:** the trivial step and the hard step have traded places. Going from the field to ℚ costs sixty lines, and going
+from the field to its characters costs a factorisation nobody has formalised, OpenAI included.

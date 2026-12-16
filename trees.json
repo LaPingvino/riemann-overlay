@@ -1,0 +1,89 @@
+{
+  "_doc": "The Lean trees this project reads side by side (SESSION 450). tools/trees.sh rebuilds ~/riemann-trees from this file: fetch, verify, slice, index, cross-reference. Families: a candidate match inside one family is an edition concordance, across families a cross-reference (tools/xref.py). Nothing here is vendored; COMPARISON.md §1, §8 and §11 grade what each tree claims.",
+  "workspace": "~/riemann-trees",
+  "trees": [
+    {
+      "id": "riemann",
+      "family": "ours",
+      "what": "this repository: the overlay ledger, RH carried as a hypothesis",
+      "source": "local",
+      "commit": "HEAD",
+      "toolchain": "leanprover/lean4:v4.33.0-rc2",
+      "mathlib": "51e6992efd",
+      "srcdirs": ["Riemann", "Riemann.lean"],
+      "top": ["Riemann.certified_std", "Riemann.certified_nsc_unconditional", "Riemann.proportion_of_RH_zeta"]
+    },
+    {
+      "id": "zeta23",
+      "family": "ours",
+      "what": "Alpöge–Furman zeta-23, vendored: 0.6725 simple and on the line",
+      "source": "vendor/zeta23",
+      "commit": "see vendor/PROVENANCE.md",
+      "toolchain": "leanprover/lean4:v4.33.0-rc2",
+      "mathlib": "51e6992efd",
+      "srcdirs": ["Zeta23", "Zeta23.lean"],
+      "top": ["Zeta23.ThmD.thmD₀_simple_mult_cumulative"]
+    },
+    {
+      "id": "alpoge",
+      "family": "alpoge",
+      "what": "Alpöge's release of 2026-11-20: RH and GRH for Dirichlet L-functions, 17.4M lines",
+      "source": "https://alpo.ge/lean.tar.gz.part01..part14",
+      "sha256": "9631b4f020199e580ba86178cb56c6e9b09f690c2369a80dc4334aa93f49c7fc",
+      "parts_sha256": "COMPARISON.md §7",
+      "licence": "none stated",
+      "toolchain": "leanprover/lean4:v4.33.1",
+      "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+      "local": "alpoge/lean",
+      "top": ["riemannHypothesis", "LFunction_ne_zero_of_half_lt_re"],
+      "endgame": ["zero_free_of_Chebyshev_growth", "landau_entire"]
+    },
+    {
+      "id": "sernau",
+      "family": "alpoge",
+      "what": "Sernau et al., readable edition of Alpöge's proof (2026-11-25), ~300k code lines",
+      "source": "https://github.com/lsernau/grh-lean",
+      "commit": "72fead102f663d5c7a407964a13dc0cf9d977207",
+      "subdir": "grh",
+      "licence": "Apache-2.0",
+      "toolchain": "leanprover/lean4:v4.35.0",
+      "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "local": "sernau/repo/grh",
+      "top": ["New.grh"],
+      "endgame": ["New.LFunction_ne_zero_of_primeRemainder_le", "New.IsPolar.landau"],
+      "waist": ["New.star_inequality", "New.Data.primeRemainder_le", "New.eventually_exists_data"]
+    },
+    {
+      "id": "sernau-compact",
+      "family": "alpoge",
+      "what": "Sernau et al., compact edition (same commit), ~76k code lines",
+      "source": "https://github.com/lsernau/grh-lean",
+      "commit": "72fead102f663d5c7a407964a13dc0cf9d977207",
+      "subdir": "grh-compact",
+      "licence": "Apache-2.0",
+      "toolchain": "leanprover/lean4:v4.35.0",
+      "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "local": "sernau/repo/grh-compact",
+      "top": ["New.grh"],
+      "endgame": ["entireL_ne_zero_of_primeError_le", "IsPolar.exists_window_sub_mul_le"]
+    },
+    {
+      "id": "oai",
+      "family": "oai",
+      "what": "OpenAI's ERH for Dedekind zeta functions (2026-12-12), the Mathlib-only slice of its cone",
+      "source": "https://github.com/openai/math",
+      "commit": "0a7d702ba75db81ba09de7600adeefcd637588c1",
+      "subdir": "lean",
+      "licence": "Apache-2.0",
+      "toolchain": "leanprover/lean4:v4.34.1",
+      "mathlib": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+      "slice_roots": ["OAI.NumberTheory.ExtendedRiemannHypothesis.Main", "OAI.NumberTheory.ExtendedRiemannHypothesis.FormalConjectures"],
+      "challenge": "ComparatorChallenges/ExtendedRiemannHypothesis.lean",
+      "local": "oai",
+      "built": "SESSION 449: lake build exit 0, 608 s, #print axioms = the three standard axioms on all six top-level theorems",
+      "top": ["OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis", "OAI.NumberTheory.ERH.extended_riemann_hypothesis", "OAI.NumberTheory.GRH.generalized_riemann_hypothesis"],
+      "endgame": ["OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeTarget"],
+      "waist": ["OAI.NumberTheory.ExtendedRiemannHypothesis.critical_line_of_comparison"]
+    }
+  ]
+}

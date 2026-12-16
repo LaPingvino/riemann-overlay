@@ -2983,3 +2983,73 @@ before it is scaled.
 
 **Might-mean (`448`):** the proof is the ℂ rung of a ladder whose next rung is already used
 inside it as a tool, so the question after the proof is not *what else* but *one floor up*.
+
+## `449` — after the second proof: discharge `h`, cash the RH-conditional literature, and the slice as the borrowing unit
+
+### (a) Discharge `h : RiemannHypothesis` by a build, not an axiom
+
+Install a toolchain, build `~/oai-erh-slice` (`COMPARISON.md` §11.3), and check `#print axioms` and comparator on it.
+Then pick **one** route. Route 1: bump this repository to `v4.34.1`/Mathlib `d13f23b` and import the slice, so that
+`certified_nsc` under `h` becomes a theorem with three axioms. Route 2: keep `h` and add a separate, pinned
+`audit/rh_discharge` package that imports both, so that the main tree's toolchain does not move. Route 2 keeps the cost off
+everything else. **Kill condition:** `RiemannHypothesis`'s definition or the closure of `riemannZeta` differs between
+`51e6992e` and `d13f23b`. Check that with a `git diff` over the dependency closure first, which §2 did only for five directories.
+**Grade:** mechanical; the risk is build time and the Mathlib bump.
+
+### (b) The RH-conditional rows: Bui–Heath-Brown's `19/27`
+
+Under `h`, the literature's simple-zero proportion `19/27 = 0.703704` (arXiv:1302.5018) is a `NscStd` row above
+`0.6725`. In this repo it would be a `Gaps.lean` `Prop` carrying the BHB13 constant, conditional on `h`, never an axiom
+(`R5`). Before that, `R11`: fetch the displayed theorem and its hypotheses, and confirm that "RH alone" means
+`RiemannHypothesis` and not RH plus a pair-correlation input. **Kill condition:** BHB13's statement needs anything
+beyond RH. Then it is a `C`-grade row and stops here.
+
+### (c) The missed unconditional row: Knausgård's `0.67353`
+
+arXiv:2610.08965 (2026-10-06), with Lean at `github.com/kristianmk/839` built on Alpöge–Furman's library. Its three
+extra axioms each assert that a search program returned `true`. In this project's terms those are garbage rows
+(`R5`), and the honest form is three `Prop`s in `Gaps.lean` together with a guard script that reruns the search. **Kill
+condition:** the search is not reproducible on this machine in a session's budget, or the axioms say more than "the program
+returned `true`". **And the process lesson:** step 1 of the cycle (the arXiv preview) has not run since the RH release. This
+paper is two months old and touches the `NscStd` row directly.
+
+### (d) The slice as the unit of borrowing (supersedes the shape of `447`'s plan for this tree)
+
+`tools/oai_slice.py` takes any root module of the OpenAI tree and outputs its Mathlib-only cone. Its four natural roots are
+the inputs of `critical_line_of_comparison` (§11.2). The **skeleton** (40 modules, 5.7k lines, about 90k tokens) fits in one
+session's context: it is the first compartment to read in full and, after (a), to build. Next is `PrimeTarget` (34k lines).
+It is the analytic half, the project's own trade, and the place to check the excess direction against `Blindness`. Mapping
+by `tools/explorer` with a `-src` spec for this tree, as `447` did for Sernau's edition, would follow. **Kill condition for
+"more manageable":** none needed; the measure is the table in §11.2.
+
+## `450` — bridges still missing between the three trees' headline statements
+
+All of these go in `Riemann/Trees.lean`, on this repository's pin, with nothing imported across pins (`CROSSREF.md` §4–§5).
+
+* **(a) `DirichletLZerosOnLine → DirichletLNonvanishingRightOfHalf`, and back.** Forward: right of `1/2` and left of `1`
+  is the strip, and `Re s ≥ 1` is Mathlib's nonvanishing (`LFunction_ne_zero_of_one_le_re`). Backward: it needs the
+  functional equation (zeros at `Re s < 1/2` reflect). **Kill condition:** the functional equation for imprimitive `χ` is
+  not on this pin in a usable form. Then it costs a primitive reduction first.
+* **(b) `CriticalLine → RiemannHypothesis` on this pin.** Port OpenAI's `Rational.lean` (93 lines). It needs
+  `NumberField.dedekindZeta ℚ = riemannZeta` on `Re s > 1`, and the trivial-zero bookkeeping. With (b),
+  `Trees.lean` shows by its own proof that OpenAI's top statement gives the exact `Prop` that `Riemann/RH.lean` takes as `h`.
+  **Kill condition:** none; only cost.
+* **(c) `OaiGRH ↔ PrimitiveDirichletLZerosOnLine`.** The reverse direction needs zeros off the strip to be OpenAI's trivial
+  zeros exactly. That is the functional equation again, plus their `q = 1` convention, which counts `ζ`'s pole-adjacent
+  `0` differently from `χ ≠ 1` even.
+* **(d) A guard.** A `forensics/trees_check.py` that re-hashes the three `Statements` and challenge files in
+  `~/riemann-trees` and checks them against `Riemann/Trees.lean`'s verbatim copies. Then a moved upstream statement turns a guard
+  red instead of silently orphaning a bridge.
+
+## `451` — the toolkit's open edges
+
+* **(a) Prove `Trees.CyclotomicFactorization q` on this pin.** Then `oaiGRH_of_erh` needs no hypothesis but ERH. The
+  identity is classical (Washington, *Cyclotomic Fields*, Thm 4.3, [RECALL, UNVERIFIED] on the number). The Lean work
+  is the Euler product of `NumberField.dedekindZeta` over the primes of `ℚ(ζ_q)` and the splitting of `p` in it (its
+  order `f` mod `q` for `p ∤ q`), then matching each local factor `(1 − p^{−fs})^{−g}` with `∏_χ (1 − χ*(p) p^{−s})`.
+  **Kill condition:** the Euler product of `dedekindZeta` itself is absent on this pin and costs more than a session. Then
+  the route goes through OpenAI's Hecke continuation instead (`exists_heckeLFunction`), by a port at their pin.
+* **(b) Hecke and Artin, restated.** Copy `IsLFunction`, `HasHeckeEulerFactors` and `HasArtinEulerFactors` verbatim into
+  `Trees.lean`, as the GRH and ERH statements were, so that §1.1's last two rows have a landing pad.
+* **(c) `R11` on §1.3.** Fetch the displayed theorems for each [RECALL] row before any of them is used. Start with BHB13,
+  whose hypotheses decide `LEADS 449`(b).

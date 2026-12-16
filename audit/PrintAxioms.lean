@@ -45,3 +45,18 @@ import Riemann
 #print axioms Riemann.noHaunted_zeta_of_RH
 #print axioms Riemann.Nsc_eq_NscStd_of_RH
 #print axioms Riemann.proportion_of_RH_zeta
+
+-- 450: the three RH proofs' headline statements, side by side (Riemann/Trees.lean).
+-- The bridges between them assume none of them. Each cone must be the standard three.
+#print axioms Riemann.Trees.riemannZetaZerosOnLine_iff
+#print axioms Riemann.Trees.primitiveDirichletLZerosOnLine_of_oaiGRH
+#print axioms Riemann.Trees.extendedRiemannHypothesis_of_criticalLine
+#print axioms Riemann.Trees.primitiveDirichletLZerosOnLine_of_dirichletLZerosOnLine
+#print axioms Riemann.Trees.dedekindZeta_rat
+#print axioms Riemann.Trees.nontrivial_zero_in_strip
+#print axioms Riemann.Trees.riemannHypothesis_of_extendedRiemannHypothesis_rat
+#print axioms Riemann.Trees.riemannHypothesis_of_criticalLine
+#print axioms Riemann.Trees.LPrim_of_isPrimitive
+#print axioms Riemann.Trees.primitiveDirichletLZerosOnLine_of_erh
+#print axioms Riemann.Trees.oaiGRH_of_primitiveDirichletLZerosOnLine
+#print axioms Riemann.Trees.oaiGRH_of_erh

@@ -700,3 +700,116 @@ multiplicity of the zeros of `ζ`, which this project's `NscStd` row and the `�
 The proof uses that only as the sign `n(s) ≥ 0` of a residue (§8.5). §4's last bullet made the same
 distinction for Alpöge's note. In these registers, plain *multiplicity* keeps the meaning `m(ρ)`. The
 proof's sense is written *Stepanov multiplicity* or *`p`-adic divisibility*.
+
+## 11. OpenAI's ERH proof, and a Mathlib-only slice of it (`SESSION 449`, 2026-12-16)
+
+**Grades as in §1–§10.** **[read]** means read here in the released files at the commit named.
+**[secondhand]** means reported by a page this session fetched through an agent summary.
+
+### 11.1 What was released
+
+* **The manuscript and the Lean.** OpenAI, *The extended Riemann hypothesis for Dedekind zeta functions*
+  (dated 2026-12-11, 145 pp.), released 2026-12-12 in `github.com/openai/math`, family `384`, one of 379
+  families and 748 manuscripts produced by "an unnamed internal OpenAI model". Read here at commit
+  `0a7d702ba75db81ba09de7600adeefcd637588c1`. Apache-2.0. The toolchain is `leanprover/lean4:v4.34.1` and
+  Mathlib is `d13f23b723b8a846827a245b89c10fc7d3f11612`. The `lean/` library is 2.4 GB and has 35 git dependencies.
+  **[read]**
+* **The statements** (`lean/ComparatorChallenges/ExtendedRiemannHypothesis.lean`, `HeckeArtin.lean`) are:
+  Mathlib's `RiemannHypothesis`; GRH for primitive Dirichlet characters, with a custom `trivialZeros`; and
+  `extended_riemann_hypothesis K : ExtendedRiemannHypothesis K` for every number field. The last
+  quantifies over every `Z` with `DifferentiableOn ℂ Z {1}ᶜ` that agrees with `NumberField.dedekindZeta K` on
+  `Re s > 1`, because Mathlib's `dedekindZeta` is junk off that half-plane. Read in isolation, that is vacuous if no
+  such `Z` exists. The release's own `Main.dedekindZeta_criticalLine` constructs one: an entire `g` with
+  `g 1 ≠ 0` and `g s = (s − 1)ζ_K(s)` on `Re s > 1`. So the release does **not** discharge it vacuously. **[read]**
+  Eto (below) also checks non-vacuity in Lean. **[secondhand]**
+* **Kernel checks, reported.** A. Sutherland (MIT, `math.mit.edu/~drew/erh/`, updated 2026-12-14) reports a
+  sandboxed build, `#print axioms` giving the three standard axioms on all five theorems, `leanchecker` and
+  `lean4lean` replays, five export checkers, and `lake comparator` acceptance on both challenge files.
+  M. Rubinstein (Waterloo, `math.uwaterloo.ca/~mrubinst/openai_erh/`) reports the same, independently. Both
+  say their checks cover the statements as written in Lean, not their match to the manuscript. **[secondhand]**
+* **Reception.** A. Saha calls the proof *"a psychedelic dream conjured up by a superhuman AI"*, and notes that it
+  rests on two further AI-written papers of more than 200 and more than 100 pages (The Decoder, 2026-12-13).
+  **[secondhand]** No human verification of the mathematics is reported.
+
+### 11.2 The proof's waist: four `Prop`s and one contradiction
+
+`Main.lean` reduces everything to
+`critical_line_of_comparison Primes.primeTarget hasDigitPrimes arithmeticBound gainLowerBound`
+(`Comparison/CriticalLine.lean`, 25 lines, a `byContradiction`). **[read]** The four inputs are:
+
+| input | statement, in short | in-tree cone |
+|---|---|---:|
+| `PrimeTarget` | `¬CriticalLine →` some Galois `K/ℚ` with `Chebotarev K` such that for every prime `q` there are `h ∈ Gal(K/ℚ)` and parameters with `Excess h` **frequently** at large scale | 168 modules, 34,437 lines |
+| `HasDigitPrimes` | for every `K` and bound, an auxiliary "digit prime" `Q` with `Q.q ≥ 10⁶` | 61 / 15,742 |
+| `ArithmeticBound` | under excess, the `gain` of every admissible configuration is `≤ B` eventually | 487 / 100,401 |
+| `GainLowerBound` | for `Q.q ≥ 10⁶`, admissible configurations with `gain ≥ R` exist for every `R`, eventually | 557 / 94,387 |
+| *the skeleton itself* | the four definitions and the deduction | **40 / 5,734** |
+
+The whole cone of `Main` is **1,080 modules and 199,518 lines**, and with `FormalConjectures` it is **1,081 and 199,784**.
+Both figures agree with Sutherland's. **105,026** of those lines are `OAI.NumberTheory.Transcendence` (377 files), a shared
+"tensor" library. `OAI.Probability.Perceptron` (13,297) appears only in the lower bound. **[read: counts by
+`tools/oai_slice.py`'s import walk]**
+
+**The mathematics, at one remove.** T. Eto, *Reading OpenAI's proof of the extended Riemann hypothesis: an
+introduction to arithmetic tensor geometry*, Hexagon `2612.01637v1` (2026-12-13), was read here from its PDF text.
+Its account is **[secondhand]**. The model is Stepanov's method in Bombieri's form. An off-line zero gives a
+persistent excess of primes `p` near `X` in logarithmic windows, with weight `(p−1)log p/p²` from Dwork's congruences.
+An auxiliary *tensor* is "divisible" at those primes with multiplicity `m ≈ X^{1/2−δ}`, supplied by Frobenius at a fixed
+auxiliary prime `q` (`b^m ≡ b mod q`). Information functionals, a soft log-rank combined by log-sum-exp at the
+temperature of a mean width, are taken at `∞`, at each `p` and mod `q`, and a **product formula** ties them together. That forces the
+*excess per output* `e(T)` to be `o(1)` (the upper bound). A geometric construction that uses neither the zero nor the
+primes `p` gives `e(T) ≳ ⌊√log m⌋ → ∞` (the lower bound). Eto: *"the Lean development … proves [the lower bound] for every pair
+of functionals satisfying a short list of axioms."* Of the earlier proof, Chebyshev's principle in product-formula form and a gain
+linear in `m` against a cost quadratic in `m` survive. CM, theta towers and the cohomological control of denominators leave
+the central mechanism. **[secondhand]**
+
+**Against §10.4's mismatch.** Here the analytic step runs in the *excess* direction: an off-line zero forces a lower
+bound on a weighted prime sum, frequently at large scale (`∃ᶠ`). The Alpöge/Sernau criteria take an upper bound for all
+large `x`. Both are one-sided, and neither is the windowed Landau–Turán statement of the Wikipedia account. **[read: the
+`∃ᶠ` in `PrimeTarget`; the comparison is this session's]**
+
+### 11.3 The slice: the ERH cone as a Mathlib-only package
+
+The cone imports nothing outside `OAI.*`, `Mathlib.*` and `Lean.*`: 762 `Mathlib` import lines and 4 `Lean` import lines. **[read]**
+So `tools/oai_slice.py` copies it, unchanged, into a standalone package. That package has one dependency, Mathlib at the
+release's pin, plus the release's toolchain, the challenge file and its licence, and a `SLICE.md` that gives every file's SHA-256.
+Output on this machine: `~/oai-erh-slice`, **11 MB, 1,081 modules, 199,784 lines**, against 2.4 GB and 35 dependencies.
+It is not in this repository.
+
+`tools/trust_audit.py` on the slice finds no `axiom`, `sorry`, `native_decide`, `implemented_by`, `extern`, `unsafe`,
+`ofReduceBool` or kernel-skipping option, and no `run_cmd`, `modifyEnv`, `addDecl` or `#eval`. It flags one site for review:
+`opaque evalBundle` (`Transcendence/Tensor/Diagonal/BoundCore.lean:37`). That is a subtype witness `⟨_, fun _ => rfl⟩` made
+opaque *"to prevent attempts to evaluate enormous powers during definitional equality checks"*, and it carries no assumption.
+There are three `elab`s, all proof-producing tactics whose terms go to the kernel. **[read]** No statement-level name is shadowed.
+
+**Not done: the build.** This machine has **no Lean toolchain installed** (no `elan`, `lake` or `lean` on `PATH`; it has 60 GB of
+RAM and 16 cores, against §3's 23 GB). Neither the slice nor this repository was built in `449`. Nothing in §11 is a kernel
+check by this project.
+
+*(`449`, later the same day: done.* A toolchain was installed from the AUR (`elan-lean`, elan 4.2.3). `lake build` of the
+slice: **exit 0, 10,006 jobs, 608 s wall, 6,288 s user and 692 s sys, peak memory in use 24.1 GB** (whole-machine `free -m`,
+sampled every 5 s), with Mathlib from its cache. `lake env lean AxiomCheck.lean` (in the slice) prints
+`[propext, Classical.choice, Quot.sound]` for `riemannHypothesis`, `dedekindZeta_criticalLine`, `exists_heckeLFunction`,
+`exists_artinLFunction`, `GRH.generalized_riemann_hypothesis` and `ERH.extended_riemann_hypothesis`. The file's
+`example : RiemannHypothesis := OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis` elaborates, so the
+theorem's type is Mathlib's own. **[read: this machine's build and kernel]** That is a source build plus `#print axioms`. It is
+**not** an independent kernel replay (`leanchecker`/`lean4lean`) and not a comparator run; those are still Sutherland's and
+Rubinstein's. *)
+
+### 11.4 What the project can rely on, and how
+
+* **The Lean.** Two independent developments now end in Mathlib's `RiemannHypothesis`, and both are reported
+  kernel-checked by several checkers. Even so, `Riemann/RH.lean` keeps `h : RiemannHypothesis` as a hypothesis. Discharging
+  it needs one toolchain for both trees: here `v4.33.0-rc2` and Mathlib `51e6992e`, Alpöge's tree `v4.33.1`/`0df444a`, OpenAI's
+  `v4.34.1`/`d13f23b`. It also needs `RiemannHypothesis`'s definition and closure to agree across the bump. That is a
+  build, not an argument. Graded in `LEADS.md` `449`(a).
+* **The ledger.** Discharging `h` would make `proportion_of_RH_zeta` an unconditional `Nsc 67.25%`. It does not move
+  `NscStd`: neither proof says anything about the multiplicity of zeros (§10.5).
+* **The literature that becomes usable.** Every RH-conditional supplier result becomes a theorem modulo the proof. For this
+  ledger the largest is **Bui–Heath-Brown 2013** (arXiv:1302.5018): at least `19/27 = 0.703704` of the zeros are simple, on RH
+  alone (already in `ISSUES.md`, line 482). Under RH every zero is on the line, so that is an `NscStd` row of `70.37%`. It is
+  above the bandwidth-one ceiling `0.6818287`, which `R13` already read as AH-sensitive. Graded in `LEADS.md` `449`(b).
+* **Unconditional, and missed by the preview.** K. M. Knausgård, arXiv:2610.08965 (2026-10-06): `N₀ˢ/N ≥ 1669159/2478195
+  = 0.67353…` and distinct zeros at `≥ 0.83900…`. It has Lean at `github.com/kristianmk/839`, built on Alpöge–Furman's library, *"with three
+  axioms beyond those of Mathlib, one per inequality"*, each recording *"that a search program returned true"*. **[secondhand, abstract
+  only]** Also Lamzouri, arXiv:2609.02882 (2026-09): a new proof of `0.6725`. Graded in `LEADS.md` `449`(c).

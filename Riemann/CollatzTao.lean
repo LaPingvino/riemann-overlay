@@ -533,7 +533,8 @@ theorem chiT_succ (n : ℕ) (ζ : ZMod (3 ^ (n + 1))) :
 
 /-! ### The pairing trick (Tao §7, (7.4)–(7.6)) -/
 
-theorem tsum_eq_tsum_antidiagonal {F : ℕ × ℕ → ℂ} (hF : Summable F) :
+theorem tsum_eq_tsum_antidiagonal {E : Type*} [NormedAddCommGroup E] [CompleteSpace E] {F : ℕ × ℕ → E}
+    (hF : Summable F) :
     ∑' p, F p = ∑' s, ∑ kl ∈ Finset.antidiagonal s, F kl := by
   conv_rhs => congr; ext; rw [← Finset.sum_finset_coe, ← tsum_fintype (L := .unconditional _)]
   rw [← Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd.tsum_eq F]

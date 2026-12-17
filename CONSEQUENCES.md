@@ -102,6 +102,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Tao's Q as a recursion on frequencies: \|χ_n\| ≤ M_n ≤ Q_n, where Q weights a white b = 3 pair by 2(1−2ε²); reduction mod 9 keeps the phase of 9y (Tao's 3^{2j−2}) | `pairMaj_le_pairQ` (CollatzTaoBlack) |
 | \|χ_n(ζ)\| ≤ QG(taoθ n ζ) on Tao's (j,l) grid (Tao (7.35)): a pair step with b moves (j,l) → (j+1, l+b); a white b = 3 pair at (j,l) costs 1 − 2ε² | `norm_chiT_le_QG` (CollatzTaoBlack) |
 | Tao Lemma 7.6: the holding time Hold = (first j with b_j = 3, b_[1,j]) is a probability law on ℕ² with mean (4,16), exponential tail E(21/20)^{j+l} < ∞, and non-degenerate support | `summable_hold_mul_exp` (CollatzTaoHold) |
+| Tao (7.35) at finite horizon: the grid recursion QG equals a sum over the first b = 3 step with kernel Pascal'^{*m}, which is Hold: hold(m+1, N) = ¼ Pascal'^{*m}(N−3) | `QG_renewal` (CollatzTaoHold) |
 
 ## Proven in the literature, not formalised here
 

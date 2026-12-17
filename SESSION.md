@@ -22589,3 +22589,21 @@ lines 2100–2340) to pick a target that avoids Lemma 2.2. Lemma 7.6 is one.
 
 **Might-mean:** Tao's "exponential tail, mean `(4,16)`" now has a formal proof with an explicit constant. A Green's-function bound is next, through Chernoff
 for a weaker exponent or a local limit theorem for Tao's (`LEADS 468`).
+
+## 469 — Tao's renewal identity (7.35)
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `468` was pushed as `86a5ad2`.
+
+**Placed.** Standard three axioms each.
+* `Riemann/CollatzTao.lean`: `tsum_eq_tsum_antidiagonal` is generalised from `ℂ` to complete normed groups. A real copy would have
+  tripped the duplication gate.
+* `Riemann/CollatzTaoHold.lean` (now imports `CollatzTaoBlack`): `pk` (`Pascal'^{∗m}`, mass `(3/4)^m`, `hasSum_pk`); `tsum_mul_tsum_conv`
+  (convolution against a bounded function); `wG_nonneg`, `wG_le`, `QG_bounds`, `cw`, `cw_bounds`; `QG_succ_split` (one step split at `b = 3`).
+* **`QG_renewal`**: `QG_K(j,l) = Σ_{m<K} ¼ Σ_L pk m L · c(j+m, l+L) · QG_{K−1−m}(j+m+1, l+L+3) + Σ_L pk K L`.
+* **`hold_succ_eq`**: `hold (m+1) N = ¼ pk m (N−3)` for `N ≥ 3`, and `0` below. So the renewal kernel is Tao's `Hold`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 60 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** all of §7 short of Prop 7.8 and Lemmas 7.7/2.2 is formal. Those are analytic: local limit estimates for a 2-D renewal process.

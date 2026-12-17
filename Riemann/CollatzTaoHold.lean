@@ -1,4 +1,5 @@
 import Mathlib
+import Riemann.CollatzTaoBlack
 
 /-!
 # Tao's holding time (Lemma 7.6) (`SESSION 468`)
@@ -12,6 +13,10 @@ This follows Tao, *Almost all orbits of the Collatz map attain almost bounded va
 * `hasSum_hold_mul_pow`: `Σ_l hold (j+1) l y^l = (y³/4) R(y)^j` with `R(y) = y²/(2−y)² − y³/4`.
 * **Lemma 7.6**: `hasSum_hold_prod` (a probability law), `hasSum_hold_mean_fst` and `hasSum_hold_mean_snd` (mean `(4, 16)`),
   `summable_hold_mul_exp` (exponential tail with base `21/20`, from `(21/20)·R(21/20) < 1`), and `hold_pos` (non-degeneracy).
+
+`469`: **`QG_renewal`**, Tao's (7.35) at finite horizon. It rewrites the grid recursion `QG` (`SESSION 467`) as a sum over the first `b = 3`
+step, with kernel `Pascal'^{∗m}` (`pk`). **`hold_succ_eq`** identifies that kernel with `Hold`. Supporting lemmas:
+`QG_succ_split`, `QG_bounds`, `tsum_mul_tsum_conv`, `hasSum_pk`.
 
 Tao uses Lemma 7.6 to feed Lemma 2.2 (a local limit theorem), which Mathlib does not have. That is the next wall (`LEADS 467`).
 -/
@@ -289,5 +294,249 @@ generate `ℤ²`. -/
 theorem hold_pos : 0 < hold 1 3 ∧ 0 < hold 2 5 ∧ 0 < hold 2 7 ∧ 0 < hold 2 8 := by
   refine ⟨by norm_num [hold], ?_, ?_, ?_⟩ <;>
     simp [hold, Finset.Nat.antidiagonal_succ, pascal', pascal]
+
+/-! ## The renewal identity (7.35) (`SESSION 469`) -/
+
+open Finset Riemann.Collatz.Tao Riemann.Collatz.Tao.Black
+
+/-- `Pascal'^{∗k}`: the law of `k` consecutive non-`3` pair sums (sub-probability, mass `(3/4)^k`). -/
+noncomputable def pk : ℕ → ℕ → ℝ
+  | 0, L => if L = 0 then 1 else 0
+  | k + 1, L => ∑ kl ∈ antidiagonal L, pascal' kl.1 * pk k kl.2
+
+theorem pk_nonneg : ∀ k L, 0 ≤ pk k L
+  | 0, L => by unfold pk; split_ifs <;> norm_num
+  | k + 1, L => Finset.sum_nonneg fun kl _ => mul_nonneg (pascal'_nonneg _) (pk_nonneg k _)
+
+theorem hasSum_pascal' : HasSum pascal' (3 / 4) := by
+  have := hasSum_pascal'_mul_pow (y := 1) (by norm_num) (by norm_num)
+  simp only [one_pow, mul_one] at this
+  have hR : R 1 = 3 / 4 := by norm_num [R]
+  rwa [hR] at this
+
+theorem hasSum_pk : ∀ k, HasSum (pk k) ((3 / 4) ^ k)
+  | 0 => by
+    have e : pk 0 = fun L => if L = 0 then (1 : ℝ) else 0 := funext fun L => rfl
+    rw [e, pow_zero]; refine hasSum_ite_eq 0 1
+  | k + 1 => by
+    have h := hasSum_antidiagonal pascal'_nonneg (pk_nonneg k) hasSum_pascal' (hasSum_pk k)
+    rw [show ((3 : ℝ) / 4) ^ (k + 1) = 3 / 4 * (3 / 4) ^ k by ring]; refine h
+
+/-- Convolution against a bounded function: `Σ_b f(b) Σ_L g(L) F(b+L) = Σ_N (f∗g)(N) F(N)`. -/
+theorem tsum_mul_tsum_conv {f g F : ℕ → ℝ} (hf0 : ∀ n, 0 ≤ f n) (hg0 : ∀ n, 0 ≤ g n)
+    (hf : Summable f) (hg : Summable g) (hF : ∀ n, |F n| ≤ 1) :
+    ∑' b, f b * ∑' L, g L * F (b + L) = ∑' N, (∑ kl ∈ antidiagonal N, f kl.1 * g kl.2) * F N := by
+  set H : ℕ × ℕ → ℝ := fun p => f p.1 * (g p.2 * F (p.1 + p.2))
+  have hfg : Summable fun p : ℕ × ℕ => f p.1 * g p.2 := hf.mul_of_nonneg hg hf0 hg0
+  have hH : Summable H := by
+    refine Summable.of_norm_bounded hfg fun p => ?_
+    simp only [H, Real.norm_eq_abs, abs_mul, abs_of_nonneg (hf0 _), abs_of_nonneg (hg0 _)]
+    calc f p.1 * (g p.2 * |F (p.1 + p.2)|) ≤ f p.1 * (g p.2 * 1) := by
+          gcongr; · refine hf0 _
+          · refine hg0 _
+          · refine hF _
+      _ = _ := by ring
+  have hrow : ∀ b, Summable fun L => H (b, L) := fun b => by
+    refine Summable.of_norm_bounded (hg.mul_left (f b)) fun L => ?_
+    simp only [H, Real.norm_eq_abs, abs_mul, abs_of_nonneg (hf0 _), abs_of_nonneg (hg0 _)]
+    calc f b * (g L * |F (b + L)|) ≤ f b * (g L * 1) := by
+          gcongr; · refine hf0 _
+          · refine hg0 _
+          · refine hF _
+      _ = _ := by ring
+  have h1 : ∑' b, f b * ∑' L, g L * F (b + L) = ∑' p, H p := by
+    rw [hH.tsum_prod' hrow]
+    refine tsum_congr fun b => ?_
+    rw [← tsum_mul_left]
+  rw [h1, tsum_eq_tsum_antidiagonal hH]
+  refine tsum_congr fun N => ?_
+  rw [Finset.sum_mul]
+  refine Finset.sum_congr rfl fun kl hkl => ?_
+  rw [Finset.HasAntidiagonal.mem_antidiagonal] at hkl
+  simp only [H, hkl]; ring
+
+
+theorem wG_nonneg {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) (j l : ℤ) (s : ℕ) : 0 ≤ wG ε φ j l s := by
+  unfold wG; split_ifs <;> nlinarith [sq_nonneg ε, abs_nonneg ε]
+
+theorem wG_le {ε : ℝ} (φ : ℤ → ℤ → ℝ) (j l : ℤ) (s : ℕ) : wG ε φ j l s ≤ s + 1 := by
+  unfold wG; split_ifs with h
+  · rw [h.1]; push_cast; nlinarith [sq_nonneg ε]
+  · refine le_rfl
+
+theorem QG_bounds {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) :
+    ∀ K j l, 0 ≤ QG ε φ K j l ∧ QG ε φ K j l ≤ 1
+  | 0, _, _ => by simp [QG]
+  | K + 1, j, l => by
+    have ih := QG_bounds hε hε1 φ K
+    have hle : ∀ s : ℕ, ((1 : ℝ) / 2) ^ (s + 2) * wG ε φ j l s * QG ε φ K (j + 1) (l + (s + 2 : ℕ)) ≤
+        ((1 : ℝ) / 2) ^ (s + 2) * (s + 1) := by
+      intro s
+      calc _ ≤ ((1 : ℝ) / 2) ^ (s + 2) * (s + 1) * 1 := by
+            gcongr <;> first | refine (ih _ _).1 | refine (ih _ _).2 | refine wG_nonneg hε hε1 _ _ _ _ | refine wG_le _ _ _ _
+        _ = _ := mul_one _
+    have h0 : ∀ s : ℕ, 0 ≤ ((1 : ℝ) / 2) ^ (s + 2) * wG ε φ j l s * QG ε φ K (j + 1) (l + (s + 2 : ℕ)) :=
+      fun s => mul_nonneg (mul_nonneg (by positivity) (wG_nonneg hε hε1 _ _ _ _)) (ih _ _).1
+    refine ⟨tsum_nonneg h0, ?_⟩
+    simp only [QG]
+    calc _ ≤ ∑' s : ℕ, ((1 : ℝ) / 2) ^ (s + 2) * (s + 1) :=
+          Summable.tsum_le_tsum hle (Summable.of_nonneg_of_le h0 hle summable_pascal) summable_pascal
+      _ = 1 := Riemann.Collatz.Tao.hasSum_pascal.tsum_eq
+
+open Classical in
+/-- The factor of a `b = 3` step at `(j, l)`: `1 − 2ε²` if `(j, l)` is white, else `1`. -/
+noncomputable def cw (ε : ℝ) (φ : ℤ → ℤ → ℝ) (j l : ℤ) : ℝ := if ε < |φ j l| then 1 - 2 * ε ^ 2 else 1
+
+theorem cw_bounds {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) (j l : ℤ) : 0 ≤ cw ε φ j l ∧ cw ε φ j l ≤ 1 := by
+  unfold cw; split_ifs <;> constructor <;> nlinarith [sq_nonneg ε, abs_nonneg ε]
+
+theorem pascal'_zero : pascal' 0 = 0 := by norm_num [pascal', pascal]
+theorem pascal'_one : pascal' 1 = 0 := by norm_num [pascal', pascal]
+
+/-- One step of `QG`, split at `b = 3`: `Q_{K+1}(j,l) = ¼ c(j,l) Q_K(j+1,l+3) + Σ_b P'(b) Q_K(j+1,l+b)`. -/
+theorem QG_succ_split {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) (K : ℕ) (j l : ℤ) :
+    QG ε φ (K + 1) j l = 1 / 4 * cw ε φ j l * QG ε φ K (j + 1) (l + 3) +
+      ∑' b : ℕ, pascal' b * QG ε φ K (j + 1) (l + b) := by
+  set X : ℕ → ℝ := fun b => QG ε φ K (j + 1) (l + b)
+  have hX := fun b : ℕ => QG_bounds hε hε1 φ K (j + 1) (l + b)
+  have hsX : Summable fun b => pascal' b * X b :=
+    Summable.of_nonneg_of_le (fun b => mul_nonneg (pascal'_nonneg b) (hX b).1)
+      (fun b => by simpa using mul_le_mul_of_nonneg_left (hX b).2 (pascal'_nonneg b)) hasSum_pascal'.summable
+  have hA : HasSum (fun s => pascal' (s + 2) * X (s + 2)) (∑' b, pascal' b * X b) := by
+    have := (hasSum_nat_add_iff' 2).mpr hsX.hasSum
+    simpa [Finset.sum_range_succ, pascal'_zero, pascal'_one] using this
+  have hB := hasSum_ite_eq 1 (1 / 4 * cw ε φ j l * X 3)
+  have e : (fun s : ℕ => ((1 : ℝ) / 2) ^ (s + 2) * wG ε φ j l s * QG ε φ K (j + 1) (l + (s + 2 : ℕ))) =
+      fun s => pascal' (s + 2) * X (s + 2) + if s = 1 then 1 / 4 * cw ε φ j l * X 3 else 0 := by
+    funext s
+    simp only [X, wG, cw, pascal', pascal]
+    rcases eq_or_ne s 1 with rfl | hs
+    · norm_num; split_ifs <;> ring
+    · have h3 : s + 2 ≠ 3 := by omega
+      simp only [hs, false_and, if_false, h3, add_zero]
+      rw [show s + 2 - 1 = s + 1 by omega]; push_cast; simp only [one_div, inv_pow]; ring
+  simp only [QG]
+  rw [e, (hA.add hB).tsum_eq, add_comm]
+  simp only [X]; push_cast; ring
+
+
+theorem summable_pk_mul {m : ℕ} {F : ℕ → ℝ} (hF : ∀ n, |F n| ≤ 1) : Summable fun L => pk m L * F L :=
+  Summable.of_norm_bounded (hasSum_pk m).summable fun L => by
+    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (pk_nonneg m L)]
+    simpa using mul_le_mul_of_nonneg_left (hF L) (pk_nonneg m L)
+
+theorem abs_tsum_pk_mul_le {m : ℕ} {F : ℕ → ℝ} (hF : ∀ n, |F n| ≤ 1) : |∑' L, pk m L * F L| ≤ 1 := by
+  have hs := summable_pk_mul (m := m) hF
+  have hn : Summable fun L => ‖pk m L * F L‖ := by
+    refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun L => ?_) (hasSum_pk m).summable
+    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (pk_nonneg m L)]
+    simpa using mul_le_mul_of_nonneg_left (hF L) (pk_nonneg m L)
+  calc |∑' L, pk m L * F L| = ‖∑' L, pk m L * F L‖ := (Real.norm_eq_abs _).symm
+    _ ≤ ∑' L, ‖pk m L * F L‖ := norm_tsum_le_tsum_norm hn
+    _ ≤ ∑' L, pk m L := by
+        refine Summable.tsum_le_tsum (fun L => ?_) hn (hasSum_pk m).summable
+        rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (pk_nonneg m L)]
+        simpa using mul_le_mul_of_nonneg_left (hF L) (pk_nonneg m L)
+    _ = (3 / 4) ^ m := (hasSum_pk m).tsum_eq
+    _ ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+
+/-- **Tao's renewal identity (7.35)**, at finite horizon: walking from `(j, l)`, sum over the number `m` of non-`3` pair
+steps before the first `b = 3` and over their total `L`. Then the first `b = 3` step happens at `(j+m, l+L)` with factor
+`¼ c(j+m, l+L)` and lands at `(j+m+1, l+L+3)`. The last term is the mass of walks with no `b = 3` in `K` steps.
+Since `hold (m+1) (L+3) = ¼ Pascal'^{∗m}(L)`, this is `Q(j,l)` written over the holding time. -/
+theorem QG_renewal {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) :
+    ∀ (K : ℕ) (j l : ℤ), QG ε φ K j l =
+      (∑ m ∈ range K, 1 / 4 * ∑' L : ℕ, pk m L * (cw ε φ (j + m) (l + L) * QG ε φ (K - 1 - m) (j + m + 1) (l + L + 3))) +
+        ∑' L : ℕ, pk K L
+  | 0, j, l => by simp [QG, (hasSum_pk 0).tsum_eq]
+  | K + 1, j, l => by
+    rw [QG_succ_split hε hε1]
+    set F : ℕ → ℕ → ℝ := fun m N =>
+      cw ε φ (j + ((m + 1 : ℕ) : ℤ)) (l + (N : ℤ)) * QG ε φ (K + 1 - 1 - (m + 1)) (j + ((m + 1 : ℕ) : ℤ) + 1) (l + (N : ℤ) + 3)
+      with hFdef
+    have hF : ∀ m N, |F m N| ≤ 1 := fun m N => by
+      simp only [F, abs_mul]
+      have h1 := cw_bounds hε hε1 φ (j + ((m + 1 : ℕ) : ℤ)) (l + (N : ℤ))
+      have h2 := QG_bounds hε hε1 φ (K + 1 - 1 - (m + 1)) (j + ((m + 1 : ℕ) : ℤ) + 1) (l + (N : ℤ) + 3)
+      rw [abs_of_nonneg h1.1, abs_of_nonneg h2.1]
+      nlinarith [h1.1, h1.2, h2.1, h2.2]
+    -- the inner identity from the induction hypothesis
+    have hIH : ∀ b : ℕ, QG ε φ K (j + 1) (l + b) =
+        (∑ m ∈ range K, 1 / 4 * ∑' L : ℕ, pk m L * F m (b + L)) + ∑' L : ℕ, pk K L := by
+      intro b
+      rw [QG_renewal hε hε1 φ K (j + 1) (l + b)]
+      congr 1
+      refine Finset.sum_congr rfl fun m hm => ?_
+      congr 2; funext L; congr 1
+      simp only [F]
+      congr 1
+      · congr 1 <;> push_cast <;> ring
+      · rw [show K + 1 - 1 - (m + 1) = K - 1 - m by omega]; congr 1 <;> push_cast <;> ring
+    have hterm : ∀ m b, |1 / 4 * ∑' L : ℕ, pk m L * F m (b + L)| ≤ 1 := fun m b => by
+      rw [abs_mul]; have := abs_tsum_pk_mul_le (m := m) (F := fun L => F m (b + L)) (fun L => hF m (b + L))
+      norm_num; linarith
+    have hsm : ∀ m, Summable fun b : ℕ => pascal' b * (1 / 4 * ∑' L : ℕ, pk m L * F m (b + L)) := fun m =>
+      Summable.of_norm_bounded hasSum_pascal'.summable fun b => by
+        rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (pascal'_nonneg b)]
+        simpa using mul_le_mul_of_nonneg_left (hterm m b) (pascal'_nonneg b)
+    have hsT : Summable fun b : ℕ => pascal' b * ∑' L : ℕ, pk K L := hasSum_pascal'.summable.mul_right _
+    have hsum : ∑' b : ℕ, pascal' b * QG ε φ K (j + 1) (l + b) =
+        (∑ m ∈ range K, 1 / 4 * ∑' N : ℕ, pk (m + 1) N * F m N) + ∑' L : ℕ, pk (K + 1) L := by
+      simp only [hIH, mul_add, Finset.mul_sum]
+      rw [Summable.tsum_add (summable_sum fun m _ => hsm m) hsT, Summable.tsum_finsetSum fun m _ => hsm m]
+      congr 1
+      · refine Finset.sum_congr rfl fun m _ => ?_
+        have hc := tsum_mul_tsum_conv pascal'_nonneg (pk_nonneg m) hasSum_pascal'.summable (hasSum_pk m).summable
+          (hF m)
+        have hpk : ∀ N, pk (m + 1) N = ∑ kl ∈ antidiagonal N, pascal' kl.1 * pk m kl.2 := fun N => rfl
+        simp only [hpk]
+        rw [← hc, ← tsum_mul_left]
+        refine tsum_congr fun b => ?_
+        ring
+      · rw [tsum_mul_right, hasSum_pascal'.tsum_eq, (hasSum_pk K).tsum_eq, (hasSum_pk (K + 1)).tsum_eq]; ring
+    rw [hsum, Finset.sum_range_succ', add_assoc]
+    have h0 : ∑' L : ℕ, pk 0 L * (cw ε φ (j + ((0 : ℕ) : ℤ)) (l + L) *
+        QG ε φ (K + 1 - 1 - 0) (j + ((0 : ℕ) : ℤ) + 1) (l + L + 3)) = cw ε φ j l * QG ε φ K (j + 1) (l + 3) := by
+      have e : (fun L : ℕ => pk 0 L * (cw ε φ (j + ((0 : ℕ) : ℤ)) (l + L) *
+          QG ε φ (K + 1 - 1 - 0) (j + ((0 : ℕ) : ℤ) + 1) (l + L + 3))) =
+          fun L => if L = 0 then cw ε φ j l * QG ε φ K (j + 1) (l + 3) else 0 := by
+        funext L; simp only [pk]; split_ifs with h
+        · subst h; simp
+        · simp
+      rw [e, tsum_ite_eq]
+    rw [h0]
+    ring
+
+
+/-- The renewal kernel is `Hold`: `hold (m+1) N = ¼ Pascal'^{∗m}(N − 3)` for `N ≥ 3` (and `0` below). -/
+theorem hold_succ_eq : ∀ m N, hold (m + 1) N = if 3 ≤ N then 1 / 4 * pk m (N - 3) else 0
+  | 0, N => by
+    simp only [hold, pk]
+    by_cases h : N = 3
+    · subst h; norm_num
+    · by_cases h3 : 3 ≤ N
+      · have : N - 3 ≠ 0 := by omega
+        simp [h, h3, this]
+      · simp [h, h3]
+  | m + 1, N => by
+    have ih := hold_succ_eq m
+    show (∑ kl ∈ antidiagonal N, pascal' kl.1 * hold (m + 1) kl.2) = _
+    simp only [ih]
+    rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun a c => pascal' a * if 3 ≤ c then 1 / 4 * pk m (c - 3) else 0)]
+    split_ifs with hN
+    · obtain ⟨M, rfl⟩ : ∃ M, N = M + 3 := ⟨N - 3, by omega⟩
+      rw [show (M + 3).succ = (M + 1) + 3 by omega, Finset.sum_range_add]
+      have h2 : ∑ k ∈ range 3, pascal' (M + 1 + k) * (if 3 ≤ M + 3 - (M + 1 + k) then 1 / 4 * pk m (M + 3 - (M + 1 + k) - 3) else 0) = 0 := by
+        refine Finset.sum_eq_zero fun k hk => ?_
+        rw [Finset.mem_range] at hk
+        rw [if_neg (by omega), mul_zero]
+      rw [h2, add_zero, Nat.add_sub_cancel]
+      show _ = 1 / 4 * ∑ kl ∈ antidiagonal M, pascal' kl.1 * pk m kl.2
+      rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun a c => pascal' a * pk m c), Finset.mul_sum]
+      refine Finset.sum_congr rfl fun k hk => ?_
+      rw [Finset.mem_range] at hk
+      rw [if_pos (by omega), show M + 3 - k - 3 = M - k by omega]; ring
+    · refine Finset.sum_eq_zero fun k hk => ?_
+      rw [if_neg (by omega), mul_zero]
 
 end Riemann.Collatz.Tao.Hold

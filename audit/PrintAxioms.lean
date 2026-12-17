@@ -175,3 +175,6 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Hold.hasSum_hold_mean_fst
 #print axioms Riemann.Collatz.Tao.Hold.hasSum_hold_mean_snd
 #print axioms Riemann.Collatz.Tao.Hold.summable_hold_mul_exp
+-- 469: renewal identity (7.35)
+#print axioms Riemann.Collatz.Tao.Hold.QG_renewal
+#print axioms Riemann.Collatz.Tao.Hold.hold_succ_eq

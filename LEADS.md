@@ -3194,3 +3194,10 @@ bounds. These need the walk `(j, B_j)` to hit a white `b = 3` point near each tr
   explicit rational functions in `(x, y)`. The `(1+s')^{−1/2}` decay is a saddle-point or local-limit statement. A Chernoff
   (exponential-tilt) bound would give the `G(c(j' − s'/4))` factor without the `(1+s')^{−1/2}`. That might be enough for a weaker
   Prop 7.3 (a power saving `n^{−c}` in place of `n^{−A}`).
+
+## `469` — (7.35) proved; the analytic core of Prop 7.3 is what remains
+
+The chain `|χ_n| ≤ QG = renewal over Hold` is formal, and so are the black triangles and the law of `Hold`. What remains of Tao's Prop 7.3 is Prop 7.8
+(monotonicity of `Q_m`). It uses Lemma 7.7 (first passage) to get a white `b = 3` hit with probability `≫ 1` when the walk exits a triangle,
+and Lemma 7.7 rests on Lemma 2.2. The `tsum_mul_tsum_conv` / `pk` machinery is the convolution calculus that a Chernoff version of 2.2
+would need: `Σ_L pk m L y^L = R(y)^m` follows from `hasSum_antidiagonal`, and Markov gives `P(B ≥ t) ≤ R(y)^m y^{−t}`.

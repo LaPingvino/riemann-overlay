@@ -22846,3 +22846,19 @@ tail.
 
 **Correction (2026-12-17, same session).** `820f8ed` went in with this entry's `claims_gate` flag unresolved. The commit chain tested only that `grep`
 matched the gate output, not that the gate was green. The sentence is reworded above, and the commit chain now requires the literal `16/16 green`.
+
+## 483 — upper tail of B_m and early first passage
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `482` was pushed as `820f8ed`, with its wording fix as `ddfabcc`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* **`P_B_ge_chernoff`**: `P(B_m ≥ x) ≤ (y²/(2−y)²)^m / y^x` for `1 ≤ y < 2`, from `measure_iUnion_le` over `L` and `hasSum_pc_mul_pow`.
+* **`tsum_FP_early_le`**: `Σ_{j≤J} Σ_l P(FP s j l) ≤ (y²/(2−y)²)^J / y^{s+1}`. The `FP` events with `j ≤ J` are disjoint, and on `G2`
+  their union lies in `{B_J ≥ s+1}` (`B_add_le`).
+
+**Guards.** `lake build` exit 0. `citation_check` first flagged a backticked `B_J`; it is now plain. `statement_index` refreshed.
+`consequences.json` 73 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the first-passage time now has two-sided exponential tails at linear scale.

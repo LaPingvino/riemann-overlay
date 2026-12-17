@@ -3293,3 +3293,10 @@ the renewal point. `pairQ_eq_QG` (`467`) already absorbed that index shift.
 With `tsum_FP_eq_one`, `P(first passage in window) = 1 − P(outside)`, so the upper bounds `tsum_FP_le` and `tsum_FP_late_le` turn into
 lower bounds on windows. This is the shape of Tao's (7.51). Still missing is an early-passage tail (`j_FP ≤ s/4 − C√s`). That is an upper
 tail of `B` (Chernoff with `y > 1`, `y < 2`, by the same generating function).
+
+## `483` — both tails of the first-passage time are in place
+
+`tsum_FP_early_le` (`y > 1`) and `tsum_FP_late_le` (`y < 1`) bound `j_FP` from both sides at linear deviations, and `tsum_FP_eq_one`
+makes their complement a lower bound. Tao's (7.51) needs the `√s` window. [inferred] At linear windows (`|j − s/4| ≤ δs`) the Chernoff pair
+already gives `P ≥ 1 − e^{−c(δ)s}`. For Case 2 (`s ≤ log² m`), the triangle geometry has to tolerate an `O(δ s)` offset in `j`. Whether
+it does needs Lemma 7.4's spacing, which is the next thing to read.

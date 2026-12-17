@@ -215,3 +215,6 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.QG_le_FP
 -- 482: first passage a.s.
 #print axioms Riemann.Collatz.Tao.Walk.tsum_FP_eq_one
+-- 483: upper tail, early first passage
+#print axioms Riemann.Collatz.Tao.Walk.P_B_ge_chernoff
+#print axioms Riemann.Collatz.Tao.Walk.tsum_FP_early_le

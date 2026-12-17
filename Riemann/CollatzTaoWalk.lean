@@ -30,6 +30,7 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
   `b = 3` step into the first-passage point is kept, as in Tao's Case 2.
 * `482`: `P_no_three` (no `b = 3` in `n` steps has probability `(3/4)^n`) and **`tsum_FP_eq_one`**: first passage over any level happens
   almost surely.
+* `483`: **`P_B_ge_chernoff`** (upper tail of B_m, `1 ≤ y < 2`) and **`tsum_FP_early_le`**: `P(j_FP ≤ J) ≤ (y²/(2−y)²)^J / y^{s+1}`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -1282,5 +1283,81 @@ theorem tsum_FP_eq_one (s : ℕ) : ∑' p : ℕ × ℕ, P (FP s p.1 p.2) = 1 := 
     rw [ENNReal.ofReal_zero] at h2
     refine le_antisymm (ge_of_tendsto' (f := fun n : ℕ => ENNReal.ofReal ((3 / 4 : ℝ) ^ n)) h2 hle) zero_le
   refine (prob_compl_eq_zero_iff hU).mp hc
+
+/-! ## Upper tail and early first passage (`SESSION 483`) -/
+
+/-- **Chernoff, upper tail of B_m**: for `1 ≤ y < 2`, `P(B_m ≥ x) ≤ (y²/(2−y)²)^m / y^x`. -/
+theorem P_B_ge_chernoff {y : ℝ} (hy1 : 1 ≤ y) (hy2 : y < 2) (m x : ℕ) :
+    P {ω | x ≤ B m ω} ≤ ENNReal.ofReal ((y ^ 2 / (2 - y) ^ 2) ^ m / y ^ x) := by
+  have hy0 : 0 < y := by linarith
+  have hs := hasSum_pc_mul_pow hy0.le hy2 m
+  have e : {ω | x ≤ B m ω} = ⋃ L, {ω | B m ω = L} ∩ {_ω | x ≤ L} := by
+    ext ω; simp only [Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_inter_iff]
+    constructor
+    · intro h; refine ⟨B m ω, rfl, h⟩
+    · rintro ⟨L, h1, h2⟩; omega
+  rw [e]
+  refine (measure_iUnion_le _).trans ?_
+  have hterm : ∀ L, P ({ω | B m ω = L} ∩ {_ω | x ≤ L}) ≤ ENNReal.ofReal (pc m L * y ^ L / y ^ x) := by
+    intro L
+    by_cases hL : x ≤ L
+    · have : {ω : ℕ → ℕ | B m ω = L} ∩ {_ω | x ≤ L} = {ω | B m ω = L} := by
+        ext ω; simp [hL]
+      rw [this, law_B]
+      refine ENNReal.ofReal_le_ofReal ?_
+      rw [le_div_iff₀ (pow_pos hy0 x)]
+      refine mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hy1 hL) (pc_nonneg m L)
+    · have : {ω : ℕ → ℕ | B m ω = L} ∩ {_ω | x ≤ L} = ∅ := by
+        ext ω; simp [hL]
+      rw [this, measure_empty]; exact zero_le
+  have hs' : HasSum (fun L => pc m L * y ^ L / y ^ x) ((y ^ 2 / (2 - y) ^ 2) ^ m / y ^ x) := hs.div_const _
+  calc ∑' L, P ({ω | B m ω = L} ∩ {_ω | x ≤ L}) ≤ ∑' L, ENNReal.ofReal (pc m L * y ^ L / y ^ x) :=
+        ENNReal.tsum_le_tsum hterm
+    _ = _ := by
+        rw [← ENNReal.ofReal_tsum_of_nonneg (fun L => by have := pc_nonneg m L; positivity) hs'.summable,
+          hs'.tsum_eq]
+
+/-- **Early first passage**: for `1 ≤ y < 2`, `P(j_FP ≤ J) ≤ (y²/(2−y)²)^J / y^{s+1}`, since `B` increases and
+first passage at time `j ≤ J` puts B_J above s. -/
+theorem tsum_FP_early_le (s J : ℕ) {y : ℝ} (hy1 : 1 ≤ y) (hy2 : y < 2) :
+    ∑ j ∈ range (J + 1), ∑' l, P (FP s j l) ≤ ENNReal.ofReal ((y ^ 2 / (2 - y) ^ 2) ^ J / y ^ (s + 1)) := by
+  set E := ⋃ p : ℕ × ℕ, (if p.1 ≤ J then FP s p.1 p.2 else ∅)
+  have hdisj : Pairwise (Function.onFun Disjoint fun p : ℕ × ℕ => if p.1 ≤ J then FP s p.1 p.2 else ∅) := by
+    intro p q hpq
+    have := FP_disjoint s hpq
+    simp only [Function.onFun] at this ⊢
+    split_ifs
+    · refine this
+    · refine Set.disjoint_empty _
+    · refine Set.empty_disjoint _
+    · refine Set.disjoint_empty _
+  have hmeas : ∀ p : ℕ × ℕ, MeasurableSet (if p.1 ≤ J then FP s p.1 p.2 else ∅) := by
+    intro p; split_ifs
+    · refine measurableSet_FP s p.1 p.2
+    · refine MeasurableSet.empty
+  have hsum : ∑ j ∈ range (J + 1), ∑' l, P (FP s j l) = P E := by
+    rw [measure_iUnion hdisj hmeas, ENNReal.tsum_prod']
+    rw [← ENNReal.summable.sum_add_tsum_nat_add' (k := J + 1)]
+    have hz : ∑' j, ∑' l, P (if j + (J + 1) ≤ J then FP s (j + (J + 1)) l else ∅) = 0 :=
+      ENNReal.tsum_eq_zero.mpr fun j => ENNReal.tsum_eq_zero.mpr fun l => by rw [if_neg (by omega), measure_empty]
+    rw [hz, add_zero]
+    refine Finset.sum_congr rfl fun j hj => ?_
+    rw [Finset.mem_range] at hj
+    refine tsum_congr fun l => by rw [if_pos (by omega)]
+  rw [hsum]
+  calc P E = P (E ∩ G2) := (measure_inter_conull P_G2_compl).symm
+    _ ≤ P {ω | s + 1 ≤ B J ω} := by
+        refine measure_mono ?_
+        rintro ω ⟨hE, hg⟩
+        simp only [E, Set.mem_iUnion] at hE
+        obtain ⟨⟨j, l⟩, hp⟩ := hE
+        simp only at hp
+        split_ifs at hp with hjJ
+        · obtain ⟨-, -, hB, hsl, -⟩ := hp
+          have := B_add_le hg j (J - j)
+          rw [Nat.add_sub_cancel' hjJ] at this
+          simp only [Set.mem_ofPred_eq]; omega
+        · exact absurd hp (Set.notMem_empty ω)
+    _ ≤ _ := P_B_ge_chernoff hy1 hy2 J (s + 1)
 
 end Riemann.Collatz.Tao.Walk

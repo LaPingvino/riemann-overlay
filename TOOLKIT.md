@@ -199,7 +199,7 @@ them is a Beal counterexample.
 | Case 2's white window next to each black triangle (`9^{⌊3s/10⌋} ≤ 2^s`) | proved (`489`) | `nine_pow_le_two_pow`, `window_near_tri`, `tao_window_white` |
 | Uniform window: `∃ R₀, ∀ R ≥ R₀, ∀ s`, mass outside `(j < ⌊3s/10⌋+R+1, overshoot ≤ R)` is `≤ 1/2` | proved (`488`) | `succ_mul_pow_div_le`, `window_half` |
 | First-passage window: mass outside `j < J, l ≤ s+R` ≤ late bound + `441 C (20/21)^{R+1}` | proved (`487`) | `tsum_FP_overshoot_le`, `tsum_FP_outside_le` |
-| Prop 7.8 Case 1 in (7.41) form: white `(N−m,l)` ⇒ `Qt ≤ m^{−A} M` for explicit large `m` | proved (`486`) | `Qt_case1_white` |
+| Prop 7.8 Case 1 in (7.41) form: white `(N−m,l)` ⇒ `Qt ≤ (1−ε²/2) m^{−A} M` for explicit large `m` | proved (`486`, gain `490`) | `Qt_case1_white` |
 | Prop 7.8 Case 1 step: `Qt(N−m,l) ≤ cw · (M m^{−A}/(1−4t) + (3/4)^m)` | proved (`485`) | `P_FP_zero`, `Qt`, `Qt_case1` |
 | Tao (7.42) and the Case 1 average `E[max(m−R,1)^{−A}] ≤ m^{−A}/(1−4t)` | proved (`484`) | `inv_max_sub_le`, `geom_mgf_le`, `case1_average` |
 | Upper-tail Chernoff; early first passage `P(j_FP ≤ J) ≤ (y²/(2−y)²)^J / y^{s+1}` | proved (`483`) | `P_B_ge_chernoff`, `tsum_FP_early_le` |

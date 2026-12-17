@@ -22965,3 +22965,18 @@ without the `√s` Gaussian window. If so, the Gaussian bounds of `471` are not 
 
 **Might-mean:** [inferred] Tao's (7.51) is now formal in two halves, probability (`488`) and geometry (`489`), at `R`-neighbourhood scale.
 The `√s` window of Lemma 7.7 was not used.
+
+## 490 — Case 1 keeps its gain
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `489` was pushed as `3e48a13`. Planning Case 2 (`LEADS 490`) showed that the white
+first-passage point has to contribute a factor strictly below `1`. `486`'s bound `Qt ≤ m^{−A} M` used that gain up.
+
+**Changed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms.
+* **`Qt_case1_white`** now concludes `Qt(N−m, l) ≤ (1 − ε²/2) m^{−A} M` under `4(3/4)^m m^A ≤ ε²` (was `2(3/4)^m m^A ≤ ε²`). The proof follows `486`, using `(3/4)^m ≤ (ε²/4) m^{−A}` and then `(ε²/4) x ≤ (ε²/2) M x` from `M ≥ ½`.
+* The `486` statement was replaced, not kept beside the new one. No other declaration used it.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` node text updated, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the Case 2 assembly needs only existing theorems plus arithmetic (`LEADS 490`).

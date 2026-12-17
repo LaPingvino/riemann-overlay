@@ -3343,3 +3343,10 @@ over `s = ls − l` lands white with probability `≥ 1/2`, once `R ≥ R₀` an
 the coordinate change between `taoθ` and `Qt`'s `φ` (`white_red2_iff` and the `(1,3)` shift), `QG_le_FP` at level `s`, `Qt_case1` at each
 landing point, and `tsum_FP_exp_le`. There is also a horizon constraint: first passage must happen before `N`. In Case 2, `s ≤ log² m` keeps it
 inside with high probability.
+
+## `490` — Case 1 keeps its gain; the Case 2 recipe
+
+`Qt_case1_white` now gives `(1 − ε²/2) m^{−A} M`. Case 2 recipe (in our coordinates; Tao's white `p` is our `ε < |φ(p − (1,3))|`):
+`Qt(j,l) ≤ QG ≤ Σ P(FP s p) Qt(p) + P(no FP by m)`. At window points (white) use `Qt_case1_white` at `m − j'`. Elsewhere use the hypothesis `M`.
+Then `(m/(m−j'))^A ≤ e^{ηj'}` (`inv_max_sub_le`), `E e^{ηj'} ≤ 1 + ηK(s)` (`tsum_FP_exp_le`), and `P(window) ≥ 1/2` (`window_half`).
+The result is `≤ M m^{−A}(1 + ηK(s) − ε²/4) + P(j_FP > m)`. That is `≤ M m^{−A}` once `ηK(s) ≤ ε²/8` and `P(j_FP > m) ≤ ε² m^{−A}/16`.

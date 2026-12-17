@@ -35,8 +35,8 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
   `Σ_r ¼(3/4)^r max(m−(r+1),1)^{−A} ≤ m^{−A}/(1 − 4A log m/(m−1))`. This is the averaging step of Case 1 of Prop 7.8.
 * `485`: `P_FP_zero` (first renewal at `(j'+1, l')` has probability `hold (j'+1) l'`), **`Qt`** (Tao's `Q`: `cw(j−1, l−3) · QG(N−j) j l`), and
   **`Qt_case1`**: if `max(N−j',1)^A Qt(j',·) ≤ M` for `j' > N−m`, then `Qt(N−m, l) ≤ cw(N−m−1, l−3)(M m^{−A}/(1−4t) + (3/4)^m)`.
-* `486`: **`Qt_case1_white`**: at a white point, when `4A log m/(m−1) ≤ ε²` and `2(3/4)^m m^A ≤ ε²`, `Qt(N−m, l) ≤ m^{−A} M`. This is Tao's (7.41)
-  in Case 1.
+* `486`: **`Qt_case1_white`**: at a white point, when `4A log m/(m−1) ≤ ε²` and `4(3/4)^m m^A ≤ ε²`, `Qt(N−m, l) ≤ (1 − ε²/2) m^{−A} M`.
+  This is Tao's (7.41) in Case 1, with the gain `1 − ε²/2` kept (`490`).
 * `487`: `tsum_FP_overshoot_le` (overshoot `> R` has mass `≤ 441 C (20/21)^{R+1}`) and **`tsum_FP_outside_le`**: first passages with `j ≥ J`
   or overshoot `> R` have mass at most the late-passage bound plus that. This is the window estimate of Tao's Case 2.
 * `488`: **`window_half`**: there is `R₀` with `P(j_FP ≥ ⌊3s/10⌋ + R + 1 or overshoot > R) ≤ 1/2` for all `R ≥ R₀` and all `s`.
@@ -1629,13 +1629,13 @@ theorem Qt_case1 {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ →
 /-! ## Case 1 in (7.41) form (`SESSION 486`) -/
 
 /-- **Tao's Prop 7.8, Case 1** ((7.41) at a white point): if `(N−m, l)` is white (`ε < |φ(N−m−1, l−3)|`), the inductive bound `M`
-holds for `j' > N−m`, and `m` is large in the explicit sense `4A log m/(m−1) ≤ ε²` and `2 (3/4)^m m^A ≤ ε²`, then
-`Qt(N−m, l) ≤ m^{−A} M`. -/
+holds for `j' > N−m`, and `m` is large in the explicit sense `4A log m/(m−1) ≤ ε²` and `4 (3/4)^m m^A ≤ ε²`, then
+`Qt(N−m, l) ≤ (1 − ε²/2) m^{−A} M`. That is (7.41) with a gain `1 − ε²/2`, which Case 2 uses at the first-passage point. -/
 theorem Qt_case1_white {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) {N m : ℕ} (hm : 2 ≤ m) (hmN : m ≤ N)
-    (A : ℕ) (ht : 4 * (A * Real.log m / (m - 1)) ≤ ε ^ 2) (hm2 : 2 * (3 / 4 : ℝ) ^ m * (m : ℝ) ^ A ≤ ε ^ 2) {M : ℝ}
+    (A : ℕ) (ht : 4 * (A * Real.log m / (m - 1)) ≤ ε ^ 2) (hm2 : 4 * (3 / 4 : ℝ) ^ m * (m : ℝ) ^ A ≤ ε ^ 2) {M : ℝ}
     (hM : ∀ (j' : ℕ) (l' : ℤ), N - m < j' → j' ≤ N → (max ((N : ℝ) - j') 1) ^ A * Qt ε φ N j' l' ≤ M) (l : ℤ)
     (hw : ε < |φ (((N - m : ℕ) : ℤ) - 1) (l - 3)|) :
-    Qt ε φ N (N - m) l ≤ (1 / m) ^ A * M := by
+    Qt ε φ N (N - m) l ≤ (1 - ε ^ 2 / 2) * (1 / m) ^ A * M := by
   have hε2 : ε ^ 2 ≤ 1 / 4 := by nlinarith
   have ht' : A * Real.log m / (m - 1) < 1 / 4 := by linarith
   -- `M ≥ 1/2`, from `j' = N`
@@ -1658,23 +1658,23 @@ theorem Qt_case1_white {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : �
   -- `(1 − 2ε²)/(1 − 4t) ≤ 1 − ε²`
   have h1 : (1 - 2 * ε ^ 2) / (1 - 4 * t) ≤ 1 - ε ^ 2 := by
     rw [div_le_iff₀ hden]; nlinarith [sq_nonneg ε]
-  -- `(3/4)^m ≤ (ε²/2) x`
-  have h2 : (3 / 4 : ℝ) ^ m ≤ ε ^ 2 / 2 * x := by
+  -- `(3/4)^m ≤ (ε²/4) x`
+  have h2 : (3 / 4 : ℝ) ^ m ≤ ε ^ 2 / 4 * x := by
     have hmA : 0 < (m : ℝ) ^ A := by positivity
     have : x * (m : ℝ) ^ A = 1 := by simp only [x]; rw [← mul_pow, one_div_mul_cancel (by positivity), one_pow]
     nlinarith
   calc Qt ε φ N (N - m) l ≤ (1 - 2 * ε ^ 2) * (M * x / (1 - 4 * t) + (3 / 4) ^ m) := h
     _ = (1 - 2 * ε ^ 2) / (1 - 4 * t) * (M * x) + (1 - 2 * ε ^ 2) * (3 / 4) ^ m := by ring
-    _ ≤ (1 - ε ^ 2) * (M * x) + 1 * (ε ^ 2 / 2 * x) := by
+    _ ≤ (1 - ε ^ 2) * (M * x) + 1 * (ε ^ 2 / 4 * x) := by
         have hMx : 0 ≤ M * x := by positivity
         have hp : 0 ≤ (3 / 4 : ℝ) ^ m := by positivity
         have hA : (1 - 2 * ε ^ 2) / (1 - 4 * t) * (M * x) ≤ (1 - ε ^ 2) * (M * x) := mul_le_mul_of_nonneg_right h1 hMx
-        have hB : (1 - 2 * ε ^ 2) * (3 / 4 : ℝ) ^ m ≤ 1 * (ε ^ 2 / 2 * x) := by
+        have hB : (1 - 2 * ε ^ 2) * (3 / 4 : ℝ) ^ m ≤ 1 * (ε ^ 2 / 4 * x) := by
           have : 1 - 2 * ε ^ 2 ≤ 1 := by nlinarith
           calc (1 - 2 * ε ^ 2) * (3 / 4 : ℝ) ^ m ≤ 1 * (3 / 4 : ℝ) ^ m := mul_le_mul_of_nonneg_right this hp
             _ ≤ _ := by rw [one_mul, one_mul]; refine h2
         linarith
-    _ ≤ x * M := by
+    _ ≤ (1 - ε ^ 2 / 2) * x * M := by
         have := mul_nonneg (mul_nonneg (sq_nonneg ε) hx0.le) (by linarith : (0 : ℝ) ≤ M - 1 / 2)
         nlinarith
 

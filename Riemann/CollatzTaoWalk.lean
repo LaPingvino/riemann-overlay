@@ -24,6 +24,9 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
   Case 2 of Prop 7.8; it uses no Gaussian localization.
 * `479`: `P_FP_le` now carries `hold (j − i) (l − l'')`; the union runs over `l'' + 3 ≤ l`. **`tsum_FP_late_le`**:
   `P(j_FP ≥ J) ≤ ρ^{i₀}/((1−ρ) y^s) + (s+1)(3/4)^{J−i₀}`, with `ρ = y²/(2−y)²`. This is the input of Tao's Case 3.
+* `480`: `wpath` (path products along `ω` from any offset), `wpath_split`, `lintegral_wpath` (`E[wpath] = QG` at any offset),
+  `indepFun_R_Rb`, and **`QG_le_FP`**, the strong Markov inequality behind Tao's (7.45):
+  `QG K j l ≤ Σ_{j'≤K} Σ_{l'} P(FP s j' l') QG(K−j')(j+j', l+l') + P(no first passage by K)`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -749,18 +752,19 @@ theorem P_B_le_three_mul (m : ℕ) : P {ω | B m ω ≤ 3 * m} ≤ ENNReal.ofRea
 theorem B_congr {ω ω' : ℕ → ℕ} {i : ℕ} (h : ∀ k < i, ω k = ω' k) : B i ω = B i ω' :=
   Finset.sum_congr rfl fun k hk => h k (Finset.mem_range.mp hk)
 
-/-- `FP s j l` is determined by `b_1, …, b_j`, hence measurable. -/
+/-- `FP s j l` is determined by `b_1, …, b_j`. -/
+theorem FP_eq_preimage (s j l : ℕ) : FP s j l = R j ⁻¹' (R j '' FP s j l) := by
+  refine (Set.subset_preimage_image _ _).antisymm ?_
+  rintro ω ⟨ω', ⟨hj, h3, hB, hsl, hf⟩, hR⟩
+  have hk : ∀ k < j, ω k = ω' k := fun k hk => (congrFun hR ⟨k, hk⟩).symm
+  refine ⟨hj, ?_, ?_, hsl, fun i hi1 hi2 hi3 => ?_⟩
+  · rw [hk (j - 1) (by omega)]; refine h3
+  · rw [B_congr hk]; refine hB
+  · rw [B_congr fun k hki => hk k (by omega)]
+    refine hf i hi1 hi2 (by rw [← hk (i - 1) (by omega)]; refine hi3)
+
 theorem measurableSet_FP (s j l : ℕ) : MeasurableSet (FP s j l) := by
-  have e : FP s j l = R j ⁻¹' (R j '' FP s j l) := by
-    refine (Set.subset_preimage_image _ _).antisymm ?_
-    rintro ω ⟨ω', ⟨hj, h3, hB, hsl, hf⟩, hR⟩
-    have hk : ∀ k < j, ω k = ω' k := fun k hk => (congrFun hR ⟨k, hk⟩).symm
-    refine ⟨hj, ?_, ?_, hsl, fun i hi1 hi2 hi3 => ?_⟩
-    · rw [hk (j - 1) (by omega)]; refine h3
-    · rw [B_congr hk]; refine hB
-    · rw [B_congr fun k hki => hk k (by omega)]
-      refine hf i hi1 hi2 (by rw [← hk (i - 1) (by omega)]; refine hi3)
-  rw [e]; refine (measurable_R j) (Set.to_countable _).measurableSet
+  rw [FP_eq_preimage]; refine (measurable_R j) (Set.to_countable _).measurableSet
 
 /-- First passage locations are unique. -/
 theorem FP_disjoint (s : ℕ) : Pairwise (Function.onFun Disjoint fun p : ℕ × ℕ => FP s p.1 p.2) := by
@@ -1045,5 +1049,148 @@ theorem tsum_FP_late_le (s J i0 : ℕ) (hi0 : i0 ≤ J) {y : ℝ} (hy0 : 0 < y) 
         rw [ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_mul (by positivity)]
         congr 2
         rw [← ENNReal.ofReal_natCast]; push_cast; rfl
+
+/-! ## Strong Markov at first passage (`SESSION 480`) -/
+
+open Riemann.Collatz.Tao.Black
+
+/-- The step-factor product along the walk `ω` from offset `o`, starting at grid point `(j, l)`, for `K` steps. -/
+noncomputable def wpath (ε : ℝ) (φ : ℤ → ℤ → ℝ) : ℕ → ℤ → ℤ → ℕ → (ℕ → ℕ) → ℝ
+  | 0, _, _, _, _ => 1
+  | K + 1, j, l, o, ω => cwb ε φ j l (ω o) * wpath ε φ K (j + 1) (l + ω o) (o + 1) ω
+
+theorem wpath_eq_wprod (ε : ℝ) (φ : ℤ → ℤ → ℝ) :
+    ∀ K j l o ω, wpath ε φ K j l o ω = wprod ε φ K j l (Rb o K ω)
+  | 0, _, _, _, _ => rfl
+  | K + 1, j, l, o, ω => by
+    simp only [wpath, wprod]
+    have h0 : Rb o (K + 1) ω 0 = ω o := by simp [Rb]
+    have ht : Fin.tail (Rb o (K + 1) ω) = Rb (o + 1) K ω := by
+      funext t; simp only [Fin.tail, Rb, Fin.val_succ]; congr 1; omega
+    rw [h0, ht, wpath_eq_wprod ε φ K]
+
+theorem wpath_bounds {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) (K : ℕ) (j l : ℤ) (o : ℕ)
+    (ω : ℕ → ℕ) : 0 ≤ wpath ε φ K j l o ω ∧ wpath ε φ K j l o ω ≤ 1 := by
+  rw [wpath_eq_wprod]; refine wprod_bounds hε hε1 φ K j l _
+
+/-- Splitting a path product at step `a`. -/
+theorem wpath_split (ε : ℝ) (φ : ℤ → ℤ → ℝ) (b : ℕ) :
+    ∀ a j l o ω, wpath ε φ (a + b) j l o ω =
+      wpath ε φ a j l o ω * wpath ε φ b (j + a) (l + ((∑ t ∈ range a, ω (o + t) : ℕ) : ℤ)) (o + a) ω
+  | 0, j, l, o, ω => by simp [wpath]
+  | a + 1, j, l, o, ω => by
+    rw [show a + 1 + b = (a + b) + 1 by omega]
+    simp only [wpath]
+    rw [wpath_split ε φ b a (j + 1) (l + ω o) (o + 1) ω, mul_assoc]
+    congr 3
+    · push_cast; ring
+    · rw [Finset.sum_range_succ']; push_cast
+      have : ∀ t, o + 1 + t = o + (t + 1) := fun t => by omega
+      simp only [this, add_zero]; ring
+    · omega
+
+theorem measurable_wpath (ε : ℝ) (φ : ℤ → ℤ → ℝ) (K : ℕ) (j l : ℤ) (o : ℕ) : Measurable (wpath ε φ K j l o) := by
+  have e : wpath ε φ K j l o = (wprod ε φ K j l) ∘ Rb o K := funext fun ω => wpath_eq_wprod ε φ K j l o ω
+  rw [e]; refine (measurable_of_countable _).comp (measurable_Rb o K)
+
+/-- **`QG` at any offset**: `E_P[wpath K j l o] = QG K j l`. -/
+theorem lintegral_wpath {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) (K : ℕ) (j l : ℤ) (o : ℕ) :
+    ∫⁻ ω, ENNReal.ofReal (wpath ε φ K j l o ω) ∂P = ENNReal.ofReal (QG ε φ K j l) := by
+  simp only [wpath_eq_wprod]
+  rw [lintegral_Rb o K (fun v => ENNReal.ofReal (wprod ε φ K j l v)),
+    ← (hasSum_pathW hε hε1 φ K j l).tsum_eq,
+    ENNReal.ofReal_tsum_of_nonneg (pathW_nonneg hε hε1 φ K j l) (hasSum_pathW hε hε1 φ K j l).summable]
+  refine tsum_congr fun v => ?_
+  rw [pathW_eq, ENNReal.ofReal_mul (Finset.prod_nonneg fun t _ => pascal_nonneg _),
+    ENNReal.ofReal_prod_of_nonneg fun t _ => pascal_nonneg _, mul_comm]
+
+
+/-- The past `b_1..b_{j'}` and the block `b_{j'+1..j'+n}` are independent. -/
+theorem indepFun_R_Rb (j' n : ℕ) : IndepFun (R j') (Rb j' n) P := by
+  have hind := indep.indepFun_finset (range j') (Finset.Ico j' (j' + n)) (by
+    rw [Finset.disjoint_left]; intro k hk hk'; simp at hk hk'; omega) (fun k => measurable_pi_apply k)
+  set φ1 : (range j' → ℕ) → (Fin j' → ℕ) := fun x t => x ⟨t, by simp⟩
+  set φ2 : (Finset.Ico j' (j' + n) → ℕ) → (Fin n → ℕ) := fun x t => x ⟨j' + t, by simp⟩
+  have h1 : Measurable φ1 := by fun_prop
+  have h2 : Measurable φ2 := by fun_prop
+  refine hind.comp h1 h2
+
+/-- **Strong Markov at first passage** (the inequality behind Tao's (7.45)): with `U` the event that first passage over `s`
+happens by step `K`,
+`QG K j l ≤ Σ_{j' ≤ K} Σ_{l'} P(FP s j' l') · QG (K − j') (j + j') (l + l') + P(Uᶜ)`. Step factors before first passage are
+dropped (they are `≤ 1`), and the walk after it is a fresh walk. -/
+theorem QG_le_FP {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) (K : ℕ) (j l : ℤ) (s : ℕ) :
+    ENNReal.ofReal (QG ε φ K j l) ≤
+      ∑ j' ∈ range (K + 1), ∑' l' : ℕ, P (FP s j' l') * ENNReal.ofReal (QG ε φ (K - j') (j + j') (l + l')) +
+        P (⋃ j' ∈ range (K + 1), ⋃ l' : ℕ, FP s j' l')ᶜ := by
+  set U := ⋃ j' ∈ range (K + 1), ⋃ l' : ℕ, FP s j' l'
+  have hU : MeasurableSet U :=
+    MeasurableSet.biUnion (Set.to_countable _) fun j' _ => MeasurableSet.iUnion fun l' => measurableSet_FP s j' l'
+  set g : ℕ → ℕ → (ℕ → ℕ) → ENNReal := fun j' l' ω =>
+    (FP s j' l').indicator 1 ω * ENNReal.ofReal (wpath ε φ (K - j') (j + j') (l + l') j' ω)
+  have hgm : ∀ j' l', Measurable (g j' l') := fun j' l' =>
+    (measurable_one.indicator (measurableSet_FP s j' l')).mul (measurable_wpath ε φ _ _ _ _).ennreal_ofReal
+  -- pointwise domination
+  have hpt : ∀ ω, ENNReal.ofReal (wpath ε φ K j l 0 ω) ≤
+      ∑ j' ∈ range (K + 1), ∑' l' : ℕ, g j' l' ω + Uᶜ.indicator 1 ω := by
+    intro ω
+    by_cases hω : ω ∈ U
+    · refine le_trans ?_ le_self_add
+      simp only [U, Set.mem_iUnion, Finset.mem_range, exists_prop] at hω
+      obtain ⟨j', hj', l', hFP⟩ := hω
+      have hsplit := wpath_split ε φ (K - j') j' j l 0 ω
+      rw [show j' + (K - j') = K by omega] at hsplit
+      have hB : (∑ t ∈ range j', ω (0 + t)) = l' := by
+        simp only [zero_add]; refine hFP.2.2.1
+      rw [hB] at hsplit
+      simp only [zero_add] at hsplit
+      calc ENNReal.ofReal (wpath ε φ K j l 0 ω) ≤ g j' l' ω := by
+            simp only [g, Set.indicator_of_mem hFP, Pi.one_apply, one_mul]
+            refine ENNReal.ofReal_le_ofReal ?_
+            rw [hsplit]
+            have h1 := wpath_bounds hε hε1 φ j' j l 0 ω
+            have h2 := wpath_bounds hε hε1 φ (K - j') (j + j') (l + l') j' ω
+            calc _ ≤ 1 * wpath ε φ (K - j') (j + j') (l + l') j' ω := mul_le_mul_of_nonneg_right h1.2 h2.1
+              _ = _ := one_mul _
+        _ ≤ ∑' l'' : ℕ, g j' l'' ω := ENNReal.le_tsum l'
+        _ ≤ _ := Finset.single_le_sum (f := fun j'' => ∑' l'' : ℕ, g j'' l'' ω) (fun _ _ => zero_le)
+            (Finset.mem_range.mpr (by omega))
+    · refine le_trans ?_ le_add_self
+      rw [Set.indicator_of_mem (Set.mem_compl hω), Pi.one_apply, ← ENNReal.ofReal_one]
+      refine ENNReal.ofReal_le_ofReal (wpath_bounds hε hε1 φ K j l 0 ω).2
+  -- each term factorizes
+  have hterm : ∀ j' l', j' ≤ K → ∫⁻ ω, g j' l' ω ∂P =
+      P (FP s j' l') * ENNReal.ofReal (QG ε φ (K - j') (j + j') (l + l')) := by
+    intro j' l' hj'
+    have eF := FP_eq_preimage s j' l'
+    have hf : (fun ω => (FP s j' l').indicator (1 : (ℕ → ℕ) → ENNReal) ω) =
+        ((R j' '' FP s j' l').indicator 1) ∘ R j' := by
+      funext ω; simp only [Function.comp_apply]
+      by_cases h : ω ∈ FP s j' l'
+      · rw [Set.indicator_of_mem h, Set.indicator_of_mem (by rw [eF] at h; refine h)]; rfl
+      · rw [Set.indicator_of_notMem h, Set.indicator_of_notMem (by rw [eF] at h; refine h)]
+    have hg : (fun ω => ENNReal.ofReal (wpath ε φ (K - j') (j + j') (l + l') j' ω)) =
+        (fun v => ENNReal.ofReal (wprod ε φ (K - j') (j + j') (l + l') v)) ∘ Rb j' (K - j') := by
+      funext ω; simp only [Function.comp_apply, wpath_eq_wprod]
+    have hind : IndepFun (fun ω => (FP s j' l').indicator (1 : (ℕ → ℕ) → ENNReal) ω)
+        (fun ω => ENNReal.ofReal (wpath ε φ (K - j') (j + j') (l + l') j' ω)) P := by
+      rw [hf, hg]; refine (indepFun_R_Rb j' (K - j')).comp (measurable_of_countable _) (measurable_of_countable _)
+    simp only [g]
+    rw [lintegral_mul_eq_lintegral_mul_lintegral_of_indepFun''
+      (measurable_one.indicator (measurableSet_FP s j' l')).aemeasurable
+      (measurable_wpath ε φ _ _ _ _).ennreal_ofReal.aemeasurable hind,
+      lintegral_indicator_one (measurableSet_FP s j' l'), lintegral_wpath hε hε1]
+  calc ENNReal.ofReal (QG ε φ K j l) = ∫⁻ ω, ENNReal.ofReal (wpath ε φ K j l 0 ω) ∂P := (lintegral_wpath hε hε1 φ K j l 0).symm
+    _ ≤ ∫⁻ ω, (∑ j' ∈ range (K + 1), ∑' l' : ℕ, g j' l' ω + Uᶜ.indicator 1 ω) ∂P := lintegral_mono hpt
+    _ = ∫⁻ ω, ∑ j' ∈ range (K + 1), ∑' l' : ℕ, g j' l' ω ∂P + ∫⁻ ω, Uᶜ.indicator 1 ω ∂P :=
+        lintegral_add_right _ (measurable_one.indicator hU.compl)
+    _ = _ := by
+        rw [lintegral_indicator_one hU.compl, lintegral_finsetSum' _ fun j' _ =>
+          (Measurable.tsum fun l' => hgm j' l').aemeasurable]
+        congr 1
+        refine Finset.sum_congr rfl fun j' hj' => ?_
+        rw [Finset.mem_range] at hj'
+        rw [lintegral_tsum fun l' => (hgm j' l').aemeasurable]
+        refine tsum_congr fun l' => hterm j' l' (by omega)
 
 end Riemann.Collatz.Tao.Walk

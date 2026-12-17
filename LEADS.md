@@ -3273,3 +3273,11 @@ on `m` with the three cases as hypotheses.
 `tsum_FP_late_le` with `J = ⌈0.8m⌉`, `i₀ = J − ⌈δJ⌉`, `s ≤ (log 9/log 2) m`, and `y = 2(c−2)/c` for `c = s/i₀ < 4` gives
 `P(j_FP ≥ 0.8m) ≪ e^{−cm}`. This needs `δ < 0.0094`. [inferred] The rate is small but positive, and choosing a rational `y` is routine.
 Open items: (7.51) for Case 2, Case 3's `P` white points, and the Prop 7.8 induction itself.
+
+## `480` — (7.45) holds as an inequality
+
+`QG_le_FP` is the form Tao uses in Case 3 (`Q(j,l) ≤ E Q((j,l) + v[1,k])`). Case 2 also keeps the penalty at the first-passage point.
+That variant is `wpath_split` with one extra `cw` factor retained at step `j'`. The same proof applies with `wpath (K−j')` replaced by its
+first factor times the rest.
+With `tsum_FP_exp_le` and `tsum_FP_late_le`, the parts of Prop 7.8 that use the walk are in place. The induction itself, over the triangles
+`T` and the white set, remains.

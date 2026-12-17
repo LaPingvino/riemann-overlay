@@ -22792,3 +22792,22 @@ tail.
 **Ledger.** Unchanged.
 
 **Might-mean:** both first-passage estimates of Prop 7.8 (Case 2 moment and Case 3 tail) are now formal in parametric form.
+
+## 480 — strong Markov at first passage
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `479` was pushed as `ef17b5f`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `wpath` (step-factor product along `ω` from offset `o`), `wpath_eq_wprod`, `wpath_bounds`, **`wpath_split`** (split at step `a`, with the
+  height shifted by `Σ_{t<a} ω(o+t)`), `measurable_wpath`, and **`lintegral_wpath`** (`∫ wpath K j l o = QG K j l` for any offset `o`).
+* `FP_eq_preimage` was factored out of `measurableSet_FP`; both `measurableSet_FP` and `QG_le_FP` use it.
+* `indepFun_R_Rb` (past and the block after it are independent).
+* **`QG_le_FP`**: `QG K j l ≤ Σ_{j'≤K} Σ_{l'} P(FP s j' l') · QG(K−j')(j+j', l+l') + P(Uᶜ)`. The proof dominates pointwise by the split at the
+  first passage, then applies `lintegral_add_right`, `lintegral_finsetSum'`, and `lintegral_tsum`. Each term factors by
+  `lintegral_mul_eq_lintegral_mul_lintegral_of_indepFun''`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 71 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Tao's grid quantity `Q` can now be restarted at a random stopping location, as in his (7.45).

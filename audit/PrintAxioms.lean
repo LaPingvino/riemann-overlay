@@ -210,3 +210,6 @@ import Riemann
 -- 479: late first passage
 #print axioms Riemann.Collatz.Tao.Walk.P_FP_le
 #print axioms Riemann.Collatz.Tao.Walk.tsum_FP_late_le
+-- 480: strong Markov at first passage
+#print axioms Riemann.Collatz.Tao.Walk.lintegral_wpath
+#print axioms Riemann.Collatz.Tao.Walk.QG_le_FP

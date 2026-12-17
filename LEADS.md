@@ -3314,3 +3314,9 @@ over our grid. Defining `Q_m` and stating Prop 7.8 as a `Prop` is the next step.
 (our `ε < |φ(j−1, l−3)|`). Then `(1 − 2ε²)/(1 − 4t) ≤ 1` once `4t ≤ 2ε²`, and `(3/4)^m ≤ 2(3/4)^m M` because `M ≥ ½` (take `j' = N`). That gives
 `Qt ≤ m^{−A} M`, which is (7.41). Cases 2–3 need Tao's triangle family `T` from Lemma 7.4 (`tao_black_triangle`, `464`–`465`) in `Qt` coordinates,
 plus the white point near each triangle's top (Case 2, (7.51)) and the `P` white points inside (Case 3).
+
+## `486` — Case 1 closed in (7.41) form
+
+`Qt_case1_white` takes Tao's "`m ≥ C_{A,ε}`" as two explicit hypotheses: `4A log m/(m−1) ≤ ε²` and `2(3/4)^m m^A ≤ ε²`. `M ≥ ½` comes from
+`j' = N` (`QG 0 = 1`, `cw ≥ 1 − 2ε²`). Next is Case 2: `(j,l)` in a black triangle within `log² m` of its top. It needs the triangle family
+in `Qt` coordinates, and (7.51), first passage landing white with probability `≫ 1`.

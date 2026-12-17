@@ -118,6 +118,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Upper-tail Chernoff for B_m (P(B_m ≥ x) ≤ (y²/(2−y)²)^m / y^x, 1 ≤ y < 2) and early first passage P(j_FP ≤ J) ≤ (y²/(2−y)²)^J / y^{s+1} | `tsum_FP_early_le` (CollatzTaoWalk) |
 | Tao (7.42) 1/max(m−r,1) ≤ (1/m)exp(r log m/(m−1)) and the Case 1 average of Prop 7.8: E_Hold[max(m−R,1)^{−A}] ≤ m^{−A}/(1 − 4A log m/(m−1)) | `case1_average` (CollatzTaoWalk) |
 | Tao Prop 7.8 Case 1 step, in our convention: with Qt = cw(j−1,l−3)·QG and max(N−j',1)^A Qt ≤ M for j' > N−m, Qt(N−m,l) ≤ cw(N−m−1,l−3)(M m^{−A}/(1−4A log m/(m−1)) + (3/4)^m) | `Qt_case1` (CollatzTaoWalk) |
+| Tao Prop 7.8 Case 1 in (7.41) form: at a white point (N−m, l), if 4A log m/(m−1) ≤ ε² and 2(3/4)^m m^A ≤ ε², then Qt(N−m,l) ≤ m^{−A}·M where M bounds max(N−j',1)^A Qt for j' > N−m | `Qt_case1_white` (CollatzTaoWalk) |
 
 ## Proven in the literature, not formalised here
 

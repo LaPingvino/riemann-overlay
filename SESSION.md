@@ -22898,3 +22898,18 @@ Prop 7.8 (`Q_m`, (7.38)–(7.41)) and Case 1.
 **Ledger.** Unchanged.
 
 **Might-mean:** the first of Tao's three cases is formal, with explicit dependence on `m`, `A`, `ε` (`LEADS 485`).
+
+## 486 — Prop 7.8 Case 1 in (7.41) form
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `485` was pushed as `1d47989`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms.
+* **`Qt_case1_white`**: at a white `(N−m, l)` (`ε < |φ(N−m−1, l−3)|`), with `4A log m/(m−1) ≤ ε²` and `2(3/4)^m m^A ≤ ε²`, the inductive bound `M`
+  for `j' > N−m` gives `Qt(N−m, l) ≤ m^{−A} M`. The proof bounds `(1−2ε²)/(1−4t) ≤ 1−ε²`, `(3/4)^m ≤ (ε²/2) m^{−A}`, and `M ≥ ½`,
+  the last from `j' = N`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 76 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** one of the three cases of Tao's monotonicity proposition (7.40) is formal, with explicit thresholds.

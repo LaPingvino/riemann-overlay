@@ -35,6 +35,8 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
   `Σ_r ¼(3/4)^r max(m−(r+1),1)^{−A} ≤ m^{−A}/(1 − 4A log m/(m−1))`. This is the averaging step of Case 1 of Prop 7.8.
 * `485`: `P_FP_zero` (first renewal at `(j'+1, l')` has probability `hold (j'+1) l'`), **`Qt`** (Tao's `Q`: `cw(j−1, l−3) · QG(N−j) j l`), and
   **`Qt_case1`**: if `max(N−j',1)^A Qt(j',·) ≤ M` for `j' > N−m`, then `Qt(N−m, l) ≤ cw(N−m−1, l−3)(M m^{−A}/(1−4t) + (3/4)^m)`.
+* `486`: **`Qt_case1_white`**: at a white point, when `4A log m/(m−1) ≤ ε²` and `2(3/4)^m m^A ≤ ε²`, `Qt(N−m, l) ≤ m^{−A} M`. This is Tao's (7.41)
+  in Case 1.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -1619,5 +1621,57 @@ theorem Qt_case1 {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ →
       congr 1; ring
   have hQG0 := (QG_bounds hε hε1 φ m (j : ℤ) l).1
   exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).mp hfin
+
+/-! ## Case 1 in (7.41) form (`SESSION 486`) -/
+
+/-- **Tao's Prop 7.8, Case 1** ((7.41) at a white point): if `(N−m, l)` is white (`ε < |φ(N−m−1, l−3)|`), the inductive bound `M`
+holds for `j' > N−m`, and `m` is large in the explicit sense `4A log m/(m−1) ≤ ε²` and `2 (3/4)^m m^A ≤ ε²`, then
+`Qt(N−m, l) ≤ m^{−A} M`. -/
+theorem Qt_case1_white {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) {N m : ℕ} (hm : 2 ≤ m) (hmN : m ≤ N)
+    (A : ℕ) (ht : 4 * (A * Real.log m / (m - 1)) ≤ ε ^ 2) (hm2 : 2 * (3 / 4 : ℝ) ^ m * (m : ℝ) ^ A ≤ ε ^ 2) {M : ℝ}
+    (hM : ∀ (j' : ℕ) (l' : ℤ), N - m < j' → j' ≤ N → (max ((N : ℝ) - j') 1) ^ A * Qt ε φ N j' l' ≤ M) (l : ℤ)
+    (hw : ε < |φ (((N - m : ℕ) : ℤ) - 1) (l - 3)|) :
+    Qt ε φ N (N - m) l ≤ (1 / m) ^ A * M := by
+  have hε2 : ε ^ 2 ≤ 1 / 4 := by nlinarith
+  have ht' : A * Real.log m / (m - 1) < 1 / 4 := by linarith
+  -- `M ≥ 1/2`, from `j' = N`
+  have hM2 : 1 / 2 ≤ M := by
+    have h := hM N 0 (by omega) le_rfl
+    simp only [sub_self, zero_lt_one, max_eq_right_of_lt, one_pow, one_mul, Qt, Nat.sub_self] at h
+    have hQ : QG ε φ 0 (N : ℤ) 0 = 1 := rfl
+    rw [hQ, mul_one] at h
+    have hc : 1 - 2 * ε ^ 2 ≤ cw ε φ ((N : ℤ) - 1) (0 - 3) := by
+      unfold cw; split_ifs <;> nlinarith
+    linarith
+  have hM0 : 0 ≤ M := by linarith
+  have h := Qt_case1 hε hε1 φ hm hmN A ht' hM0 hM l
+  have hcw : cw ε φ (((N - m : ℕ) : ℤ) - 1) (l - 3) = 1 - 2 * ε ^ 2 := by unfold cw; rw [if_pos hw]
+  rw [hcw] at h
+  set t := A * Real.log m / (m - 1)
+  set x : ℝ := (1 / m) ^ A
+  have hx0 : 0 < x := by positivity
+  have hden : 0 < 1 - 4 * t := by linarith
+  -- `(1 − 2ε²)/(1 − 4t) ≤ 1 − ε²`
+  have h1 : (1 - 2 * ε ^ 2) / (1 - 4 * t) ≤ 1 - ε ^ 2 := by
+    rw [div_le_iff₀ hden]; nlinarith [sq_nonneg ε]
+  -- `(3/4)^m ≤ (ε²/2) x`
+  have h2 : (3 / 4 : ℝ) ^ m ≤ ε ^ 2 / 2 * x := by
+    have hmA : 0 < (m : ℝ) ^ A := by positivity
+    have : x * (m : ℝ) ^ A = 1 := by simp only [x]; rw [← mul_pow, one_div_mul_cancel (by positivity), one_pow]
+    nlinarith
+  calc Qt ε φ N (N - m) l ≤ (1 - 2 * ε ^ 2) * (M * x / (1 - 4 * t) + (3 / 4) ^ m) := h
+    _ = (1 - 2 * ε ^ 2) / (1 - 4 * t) * (M * x) + (1 - 2 * ε ^ 2) * (3 / 4) ^ m := by ring
+    _ ≤ (1 - ε ^ 2) * (M * x) + 1 * (ε ^ 2 / 2 * x) := by
+        have hMx : 0 ≤ M * x := by positivity
+        have hp : 0 ≤ (3 / 4 : ℝ) ^ m := by positivity
+        have hA : (1 - 2 * ε ^ 2) / (1 - 4 * t) * (M * x) ≤ (1 - ε ^ 2) * (M * x) := mul_le_mul_of_nonneg_right h1 hMx
+        have hB : (1 - 2 * ε ^ 2) * (3 / 4 : ℝ) ^ m ≤ 1 * (ε ^ 2 / 2 * x) := by
+          have : 1 - 2 * ε ^ 2 ≤ 1 := by nlinarith
+          calc (1 - 2 * ε ^ 2) * (3 / 4 : ℝ) ^ m ≤ 1 * (3 / 4 : ℝ) ^ m := mul_le_mul_of_nonneg_right this hp
+            _ ≤ _ := by rw [one_mul, one_mul]; refine h2
+        linarith
+    _ ≤ x * M := by
+        have := mul_nonneg (mul_nonneg (sq_nonneg ε) hx0.le) (by linarith : (0 : ℝ) ≤ M - 1 / 2)
+        nlinarith
 
 end Riemann.Collatz.Tao.Walk

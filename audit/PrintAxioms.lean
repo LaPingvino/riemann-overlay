@@ -223,3 +223,5 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.case1_average
 -- 485: Prop 7.8 Case 1 step
 #print axioms Riemann.Collatz.Tao.Walk.Qt_case1
+-- 486: Prop 7.8 Case 1, (7.41) form
+#print axioms Riemann.Collatz.Tao.Walk.Qt_case1_white

@@ -22513,3 +22513,23 @@ The duplication floor briefly went 35 → 37 and was fixed by folding, not by `-
 
 **Might-mean:** the geometry of Tao's §7 is now in Lean as an abstract statement about `×9`/`×2` phase fields. The remaining
 steps are the instance for Tao's `θ` and Lemma 2.2.
+
+## 465 — Lemma 7.4 for Tao's own phase
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `464` was pushed as `73a8a02`.
+
+**Placed in `Riemann/CollatzTaoBlack.lean`.** Standard three axioms each.
+* **Refactor.** `IsPhase` asks for `θ(j+1,l) ≡ 9θ` and `θ(j,l−1) ≡ 2θ` at `j ≥ 1` only. The instance showed this restriction is needed:
+  for `j ≤ 0`, Tao's `θ` would need `3^{2j−2}`, and multiplication by `1/9` is not well defined mod `ℤ`. The lemmas of `464` now carry `1 ≤ j`, and
+  `claim_star` carries `1 ≤ js`. Their proofs only touch points with `j ≥ 1`, so no argument changed.
+* `sfr` (signed fractional part), `twoU`, `taoPt n ξ j l = ξ 9^{j−1} 2^{−(l−1)}` in `ℤ/3^n`, and `taoθ`.
+* `val_div_of_eq_mul`: `y' = c·y` in `ℤ/3^n` gives `y'.val/3^n ≡ c·y.val/3^n` mod `ℤ`. `taoθ_isPhase` follows.
+* `taoθ_ge`: for `3 ∤ ξ` and `2(j−1) < n` the point is nonzero, by coprimality and `pow_dvd_pow_iff_le_right`, so `|θ| ≥ 3^{−n}`.
+* **`tao_black_triangle`**: Lemma 7.4 for Tao's `θ`, on the strip `1 ≤ j ≤ J` with `2(J−1) < n`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 56 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the deterministic half of Tao's §7.2 is formal for the real `θ`. What remains in §7 before probability is the change of
+variables from the pairing (`norm_pairSum_one_le_of_white`'s `u`) to the grid `(j, l)`.

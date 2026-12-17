@@ -1,4 +1,6 @@
+import Riemann.CollatzTao
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Algebra.Order.Round
 import Mathlib.Tactic
 
 /-!
@@ -20,18 +22,19 @@ Lemma 7.4 is deterministic. It uses only the facts `θ(j+1,l) ≡ 9θ(j,l)` and 
   within box distance `R` (with `18^R ε ≤ 1/100`) are white. Tao's separation `≥ (1/10) log(1/ε)` comes from
   taking `R ≈ log(1/(100ε))/log 18`.
 
-Not yet done: the instance for Tao's actual `θ`, which is a phase field with `|θ| ≥ 3^{−n}` on `j ≤ n/2`, and the
-disjoint-union bookkeeping. Prop 7.3 then needs Tao's Lemma 2.2 (see `LEADS 463`).
+`465`: the field is restricted to `j ≥ 1`, because dividing by `9` mod `ℤ` is not well defined. Tao's own `θ` is the instance:
+`taoθ_isPhase`. Its floor `|θ| ≥ 3^{−n}` holds for `3 ∤ ξ` and `2(j−1) < n` (`taoθ_ge`). Together they give **`tao_black_triangle`**.
+Not yet done: the disjoint-union bookkeeping. Prop 7.3 then needs Tao's Lemma 2.2 (see `LEADS 463`).
 -/
 
 namespace Riemann.Collatz.Tao.Black
 
 /-- A phase field: `θ(j,l) ∈ [−1/2, 1/2]` (a signed fractional part), with `θ(j+1,l) ≡ 9θ(j,l)` and
-`θ(j,l−1) ≡ 2θ(j,l)` mod `ℤ` (Tao (7.13), (7.14)). -/
+`θ(j,l−1) ≡ 2θ(j,l)` mod `ℤ` for `j ≥ 1` (Tao (7.13), (7.14)). -/
 structure IsPhase (θ : ℤ → ℤ → ℝ) : Prop where
   half : ∀ j l, |θ j l| ≤ 1 / 2
-  step9 : ∀ j l, ∃ k : ℤ, θ (j + 1) l = 9 * θ j l + k
-  step2 : ∀ j l, ∃ k : ℤ, θ j (l - 1) = 2 * θ j l + k
+  step9 : ∀ j l, 1 ≤ j → ∃ k : ℤ, θ (j + 1) l = 9 * θ j l + k
+  step2 : ∀ j l, 1 ≤ j → ∃ k : ℤ, θ j (l - 1) = 2 * θ j l + k
 
 theorem abs_le_of_int_shift {t y : ℝ} (ht : |t| ≤ 1 / 2) (h : ∃ k : ℤ, t = y + k) : |t| ≤ |y| := by
   obtain ⟨k, rfl⟩ := h
@@ -60,38 +63,38 @@ theorem eq_of_small {t y : ℝ} (ht : |t| ≤ 1 / 2) (hy : |y| < 1 / 2) (h : ∃
 
 variable {θ : ℤ → ℤ → ℝ}
 
-theorem right_le (hθ : IsPhase θ) (j l : ℤ) : |θ (j + 1) l| ≤ 9 * |θ j l| := by
-  have := abs_le_of_int_shift (hθ.half (j + 1) l) (hθ.step9 j l)
+theorem right_le (hθ : IsPhase θ) (j l : ℤ) (hj : 1 ≤ j) : |θ (j + 1) l| ≤ 9 * |θ j l| := by
+  have := abs_le_of_int_shift (hθ.half (j + 1) l) (hθ.step9 j l hj)
   rwa [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 9)] at this
 
-theorem down_le (hθ : IsPhase θ) (j l : ℤ) : |θ j (l - 1)| ≤ 2 * |θ j l| := by
-  have := abs_le_of_int_shift (hθ.half j (l - 1)) (hθ.step2 j l)
+theorem down_le (hθ : IsPhase θ) (j l : ℤ) (hj : 1 ≤ j) : |θ j (l - 1)| ≤ 2 * |θ j l| := by
+  have := abs_le_of_int_shift (hθ.half j (l - 1)) (hθ.step2 j l hj)
   rwa [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)] at this
 
-theorem right_eq (hθ : IsPhase θ) {j l : ℤ} (h : 9 * |θ j l| < 1 / 2) : |θ (j + 1) l| = 9 * |θ j l| := by
-  have := eq_of_small (hθ.half (j + 1) l) (by rwa [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 9)]) (hθ.step9 j l)
+theorem right_eq (hθ : IsPhase θ) {j l : ℤ} (hj : 1 ≤ j) (h : 9 * |θ j l| < 1 / 2) : |θ (j + 1) l| = 9 * |θ j l| := by
+  have := eq_of_small (hθ.half (j + 1) l) (by rwa [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 9)]) (hθ.step9 j l hj)
   rw [this, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 9)]
 
-theorem down_eq (hθ : IsPhase θ) {j l : ℤ} (h : 2 * |θ j l| < 1 / 2) : |θ j (l - 1)| = 2 * |θ j l| := by
-  have := eq_of_small (hθ.half j (l - 1)) (by rwa [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]) (hθ.step2 j l)
+theorem down_eq (hθ : IsPhase θ) {j l : ℤ} (hj : 1 ≤ j) (h : 2 * |θ j l| < 1 / 2) : |θ j (l - 1)| = 2 * |θ j l| := by
+  have := eq_of_small (hθ.half j (l - 1)) (by rwa [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]) (hθ.step2 j l hj)
   rw [this, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
 
 /-- (7.12), as a bound: `|θ(j+a, l−b)| ≤ 9^a 2^b |θ(j,l)|`. -/
-theorem shift_le (hθ : IsPhase θ) (j l : ℤ) (a b : ℕ) :
+theorem shift_le (hθ : IsPhase θ) (j l : ℤ) (hj : 1 ≤ j) (a b : ℕ) :
     |θ (j + a) (l - b)| ≤ 9 ^ a * 2 ^ b * |θ j l| := by
   induction a with
   | zero =>
     induction b with
     | zero => simp
     | succ b ih =>
-      have := down_le hθ j (l - b)
+      have := down_le hθ j (l - b) hj
       push_cast at this ⊢
       rw [show l - (b + 1) = l - b - 1 by ring]
       calc _ ≤ 2 * |θ j (l - b)| := by simpa using this
         _ ≤ 2 * (9 ^ 0 * 2 ^ b * |θ j l|) := by simpa using mul_le_mul_of_nonneg_left ih (by norm_num : (0:ℝ) ≤ 2)
         _ = _ := by ring
   | succ a ih =>
-    have := right_le hθ (j + a) (l - b)
+    have := right_le hθ (j + a) (l - b) (by omega)
     push_cast at this ⊢
     rw [show j + (a + 1) = j + a + 1 by ring]
     calc _ ≤ 9 * |θ (j + a) (l - b)| := this
@@ -99,9 +102,9 @@ theorem shift_le (hθ : IsPhase θ) (j l : ℤ) (a b : ℕ) :
       _ = _ := by ring
 
 /-- (7.15): `|θ(j,l)| ≤ |θ(j+1,l)| + 4|θ(j,l−1)|`. -/
-theorem mid_le (hθ : IsPhase θ) (j l : ℤ) : |θ j l| ≤ |θ (j + 1) l| + 4 * |θ j (l - 1)| := by
-  obtain ⟨k1, h1⟩ := hθ.step9 j l
-  obtain ⟨k2, h2⟩ := hθ.step2 j l
+theorem mid_le (hθ : IsPhase θ) (j l : ℤ) (hj : 1 ≤ j) : |θ j l| ≤ |θ (j + 1) l| + 4 * |θ j (l - 1)| := by
+  obtain ⟨k1, h1⟩ := hθ.step9 j l hj
+  obtain ⟨k2, h2⟩ := hθ.step2 j l hj
   have := abs_le_of_int_shift (hθ.half j l) (t := θ j l) (y := θ (j + 1) l - 4 * θ j (l - 1)) ⟨4 * k2 - k1, by
     rw [h1, h2]; push_cast; ring⟩
   calc |θ j l| ≤ |θ (j + 1) l - 4 * θ j (l - 1)| := this
@@ -111,30 +114,31 @@ theorem mid_le (hθ : IsPhase θ) (j l : ℤ) : |θ j l| ≤ |θ (j + 1) l| + 4 
 /-! ### Tao's rules (i)–(iii); "weakly black" is `|θ| ≤ 1/100` -/
 
 /-- Rule (i): a weakly black point next to a black point, to its right or below it, is black. -/
-theorem rule_i (hθ : IsPhase θ) {ε : ℝ} {j l : ℤ} (hw : |θ j l| ≤ 1 / 100)
+theorem rule_i (hθ : IsPhase θ) {ε : ℝ} {j l : ℤ} (hj : 1 ≤ j) (hw : |θ j l| ≤ 1 / 100)
     (hb : |θ (j + 1) l| ≤ ε ∨ |θ j (l - 1)| ≤ ε) : |θ j l| ≤ ε := by
   rcases hb with hb | hb
-  · have := right_eq hθ (j := j) (l := l) (by linarith)
+  · have := right_eq hθ (j := j) (l := l) hj (by linarith)
     linarith [abs_nonneg (θ j l)]
-  · have := down_eq hθ (j := j) (l := l) (by linarith)
+  · have := down_eq hθ (j := j) (l := l) hj (by linarith)
     linarith [abs_nonneg (θ j l)]
 
 /-- Rules (ii) and (iii): a point is weakly black when the point below it is weakly black, and so is the point to its right
 (rule ii) or to its left (rule iii). -/
-theorem rule_ii_iii (hθ : IsPhase θ) {j l : ℤ}
-    (h1 : |θ (j + 1) l| ≤ 1 / 100 ∨ |θ (j - 1) l| ≤ 1 / 100) (h2 : |θ j (l - 1)| ≤ 1 / 100) :
+theorem rule_ii_iii (hθ : IsPhase θ) {j l : ℤ} (hj : 1 ≤ j)
+    (h1 : |θ (j + 1) l| ≤ 1 / 100 ∨ (2 ≤ j ∧ |θ (j - 1) l| ≤ 1 / 100)) (h2 : |θ j (l - 1)| ≤ 1 / 100) :
     |θ j l| ≤ 1 / 100 := by
   rcases h1 with h1 | h1
-  · have hm := mid_le hθ j l
-    have := right_eq hθ (j := j) (l := l) (by linarith)
+  · have hm := mid_le hθ j l hj
+    have := right_eq hθ (j := j) (l := l) hj (by linarith)
     linarith [abs_nonneg (θ j l)]
-  · have hr := right_le hθ (j - 1) l
+  · obtain ⟨hj2, h1⟩ := h1
+    have hr := right_le hθ (j - 1) l (by omega)
     rw [sub_add_cancel] at hr
-    have := down_eq hθ (j := j) (l := l) (by linarith)
+    have := down_eq hθ (j := j) (l := l) hj (by linarith)
     linarith [abs_nonneg (θ j l)]
 
 /-- (7.18) with equality: below `1/2`, no wrap-around occurs and the shift multiplies `|θ|` by `9^a 2^b`. -/
-theorem shift_eq (hθ : IsPhase θ) (j l : ℤ) (a b : ℕ) (h : 9 ^ a * 2 ^ b * |θ j l| < 1 / 2) :
+theorem shift_eq (hθ : IsPhase θ) (j l : ℤ) (hj : 1 ≤ j) (a b : ℕ) (h : 9 ^ a * 2 ^ b * |θ j l| < 1 / 2) :
     |θ (j + a) (l - b)| = 9 ^ a * 2 ^ b * |θ j l| := by
   have hθ0 := abs_nonneg (θ j l)
   induction a with
@@ -148,7 +152,7 @@ theorem shift_eq (hθ : IsPhase θ) (j l : ℤ) (a b : ℕ) (h : 9 ^ a * 2 ^ b *
           _ < 1 / 2 := h
       have ihb := ih hb
       push_cast at ihb ⊢
-      rw [show l - (b + 1) = l - b - 1 by ring, down_eq hθ (by rw [ihb]; simpa [pow_succ] using
+      rw [show l - (b + 1) = l - b - 1 by ring, down_eq hθ (by omega) (by rw [ihb]; simpa [pow_succ] using
         (show (2 : ℝ) * (9 ^ 0 * 2 ^ b * |θ j l|) < 1 / 2 by simpa [pow_succ, mul_comm, mul_assoc, mul_left_comm] using h)),
         ihb]
       ring
@@ -158,22 +162,22 @@ theorem shift_eq (hθ : IsPhase θ) (j l : ℤ) (a b : ℕ) (h : 9 ^ a * 2 ^ b *
         _ < 1 / 2 := h
     have iha := ih ha
     push_cast at iha ⊢
-    rw [show j + (a + 1) = j + a + 1 by ring, right_eq hθ (by rw [iha]; calc 9 * (9 ^ a * 2 ^ b * |θ j l|) = 9 ^ (a + 1) * 2 ^ b * |θ j l| := by ring
+    rw [show j + (a + 1) = j + a + 1 by ring, right_eq hθ (by omega) (by rw [iha]; calc 9 * (9 ^ a * 2 ^ b * |θ j l|) = 9 ^ (a + 1) * 2 ^ b * |θ j l| := by ring
         _ < 1 / 2 := h), iha]
     ring
 
-theorem shiftZ_le (hθ : IsPhase θ) (j l a b : ℤ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
+theorem shiftZ_le (hθ : IsPhase θ) (j l a b : ℤ) (hj : 1 ≤ j) (ha : 0 ≤ a) (hb : 0 ≤ b) :
     |θ (j + a) (l - b)| ≤ (9 : ℝ) ^ a * (2 : ℝ) ^ b * |θ j l| := by
   obtain ⟨a', rfl⟩ := Int.eq_ofNat_of_zero_le ha
   obtain ⟨b', rfl⟩ := Int.eq_ofNat_of_zero_le hb
-  simp only [zpow_natCast]; refine shift_le hθ j l a' b'
+  simp only [zpow_natCast]; refine shift_le hθ j l hj a' b'
 
-theorem shiftZ_eq (hθ : IsPhase θ) (j l a b : ℤ) (ha : 0 ≤ a) (hb : 0 ≤ b)
+theorem shiftZ_eq (hθ : IsPhase θ) (j l a b : ℤ) (hj : 1 ≤ j) (ha : 0 ≤ a) (hb : 0 ≤ b)
     (h : (9 : ℝ) ^ a * (2 : ℝ) ^ b * |θ j l| < 1 / 2) :
     |θ (j + a) (l - b)| = (9 : ℝ) ^ a * (2 : ℝ) ^ b * |θ j l| := by
   obtain ⟨a', rfl⟩ := Int.eq_ofNat_of_zero_le ha
   obtain ⟨b', rfl⟩ := Int.eq_ofNat_of_zero_le hb
-  simp only [zpow_natCast] at h ⊢; refine shift_eq hθ j l a' b' h
+  simp only [zpow_natCast] at h ⊢; refine shift_eq hθ j l hj a' b' h
 
 
 /-! ### Triangles and Claim (*) -/
@@ -193,7 +197,7 @@ theorem eighteen_pow (R : ℕ) : (9 : ℝ) ^ (R : ℤ) * (2 : ℝ) ^ (R : ℤ) =
 `[js, j] × {ls}` is black, `(j, ls+1)` is white, and `js = 1` or `(js−1, ls)` is white. Then a point `q` with `q.1 ≥ 1`
 outside the triangle, within box distance `R` of it, is white. The hypothesis is `18^R ε ≤ 1/100`. -/
 theorem claim_star (hθ : IsPhase θ) {ε : ℝ} {R : ℕ} (hε : 0 < ε) (hR : (18 : ℝ) ^ R * ε ≤ 1 / 100)
-    {js ls j : ℤ} (hjs : js ≤ j) (hc : |θ js ls| ≤ ε)
+    {js ls j : ℤ} (hjs1 : 1 ≤ js) (hjs : js ≤ j) (hc : |θ js ls| ≤ ε)
     (hrow : ∀ j'', js ≤ j'' → j'' ≤ j → |θ j'' ls| ≤ ε)
     (htop : ε < |θ j (ls + 1)|) (hleft : js = 1 ∨ ε < |θ (js - 1) ls|)
     {q : ℤ × ℤ} (hq1 : 1 ≤ q.1) (hout : ¬ InTri js ls |θ js ls| ε q)
@@ -235,7 +239,7 @@ theorem claim_star (hθ : IsPhase θ) {ε : ℝ} {R : ℕ} (hε : 0 < ε) (hR : 
               rw [zpow_add₀ (by norm_num), zpow_add₀ (by norm_num)]; ring
           _ ≤ 18 ^ R * ε := by rw [h18]; gcongr
           _ ≤ 1 / 100 := hR
-      have he := shiftZ_eq hθ js ls (j' - js) (ls - l') (by omega) (by omega) (by linarith)
+      have he := shiftZ_eq hθ js ls (j' - js) (ls - l') hjs1 (by omega) (by omega) (by linarith)
       rw [show js + (j' - js) = j' by ring, show ls - (ls - l') = l' by ring] at he
       rw [he]
       by_contra hcon
@@ -245,7 +249,7 @@ theorem claim_star (hθ : IsPhase θ) {ε : ℝ} {R : ℕ} (hε : 0 < ε) (hR : 
       by_contra hcon
       push Not at hcon
       have hm : |θ j' (ls + 1)| ≤ 1 / 100 := by
-        have := shiftZ_le hθ j' l' 0 (l' - (ls + 1)) le_rfl (by omega)
+        have := shiftZ_le hθ j' l' 0 (l' - (ls + 1)) hq1 le_rfl (by omega)
         rw [add_zero, show l' - (l' - (ls + 1)) = ls + 1 by ring, zpow_zero, one_mul] at this
         calc _ ≤ (2 : ℝ) ^ (l' - (ls + 1)) * |θ j' l'| := this
           _ ≤ (2 : ℝ) ^ (R : ℤ) * ε := by
@@ -254,7 +258,7 @@ theorem claim_star (hθ : IsPhase θ) {ε : ℝ} {R : ℕ} (hε : 0 < ε) (hR : 
       -- the row `ls` is weakly black on `[js, j' − 1]`
       have hrowW : ∀ n : ℤ, js ≤ n → n ≤ j' - 1 → |θ n ls| ≤ 1 / 100 := by
         intro n hn1 hn2
-        have := shiftZ_le hθ js ls (n - js) 0 (by omega) le_rfl
+        have := shiftZ_le hθ js ls (n - js) 0 hjs1 (by omega) le_rfl
         rw [show js + (n - js) = n by ring, sub_zero, zpow_zero, mul_one] at this
         calc _ ≤ (9 : ℝ) ^ (n - js) * t := this
           _ ≤ (9 : ℝ) ^ ((j0 - js) + R) * t := by gcongr <;> first | omega | norm_num
@@ -272,7 +276,7 @@ theorem claim_star (hθ : IsPhase θ) {ε : ℝ} {R : ℕ} (hε : 0 < ε) (hR : 
               intro hjn
               have h1 := ih (by omega)
               have h2 := hrowW (n - 1) (by omega) (by omega)
-              have := rule_ii_iii hθ (j := n - 1) (l := ls + 1) (Or.inl (by rwa [sub_add_cancel]))
+              have := rule_ii_iii hθ (j := n - 1) (l := ls + 1) (by omega) (Or.inl (by rwa [sub_add_cancel]))
                 (by rwa [add_sub_cancel_right])
               refine this
           refine key j hjj le_rfl
@@ -285,25 +289,25 @@ theorem claim_star (hθ : IsPhase θ) {ε : ℝ} {R : ℕ} (hε : 0 < ε) (hR : 
               intro hnj
               have h1 := ih (by omega)
               have h2 : |θ (n + 1) ls| ≤ 1 / 100 := (hrow (n + 1) (by omega) hnj).trans hw
-              refine rule_ii_iii hθ (j := n + 1) (l := ls + 1) (Or.inr (by rwa [add_sub_cancel_right]))
+              refine rule_ii_iii hθ (j := n + 1) (l := ls + 1) (by omega) (Or.inr ⟨by omega, by rwa [add_sub_cancel_right]⟩)
                 (by rwa [add_sub_cancel_right])
           refine key j hjj.le le_rfl
-      have := rule_i hθ (j := j) (l := ls + 1) hjtop (Or.inr (by simpa using hrow j hjs le_rfl))
+      have := rule_i hθ (j := j) (l := ls + 1) (by omega) hjtop (Or.inr (by simpa using hrow j hjs le_rfl))
       linarith
   · -- Case 3
-    have hjs1 : js ≠ 1 := by omega
-    have hleft' : ε < |θ (js - 1) ls| := hleft.resolve_left hjs1
+    have hjsne : js ≠ 1 := by omega
+    have hleft' : ε < |θ (js - 1) ls| := hleft.resolve_left hjsne
     by_contra hcon
     push Not at hcon
     have hc3 : |θ (js - 1) l'| ≤ (9 : ℝ) ^ (R : ℤ) * ε := by
-      have := shiftZ_le hθ j' l' (js - 1 - j') 0 (by omega) le_rfl
+      have := shiftZ_le hθ j' l' (js - 1 - j') 0 hq1 (by omega) le_rfl
       rw [show j' + (js - 1 - j') = js - 1 by ring, sub_zero, zpow_zero, mul_one] at this
       calc _ ≤ (9 : ℝ) ^ (js - 1 - j') * |θ j' l'| := this
         _ ≤ (9 : ℝ) ^ (R : ℤ) * ε := by
             gcongr <;> first | omega | norm_num
     have hcorner : |θ (js - 1) ls| ≤ 1 / 100 := by
       rcases le_or_gt ls l' with hll | hll
-      · have := shiftZ_le hθ (js - 1) l' 0 (l' - ls) le_rfl (by omega)
+      · have := shiftZ_le hθ (js - 1) l' 0 (l' - ls) (by omega) le_rfl (by omega)
         rw [add_zero, show l' - (l' - ls) = ls by ring, zpow_zero, one_mul] at this
         calc _ ≤ (2 : ℝ) ^ (l' - ls) * |θ (js - 1) l'| := this
           _ ≤ (2 : ℝ) ^ (R : ℤ) * ((9 : ℝ) ^ (R : ℤ) * ε) := by
@@ -318,35 +322,35 @@ theorem claim_star (hθ : IsPhase θ) {ε : ℝ} {R : ℕ} (hε : 0 < ε) (hR : 
             intro hnl
             have h1 := ih (by omega)
             have h2 : |θ js (n + 1)| ≤ 1 / 100 := by
-              have := shiftZ_le hθ js ls 0 (ls - (n + 1)) le_rfl (by omega)
+              have := shiftZ_le hθ js ls 0 (ls - (n + 1)) hjs1 le_rfl (by omega)
               rw [add_zero, show ls - (ls - (n + 1)) = n + 1 by ring, zpow_zero, one_mul] at this
               calc _ ≤ (2 : ℝ) ^ (ls - (n + 1)) * t := this
                 _ ≤ (2 : ℝ) ^ ((ls - l0) + R) * t := by gcongr <;> first | omega | norm_num
                 _ = (2 : ℝ) ^ (R : ℤ) * ((2 : ℝ) ^ (ls - l0) * t) := by rw [zpow_add₀ (by norm_num)]; ring
                 _ ≤ (2 : ℝ) ^ (R : ℤ) * ε := by gcongr
                 _ ≤ 1 / 100 := h2R
-            refine rule_ii_iii hθ (j := js - 1) (l := n + 1) (Or.inl (by rwa [sub_add_cancel])) (by rwa [add_sub_cancel_right])
+            refine rule_ii_iii hθ (j := js - 1) (l := n + 1) (by omega) (Or.inl (by rwa [sub_add_cancel])) (by rwa [add_sub_cancel_right])
         refine key ls hll.le le_rfl
-    have := rule_i hθ (j := js - 1) (l := ls) hcorner (Or.inl (by simpa using hc))
+    have := rule_i hθ (j := js - 1) (l := ls) (by omega) hcorner (Or.inl (by simpa using hc))
     linarith
 
 
 /-- Points of the triangle are black: `|θ| ≤ 9^a 2^b t ≤ ε`. -/
-theorem black_of_inTri (hθ : IsPhase θ) {js ls : ℤ} {ε : ℝ} {q : ℤ × ℤ} (hq : InTri js ls |θ js ls| ε q) :
+theorem black_of_inTri (hθ : IsPhase θ) {js ls : ℤ} (hjs1 : 1 ≤ js) {ε : ℝ} {q : ℤ × ℤ} (hq : InTri js ls |θ js ls| ε q) :
     |θ q.1 q.2| ≤ ε := by
   obtain ⟨h1, h2, h3⟩ := hq
-  have := shiftZ_le hθ js ls (q.1 - js) (ls - q.2) (by omega) (by omega)
+  have := shiftZ_le hθ js ls (q.1 - js) (ls - q.2) hjs1 (by omega) (by omega)
   rw [show js + (q.1 - js) = q.1 by ring, show ls - (ls - q.2) = q.2 by ring] at this
   linarith
 
 /-- Going up a black column multiplies by `2` exactly: `|θ(j,l)| = 2^m |θ(j,l+m)|`. -/
-theorem column_eq (hθ : IsPhase θ) {ε : ℝ} (hε : ε ≤ 1 / 100) {j l : ℤ} :
+theorem column_eq (hθ : IsPhase θ) {ε : ℝ} (hε : ε ≤ 1 / 100) {j l : ℤ} (hj : 1 ≤ j) :
     ∀ m : ℕ, (∀ k ≤ m, |θ j (l + k)| ≤ ε) → |θ j l| = 2 ^ m * |θ j (l + m)|
   | 0, _ => by simp
   | m + 1, h => by
-    have ih := column_eq hθ hε (m := m) fun k hk => h k (by omega)
+    have ih := column_eq hθ hε hj (m := m) fun k hk => h k (by omega)
     have hb := h (m + 1) le_rfl
-    have := down_eq hθ (j := j) (l := l + (m + 1 : ℕ)) (by linarith [abs_nonneg (θ j (l + (m + 1 : ℕ)))])
+    have := down_eq hθ (j := j) (l := l + (m + 1 : ℕ)) hj (by linarith [abs_nonneg (θ j (l + (m + 1 : ℕ)))])
     rw [show l + ((m + 1 : ℕ) : ℤ) - 1 = l + (m : ℤ) by push_cast; ring] at this
     rw [ih, this]; ring
 
@@ -371,7 +375,7 @@ theorem black_triangle (hθ : IsPhase θ) {ε δ : ℝ} {R : ℕ} {J : ℤ} (hε
     by_contra hall
     push Not at hall
     have hcol : ∀ m : ℕ, |θ j l| = 2 ^ m * |θ j (l + m)| := fun m =>
-      column_eq hθ hw m fun k hk => by
+      column_eq hθ hw hj1 m fun k hk => by
         rcases k with _ | k
         · simpa using hb
         · refine hall k
@@ -436,7 +440,7 @@ theorem black_triangle (hθ : IsPhase θ) {ε δ : ℝ} {R : ℕ} {J : ℤ} (hε
   have htop : ε < |θ j (ls + 1)| := by
     have := hwhiteA; rwa [show l + ((mA + 1 : ℕ) : ℤ) = ls + 1 by rw [hls]; push_cast; ring] at this
   have hstar := fun q hq1 hout q0 hq0 hd1 hd2 =>
-    claim_star hθ (q := q) (q0 := q0) hε hR (show js ≤ j by omega) hc hrow htop hleft hq1 hout hq0 hd1 hd2
+    claim_star hθ (q := q) (q0 := q0) hε hR hjsB (show js ≤ j by omega) hc hrow htop hleft hq1 hout hq0 hd1 hd2
   -- Step C: `(j, l)` lies in the triangle.
   have hcorner : InTri js ls |θ js ls| ε (js, ls) := ⟨le_rfl, le_rfl, by simpa using hc⟩
   have hrowT : ∀ i : ℕ, js + i ≤ j → InTri js ls |θ js ls| ε (js + i, ls) := by
@@ -474,8 +478,114 @@ theorem black_triangle (hθ : IsPhase θ) {ε δ : ℝ} {R : ℕ} {J : ℤ} (hε
   have hlT : InTri js ls |θ js ls| ε (j, l) := by
     have := hcolT mA le_rfl
     rwa [show ls - (mA : ℤ) = l by rw [hls]; ring] at this
-  refine ⟨js, ls, by omega, by omega, by omega, hlT, fun q hq => black_of_inTri hθ hq, ?_⟩
+  refine ⟨js, ls, by omega, by omega, by omega, hlT, fun q hq => black_of_inTri hθ hjsB hq, ?_⟩
   rintro q hq1 hout ⟨q0, hq0, hd1, hd2⟩
   refine hstar q hq1 hout q0 hq0 hd1 hd2
+
+/-! ## Tao's phase (`SESSION 465`) -/
+
+open Riemann.Collatz.Tao
+
+/-- The signed fractional part `r − round r ∈ [−1/2, 1/2]`. -/
+noncomputable def sfr (r : ℝ) : ℝ := r - round r
+
+theorem abs_sfr_le (r : ℝ) : |sfr r| ≤ 1 / 2 := abs_sub_round r
+
+theorem sfr_add_int (r : ℝ) (c k : ℤ) : ∃ m : ℤ, sfr (c * r + k) = c * sfr r + m :=
+  ⟨k + c * round r - round ((c : ℝ) * r + k), by simp only [sfr]; push_cast; ring⟩
+
+/-- The unit `2` of `ℤ/3^n`. -/
+noncomputable def twoU (n : ℕ) : (ZMod (3 ^ n))ˣ := ZMod.unitOfCoprime 2 (coprime_two_three_pow n)
+
+/-- Tao's point `ξ 3^{2j−2} 2^{−(l−1)}` of `ℤ/3^n` (with `j` clamped at `1`). -/
+noncomputable def taoPt (n : ℕ) (ξ : ZMod (3 ^ n)) (j l : ℤ) : ZMod (3 ^ n) :=
+  ξ * 9 ^ (j - 1).toNat * (((twoU n)⁻¹ ^ (l - 1) : (ZMod (3 ^ n))ˣ) : ZMod (3 ^ n))
+
+/-- Tao's phase `θ(j,l)`, the signed fractional part of `taoPt / 3^n`. -/
+noncomputable def taoθ (n : ℕ) (ξ : ZMod (3 ^ n)) (j l : ℤ) : ℝ :=
+  sfr (((taoPt n ξ j l).val : ℝ) / 3 ^ n)
+
+theorem val_div_of_eq_mul {n : ℕ} {y y' : ZMod (3 ^ n)} {c : ℤ} (h : y' = (c : ZMod (3 ^ n)) * y) :
+    ∃ k : ℤ, ((y'.val : ℝ) / 3 ^ n) = c * ((y.val : ℝ) / 3 ^ n) + k := by
+  have h1 : ((y'.val : ℤ) : ZMod (3 ^ n)) = ((c * y.val : ℤ) : ZMod (3 ^ n)) := by
+    push_cast; rw [ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, h]
+  obtain ⟨m, hm⟩ := (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).mp h1
+  refine ⟨-m, ?_⟩
+  have hm' : (c : ℝ) * y.val - y'.val = 3 ^ n * m := by exact_mod_cast hm
+  have h3 : (3 : ℝ) ^ n ≠ 0 := by positivity
+  push_cast
+  field_simp
+  linarith
+
+theorem taoθ_isPhase (n : ℕ) (ξ : ZMod (3 ^ n)) : IsPhase (taoθ n ξ) where
+  half j l := abs_sfr_le _
+  step9 j l hj := by
+    obtain ⟨k, hk⟩ := val_div_of_eq_mul (n := n) (y := taoPt n ξ j l) (y' := taoPt n ξ (j + 1) l) (c := 9) (by
+      simp only [taoPt]
+      rw [show (j + 1 - 1).toNat = (j - 1).toNat + 1 by omega, pow_succ]; push_cast; ring)
+    obtain ⟨m, hm⟩ := sfr_add_int (((taoPt n ξ j l).val : ℝ) / 3 ^ n) 9 k
+    refine ⟨m, ?_⟩
+    simp only [taoθ]; rw [hk]; push_cast at hm ⊢; refine hm
+  step2 j l hj := by
+    obtain ⟨k, hk⟩ := val_div_of_eq_mul (n := n) (y := taoPt n ξ j l) (y' := taoPt n ξ j (l - 1)) (c := 2) (by
+      simp only [taoPt]
+      have hu : (((twoU n)⁻¹ ^ (l - 1 - 1) : (ZMod (3 ^ n))ˣ) : ZMod (3 ^ n)) =
+          2 * (((twoU n)⁻¹ ^ (l - 1) : (ZMod (3 ^ n))ˣ) : ZMod (3 ^ n)) := by
+        rw [show l - 1 - 1 = (l - 1) + (-1) by ring, zpow_add, zpow_neg_one, inv_inv, Units.val_mul, mul_comm]
+        simp [twoU]
+      rw [hu]; push_cast; ring)
+    obtain ⟨m, hm⟩ := sfr_add_int (((taoPt n ξ j l).val : ℝ) / 3 ^ n) 2 k
+    refine ⟨m, ?_⟩
+    simp only [taoθ]; rw [hk]; push_cast at hm ⊢; refine hm
+
+/-- For `3 ∤ ξ` and `2(j−1) < n`, Tao's point is nonzero, so `|θ(j,l)| ≥ 3^{−n}`. -/
+theorem taoθ_ge {n : ℕ} {ξ : ZMod (3 ^ n)} (hξ : ¬ 3 ∣ ξ.val) {j l : ℤ} (hj : 1 ≤ j)
+    (hjn : 2 * (j - 1) < n) : 1 / (3 : ℝ) ^ n ≤ |taoθ n ξ j l| := by
+  have hne : taoPt n ξ j l ≠ 0 := by
+    intro h0
+    have h1 : ξ * 9 ^ (j - 1).toNat = 0 := by
+      have := congrArg (· * (((twoU n)⁻¹ ^ (l - 1))⁻¹ : (ZMod (3 ^ n))ˣ).val) h0
+      simp only [taoPt, zero_mul, mul_assoc, ← Units.val_mul, mul_inv_cancel, Units.val_one, mul_one] at this
+      refine this
+    have h2 : ((ξ.val * 9 ^ (j - 1).toNat : ℕ) : ZMod (3 ^ n)) = 0 := by
+      push_cast; rw [ZMod.natCast_zmod_val]; refine h1
+    rw [ZMod.natCast_eq_zero_iff] at h2
+    have hc : Nat.Coprime (3 ^ n) ξ.val :=
+      Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hξ)
+    have h3 : 3 ^ n ∣ 3 ^ (2 * (j - 1).toNat) := by
+      rw [pow_mul]; refine hc.dvd_of_dvd_mul_left h2
+    rw [Nat.pow_dvd_pow_iff_le_right (by norm_num)] at h3
+    omega
+  have hv0 : (taoPt n ξ j l).val ≠ 0 := by rwa [ne_eq, ZMod.val_eq_zero]
+  have hvlt : (taoPt n ξ j l).val < 3 ^ n := ZMod.val_lt _
+  set v := (taoPt n ξ j l).val
+  have h3 : (0 : ℝ) < 3 ^ n := by positivity
+  simp only [taoθ, sfr]
+  set r := round ((v : ℝ) / 3 ^ n)
+  have hdiff : (v : ℤ) - 3 ^ n * r ≠ 0 := by
+    intro h
+    have : (3 : ℤ) ^ n ∣ (v : ℤ) := ⟨r, by linarith⟩
+    have : (3 : ℤ) ^ n ≤ v := Int.le_of_dvd (by omega) this
+    have : ((3 ^ n : ℕ) : ℤ) ≤ v := by exact_mod_cast this
+    omega
+  have hz : (1 : ℝ) ≤ |((((v : ℤ) - 3 ^ n * r : ℤ)) : ℝ)| := by
+    rw [← Int.cast_abs]; exact_mod_cast Int.one_le_abs hdiff
+  rw [show (v : ℝ) / 3 ^ n - r = (((v : ℤ) - 3 ^ n * r : ℤ) : ℝ) / 3 ^ n by push_cast; field_simp,
+    abs_div, abs_of_pos h3]
+  gcongr
+
+/-- **Lemma 7.4 for Tao's phase.** Take `ξ ∈ ℤ/3^n` not divisible by `3`, a black point `(j, l)` with `1 ≤ j ≤ J` and
+`2(J−1) < n`, and `18^R ε ≤ 1/100`, `R ≥ 1`. Then the point lies in a triangle of black points. Points with `j ≥ 1`
+outside the triangle within box distance `R` of it are white. -/
+theorem tao_black_triangle {n : ℕ} {ξ : ZMod (3 ^ n)} (hξ : ¬ 3 ∣ ξ.val) {ε : ℝ} {R : ℕ} {J : ℤ}
+    (hε : 0 < ε) (hR : (18 : ℝ) ^ R * ε ≤ 1 / 100) (hR1 : 1 ≤ R) (hJ : 2 * (J - 1) < n)
+    {j l : ℤ} (hj1 : 1 ≤ j) (hjJ : j ≤ J) (hb : |taoθ n ξ j l| ≤ ε) :
+    ∃ js ls : ℤ, 1 ≤ js ∧ js ≤ j ∧ l ≤ ls ∧ InTri js ls |taoθ n ξ js ls| ε (j, l) ∧
+      (∀ q, InTri js ls |taoθ n ξ js ls| ε q → |taoθ n ξ q.1 q.2| ≤ ε) ∧
+      (∀ q : ℤ × ℤ, 1 ≤ q.1 → ¬ InTri js ls |taoθ n ξ js ls| ε q →
+        (∃ q0, InTri js ls |taoθ n ξ js ls| ε q0 ∧ |q.1 - q0.1| ≤ R ∧ |q.2 - q0.2| ≤ R) →
+          ε < |taoθ n ξ q.1 q.2|) :=
+  black_triangle (taoθ_isPhase n ξ) hε hR hR1 (by positivity)
+    (fun j' l' h1 h2 => taoθ_ge hξ h1 (by omega)) hj1 hjJ hb
 
 end Riemann.Collatz.Tao.Black

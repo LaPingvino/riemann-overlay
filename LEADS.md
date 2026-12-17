@@ -3158,3 +3158,10 @@ The source is Tao arXiv v7, §7. A delegated reader covered §7.1–7.2 directly
 * **Next, small: separation as Tao states it.** Two distinct triangles are at box distance `> R`. This follows from `black_triangle`
   applied to a corner of each.
 * **Then the wall (unchanged since `463`):** Lemma 2.2, the 2-D local limit theorem.
+
+## `465` — the instance is done
+
+* `tao_black_triangle`: Lemma 7.4 for Tao's `θ`. The "instance" item of `LEADS 464` is closed. `IsPhase` now asks for its two
+  congruences only at `j ≥ 1`, because `×9` cannot be inverted mod `ℤ`. Tao uses `1 ≤ j ≤ n/2` only.
+* Open: the separation bookkeeping, and the link from the pairing variable `u` of `norm_pairSum_one_le_of_white` to the
+  grid point `(j, l)` (§7.4's change of variables). After that comes Lemma 2.2.

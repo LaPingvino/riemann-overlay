@@ -188,6 +188,8 @@ them is a Beal counterexample.
 | ≥ 63422/65536 > 96.7% of `n` drop within 16 steps | proved, kernel count (~70 s) | `density_drops_sixteen` |
 | Terras–Everett: density of finite stopping time is 1 | *(2026-12-17, `457`: **proved**)*, via uniform parity vectors and a `√3/√2` tail bound | `tendsto_density_drops` |
 | Rate: non-dropping `n < X` number `≤ 3 · 9^δ · X^{1-δ}`, `δ ≈ 0.0158` | proved (`458`) | `card_not_drops_le_rpow` |
+| Sharper rate, `δ' ≈ 0.048`, via Terras's affine bound | proved (`459`) | `card_not_drops_le_rpow'` |
+| Almost all orbits go below `3 n^θ`, `θ = log₂(15/8) ≈ 0.907` (literature: `θ > 0.79`, Korec) | proved (`459`) | `tendsto_density_goesBelow` |
 | Tao 2019: almost all orbits attain almost bounded values | literature | — |
 | The conjecture | open | `CollatzConjecture` |
 

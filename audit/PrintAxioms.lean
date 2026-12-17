@@ -129,3 +129,8 @@ import Riemann
 #print axioms Riemann.Collatz.card_not_drops_le_real
 #print axioms Riemann.Collatz.delta_pos
 #print axioms Riemann.Collatz.card_not_drops_le_rpow
+-- 459: affine bound, sharper rate, orbits below n^θ
+#print axioms Riemann.Collatz.iterate_T_affine
+#print axioms Riemann.Collatz.card_not_drops_le_rpow'
+#print axioms Riemann.Collatz.card_not_goesBelow_le
+#print axioms Riemann.Collatz.tendsto_density_goesBelow

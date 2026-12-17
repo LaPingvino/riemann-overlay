@@ -80,7 +80,9 @@
   "collatz.terras": "Terras's lemma: T^i(2^i m + r) = 3^j m + T^i r; the first i steps depend only on n mod 2^i",
   "collatz.density16": "A certified density: at least 63422/65536 > 96.7% of n drop below themselves within 16 Terras steps",
   "collatz.terrasEverett": "Terras–Everett: almost all n (natural density 1) have finite stopping time",
-  "collatz.rate": "A power saving: at most 3·9^δ·X^(1−δ) of the n < X fail to drop, δ = log(1/ρ)/log 9 ≈ 0.0158"
+  "collatz.rate": "A power saving: at most 3·9^δ·X^(1−δ) of the n < X fail to drop, δ = log(1/ρ)/log 9 ≈ 0.0158",
+  "collatz.rate2": "Sharper saving: at most (2+2√2)/ρ·X^(1−δ') of the n < X fail to drop, δ' = log(1/ρ)/log(2/ρ) ≈ 0.048",
+  "collatz.below": "Almost every n reaches some T^i n < 3·n^θ, θ = log₂(15/8) ≈ 0.907 (density 1)"
  },
  "edges": [
   {
@@ -403,6 +405,16 @@
    "from": [],
    "to": "collatz.rate",
    "lean": "Riemann.Collatz:card_not_drops_le_rpow"
+  },
+  {
+   "from": [],
+   "to": "collatz.rate2",
+   "lean": "Riemann.Collatz:card_not_drops_le_rpow'"
+  },
+  {
+   "from": [],
+   "to": "collatz.below",
+   "lean": "Riemann.Collatz:tendsto_density_goesBelow"
   }
  ]
 }

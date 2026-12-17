@@ -88,6 +88,8 @@ true: each claim is unrefereed, and its status column says what has been built.
 | A certified density: at least 63422/65536 > 96.7% of n drop below themselves within 16 Terras steps | `density_drops_sixteen` (Collatz) |
 | Terras–Everett: almost all n (natural density 1) have finite stopping time | `tendsto_density_drops` (Collatz) |
 | A power saving: at most 3·9^δ·X^(1−δ) of the n < X fail to drop, δ = log(1/ρ)/log 9 ≈ 0.0158 | `card_not_drops_le_rpow` (Collatz) |
+| Sharper saving: at most (2+2√2)/ρ·X^(1−δ') of the n < X fail to drop, δ' = log(1/ρ)/log(2/ρ) ≈ 0.048 | `card_not_drops_le_rpow'` (Collatz) |
+| Almost every n reaches some T^i n < 3·n^θ, θ = log₂(15/8) ≈ 0.907 (density 1) | `tendsto_density_goesBelow` (Collatz) |
 
 ## Proven in the literature, not formalised here
 

@@ -22311,3 +22311,34 @@ kernel-checked, and that it fell out of the `457` bound in one file with no chan
 **Guards.** `lake build` exit 0. `statement_index` 5,551 rows. `consequences.json` has 43 edges, `--check` green. `session_gate` 16/16 green.
 
 **Ledger.** Unchanged, outside the headline cone.
+
+## 459 — Terras's affine bound, a sharper rate, and almost all orbits below `3 n^θ`
+
+**Piece (Joop, 2026-12-17).** "Go for it!", after `458` was pushed as `fae9627`. `LEADS 457`(a) sharpening and `458`(a).
+
+**Placed in `Riemann/Collatz.lean`.** Standard three axioms each.
+* `iterate_T_affine`: `2^k (T^k x + 1) ≤ 3^{oddCount k x} (x + 2^k)`, by induction, one step at a time.
+  `iterate_T_lt_two_mul`: for `r < 2^k`, `T^k r + 1 < 2 · 3^j`. This replaces `458`'s crude `T^k r ≤ 2^k r`.
+* `bad'`, `card_bad'_le` (`≤ √2 ρ^k 2^k`), `drops_of_not_bad'` (now concludes `Drops`; this keeps the duplication floor at 35),
+  `card_not_drops_le'` (the `8^k` term becomes `2^{k+1}`).
+* `card_not_drops_le_real'`, `delta'`, **`card_not_drops_le_rpow'`**: the non-dropping `n < X` number at most
+  `(2 + 2√2)/ρ · X^{1-δ'}`, `δ' = log(1/ρ)/log(2/ρ) ≈ 0.048`, with `k = ⌊log_{2/ρ} X⌋`.
+* `card_three_pow_ge_mul_sqrt`: the general tail bound, `#{r : A ≤ 3^j} · √A ≤ (1+√3)^k`.
+* `theta := log₂(15/8)`, `GoesBelow n := ∃ i, T^i n < 3 n^θ`, `goesBelow_of_small` (the block `[2^k, 2^{k+1})`,
+  step `k`), `card_block_le` (exceptions per block `≤ c^k`, `c = (1+√3)/√(15/8)`), `ctheta_lt_two` (`12 < 12.25`), and
+  `card_not_goesBelow_le` (below `2^K`: `≤ 1 + c^K/(c-1)`).
+* **`tendsto_density_goesBelow`**: almost every `n` reaches some `T^i n < 3 n^θ`, `θ ≈ 0.907`.
+
+All four compile rounds were mechanics: a missing `logb` import, `omega` not knowing that `(↑2)^K0 ≥ 0` over `ℤ`, and the
+`filter_upwards` hypothesis left in set form. The mathematics stood unchanged.
+
+**Honest scale.** `θ ≈ 0.907` and `δ' ≈ 0.048` are weaker than the literature (Korec 1994: `θ > log 3/log 4` [RECALL,
+UNVERIFIED]). The gap is the fixed tilt `x = √3`, `LEADS 459`(a).
+
+**Guards.** `lake build` exit 0. `statement_index` 5,569 rows. `consequences.json` 45 edges, `--check` green.
+`session_gate` 16/16 green, after a duplication flag (`drops_of_not_bad` and `drops_of_not_bad'`) was resolved by restating the latter.
+
+**Ledger.** Unchanged, outside the headline cone.
+
+**Might-mean (Joop, mid-session):** "many actually trivial statements kinda roll out by themselves while doing this work".
+Yes. `459` reused all of `457` and only swapped one brick, the crude growth bound, for the affine one.

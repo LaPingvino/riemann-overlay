@@ -3103,6 +3103,12 @@ All of these go in `Riemann/Trees.lean`, on this repository's pin, with nothing 
 
 ## `458` — after the rate
 
-* **(a) Almost all orbits go below `n^θ`** (Allouche 1979, Korec 1994 `θ > log 3/log 4` [RECALL]). The same machinery
+* **(a) Almost all orbits go below `n^θ`** *(2026-12-17, `459`: **done** for `θ = log₂(15/8) ≈ 0.907`, `Collatz.tendsto_density_goesBelow`. The affine bound is in, `iterate_T_affine`, and `δ` is now `≈ 0.048`.)* (Allouche 1979, Korec 1994 `θ > log 3/log 4` [RECALL]). The same machinery
   with `k ≈ α log₂ n` gives some `θ < 1` (a heuristic `θ ≈ 0.9`). Its limit is the crude `T^k r ≤ 2^k r`. The exact form
   `2^k T^k r = 3^j r + s` (Terras's affine formula) would sharpen both this and `458`'s `δ`.
+
+## `459` — after orbits below `n^θ`
+
+* **(a) Lower `θ`.** The tail used the fixed tilt `x = √3`. A free tilt `x = 3^s` with the optimum chosen per `θ` would
+  approach Korec's `log 3/log 4 ≈ 0.79` [RECALL, UNVERIFIED]. This is mechanical: the identity `(1+x)^k` already allows any `x`.
+* **(b) Tao.** Unchanged from `457`(b).

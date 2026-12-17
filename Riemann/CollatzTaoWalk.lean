@@ -672,4 +672,59 @@ theorem tsum_FP_le (s l : ℕ) (hsl : s < l) :
             ≤ Chold * ((20 / 21 : ℝ) ^ (l - s) * 21) := by gcongr
           _ = _ := by ring
 
+/-! ## Chernoff lower tail of B_m (`SESSION 477`) -/
+
+theorem pc_nonneg : ∀ m L, 0 ≤ pc m L
+  | 0, L => by unfold pc; split_ifs <;> norm_num
+  | m + 1, L => Finset.sum_nonneg fun kl _ => mul_nonneg (pascal_nonneg _) (pc_nonneg m _)
+
+/-- The generating function of B_m: `Σ_L Pascal^{∗m}(L) y^L = (y²/(2−y)²)^m`. -/
+theorem hasSum_pc_mul_pow {y : ℝ} (hy0 : 0 ≤ y) (hy : y < 2) :
+    ∀ m, HasSum (fun L => pc m L * y ^ L) ((y ^ 2 / (2 - y) ^ 2) ^ m)
+  | 0 => by
+    have e : (fun L => pc 0 L * y ^ L) = fun L => if L = 0 then (1 : ℝ) else 0 := by
+      funext L; simp only [pc]; split_ifs with h
+      · subst h; simp
+      · simp
+    rw [e, pow_zero]; refine hasSum_ite_eq 0 1
+  | m + 1 => by
+    have h := hasSum_antidiagonal (fun b => mul_nonneg (pascal_nonneg b) (pow_nonneg hy0 b))
+      (fun L => mul_nonneg (pc_nonneg m L) (pow_nonneg hy0 L)) (hasSum_pascal_mul_pow hy0 hy) (hasSum_pc_mul_pow hy0 hy m)
+    rw [pow_succ, mul_comm ((y ^ 2 / (2 - y) ^ 2) ^ m)]
+    have e : (fun N => ∑ kl ∈ antidiagonal N, pascal kl.1 * y ^ kl.1 * (pc m kl.2 * y ^ kl.2)) =
+        fun N => pc (m + 1) N * y ^ N := by
+      funext N
+      simp only [pc, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun kl hkl => ?_
+      rw [Finset.HasAntidiagonal.mem_antidiagonal] at hkl
+      rw [← hkl, pow_add]; ring
+    rw [e] at h; refine h
+
+/-- **Chernoff, lower tail of B_m**: for `0 < y ≤ 1`, `P(B_m ≤ x) ≤ (y²/(2−y)²)^m / y^x`. -/
+theorem P_B_le_chernoff {y : ℝ} (hy0 : 0 < y) (hy1 : y ≤ 1) (m x : ℕ) :
+    P {ω | B m ω ≤ x} ≤ ENNReal.ofReal ((y ^ 2 / (2 - y) ^ 2) ^ m / y ^ x) := by
+  have hs := hasSum_pc_mul_pow hy0.le (by linarith) m
+  have e : {ω | B m ω ≤ x} = ⋃ L ∈ range (x + 1), {ω | B m ω = L} := by
+    ext ω; simp only [Set.mem_ofPred_eq, Set.mem_iUnion, Finset.mem_range, exists_prop]
+    constructor
+    · intro h; refine ⟨B m ω, by omega, rfl⟩
+    · rintro ⟨L, hL, h⟩; omega
+  rw [e]
+  refine (measure_biUnion_finset_le _ _).trans ?_
+  simp only [law_B]
+  rw [← ENNReal.ofReal_sum_of_nonneg fun L _ => pc_nonneg m L]
+  refine ENNReal.ofReal_le_ofReal ?_
+  rw [le_div_iff₀ (pow_pos hy0 x), Finset.sum_mul]
+  calc ∑ L ∈ range (x + 1), pc m L * y ^ x ≤ ∑ L ∈ range (x + 1), pc m L * y ^ L := by
+        refine Finset.sum_le_sum fun L hL => ?_
+        rw [Finset.mem_range] at hL
+        refine mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hy0.le hy1 (by omega)) (pc_nonneg m L)
+    _ ≤ _ := hs.summable.sum_le_tsum _ (fun L _ => mul_nonneg (pc_nonneg m L) (pow_nonneg hy0.le L)) |>.trans_eq hs.tsum_eq
+
+/-- An instance: `P(B_m ≤ 3m) ≤ (27/32)^m` (`y = 2/3`). The mean of B_m is 4m. -/
+theorem P_B_le_three_mul (m : ℕ) : P {ω | B m ω ≤ 3 * m} ≤ ENNReal.ofReal ((27 / 32) ^ m) := by
+  refine (P_B_le_chernoff (y := 2 / 3) (by norm_num) (by norm_num) m (3 * m)).trans_eq ?_
+  congr 1
+  rw [pow_mul, ← div_pow]; norm_num
+
 end Riemann.Collatz.Tao.Walk

@@ -110,6 +110,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Block laws of Tao's walk at any offset: a run of m non-3 pair sums with total L has probability Pascal'^{*m}(L); followed by b = 3 it is a Hold block with probability hold(m+1, L+3) | `P_holdBlock` (CollatzTaoWalk) |
 | Tao Lemma 7.7 union bound: P(first renewal point above level s is (j,l)) ≤ Σ_{i<j, l''≤s} P(renewal at (i,l'')) · hold(j−i, l−l''), via independence of past and future | `P_FP_le` (CollatzTaoWalk) |
 | Overshoot of first passage on Tao's walk: Σ_j P(first renewal point above s is at (j,l)) ≤ 21·C·(20/21)^{l−s}; renewal density Σ_i P(B_i = L) ≤ 1 | `tsum_FP_le` (CollatzTaoWalk) |
+| Chernoff lower tail on Tao's walk: E y^{B_m} = (y²/(2−y)²)^m, so P(B_m ≤ x) ≤ (y²/(2−y)²)^m / y^x for 0 < y ≤ 1; e.g. P(B_m ≤ 3m) ≤ (27/32)^m | `P_B_le_chernoff` (CollatzTaoWalk) |
 
 ## Proven in the literature, not formalised here
 

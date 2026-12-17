@@ -103,7 +103,8 @@
   "collatz.QGexpect": "QG is Tao's expectation over the walk: E_P[Π_{i<K} c_{b_{i+1}}(j+i, l+b_[1,i])] = QG K j l; so |χ_n(ζ)| ≤ E_P[...] (Tao (7.10)/(7.28), finite horizon)",
   "collatz.blocks": "Block laws of Tao's walk at any offset: a run of m non-3 pair sums with total L has probability Pascal'^{*m}(L); followed by b = 3 it is a Hold block with probability hold(m+1, L+3)",
   "collatz.firstPassage": "Tao Lemma 7.7 union bound: P(first renewal point above level s is (j,l)) ≤ Σ_{i<j, l''≤s} P(renewal at (i,l'')) · hold(j−i, l−l''), via independence of past and future",
-  "collatz.overshoot": "Overshoot of first passage on Tao's walk: Σ_j P(first renewal point above s is at (j,l)) ≤ 21·C·(20/21)^{l−s}; renewal density Σ_i P(B_i = L) ≤ 1"
+  "collatz.overshoot": "Overshoot of first passage on Tao's walk: Σ_j P(first renewal point above s is at (j,l)) ≤ 21·C·(20/21)^{l−s}; renewal density Σ_i P(B_i = L) ≤ 1",
+  "collatz.chernoff": "Chernoff lower tail on Tao's walk: E y^{B_m} = (y²/(2−y)²)^m, so P(B_m ≤ x) ≤ (y²/(2−y)²)^m / y^x for 0 < y ≤ 1; e.g. P(B_m ≤ 3m) ≤ (27/32)^m"
  },
  "edges": [
   {
@@ -578,6 +579,13 @@
    ],
    "to": "collatz.overshoot",
    "lean": "Riemann.CollatzTaoWalk:tsum_FP_le"
+  },
+  {
+   "from": [
+    "collatz.walk"
+   ],
+   "to": "collatz.chernoff",
+   "lean": "Riemann.CollatzTaoWalk:P_B_le_chernoff"
   }
  ]
 }

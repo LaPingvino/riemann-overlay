@@ -3250,3 +3250,13 @@ This is a calculus estimate on the bounds already in hand.
 `tsum_FP_le` gives the exponential overshoot in `l − s`, summed over `j`. Tao's (7.32) also localizes `j` near `s/4` with Gaussian width
 `√s`. That needs `green_le` in place of `tsum_P_B_le` inside the same calculation, with the time shift `j − i` controlled by the
 `hold` exponential moment in `m`. After that comes Prop 7.8's induction, which iterates `QG` along the first-passage decomposition.
+
+## `477` — Chernoff placed; what Prop 7.8 needs from Lemma 7.7, read again
+
+[read] `taopdf/tao.txt` 2380–2560. Case 2 uses Lemma 7.7 for two things:
+* an exponential moment of the first-passage time `j`. [inferred] This follows without the Gaussian, from `B_j ≥ 2j` (`B_add_le`) and
+  `l − s` having an exponential tail (`tsum_FP_le`): `j ≤ l/2 = s/2 + (l−s)/2`.
+* (7.51): first passage lands near `j ≈ s/4` with probability `≫ 1`. This one needs concentration.
+
+Case 3 needs `P(j ≥ 0.8m) ≪ e^{−cm}` for `s ≤ (log 9/log 2) m`. That is the Chernoff lower tail at ratio `≈ 3.96 < 4`
+(`P_B_le_chernoff`, `y = 2(c−2)/c`), with a split at the last renewal point.

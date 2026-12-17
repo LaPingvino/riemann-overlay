@@ -22738,3 +22738,20 @@ sums. Stopping-time arguments can be stated next (`LEADS 472`).
 **Ledger.** Unchanged.
 
 **Might-mean:** half of Tao's (7.32), the overshoot, is formal. The time localization (`LEADS 476`) remains.
+
+## 477 — Chernoff lower tail of B_m
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `476` was pushed as `5aa551c`. Rereading Prop 7.8 (`LEADS 477`) showed that Case 3
+uses a large-deviation lower tail for the walk.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `pc_nonneg`. **`hasSum_pc_mul_pow`**: `Σ_L Pascal^{∗m}(L) y^L = (y²/(2−y)²)^m`, by `hasSum_antidiagonal` and `hasSum_pascal_mul_pow`.
+* **`P_B_le_chernoff`**: `P(B_m ≤ x) ≤ (y²/(2−y)²)^m / y^x` for `0 < y ≤ 1`, from `law_B`, `measure_biUnion_finset_le`, and `y^x ≤ y^L` for `L ≤ x`.
+* `P_B_le_three_mul`: `P(B_m ≤ 3m) ≤ (27/32)^m`.
+
+**Guards.** `lake build` exit 0. `citation_check` first flagged backticked `B_m` in prose; it is now plain text. `statement_index` refreshed.
+`consequences.json` 68 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** [inferred] Case 2's exponential moment of the first-passage time may need no Gaussian localization (`LEADS 477`).

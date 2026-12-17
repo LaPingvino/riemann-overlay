@@ -201,3 +201,6 @@ import Riemann
 -- 476: renewal density, overshoot
 #print axioms Riemann.Collatz.Tao.Walk.tsum_P_B_le
 #print axioms Riemann.Collatz.Tao.Walk.tsum_FP_le
+-- 477: Chernoff lower tail
+#print axioms Riemann.Collatz.Tao.Walk.P_B_le_chernoff
+#print axioms Riemann.Collatz.Tao.Walk.P_B_le_three_mul

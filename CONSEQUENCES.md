@@ -122,6 +122,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | First-passage window: first passages with j ≥ J or overshoot > R have mass ≤ (late-passage Chernoff bound) + 441·C·(20/21)^{R+1}; with Σ P(FP) = 1 the window j < J, l ≤ s+R carries the rest | `tsum_FP_outside_le` (CollatzTaoWalk) |
 | Uniform first-passage window: ∃ R₀, ∀ R ≥ R₀, ∀ s, P(j_FP ≥ ⌊3s/10⌋+R+1 or overshoot > R) ≤ 1/2 (y = 9/10, ρ² ≤ y⁷, i₀ = ⌊(2s+6)/7⌋ + ⌊R/2⌋) | `window_half` (CollatzTaoWalk) |
 | Case 2's white window (Tao (7.51), geometric half): each black point (j,l) lies in a triangle with apex row ls ≥ l such that every (j+j', l+l') with j' ≤ ⌊3(ls−l)/10⌋+R and ls < l+l' ≤ ls+R is white (9^{⌊3s/10⌋} ≤ 2^s) | `tao_window_white` (CollatzTaoBlack) |
+| Tao Prop 7.8 Case 2 (conditional): Qt(N−m,l) ≤ m^{−A}·M, given window whiteness and largeness of m−j', window probability ≥ 1/2, η = A log m/(m−1) small against ε²/(s+1), and first passage by step m except on mass ≤ ε² m^{−A}/16 | `Qt_case2` (CollatzTaoWalk) |
 
 ## Proven in the literature, not formalised here
 

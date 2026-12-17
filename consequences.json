@@ -115,7 +115,8 @@
   "collatz.case1white": "Tao Prop 7.8 Case 1 in (7.41) form, with gain: at a white point (N−m, l), if 4A log m/(m−1) ≤ ε² and 4(3/4)^m m^A ≤ ε², then Qt(N−m,l) ≤ (1 − ε²/2)·m^{−A}·M where M bounds max(N−j',1)^A Qt for j' > N−m",
   "collatz.fpWindow": "First-passage window: first passages with j ≥ J or overshoot > R have mass ≤ (late-passage Chernoff bound) + 441·C·(20/21)^{R+1}; with Σ P(FP) = 1 the window j < J, l ≤ s+R carries the rest",
   "collatz.windowHalf": "Uniform first-passage window: ∃ R₀, ∀ R ≥ R₀, ∀ s, P(j_FP ≥ ⌊3s/10⌋+R+1 or overshoot > R) ≤ 1/2 (y = 9/10, ρ² ≤ y⁷, i₀ = ⌊(2s+6)/7⌋ + ⌊R/2⌋)",
-  "collatz.whiteWindow": "Case 2's white window (Tao (7.51), geometric half): each black point (j,l) lies in a triangle with apex row ls ≥ l such that every (j+j', l+l') with j' ≤ ⌊3(ls−l)/10⌋+R and ls < l+l' ≤ ls+R is white (9^{⌊3s/10⌋} ≤ 2^s)"
+  "collatz.whiteWindow": "Case 2's white window (Tao (7.51), geometric half): each black point (j,l) lies in a triangle with apex row ls ≥ l such that every (j+j', l+l') with j' ≤ ⌊3(ls−l)/10⌋+R and ls < l+l' ≤ ls+R is white (9^{⌊3s/10⌋} ≤ 2^s)",
+  "collatz.case2": "Tao Prop 7.8 Case 2 (conditional): Qt(N−m,l) ≤ m^{−A}·M, given window whiteness and largeness of m−j', window probability ≥ 1/2, η = A log m/(m−1) small against ε²/(s+1), and first passage by step m except on mass ≤ ε² m^{−A}/16"
  },
  "edges": [
   {
@@ -679,6 +680,15 @@
    ],
    "to": "collatz.whiteWindow",
    "lean": "Riemann.CollatzTaoBlack:tao_window_white"
+  },
+  {
+   "from": [
+    "collatz.case1white",
+    "collatz.windowHalf",
+    "collatz.whiteWindow"
+   ],
+   "to": "collatz.case2",
+   "lean": "Riemann.CollatzTaoWalk:Qt_case2"
   }
  ]
 }

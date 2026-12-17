@@ -40,7 +40,10 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `487`: `tsum_FP_overshoot_le` (overshoot `> R` has mass `≤ 441 C (20/21)^{R+1}`) and **`tsum_FP_outside_le`**: first passages with `j ≥ J`
   or overshoot `> R` have mass at most the late-passage bound plus that. This is the window estimate of Tao's Case 2.
 * `488`: **`window_half`**: there is `R₀` with `P(j_FP ≥ ⌊3s/10⌋ + R + 1 or overshoot > R) ≤ 1/2` for all `R ≥ R₀` and all `s`.
-  The cutoff `⌊3s/10⌋` is chosen from `9^{3/10} < 2` for the triangle geometry of Case 2 (`LEADS 487`); that geometric step is not formal yet.
+  The cutoff `⌊3s/10⌋` is chosen from `9^{3/10} < 2` for the triangle geometry of Case 2; that geometry is `tao_window_white` (`489`).
+* `491`: **`Qt_case2`**: Tao's Case 2 of Prop 7.8 as a conditional bound `Qt(N−m, l) ≤ m^{−A} M`. Its hypotheses are explicit: whiteness and
+  largeness on the window, window probability `≥ 1/2`, smallness of `η = A log m/(m−1)` against `ε²/(s+1)`, and first passage by step `m`
+  except on mass `≤ ε² m^{−A}/16`. Helpers: `half_le_of_hM`, `Qt_case2_point`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -1809,5 +1812,240 @@ theorem window_half : ∃ R0 : ℕ, ∀ R, R0 ≤ R → ∀ s : ℕ,
   linarith
 
 end Window
+
+/-! ## Prop 7.8, Case 2 (`SESSION 491`) -/
+
+section Case2
+
+/-- `M ≥ 1/2` from the inductive hypothesis at `j' = N`. -/
+theorem half_le_of_hM {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) {φ : ℤ → ℤ → ℝ} {N m A : ℕ} (hm : 1 ≤ m) {M : ℝ}
+    (hM : ∀ (j' : ℕ) (l' : ℤ), N - m < j' → j' ≤ N → (max ((N : ℝ) - j') 1) ^ A * Qt ε φ N j' l' ≤ M) (hmN : m ≤ N) :
+    1 / 2 ≤ M := by
+  have h := hM N 0 (by omega) le_rfl
+  simp only [sub_self, zero_lt_one, max_eq_right_of_lt, one_pow, one_mul, Qt, Nat.sub_self] at h
+  have hQ : QG ε φ 0 (N : ℤ) 0 = 1 := rfl
+  rw [hQ, mul_one] at h
+  have hc : 1 - 2 * ε ^ 2 ≤ cw ε φ ((N : ℤ) - 1) (0 - 3) := by
+    unfold cw; split_ifs <;> nlinarith [sq_nonneg ε]
+  have : ε ^ 2 ≤ 1 / 4 := by nlinarith
+  linarith
+
+
+/-- The per-point bound of Case 2: at a first-passage point `(N−m+j', l+l')` with `1 ≤ j' ≤ m`,
+`Qt ≤ M m^{−A} (e^{ηj'} − 1 + w)`, where `w = 1 − ε²/2` in the window (white, by hypothesis) and `w = 1` outside it. -/
+theorem Qt_case2_point {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) {N m : ℕ} (hm : 2 ≤ m) (hmN : m ≤ N)
+    (A : ℕ) {M : ℝ}
+    (hM : ∀ (j' : ℕ) (l' : ℤ), N - m < j' → j' ≤ N → (max ((N : ℝ) - j') 1) ^ A * Qt ε φ N j' l' ≤ M)
+    (l : ℤ) {j' l' : ℕ} (hj1 : 1 ≤ j') (hjm : j' ≤ m) (inW : Prop) [Decidable inW]
+    (hW : inW → 2 ≤ m - j' ∧ 4 * (A * Real.log (m - j' : ℕ) / ((m - j' : ℕ) - 1)) ≤ ε ^ 2 ∧
+      4 * (3 / 4 : ℝ) ^ (m - j') * ((m - j' : ℕ) : ℝ) ^ A ≤ ε ^ 2 ∧
+      ε < |φ (((N - m + j' : ℕ) : ℤ) - 1) (l + l' - 3)|) :
+    Qt ε φ N (N - m + j') (l + l') ≤
+      M * (1 / m) ^ A * (Real.exp (A * Real.log m / (m - 1) * j') - 1 + (if inW then 1 - ε ^ 2 / 2 else 1)) := by
+  have hM2 := half_le_of_hM hε hε1 (by omega) hM hmN
+  set η := A * Real.log m / (m - 1)
+  set x : ℝ := (1 / m) ^ A
+  have hx0 : 0 < x := by positivity
+  have hlogm : 0 ≤ Real.log (m : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ m))
+  have hm2r : (2 : ℝ) ≤ m := by exact_mod_cast hm
+  have hm1 : (0 : ℝ) < m - 1 := by linarith
+  have hη0 : 0 ≤ η := by positivity
+  have hE : 1 ≤ Real.exp (η * j') := Real.one_le_exp (by positivity)
+  -- (7.42) to the power `A`
+  have h742 : (1 / max ((m : ℝ) - j') 1) ^ A ≤ x * Real.exp (η * j') := by
+    have h := inv_max_sub_le hm j'
+    have h0 : 0 ≤ 1 / max ((m : ℝ) - j') 1 := by
+      have : (0 : ℝ) < max ((m : ℝ) - j') 1 := lt_of_lt_of_le one_pos (le_max_right _ _)
+      positivity
+    have hA := pow_le_pow_left₀ h0 h A
+    rw [mul_pow, ← Real.exp_nat_mul] at hA
+    have e : (A : ℝ) * (j' * Real.log m / (m - 1)) = η * j' := by simp only [η]; ring
+    rw [e] at hA; refine hA
+  have he1 : ((N : ℝ) - (N - m + j' : ℕ)) = (m : ℝ) - j' := by push_cast [Nat.cast_sub hmN]; ring
+  split_ifs with hw
+  · obtain ⟨hm2, ht, hm4, hwh⟩ := hW hw
+    have hM' : ∀ (j'' : ℕ) (l'' : ℤ), N - (m - j') < j'' → j'' ≤ N →
+        (max ((N : ℝ) - j'') 1) ^ A * Qt ε φ N j'' l'' ≤ M := fun j'' l'' h1 h2 => hM j'' l'' (by omega) h2
+    have hNm : N - (m - j') = N - m + j' := by omega
+    have hwh' : ε < |φ (((N - (m - j') : ℕ) : ℤ) - 1) (l + l' - 3)| := by rw [hNm]; refine hwh
+    have h := Qt_case1_white hε hε1 φ hm2 (by omega) A ht hm4 hM' (l + l') hwh'
+    rw [hNm] at h
+    have hmj : (1 / ((m - j' : ℕ) : ℝ)) ^ A ≤ x * Real.exp (η * j') := by
+      have hcast : ((m - j' : ℕ) : ℝ) = (m : ℝ) - j' := by push_cast [Nat.cast_sub hjm]; ring
+      have hge : (2 : ℝ) ≤ (m : ℝ) - j' := by rw [← hcast]; exact_mod_cast hm2
+      have : max ((m : ℝ) - j') 1 = ((m - j' : ℕ) : ℝ) := by rw [hcast]; refine max_eq_left (by linarith)
+      rw [← this]; refine h742
+    have hc0 : 0 ≤ 1 - ε ^ 2 / 2 := by nlinarith
+    calc Qt ε φ N (N - m + j') (l + l') ≤ (1 - ε ^ 2 / 2) * (1 / ((m - j' : ℕ) : ℝ)) ^ A * M := h
+      _ ≤ (1 - ε ^ 2 / 2) * (x * Real.exp (η * j')) * M := by gcongr
+      _ ≤ M * x * (Real.exp (η * j') - 1 + (1 - ε ^ 2 / 2)) := by
+          have : 0 ≤ M * x * (ε ^ 2 / 2) * (Real.exp (η * j') - 1) :=
+            mul_nonneg (mul_nonneg (mul_nonneg (by linarith) hx0.le) (by positivity)) (by linarith)
+          nlinarith
+  · have h := hM (N - m + j') (l + l') (by omega) (by omega)
+    rw [he1] at h
+    have hmax : (0 : ℝ) < max ((m : ℝ) - j') 1 := lt_of_lt_of_le one_pos (le_max_right _ _)
+    have hQ : Qt ε φ N (N - m + j') (l + l') ≤ (1 / max ((m : ℝ) - j') 1) ^ A * M := by
+      rw [one_div, inv_pow, inv_mul_eq_div, le_div_iff₀ (pow_pos hmax A), mul_comm]; refine h
+    calc Qt ε φ N (N - m + j') (l + l') ≤ (1 / max ((m : ℝ) - j') 1) ^ A * M := hQ
+      _ ≤ x * Real.exp (η * j') * M := by gcongr
+      _ = M * x * (Real.exp (η * j') - 1 + 1) := by ring
+
+
+/-- **Tao's Prop 7.8, Case 2** ((7.41) inside a black triangle near its top), in our convention, with every input explicit:
+* `hwin`: first-passage points over level `s` in the window `j' ≤ ⌊3s/10⌋ + R`, overshoot `≤ R` are white, and `m − j'` is large
+  there (`tao_window_white` supplies the whiteness);
+* `hhalf`: the window has probability `≥ 1/2` (`window_half`);
+* `hη`, `hK`: `η = A log m/(m−1)` is small against `ε²/(s+1)` (`tsum_FP_exp_le`);
+* `hlate`: first passage happens by step `m` except on mass `≤ ε² m^{−A}/16` (`tsum_FP_late_le`).
+Then `Qt(N−m, l) ≤ m^{−A} M`. -/
+theorem Qt_case2 {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) {N m : ℕ} (hm : 2 ≤ m) (hmN : m ≤ N)
+    (A : ℕ) {M : ℝ}
+    (hM : ∀ (j' : ℕ) (l' : ℤ), N - m < j' → j' ≤ N → (max ((N : ℝ) - j') 1) ^ A * Qt ε φ N j' l' ≤ M)
+    (l : ℤ) (s R : ℕ)
+    (hwin : ∀ j' l' : ℕ, 1 ≤ j' → j' < 3 * s / 10 + R + 1 → s < l' → l' ≤ s + R →
+      2 ≤ m - j' ∧ 4 * (A * Real.log (m - j' : ℕ) / ((m - j' : ℕ) - 1)) ≤ ε ^ 2 ∧
+        4 * (3 / 4 : ℝ) ^ (m - j') * ((m - j' : ℕ) : ℝ) ^ A ≤ ε ^ 2 ∧
+        ε < |φ (((N - m + j' : ℕ) : ℤ) - 1) (l + l' - 3)|)
+    (hhalf : ∑' p : ℕ × ℕ, (if 3 * s / 10 + R + 1 ≤ p.1 ∨ s + R < p.2 then P (FP s p.1 p.2) else 0) ≤ 1 / 2)
+    (hη : Real.exp (A * Real.log m / (m - 1) / 2) * (20 / 21) ≤ 41 / 42)
+    (hK : 882 * (21 * Chold) * (A * Real.log m / (m - 1)) * (s + 1) * Real.exp (A * Real.log m / (m - 1) * s / 2) ≤
+      ε ^ 2 / 8)
+    (hlate : P (⋃ j' ∈ range (m + 1), ⋃ l' : ℕ, FP s j' l')ᶜ ≤ ENNReal.ofReal (ε ^ 2 / 16 * (1 / m) ^ A)) :
+    Qt ε φ N (N - m) l ≤ (1 / m) ^ A * M := by
+  classical
+  have hM2 := half_le_of_hM hε hε1 (by omega) hM hmN
+  set j := N - m
+  set η := A * Real.log m / (m - 1)
+  set x : ℝ := (1 / m) ^ A
+  have hx0 : 0 < x := by positivity
+  have hm2r : (2 : ℝ) ≤ m := by exact_mod_cast hm
+  have hη0 : 0 ≤ η := by
+    have : 0 ≤ Real.log (m : ℝ) := Real.log_nonneg (by linarith)
+    have : (0 : ℝ) < m - 1 := by linarith
+    positivity
+  have hε2 : ε ^ 2 ≤ 1 / 4 := by nlinarith
+  set inW : ℕ × ℕ → Prop := fun p => p.1 < 3 * s / 10 + R + 1 ∧ p.2 ≤ s + R
+  set w : ℕ × ℕ → ℝ := fun p => if inW p then 1 - ε ^ 2 / 2 else 1
+  have hw0 : ∀ p, 0 ≤ w p := fun p => by simp only [w]; split_ifs <;> nlinarith
+  set F : ℕ × ℕ → ℝ := fun p => M * x * (Real.exp (η * p.1) - 1 + w p)
+  have hF0 : ∀ p, 0 ≤ F p := fun p => by
+    have : 1 ≤ Real.exp (η * p.1) := Real.one_le_exp (by positivity)
+    have := hw0 p
+    simp only [F]; refine mul_nonneg (mul_nonneg (by linarith) hx0.le) (by linarith)
+  -- `Qt ≤ QG`
+  have hK0 : N - j = m := by omega
+  have hQt : Qt ε φ N j l ≤ QG ε φ m j l := by
+    unfold Qt; rw [hK0]
+    have h1 := cw_bounds hε hε1 φ ((j : ℤ) - 1) (l - 3)
+    have h2 := (QG_bounds hε hε1 φ m (j : ℤ) l).1
+    nlinarith
+  have hQ := QG_le_FP hε hε1 φ m (j : ℤ) l s
+  -- the restarted terms, pointwise
+  have hpt : ∀ j' ∈ range (m + 1), ∀ l' : ℕ, P (FP s j' l') *
+      ENNReal.ofReal (cw ε φ ((j : ℤ) + j' - 1) (l + l' - 3) * QG ε φ (m - j') ((j : ℤ) + j') (l + l')) ≤
+      P (FP s j' l') * ENNReal.ofReal (F (j', l')) := by
+    intro j' hj' l'
+    rw [Finset.mem_range] at hj'
+    by_cases hP : P (FP s j' l') = 0
+    · rw [hP, zero_mul, zero_mul]
+    obtain ⟨ω, hω⟩ := MeasureTheory.nonempty_of_measure_ne_zero hP
+    obtain ⟨hj1, -, -, hsl, -⟩ := hω
+    have e3 : cw ε φ ((j : ℤ) + j' - 1) (l + l' - 3) * QG ε φ (m - j') ((j : ℤ) + j') (l + l') =
+        Qt ε φ N (N - m + j') (l + l') := by
+      unfold Qt
+      rw [show N - (N - m + j') = m - j' by omega, show ((N - m + j' : ℕ) : ℤ) = (j : ℤ) + j' by push_cast; rfl]
+    rw [e3]
+    refine mul_le_mul_of_nonneg_left (ENNReal.ofReal_le_ofReal ?_) zero_le
+    have h := Qt_case2_point hε hε1 φ hm hmN A hM l hj1 (by omega) (inW (j', l'))
+      (fun hW => hwin j' l' hj1 hW.1 hsl hW.2)
+    simp only [F, w]
+    refine h
+  -- Step 3: the exponential moment
+  have hexp := tsum_FP_exp_le s hη0 hη
+  have hone := tsum_FP_eq_one s
+  have hX : ∑' p : ℕ × ℕ, P (FP s p.1 p.2) * ENNReal.ofReal (Real.exp (η * p.1) - 1) ≤
+      ENNReal.ofReal (882 * (21 * Chold) * η * (s + 1) * Real.exp (η * s / 2)) := by
+    have e : ∑' p : ℕ × ℕ, P (FP s p.1 p.2) * ENNReal.ofReal (Real.exp (η * p.1)) =
+        ∑' p : ℕ × ℕ, P (FP s p.1 p.2) * ENNReal.ofReal (Real.exp (η * p.1) - 1) + 1 := by
+      rw [← hone, ← ENNReal.tsum_add]
+      refine tsum_congr fun p => ?_
+      have : 1 ≤ Real.exp (η * p.1) := Real.one_le_exp (by positivity)
+      rw [show ENNReal.ofReal (Real.exp (η * p.1)) = ENNReal.ofReal (Real.exp (η * p.1) - 1) + 1 by
+        rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_add (by linarith) zero_le_one, sub_add_cancel], mul_add, mul_one]
+    rw [e, add_comm] at hexp
+    refine (ENNReal.add_le_add_iff_left ENNReal.one_ne_top).mp hexp
+  -- Step 4: the window
+  have hW4 : ∑' p : ℕ × ℕ, P (FP s p.1 p.2) * ENNReal.ofReal (w p) ≤ ENNReal.ofReal (1 - ε ^ 2 / 4) := by
+    set a := ∑' p : ℕ × ℕ, (if inW p then P (FP s p.1 p.2) else 0)
+    set b := ∑' p : ℕ × ℕ, (if 3 * s / 10 + R + 1 ≤ p.1 ∨ s + R < p.2 then P (FP s p.1 p.2) else 0)
+    have hab : a + b = 1 := by
+      rw [← hone, ← ENNReal.tsum_add]
+      refine tsum_congr fun p => ?_
+      simp only [inW]
+      rcases Nat.lt_or_ge p.1 (3 * s / 10 + R + 1) with h1 | h1 <;> rcases le_or_gt p.2 (s + R) with h2 | h2
+      · rw [if_pos ⟨h1, h2⟩, if_neg (by omega), add_zero]
+      · rw [if_neg (by omega), if_pos (Or.inr h2), zero_add]
+      · rw [if_neg (by omega), if_pos (Or.inl h1), zero_add]
+      · rw [if_neg (by omega), if_pos (Or.inl h1), zero_add]
+    have hsplit : ∑' p : ℕ × ℕ, P (FP s p.1 p.2) * ENNReal.ofReal (w p) = ENNReal.ofReal (1 - ε ^ 2 / 2) * a + b := by
+      rw [← ENNReal.tsum_mul_left, ← ENNReal.tsum_add]
+      refine tsum_congr fun p => ?_
+      simp only [w, inW]
+      rcases Nat.lt_or_ge p.1 (3 * s / 10 + R + 1) with h1 | h1 <;> rcases le_or_gt p.2 (s + R) with h2 | h2
+      · rw [if_pos ⟨h1, h2⟩, if_pos ⟨h1, h2⟩, if_neg (by omega), add_zero, mul_comm]
+      · rw [if_neg (by omega), if_neg (by omega), if_pos (Or.inr h2), mul_zero, zero_add, ENNReal.ofReal_one, mul_one]
+      · rw [if_neg (by omega), if_neg (by omega), if_pos (Or.inl h1), mul_zero, zero_add, ENNReal.ofReal_one, mul_one]
+      · rw [if_neg (by omega), if_neg (by omega), if_pos (Or.inl h1), mul_zero, zero_add, ENNReal.ofReal_one, mul_one]
+    rw [hsplit]
+    have hb_ne : b ≠ ⊤ := ne_top_of_le_ne_top ENNReal.one_ne_top (by rw [← hab]; refine le_add_self)
+    have ha_ne : a ≠ ⊤ := ne_top_of_le_ne_top ENNReal.one_ne_top (by rw [← hab]; refine le_self_add)
+    have hreal : a.toReal + b.toReal = 1 := by
+      rw [← ENNReal.toReal_add ha_ne hb_ne, hab, ENNReal.toReal_one]
+    have hbr : b.toReal ≤ 1 / 2 := by
+      have := ENNReal.toReal_mono (by norm_num : (1 / 2 : ENNReal) ≠ ⊤) hhalf
+      simpa using this
+    rw [← ENNReal.ofReal_toReal ha_ne, ← ENNReal.ofReal_toReal hb_ne,
+      ← ENNReal.ofReal_mul (by nlinarith), ← ENNReal.ofReal_add (by have := ENNReal.toReal_nonneg (a := a); nlinarith)
+        ENNReal.toReal_nonneg]
+    refine ENNReal.ofReal_le_ofReal ?_
+    have hb0 := ENNReal.toReal_nonneg (a := b)
+    nlinarith [sq_nonneg ε]
+  -- Step 5: combine
+  have hsum : ∑ j' ∈ range (m + 1), ∑' l' : ℕ, P (FP s j' l') *
+      ENNReal.ofReal (cw ε φ ((j : ℤ) + j' - 1) (l + l' - 3) * QG ε φ (m - j') ((j : ℤ) + j') (l + l')) ≤
+      ENNReal.ofReal (M * x) * (ENNReal.ofReal (882 * (21 * Chold) * η * (s + 1) * Real.exp (η * s / 2)) +
+        ENNReal.ofReal (1 - ε ^ 2 / 4)) := by
+    calc _ ≤ ∑ j' ∈ range (m + 1), ∑' l' : ℕ, P (FP s j' l') * ENNReal.ofReal (F (j', l')) :=
+          Finset.sum_le_sum fun j' hj' => ENNReal.tsum_le_tsum fun l' => hpt j' hj' l'
+      _ ≤ ∑' j' : ℕ, ∑' l' : ℕ, P (FP s j' l') * ENNReal.ofReal (F (j', l')) := ENNReal.sum_le_tsum _
+      _ = ∑' p : ℕ × ℕ, P (FP s p.1 p.2) * ENNReal.ofReal (F p) := by rw [ENNReal.tsum_prod']
+      _ = ENNReal.ofReal (M * x) * (∑' p : ℕ × ℕ, P (FP s p.1 p.2) * ENNReal.ofReal (Real.exp (η * p.1) - 1) +
+            ∑' p : ℕ × ℕ, P (FP s p.1 p.2) * ENNReal.ofReal (w p)) := by
+          rw [← ENNReal.tsum_add, ← ENNReal.tsum_mul_left]
+          refine tsum_congr fun p => ?_
+          have : 1 ≤ Real.exp (η * p.1) := Real.one_le_exp (by positivity)
+          simp only [F]
+          rw [ENNReal.ofReal_mul (by nlinarith), ENNReal.ofReal_add (by linarith) (hw0 p)]
+          ring
+      _ ≤ _ := by gcongr
+  have hfin : ENNReal.ofReal (QG ε φ m j l) ≤ ENNReal.ofReal (x * M) := by
+    refine hQ.trans ((add_le_add hsum hlate).trans ?_)
+    have hC : 0 ≤ Chold := tsum_nonneg fun p => mul_nonneg (hold_nonneg _ _) (by positivity)
+    have hK0' : 0 ≤ 882 * (21 * Chold) * η * (s + 1) * Real.exp (η * s / 2) := by positivity
+    have hMx0 : 0 ≤ M * x := mul_nonneg (by linarith) hx0.le
+    have h14 : 0 ≤ 1 - ε ^ 2 / 4 := by nlinarith
+    rw [← ENNReal.ofReal_add hK0' h14, ← ENNReal.ofReal_mul hMx0,
+      ← ENNReal.ofReal_add (mul_nonneg hMx0 (by linarith)) (by positivity)]
+    refine ENNReal.ofReal_le_ofReal ?_
+    have hK' : 882 * (21 * Chold) * η * (s + 1) * Real.exp (η * s / 2) ≤ ε ^ 2 / 8 := hK
+    have hMx : 0 ≤ M * x := by positivity
+    have := mul_le_mul_of_nonneg_left hK' hMx
+    have := mul_nonneg (mul_nonneg (sq_nonneg ε) hx0.le) (by linarith : (0 : ℝ) ≤ M - 1 / 2)
+    nlinarith
+  have hQG0 := (QG_bounds hε hε1 φ m (j : ℤ) l).1
+  refine hQt.trans ((ENNReal.ofReal_le_ofReal_iff (by positivity)).mp hfin)
+
+end Case2
 
 end Riemann.Collatz.Tao.Walk

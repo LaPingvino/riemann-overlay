@@ -22980,3 +22980,22 @@ first-passage point has to contribute a factor strictly below `1`. `486`'s bound
 **Ledger.** Unchanged.
 
 **Might-mean:** the Case 2 assembly needs only existing theorems plus arithmetic (`LEADS 490`).
+
+## 491 — Prop 7.8 Case 2, assembled
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `490` was pushed as `aa50c6f`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`** (section `Case2`). Standard three axioms each.
+* `half_le_of_hM`: the inductive bound at `j' = N` forces `M ≥ ½`.
+* `Qt_case2_point`: at a first-passage point `(N−m+j', l+l')`, `Qt ≤ M m^{−A}(e^{ηj'} − 1 + w)`, with `w = 1 − ε²/2` on the window (via
+  `Qt_case1_white` at `m − j'`) and `w = 1` off it (via the hypothesis `M` and (7.42)).
+* **`Qt_case2`**: `Qt(N−m, l) ≤ m^{−A} M`. The chain is `Qt ≤ QG`, then `QG_le_FP` at level `s`, then the pointwise bound, then
+  `E[e^{ηj'} − 1] ≤ ηK(s)` (`tsum_FP_exp_le` with `Σ P(FP) = 1`), then `E[w] ≤ 1 − ε²/4` from window mass `≥ ½`, plus the late-passage mass.
+* The hypotheses are explicit Props. Discharging them for `s ≤ log² m` is `LEADS 491`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 80 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** both cases of Prop 7.8's inductive step are formal as conditional bounds. What remains is large-`m` bookkeeping, Case 3, and the
+induction.

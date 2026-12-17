@@ -3350,3 +3350,10 @@ inside with high probability.
 `Qt(j,l) ≤ QG ≤ Σ P(FP s p) Qt(p) + P(no FP by m)`. At window points (white) use `Qt_case1_white` at `m − j'`. Elsewhere use the hypothesis `M`.
 Then `(m/(m−j'))^A ≤ e^{ηj'}` (`inv_max_sub_le`), `E e^{ηj'} ≤ 1 + ηK(s)` (`tsum_FP_exp_le`), and `P(window) ≥ 1/2` (`window_half`).
 The result is `≤ M m^{−A}(1 + ηK(s) − ε²/4) + P(j_FP > m)`. That is `≤ M m^{−A}` once `ηK(s) ≤ ε²/8` and `P(j_FP > m) ≤ ε² m^{−A}/16`.
+
+## `491` — Case 2 is assembled; its hypotheses are next
+
+`Qt_case2` takes five hypotheses. Three are already discharged elsewhere: `hwin` from `tao_window_white` plus a coordinate change, `hhalf` from
+`window_half`, and `hη` for small `η`. Two remain. `hK` needs `η (s+1) e^{ηs/2} ≲ ε²`; with `η ~ A log m/m` that means `s ≲ m/log m`. Tao's Case 2
+has `s ≤ log² m`, so it fits. `hlate` needs `P(j_FP > m) ≤ ε² m^{−A}/16`; `tsum_FP_late_le` gives roughly `(s+1)(3/4)^{m−i₀}`, also fine for
+`s ≤ log² m`. Next: an explicit large-`m` theorem that discharges `hK`, `hη`, `hlate` and the window largeness from `s ≤ log² m`.

@@ -232,3 +232,7 @@ import Riemann
 -- 489: Case 2's white window
 #print axioms Riemann.Collatz.Tao.Black.window_near_tri
 #print axioms Riemann.Collatz.Tao.Black.tao_window_white
+-- 491: Prop 7.8 Case 2
+#print axioms Riemann.Collatz.Tao.Walk.half_le_of_hM
+#print axioms Riemann.Collatz.Tao.Walk.Qt_case2_point
+#print axioms Riemann.Collatz.Tao.Walk.Qt_case2

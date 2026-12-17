@@ -3300,3 +3300,10 @@ tail of `B` (Chernoff with `y > 1`, `y < 2`, by the same generating function).
 makes their complement a lower bound. Tao's (7.51) needs the `√s` window. [inferred] At linear windows (`|j − s/4| ≤ δs`) the Chernoff pair
 already gives `P ≥ 1 − e^{−c(δ)s}`. For Case 2 (`s ≤ log² m`), the triangle geometry has to tolerate an `O(δ s)` offset in `j`. Whether
 it does needs Lemma 7.4's spacing, which is the next thing to read.
+
+## `484` — Case 1 arithmetic placed; how Tao's `Q` matches ours
+
+[inferred] Tao's `Q(p)` corresponds to our `cw(p−(1,3)) · QG(p)`. Our penalties sit at the departure of each `b = 3` step, i.e. at the renewal
+point minus `(1,3)`. `QG_le_FP` at level `s = 0` (first renewal) is then Tao's (7.35) in this convention. With `case1_average`, Case 1
+(`Q(p) ≤ e^{−ε³/2} m^{−A} Q_{m−1}` at a white `p`, for large `m`) is a combination of existing theorems once `Q_m` (7.38) is defined
+over our grid. Defining `Q_m` and stating Prop 7.8 as a `Prop` is the next step.

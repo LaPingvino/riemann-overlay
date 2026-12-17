@@ -116,6 +116,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Strong Markov at first passage (Tao (7.45), inequality form, penalty kept): QG K j l ≤ Σ_{j'≤K} Σ_{l'} P(FP s j' l')·c(j+j'−1, l+l'−3)·QG(K−j')(j+j', l+l') + P(no first passage by K) | `QG_le_FP` (CollatzTaoWalk) |
 | First passage over any level s happens almost surely on Tao's walk: Σ_{(j,l)} P(FP s j l) = 1 (no b = 3 in n steps has probability (3/4)^n; B_j ≥ 2j) | `tsum_FP_eq_one` (CollatzTaoWalk) |
 | Upper-tail Chernoff for B_m (P(B_m ≥ x) ≤ (y²/(2−y)²)^m / y^x, 1 ≤ y < 2) and early first passage P(j_FP ≤ J) ≤ (y²/(2−y)²)^J / y^{s+1} | `tsum_FP_early_le` (CollatzTaoWalk) |
+| Tao (7.42) 1/max(m−r,1) ≤ (1/m)exp(r log m/(m−1)) and the Case 1 average of Prop 7.8: E_Hold[max(m−R,1)^{−A}] ≤ m^{−A}/(1 − 4A log m/(m−1)) | `case1_average` (CollatzTaoWalk) |
 
 ## Proven in the literature, not formalised here
 

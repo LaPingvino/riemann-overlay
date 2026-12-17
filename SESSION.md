@@ -22862,3 +22862,20 @@ matched the gate output, not that the gate was green. The sentence is reworded a
 **Ledger.** Unchanged.
 
 **Might-mean:** the first-passage time now has two-sided exponential tails at linear scale.
+
+## 484 — Tao's (7.42) and the Case 1 average
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `483` was pushed as `6e54b2b`. [read] `taopdf/tao.txt` 2271–2380: the setup of
+Prop 7.8 (`Q_m`, (7.38)–(7.41)) and Case 1.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`** (section `Case1`). Standard three axioms each.
+* **`inv_max_sub_le`** (Tao's (7.42)): `1/max(m−r,1) ≤ (1/m) exp(r log m/(m−1))` for `m ≥ 2`. For `r < m−1` it is the concavity of `log`
+  (`strictConcaveOn_log_Ioi`) on the chord from `1` to `1/m`. For `r ≥ m−1` it is direct.
+* `three_quarter_exp_lt`, `hasSum_geom_mgf`, **`geom_mgf_le`**: `Σ_r ¼(3/4)^r e^{t(r+1)} = 1/(4e^{−t} − 3) ≤ 1/(1−4t)` for `0 ≤ t < 1/4`.
+* **`case1_average`**: `Σ_r ¼(3/4)^r max(m−(r+1),1)^{−A} ≤ m^{−A}/(1 − 4A log m/(m−1))`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 74 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Tao's "for `m` large enough" in Case 1 is now an explicit factor `1/(1−4t)`, `t = A log m/(m−1)`.

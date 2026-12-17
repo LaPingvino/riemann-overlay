@@ -218,3 +218,6 @@ import Riemann
 -- 483: upper tail, early first passage
 #print axioms Riemann.Collatz.Tao.Walk.P_B_ge_chernoff
 #print axioms Riemann.Collatz.Tao.Walk.tsum_FP_early_le
+-- 484: Tao (7.42), Case 1 average
+#print axioms Riemann.Collatz.Tao.Walk.inv_max_sub_le
+#print axioms Riemann.Collatz.Tao.Walk.case1_average

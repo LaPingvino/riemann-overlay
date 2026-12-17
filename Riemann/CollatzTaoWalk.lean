@@ -31,6 +31,8 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `482`: `P_no_three` (no `b = 3` in `n` steps has probability `(3/4)^n`) and **`tsum_FP_eq_one`**: first passage over any level happens
   almost surely.
 * `483`: **`P_B_ge_chernoff`** (upper tail of B_m, `1 ≤ y < 2`) and **`tsum_FP_early_le`**: `P(j_FP ≤ J) ≤ (y²/(2−y)²)^J / y^{s+1}`.
+* `484`: **`inv_max_sub_le`** (Tao's (7.42), by concavity of `log`), `hasSum_geom_mgf`, `geom_mgf_le`, and **`case1_average`**:
+  `Σ_r ¼(3/4)^r max(m−(r+1),1)^{−A} ≤ m^{−A}/(1 − 4A log m/(m−1))`. This is the averaging step of Case 1 of Prop 7.8.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -1359,5 +1361,118 @@ theorem tsum_FP_early_le (s J : ℕ) {y : ℝ} (hy1 : 1 ≤ y) (hy2 : y < 2) :
           simp only [Set.mem_ofPred_eq]; omega
         · exact absurd hp (Set.notMem_empty ω)
     _ ≤ _ := P_B_ge_chernoff hy1 hy2 J (s + 1)
+
+/-! ## Tao's (7.42) and the Case 1 average (`SESSION 484`) -/
+
+section Case1
+open Real
+
+/-- **Tao's (7.42)**: for `m ≥ 2`, `1/max(m − r, 1) ≤ (1/m) exp(r log m/(m−1))`, by concavity of `log` on `[1/m, 1]`. -/
+theorem inv_max_sub_le {m : ℕ} (hm : 2 ≤ m) (r : ℕ) :
+    1 / max ((m : ℝ) - r) 1 ≤ 1 / m * exp (r * log m / (m - 1)) := by
+  have hm0 : (0 : ℝ) < m := by positivity
+  have hm1 : (1 : ℝ) < m := by exact_mod_cast (by omega : 1 < m)
+  have hm1' : (0 : ℝ) < m - 1 := by linarith
+  have hlog : 0 < log m := log_pos hm1
+  by_cases hr : (m : ℝ) - 1 ≤ r
+  · -- `max = 1`
+    have hmax : max ((m : ℝ) - r) 1 = 1 := max_eq_right (by linarith)
+    have h1 : log m ≤ r * log m / (m - 1) := by
+      rw [le_div_iff₀ hm1']; nlinarith
+    rw [hmax, div_one]
+    calc (1 : ℝ) = 1 / m * exp (log m) := by rw [exp_log hm0, one_div_mul_cancel hm0.ne']
+      _ ≤ _ := by gcongr
+  · push Not at hr
+    have hmr : (0 : ℝ) < m - r := by linarith
+    have hmax : max ((m : ℝ) - r) 1 = m - r := max_eq_left (by linarith)
+    rw [hmax]
+    -- concavity: with `t = r/(m−1)`, `1 − r/m = (1−t)·1 + t·(1/m)`
+    set t : ℝ := r / (m - 1)
+    have ht0 : 0 ≤ t := by positivity
+    have ht1 : t ≤ 1 := by rw [div_le_one hm1']; linarith
+    have hconc := (strictConcaveOn_log_Ioi.concaveOn).2 (Set.mem_Ioi.mpr one_pos) (Set.mem_Ioi.mpr (by positivity : (0 : ℝ) < 1 / m))
+      (by linarith : 0 ≤ 1 - t) ht0 (by ring)
+    simp only [smul_eq_mul, log_one, mul_zero, zero_add, one_div, log_inv] at hconc
+    have hpt : (1 - t) * 1 + t * (m : ℝ)⁻¹ = (m - r) / m := by
+      simp only [t]; field_simp; ring
+    rw [hpt, log_div hmr.ne' hm0.ne'] at hconc
+    -- `log(m − r) ≥ log m − r log m/(m−1)`
+    have key : log m - r * log m / (m - 1) ≤ log (m - r) := by
+      have : t * -log m = -(r * log m / (m - 1)) := by simp only [t]; ring
+      linarith
+    rw [div_le_iff₀ hmr]
+    calc (1 : ℝ) = (1 / m * exp (r * log m / (m - 1))) * (m * exp (-(r * log m / (m - 1)))) := by
+          rw [mul_mul_mul_comm, one_div_mul_cancel hm0.ne', ← exp_add]; simp
+      _ ≤ (1 / m * exp (r * log m / (m - 1))) * (m - r) := by
+          gcongr
+          calc (m : ℝ) * exp (-(r * log m / (m - 1))) = exp (log m - r * log m / (m - 1)) := by
+                rw [exp_sub, exp_log hm0, exp_neg, div_eq_mul_inv]; rfl
+            _ ≤ exp (log (m - r)) := exp_le_exp.mpr key
+            _ = m - r := exp_log hmr
+
+theorem three_quarter_exp_lt {t : ℝ} (ht : t < 1 / 4) : 3 / 4 * exp t < 1 := by
+  have : exp t ≤ 1 / (1 - t) := by
+    rw [le_div_iff₀ (by linarith)]
+    have := add_one_le_exp (-t)
+    have h2 : exp (-t) * exp t = 1 := by rw [← exp_add]; simp
+    nlinarith [exp_pos t]
+  have : exp t < 4 / 3 := lt_of_le_of_lt this (by rw [div_lt_div_iff₀ (by linarith) (by norm_num)]; linarith)
+  linarith
+
+theorem hasSum_geom_mgf {t : ℝ} (ht : t < 1 / 4) :
+    HasSum (fun r : ℕ => 1 / 4 * (3 / 4 : ℝ) ^ r * exp (t * (r + 1))) (exp t / 4 * (1 - 3 / 4 * exp t)⁻¹) := by
+  have e : (fun r : ℕ => 1 / 4 * (3 / 4 : ℝ) ^ r * exp (t * (r + 1))) = fun r => exp t / 4 * (3 / 4 * exp t) ^ r := by
+    funext r; rw [mul_pow, ← exp_nat_mul, show t * (r + 1) = r * t + t by ring, exp_add]; ring
+  rw [e]
+  refine (hasSum_geometric_of_lt_one (by positivity) (three_quarter_exp_lt ht)).mul_left _
+
+/-- The `Geom(4)` moment of Tao's Case 1: for `0 ≤ t < 1/4`, `Σ_r ¼(3/4)^r e^{t(r+1)} ≤ 1/(1 − 4t)`. -/
+theorem geom_mgf_le {t : ℝ} (ht0 : 0 ≤ t) (ht : t < 1 / 4) :
+    ∑' r : ℕ, 1 / 4 * (3 / 4 : ℝ) ^ r * exp (t * (r + 1)) ≤ 1 / (1 - 4 * t) := by
+  rw [(hasSum_geom_mgf ht).tsum_eq]
+  have hq := three_quarter_exp_lt ht
+  have hexp : 1 - t ≤ exp (-t) := by have := add_one_le_exp (-t); linarith
+  have h2 : exp (-t) * exp t = 1 := by rw [← exp_add]; simp
+  have hpos : 0 < 1 - 3 / 4 * exp t := by linarith
+  rw [← div_eq_mul_inv, div_div, div_le_div_iff₀ (by positivity) (by linarith)]
+  nlinarith [exp_pos t, exp_pos (-t)]
+
+/-- **Tao's Case 1 average**: averaging `max(m − R, 1)^{−A}` over the `Hold` time `R` (law `¼(3/4)^{R−1}`) costs at most a factor
+`1/(1 − 4t)`, `t = A log m/(m−1)`: `Σ_r ¼(3/4)^r (1/max(m−(r+1), 1))^A ≤ (1/m)^A/(1 − 4t)`. -/
+theorem case1_average {m : ℕ} (hm : 2 ≤ m) (A : ℕ) (ht : A * log m / (m - 1) < 1 / 4) :
+    ∑' r : ℕ, 1 / 4 * (3 / 4 : ℝ) ^ r * (1 / max ((m : ℝ) - (r + 1 : ℕ)) 1) ^ A ≤
+      (1 / m) ^ A / (1 - 4 * (A * log m / (m - 1))) := by
+  set t : ℝ := A * log m / (m - 1)
+  have hm1' : (0 : ℝ) < m - 1 := by
+    have : (1 : ℝ) < m := by exact_mod_cast (by omega : 1 < m)
+    linarith
+  have ht0 : 0 ≤ t := by
+    have : 0 ≤ log (m : ℝ) := log_nonneg (by exact_mod_cast (by omega : 1 ≤ m))
+    positivity
+  have hterm : ∀ r : ℕ, 1 / 4 * (3 / 4 : ℝ) ^ r * (1 / max ((m : ℝ) - (r + 1 : ℕ)) 1) ^ A ≤
+      (1 / m) ^ A * (1 / 4 * (3 / 4 : ℝ) ^ r * exp (t * (r + 1))) := by
+    intro r
+    have h := inv_max_sub_le hm (r + 1)
+    have h0 : 0 ≤ 1 / max ((m : ℝ) - (r + 1 : ℕ)) 1 := by
+      have : (0 : ℝ) < max ((m : ℝ) - (r + 1 : ℕ)) 1 := lt_of_lt_of_le one_pos (le_max_right _ _)
+      positivity
+    have hA := pow_le_pow_left₀ h0 h A
+    rw [mul_pow, ← exp_nat_mul] at hA
+    have e : (A : ℝ) * ((r + 1 : ℕ) * log m / (m - 1)) = t * (r + 1) := by simp only [t]; push_cast; ring
+    rw [e] at hA
+    calc 1 / 4 * (3 / 4 : ℝ) ^ r * (1 / max ((m : ℝ) - (r + 1 : ℕ)) 1) ^ A
+        ≤ 1 / 4 * (3 / 4 : ℝ) ^ r * ((1 / m) ^ A * exp (t * (r + 1))) := by gcongr
+      _ = _ := by ring
+  have hsR := (hasSum_geom_mgf ht).mul_left ((1 / (m : ℝ)) ^ A)
+  have hsL : Summable fun r : ℕ => 1 / 4 * (3 / 4 : ℝ) ^ r * (1 / max ((m : ℝ) - (r + 1 : ℕ)) 1) ^ A :=
+    Summable.of_nonneg_of_le (fun r => by
+        have : (0 : ℝ) < max ((m : ℝ) - (r + 1 : ℕ)) 1 := lt_of_lt_of_le one_pos (le_max_right _ _)
+        positivity) hterm hsR.summable
+  calc _ ≤ ∑' r : ℕ, (1 / m) ^ A * (1 / 4 * (3 / 4 : ℝ) ^ r * exp (t * (r + 1))) := hsL.tsum_le_tsum hterm hsR.summable
+    _ = (1 / m) ^ A * ∑' r : ℕ, 1 / 4 * (3 / 4 : ℝ) ^ r * exp (t * (r + 1)) := tsum_mul_left
+    _ ≤ (1 / m) ^ A * (1 / (1 - 4 * t)) := by gcongr; refine geom_mgf_le ht0 ht
+    _ = _ := by ring
+
+end Case1
 
 end Riemann.Collatz.Tao.Walk

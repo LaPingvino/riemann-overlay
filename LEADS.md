@@ -3260,3 +3260,10 @@ This is a calculus estimate on the bounds already in hand.
 
 Case 3 needs `P(j ≥ 0.8m) ≪ e^{−cm}` for `s ≤ (log 9/log 2) m`. That is the Chernoff lower tail at ratio `≈ 3.96 < 4`
 (`P_B_le_chernoff`, `y = 2(c−2)/c`), with a split at the last renewal point.
+
+## `478` — Case 2's moment bound placed; next is (7.51) or the induction skeleton
+
+`tsum_FP_exp_le` gives Tao's `E exp(O(A log m/m) j) ≤ 1 + O(A/log m)` once `η = O(A log m/m)` and `s ≤ m/log² m`, because `η(s+1) = O(A/log m)`.
+Still open for Case 2 is (7.51): first passage lands at a white point with probability `≫ 1`. That needs `j_FP ≈ s/4 ± O(√s)` with positive
+probability, which is a second-moment statement. An alternative is to formalize the Prop 7.8 skeleton first, as an abstract downward induction
+on `m` with the three cases as hypotheses.

@@ -204,3 +204,6 @@ import Riemann
 -- 477: Chernoff lower tail
 #print axioms Riemann.Collatz.Tao.Walk.P_B_le_chernoff
 #print axioms Riemann.Collatz.Tao.Walk.P_B_le_three_mul
+-- 478: first passage uniqueness, exponential moment
+#print axioms Riemann.Collatz.Tao.Walk.tsum_FP_le_one
+#print axioms Riemann.Collatz.Tao.Walk.tsum_FP_exp_le

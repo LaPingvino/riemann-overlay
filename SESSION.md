@@ -22755,3 +22755,22 @@ uses a large-deviation lower tail for the walk.
 **Ledger.** Unchanged.
 
 **Might-mean:** [inferred] Case 2's exponential moment of the first-passage time may need no Gaussian localization (`LEADS 477`).
+
+## 478 — uniqueness and exponential moment of first passage
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `477` was pushed as `5fbeded`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `B_congr`, **`measurableSet_FP`**: `FP` is the preimage under `R j` of a countable set.
+* **`FP_disjoint`**: first-passage locations are unique. **`tsum_FP_le_one`**: `Σ_{(j,l)} P(FP s j l) ≤ 1`.
+* `P_FP_eq_zero` (`l < 2j` is null, by `B_add_le` on `G2`), `tsum_FP_eq_zero` (`l ≤ s`), `exp_le_one_add` (`e^x ≤ 1 + x e^x`).
+* **`tsum_FP_exp_le`**: for `η ≥ 0` with `e^{η/2}·20/21 ≤ 41/42`, `Σ P(FP s j l) e^{ηj} ≤ 1 + 882·21·Chold·η(s+1)e^{ηs/2}`. The proof uses
+  `j ≤ l/2`, `tsum_FP_le`, and `hasSum_coe_mul_geometric_of_norm_lt_one`.
+* The module docstring also gained the `474`–`478` bullets; the replace anchors of `474`–`477` had missed. [read] Checked with `grep`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 69 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Tao's Case 2 moment estimate (above (7.47)) holds on the formal walk from elementary facts: pair sums are `≥ 2`, plus the overshoot
+tail.

@@ -15,6 +15,13 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `473`: **`integral_wprod`**: `E_P[Π_{i<K} c_{b_{i+1}}(j+i, l+b_{[1,i]})] = QG K j l`. The grid recursion of `SESSION 467` is Tao's
   expectation (7.10)/(7.28) at finite horizon. It goes through `hasSum_pathW` (`QG` as a sum over paths, reindexed by `Fin.consEquiv`), `P_R_eq`
   (`infinitePi_pi` on cylinders), and `integral_countable` on the discrete marginal.
+* `474`: block marginals at any offset (`lintegral_Rb`). **`P_run`**: a run of `m` non-`3` pair sums with total `L` has probability
+  `Pascal'^{∗m}(L)`. **`P_holdBlock`**: that run followed by `b = 3` has probability `hold (m+1) (L+3)`.
+* `475`: `Aset`, `Hset`, `FP`. **`P_A_inter_H`** (past and future are independent) and **`P_FP_le`** (Tao's Lemma 7.7 union bound).
+* `476`: **`tsum_P_B_le`** (renewal density `≤ 1`) and **`tsum_FP_le`** (first-passage overshoot `≤ 21 C (20/21)^{l−s}`).
+* `477`: **`P_B_le_chernoff`**: the lower tail of B_m from its generating function (`hasSum_pc_mul_pow`).
+* `478`: `FP_disjoint`, `tsum_FP_le_one`, and **`tsum_FP_exp_le`**: an exponential moment of the first-passage time. This is the input of Tao's
+  Case 2 of Prop 7.8; it uses no Gaussian localization.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -726,5 +733,148 @@ theorem P_B_le_three_mul (m : ℕ) : P {ω | B m ω ≤ 3 * m} ≤ ENNReal.ofRea
   refine (P_B_le_chernoff (y := 2 / 3) (by norm_num) (by norm_num) m (3 * m)).trans_eq ?_
   congr 1
   rw [pow_mul, ← div_pow]; norm_num
+
+/-! ## Uniqueness and exponential moment of first passage (`SESSION 478`) -/
+
+theorem B_congr {ω ω' : ℕ → ℕ} {i : ℕ} (h : ∀ k < i, ω k = ω' k) : B i ω = B i ω' :=
+  Finset.sum_congr rfl fun k hk => h k (Finset.mem_range.mp hk)
+
+/-- `FP s j l` is determined by `b_1, …, b_j`, hence measurable. -/
+theorem measurableSet_FP (s j l : ℕ) : MeasurableSet (FP s j l) := by
+  have e : FP s j l = R j ⁻¹' (R j '' FP s j l) := by
+    refine (Set.subset_preimage_image _ _).antisymm ?_
+    rintro ω ⟨ω', ⟨hj, h3, hB, hsl, hf⟩, hR⟩
+    have hk : ∀ k < j, ω k = ω' k := fun k hk => (congrFun hR ⟨k, hk⟩).symm
+    refine ⟨hj, ?_, ?_, hsl, fun i hi1 hi2 hi3 => ?_⟩
+    · rw [hk (j - 1) (by omega)]; refine h3
+    · rw [B_congr hk]; refine hB
+    · rw [B_congr fun k hki => hk k (by omega)]
+      refine hf i hi1 hi2 (by rw [← hk (i - 1) (by omega)]; refine hi3)
+  rw [e]; refine (measurable_R j) (Set.to_countable _).measurableSet
+
+/-- First passage locations are unique. -/
+theorem FP_disjoint (s : ℕ) : Pairwise (Function.onFun Disjoint fun p : ℕ × ℕ => FP s p.1 p.2) := by
+  rintro ⟨j, l⟩ ⟨j', l'⟩ hne
+  refine Set.disjoint_left.mpr fun ω h h' => hne ?_
+  simp only [FP, Set.mem_ofPred_eq] at h h'
+  obtain ⟨hj, h3, hB, hsl, hf⟩ := h
+  obtain ⟨hj', h3', hB', hsl', hf'⟩ := h'
+  rcases lt_trichotomy j j' with h | h | h
+  · have := hf' j hj h h3; omega
+  · subst h; refine Prod.ext rfl (hB.symm.trans hB')
+  · have := hf j' hj' h h3'; omega
+
+theorem tsum_FP_le_one (s : ℕ) : ∑' p : ℕ × ℕ, P (FP s p.1 p.2) ≤ 1 := by
+  rw [← measure_iUnion (FP_disjoint s) fun p => measurableSet_FP s p.1 p.2]
+  refine prob_le_one
+
+theorem P_FP_eq_zero {s j l : ℕ} (h : l < 2 * j) : P (FP s j l) = 0 := by
+  rw [← measure_inter_conull (s := FP s j l) P_G2_compl]
+  have : FP s j l ∩ G2 = ∅ := by
+    ext ω; simp only [Set.mem_inter_iff, Set.mem_empty_iff_false, iff_false, not_and]
+    rintro ⟨-, -, hB, -⟩ hg
+    have := B_add_le hg 0 j
+    simp only [B, Finset.range_zero, Finset.sum_empty, zero_add] at this
+    simp only [B] at hB; omega
+  rw [this, measure_empty]
+
+theorem tsum_FP_eq_zero {s l : ℕ} (h : l ≤ s) : ∑' j, P (FP s j l) = 0 :=
+  ENNReal.tsum_eq_zero.mpr fun j => by
+    have : FP s j l = ∅ := by ext ω; simp only [FP, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]; omega
+    rw [this, measure_empty]
+
+theorem exp_le_one_add {x : ℝ} : Real.exp x ≤ 1 + x * Real.exp x := by
+  have h := Real.add_one_le_exp (-x)
+  have h2 : Real.exp (-x) * Real.exp x = 1 := by rw [← Real.exp_add]; simp
+  nlinarith [Real.exp_pos x]
+
+/-- **Exponential moment of the first-passage time** (the input of Tao's Case 2 of Prop 7.8): for `η ≥ 0` with
+`e^{η/2} · 20/21 ≤ 41/42`, `E[e^{η j_FP}] ≤ 1 + 882 · 21 C · η (s+1) e^{ηs/2}`. It uses B_j ≥ 2j, so j ≤ l/2, together with the
+overshoot bound `tsum_FP_le`. -/
+theorem tsum_FP_exp_le (s : ℕ) {η : ℝ} (hη : 0 ≤ η) (hρ : Real.exp (η / 2) * (20 / 21) ≤ 41 / 42) :
+    ∑' p : ℕ × ℕ, P (FP s p.1 p.2) * ENNReal.ofReal (Real.exp (η * p.1)) ≤
+      1 + ENNReal.ofReal (882 * (21 * Chold) * η * (s + 1) * Real.exp (η * s / 2)) := by
+  have hC : 0 ≤ Chold := tsum_nonneg fun p => mul_nonneg (hold_nonneg _ _) (by positivity)
+  set X : ℕ → ℝ := fun l => η * (l / 2) * Real.exp (η * (l / 2))
+  have hX0 : ∀ l, 0 ≤ X l := fun l => by positivity
+  -- pointwise
+  have hpt : ∀ p : ℕ × ℕ, P (FP s p.1 p.2) * ENNReal.ofReal (Real.exp (η * p.1)) ≤
+      P (FP s p.1 p.2) * (1 + ENNReal.ofReal (X p.2)) := by
+    rintro ⟨j, l⟩
+    by_cases h : l < 2 * j
+    · simp only; rw [P_FP_eq_zero h, zero_mul, zero_mul]
+    · gcongr
+      rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_add zero_le_one (hX0 l)]
+      refine ENNReal.ofReal_le_ofReal (exp_le_one_add.trans ?_)
+      have hjl : (j : ℝ) ≤ l / 2 := by
+        have : (2 * j : ℝ) ≤ l := by exact_mod_cast (not_lt.mp h)
+        linarith
+      have hm : η * j ≤ η * (l / 2) := mul_le_mul_of_nonneg_left hjl hη
+      have := mul_le_mul hm (Real.exp_le_exp.mpr hm) (Real.exp_pos _).le (by positivity)
+      simp only [X]; linarith
+  -- the overshoot sum
+  have hY : ∑' l, (∑' j, P (FP s j l)) * ENNReal.ofReal (X l) ≤
+      ENNReal.ofReal (882 * (21 * Chold) * η * (s + 1) * Real.exp (η * s / 2)) := by
+    rw [← ENNReal.summable.sum_add_tsum_nat_add' (k := s + 1)]
+    have h0 : ∑ l ∈ range (s + 1), (∑' j, P (FP s j l)) * ENNReal.ofReal (X l) = 0 :=
+      Finset.sum_eq_zero fun l hl => by
+        rw [Finset.mem_range] at hl; rw [tsum_FP_eq_zero (by omega), zero_mul]
+    rw [h0, zero_add]
+    set ρ : ℝ := 41 / 42
+    set K : ℝ := 21 * Chold * η * Real.exp (η * s / 2) * (s + 1) / 2
+    have hK : 0 ≤ K := by positivity
+    have hterm : ∀ d : ℕ, (∑' j, P (FP s j (d + (s + 1)))) * ENNReal.ofReal (X (d + (s + 1))) ≤
+        ENNReal.ofReal (K * ((d + 1 : ℕ) * ρ ^ (d + 1))) := by
+      intro d
+      refine (mul_le_mul_of_nonneg_right (tsum_FP_le s _ (by omega)) (zero_le)).trans ?_
+      rw [← ENNReal.ofReal_mul (by positivity)]
+      refine ENNReal.ofReal_le_ofReal ?_
+      have e1 : d + (s + 1) - s = d + 1 := by omega
+      rw [e1]
+      simp only [X, K, ρ]
+      push_cast
+      have hq : Real.exp (η * ((d + (s + 1) : ℝ) / 2)) = Real.exp (η * s / 2) * Real.exp (η / 2) ^ (d + 1) := by
+        rw [← Real.exp_nat_mul, ← Real.exp_add]; congr 1; push_cast; ring
+      rw [hq]
+      have hr : (20 / 21 : ℝ) ^ (d + 1) * Real.exp (η / 2) ^ (d + 1) ≤ (41 / 42) ^ (d + 1) := by
+        rw [← mul_pow, mul_comm]; refine pow_le_pow_left₀ (by positivity) hρ _
+      have hsd : ((d : ℝ) + (s + 1)) / 2 ≤ (s + 1) * (d + 1) / 2 := by
+        have : (0 : ℝ) ≤ s := by positivity
+        have : (0 : ℝ) ≤ d := by positivity
+        nlinarith
+      have hE : 0 ≤ Real.exp (η * s / 2) := (Real.exp_pos _).le
+      calc 21 * Chold * (20 / 21) ^ (d + 1) * (η * ((d + (s + 1)) / 2) *
+            (Real.exp (η * s / 2) * Real.exp (η / 2) ^ (d + 1)))
+          = 21 * Chold * η * Real.exp (η * s / 2) * (((d : ℝ) + (s + 1)) / 2) *
+            ((20 / 21 : ℝ) ^ (d + 1) * Real.exp (η / 2) ^ (d + 1)) := by ring
+        _ ≤ 21 * Chold * η * Real.exp (η * s / 2) * ((s + 1) * (d + 1) / 2) * ((41 / 42) ^ (d + 1)) := by
+            gcongr
+        _ = _ := by ring
+    have hgeo : HasSum (fun n : ℕ => (n : ℝ) * ρ ^ n) (ρ / (1 - ρ) ^ 2) :=
+      hasSum_coe_mul_geometric_of_norm_lt_one (by norm_num [ρ])
+    have hgeo' : HasSum (fun d : ℕ => ((d + 1 : ℕ) : ℝ) * ρ ^ (d + 1)) (ρ / (1 - ρ) ^ 2) := by
+      have := (hasSum_nat_add_iff' 1).mpr hgeo
+      simpa using this
+    calc ∑' d, (∑' j, P (FP s j (d + (s + 1)))) * ENNReal.ofReal (X (d + (s + 1)))
+        ≤ ∑' d : ℕ, ENNReal.ofReal (K * ((d + 1 : ℕ) * ρ ^ (d + 1))) := ENNReal.tsum_le_tsum hterm
+      _ = ENNReal.ofReal (K * (ρ / (1 - ρ) ^ 2)) := by
+          rw [← ENNReal.ofReal_tsum_of_nonneg (fun d => by positivity) (hgeo'.mul_left K).summable,
+            (hgeo'.mul_left K).tsum_eq]
+      _ ≤ _ := by
+          refine ENNReal.ofReal_le_ofReal ?_
+          have : ρ / (1 - ρ) ^ 2 ≤ 1764 := by norm_num [ρ]
+          calc K * (ρ / (1 - ρ) ^ 2) ≤ K * 1764 := mul_le_mul_of_nonneg_left this hK
+            _ = _ := by simp only [K]; ring
+  calc ∑' p : ℕ × ℕ, P (FP s p.1 p.2) * ENNReal.ofReal (Real.exp (η * p.1))
+      ≤ ∑' p : ℕ × ℕ, P (FP s p.1 p.2) * (1 + ENNReal.ofReal (X p.2)) := ENNReal.tsum_le_tsum hpt
+    _ = ∑' p : ℕ × ℕ, P (FP s p.1 p.2) + ∑' p : ℕ × ℕ, P (FP s p.1 p.2) * ENNReal.ofReal (X p.2) := by
+        simp only [mul_add, mul_one]; refine ENNReal.tsum_add
+    _ ≤ 1 + ∑' l, (∑' j, P (FP s j l)) * ENNReal.ofReal (X l) := by
+        gcongr
+        · refine tsum_FP_le_one s
+        · rw [ENNReal.tsum_prod', ENNReal.tsum_comm]
+          refine le_of_eq (tsum_congr fun l => ?_)
+          simp only; refine ENNReal.tsum_mul_right
+    _ ≤ _ := by gcongr
 
 end Riemann.Collatz.Tao.Walk

@@ -22628,3 +22628,22 @@ when `b_j = 3` and `B_j = s`, which has probability `¼ P(B_{j−1} = s−3)`. S
 
 **Might-mean:** the `√`-factor of Tao's Lemma 2.2, where it is used (Lemma 7.7), comes from elementary binomial estimates.
 The Gaussian localisation is next (`LEADS 470`).
+
+## 471 — Gaussian localisation of the negative binomial
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `470` was pushed as `3589819`.
+
+**Placed in `Riemann/CollatzTaoHold.lean`.** Standard three axioms each.
+* `nbw k n = C(n,k)/2^n`. `nbw_ratio`: `2(n+1−k) f(n+1) = (n+1) f(n)`. It holds with no side condition, because natural subtraction covers `n+1 < k`.
+  The warning gate caught an unused hypothesis, which was removed.
+* `nbw_above`: `f(2k+T) ≤ f(2k) e^{−T(T+1)/(4(k+T))}`. `nbw_below`: `f(2k−T) ≤ f(2k) e^{−T(T−1)/(4k)}` for `T ≤ k`. Both are inductions over the
+  ratio, using `1 − x ≤ e^{−x}`.
+* `exp_eighth_le_two` (`e^{1/8} ≤ 2`, via `exp_one_lt_d9`). **`nbw_le_gauss`**: `C(n,k)/2^n ≤ (2/√(k+1))(e^{−(n−2k)²/(8k)} + e^{−|n−2k|/8})`.
+* **`pc_succ_le_gauss`**: the same bound for `P(b_{[1,m+1]} = L+1)`, with `k = 2m+1`.
+
+**Guards.** `lake build` exit 0, with no new warnings. `statement_index` refreshed. `consequences.json` 62 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the analytic input Tao takes from Lemma 2.2, where Prop 7.3 uses it, is now proved by elementary means for the case that
+occurs here. The Green's-function statement and Lemma 7.7 are next.

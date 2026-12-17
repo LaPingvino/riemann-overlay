@@ -3209,3 +3209,12 @@ would need: `Σ_L pk m L y^L = R(y)^m` follows from `hasSum_antidiagonal`, and M
   `C(s−4, 2j−3)/2^{s−3}` alone. `pc_succ` gives the closed form, and `pc_succ_le` the `m^{−1/2}` factor.
 * **Next: the Gaussian factor** `exp(−c(s − 4j)²/j) + exp(−c|s − 4j|)`. The ratio `C(n+1,k)/2^{n+1} : C(n,k)/2^n = (n+1)/(2(n+1−k))`
   is explicit. A product-of-ratios argument gives Gaussian decay away from the mode `n ≈ 2k`, and exponential decay beyond.
+
+## `471` — Lemma 7.7's analytic input is proved
+
+* Combined with `LEADS 470`, the `Hold` Green's function at `(j, s)` is `¼ P(B_{j−1} = s−3)`. By `pc_succ_le_gauss` this is
+  `≪ j^{−1/2}(e^{−c(s−4j)²/j} + e^{−c|s−4j|})`. Tao states it as `(1+s)^{−1/2} G_{1+s}(c(j − s/4))`. The two are equivalent up to constants, because
+  `j ≍ s` wherever the Gaussian term is not already exponentially small.
+* **Next:** state the Green's-function bound literally (`hold`-renewal mass at `(j, s)`), then Lemma 7.7, the first-passage location. Its proof is the
+  union bound plus the exponential tail of `Hold` (`summable_hold_mul_exp`), summed against this Green's bound. After that comes Prop 7.8 (the
+  triangle-by-triangle induction). That is the last and longest piece.

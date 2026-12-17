@@ -182,3 +182,6 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Hold.pc_succ
 #print axioms Riemann.Collatz.Tao.Hold.pc_succ_le
 #print axioms Riemann.Collatz.Tao.Hold.choose_div_two_pow_le
+-- 471: Gaussian localisation of the negative binomial
+#print axioms Riemann.Collatz.Tao.Hold.nbw_le_gauss
+#print axioms Riemann.Collatz.Tao.Hold.pc_succ_le_gauss

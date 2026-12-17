@@ -23,6 +23,9 @@ index). **`pc_succ_le`**: `P(b_{[1,m+1]} = L) ≤ 1/(2√(2m+2))`, through `cent
 uniform half of Tao's Lemma 2.2 for the `l`-coordinate, with no Fourier analysis. The Green's function of the `Hold` renewal at
 `(j, s)` is `P(b_j = 3, b_{[1,j]} = s) = ¼ P(b_{[1,j−1]} = s − 3)`.
 
+`471`: **`nbw_le_gauss`**: `C(n,k)/2^n ≤ (2/√(k+1))(e^{−(n−2k)²/(8k)} + e^{−|n−2k|/8})`. This is Tao's `n^{−1/2} G_n` shape, from the ratio
+identity `nbw_ratio` and the one-sided products `nbw_above` and `nbw_below`. **`pc_succ_le_gauss`** applies it to `b_{[1,m+1]}`.
+
 Tao uses Lemma 7.6 to feed Lemma 2.2 (a local limit theorem), which Mathlib does not have. That is the next wall (`LEADS 467`).
 -/
 
@@ -668,5 +671,171 @@ theorem pc_succ_le (m L : ℕ) : pc (m + 1) L ≤ 1 / (2 * Real.sqrt (2 * m + 2)
     rw [show (2 * (m : ℝ) + 1 + 1) = 2 * m + 2 by ring] at this
     calc _ ≤ 1 / Real.sqrt (2 * m + 2) / 2 := by gcongr
       _ = _ := by rw [div_div, mul_comm]
+
+/-! ## Gaussian localisation of the negative binomial (`SESSION 471`) -/
+
+section Gauss
+
+open Real
+
+/-- `f(n) = C(n,k)/2^n`, the negative binomial weight. -/
+noncomputable def nbw (k n : ℕ) : ℝ := ((n.choose k : ℕ) : ℝ) / 2 ^ n
+
+theorem nbw_nonneg (k n : ℕ) : 0 ≤ nbw k n := by unfold nbw; positivity
+
+/-- The ratio identity: `2(n+1−k) f(n+1) = (n+1) f(n)`. -/
+theorem nbw_ratio (k n : ℕ) :
+    2 * ((n + 1 - k : ℕ) : ℝ) * nbw k (n + 1) = (n + 1) * nbw k n := by
+  have h := Nat.choose_mul_succ_eq n k
+  have h' : ((n.choose k : ℕ) : ℝ) * (n + 1) = ((n + 1).choose k : ℕ) * ((n + 1 - k : ℕ) : ℝ) := by
+    exact_mod_cast h
+  unfold nbw; rw [pow_succ]; field_simp; linarith
+
+theorem one_sub_le_exp_neg (x : ℝ) : 1 - x ≤ exp (-x) := by linarith [add_one_le_exp (-x)]
+
+/-- Above the mode: `f(2k+T) ≤ f(2k) exp(−T(T+1)/(4(k+T)))`. -/
+theorem nbw_above (k : ℕ) (hk : 1 ≤ k) : ∀ T : ℕ,
+    nbw k (2 * k + T) ≤ nbw k (2 * k) * exp (-((T : ℝ) * (T + 1) / (4 * (k + T))))
+  | 0 => by simp
+  | T + 1 => by
+    have ih := nbw_above k hk T
+    have hr := nbw_ratio k (2 * k + T)
+    have hpos : (0 : ℝ) < 2 * ((2 * k + T + 1 - k : ℕ) : ℝ) := by
+      have : 0 < 2 * k + T + 1 - k := by omega
+      positivity
+    have hcast : ((2 * k + T + 1 - k : ℕ) : ℝ) = k + T + 1 := by
+      rw [show 2 * k + T + 1 - k = k + T + 1 by omega]; push_cast; ring
+    rw [hcast] at hr hpos
+    have hkR : (1 : ℝ) ≤ k := by exact_mod_cast hk
+    -- f(2k+T+1) = r f(2k+T), r = (2k+T+1)/(2(k+T+1)) = 1 - (T+1)/(2(k+T+1))
+    have hf : nbw k (2 * k + (T + 1)) = (1 - (T + 1) / (2 * (k + T + 1))) * nbw k (2 * k + T) := by
+      rw [show 2 * k + (T + 1) = 2 * k + T + 1 by ring]
+      field_simp
+      push_cast at hr ⊢
+      linarith
+    rw [hf]
+    have hr1 : 0 ≤ 1 - ((T : ℝ) + 1) / (2 * (k + T + 1)) := by
+      rw [sub_nonneg, div_le_one (by positivity)]; linarith
+    calc (1 - ((T : ℝ) + 1) / (2 * (k + T + 1))) * nbw k (2 * k + T)
+        ≤ exp (-(((T : ℝ) + 1) / (2 * (k + T + 1)))) * (nbw k (2 * k) * exp (-((T : ℝ) * (T + 1) / (4 * (k + T))))) :=
+          mul_le_mul (one_sub_le_exp_neg _) ih (nbw_nonneg _ _) (exp_pos _).le
+      _ = nbw k (2 * k) * exp (-(((T : ℝ) + 1) / (2 * (k + T + 1)) + (T : ℝ) * (T + 1) / (4 * (k + T)))) := by
+          rw [neg_add, exp_add]; ring
+      _ ≤ nbw k (2 * k) * exp (-(((T + 1 : ℕ) : ℝ) * ((T + 1 : ℕ) + 1) / (4 * (k + (T + 1 : ℕ))))) := by
+          refine mul_le_mul_of_nonneg_left (exp_le_exp.mpr (neg_le_neg ?_)) (nbw_nonneg k _)
+          push_cast
+          have h1 : (T : ℝ) * (T + 1) / (4 * (k + T + 1)) ≤ (T : ℝ) * (T + 1) / (4 * (k + T)) :=
+            div_le_div_of_nonneg_left (by positivity) (by positivity) (by linarith)
+          have h2 : ((T : ℝ) + 1) * (T + 1 + 1) / (4 * (k + (T + 1))) =
+              (T : ℝ) * (T + 1) / (4 * (k + T + 1)) + ((T : ℝ) + 1) / (2 * (k + T + 1)) := by
+            field_simp; ring
+          rw [h2]; linarith
+
+/-- Below the mode: `f(2k−T) ≤ f(2k) exp(−T(T−1)/(4k))` for `T ≤ k`. -/
+theorem nbw_below (k : ℕ) (hk : 1 ≤ k) : ∀ T : ℕ, T ≤ k →
+    nbw k (2 * k - T) ≤ nbw k (2 * k) * exp (-((T : ℝ) * (T - 1) / (4 * k)))
+  | 0, _ => by simp
+  | T + 1, hT => by
+    have ih := nbw_below k hk T (by omega)
+    -- with n + 1 = 2k − T: 2(n+1−k) f(n+1) = (n+1) f(n)
+    have hr := nbw_ratio k (2 * k - (T + 1))
+    rw [show 2 * k - (T + 1) + 1 = 2 * k - T by omega] at hr
+    have hcast : ((2 * k - T - k : ℕ) : ℝ) = k - T := by
+      rw [show 2 * k - T - k = k - T by omega, Nat.cast_sub (by omega)]
+    have hcast2 : ((2 * k - (T + 1) : ℕ) : ℝ) + 1 = 2 * k - T := by
+      rw [Nat.cast_sub (by omega)]; push_cast; ring
+    rw [hcast, hcast2] at hr
+    have hkR : (1 : ℝ) ≤ k := by exact_mod_cast hk
+    have hTk : (T : ℝ) + 1 ≤ k := by exact_mod_cast hT
+    have hden : (0 : ℝ) < 2 * k - T := by linarith
+    have hf : nbw k (2 * k - (T + 1)) = (1 - T / (2 * k - T)) * nbw k (2 * k - T) := by
+      field_simp; linarith
+    rw [hf]
+    have hq0 : 0 ≤ 1 - (T : ℝ) / (2 * k - T) := by
+      rw [sub_nonneg, div_le_one hden]; linarith
+    have hq : 1 - (T : ℝ) / (2 * k - T) ≤ exp (-((T : ℝ) / (2 * k))) := by
+      refine le_trans ?_ (one_sub_le_exp_neg _)
+      have : (T : ℝ) / (2 * k) ≤ T / (2 * k - T) := div_le_div_of_nonneg_left (by positivity) hden (by linarith)
+      linarith
+    calc (1 - (T : ℝ) / (2 * k - T)) * nbw k (2 * k - T)
+        ≤ exp (-((T : ℝ) / (2 * k))) * (nbw k (2 * k) * exp (-((T : ℝ) * (T - 1) / (4 * k)))) :=
+          mul_le_mul hq ih (nbw_nonneg _ _) (exp_pos _).le
+      _ = nbw k (2 * k) * exp (-(((T + 1 : ℕ) : ℝ) * ((T + 1 : ℕ) - 1) / (4 * k))) := by
+          rw [← mul_assoc, mul_comm (exp _), mul_assoc, ← exp_add]
+          congr 2; push_cast; field_simp; ring
+
+
+theorem exp_eighth_le_two : exp (1 / 8) ≤ 2 := by
+  have h : exp (1 / 8) ^ 8 = exp 1 := by rw [← exp_nat_mul]; norm_num
+  have h1 : exp 1 ≤ 2 ^ 8 := by linarith [exp_one_lt_d9]
+  refine (pow_le_pow_iff_left₀ (exp_pos _).le (by norm_num) (by norm_num : (8 : ℕ) ≠ 0)).mp (h ▸ h1)
+
+/-- **Tao's Lemma 2.2 shape for the negative binomial**: `C(n,k)/2^n ≤ (2/√(k+1)) (e^{−(n−2k)²/(8k)} + e^{−|n−2k|/8})`. -/
+theorem nbw_le_gauss (k : ℕ) (hk : 1 ≤ k) (n : ℕ) :
+    nbw k n ≤ 2 / Real.sqrt (k + 1) * (exp (-(((n : ℝ) - 2 * k) ^ 2 / (8 * k))) + exp (-(|(n : ℝ) - 2 * k| / 8))) := by
+  have hkR : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have hmode : nbw k (2 * k) ≤ 1 / Real.sqrt (k + 1) := choose_div_two_pow_le (2 * k) k
+  have hs : 0 < Real.sqrt (k + 1) := Real.sqrt_pos.mpr (by positivity)
+  have hE : 0 ≤ exp (-(((n : ℝ) - 2 * k) ^ 2 / (8 * k))) + exp (-(|(n : ℝ) - 2 * k| / 8)) := by positivity
+  rcases le_or_gt (2 * k) n with h2 | h2
+  · obtain ⟨T, rfl⟩ : ∃ T, n = 2 * k + T := ⟨n - 2 * k, by omega⟩
+    have hb := nbw_above k hk T
+    have hT : ((2 * k + T : ℕ) : ℝ) - 2 * k = T := by push_cast; ring
+    rw [hT, abs_of_nonneg (by positivity)]
+    have key : exp (-((T : ℝ) * (T + 1) / (4 * (k + T)))) ≤
+        exp (-((T : ℝ) ^ 2 / (8 * k))) + exp (-((T : ℝ) / 8)) := by
+      rcases le_or_gt (T : ℝ) k with hTk | hTk
+      · have : (T : ℝ) ^ 2 / (8 * k) ≤ (T : ℝ) * (T + 1) / (4 * (k + T)) := by
+          rw [div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith [sq_nonneg (T : ℝ)]
+        linarith [exp_le_exp.mpr (neg_le_neg this), exp_pos (-((T : ℝ) / 8))]
+      · have : (T : ℝ) / 8 ≤ (T : ℝ) * (T + 1) / (4 * (k + T)) := by
+          rw [div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith
+        linarith [exp_le_exp.mpr (neg_le_neg this), exp_pos (-((T : ℝ) ^ 2 / (8 * k)))]
+    calc nbw k (2 * k + T) ≤ nbw k (2 * k) * exp (-((T : ℝ) * (T + 1) / (4 * (k + T)))) := hb
+      _ ≤ 1 / Real.sqrt (k + 1) * (exp (-((T : ℝ) ^ 2 / (8 * k))) + exp (-((T : ℝ) / 8))) :=
+          mul_le_mul hmode key (exp_pos _).le (by positivity)
+      _ ≤ 2 / Real.sqrt (k + 1) * (exp (-((T : ℝ) ^ 2 / (8 * k))) + exp (-((T : ℝ) / 8))) := by
+          gcongr; norm_num
+  · rcases lt_or_ge n k with h1 | h1
+    · have : nbw k n = 0 := by simp [nbw, Nat.choose_eq_zero_of_lt h1]
+      rw [this]; positivity
+    · obtain ⟨T, hTk, rfl⟩ : ∃ T, T ≤ k ∧ n = 2 * k - T := ⟨2 * k - n, by omega, by omega⟩
+      have hb := nbw_below k hk T hTk
+      have hT : ((2 * k - T : ℕ) : ℝ) - 2 * k = -T := by rw [Nat.cast_sub (by omega)]; push_cast; ring
+      rw [hT, abs_neg, abs_of_nonneg (by positivity), neg_sq]
+      have key : exp (-((T : ℝ) * (T - 1) / (4 * k))) ≤ 2 * exp (-((T : ℝ) ^ 2 / (8 * k))) := by
+        have he : -((T : ℝ) * (T - 1) / (4 * k)) ≤ 1 / 8 + -((T : ℝ) ^ 2 / (8 * k)) := by
+          have : (T : ℝ) ^ 2 / (8 * k) - (T : ℝ) * (T - 1) / (4 * k) ≤ 1 / 8 := by
+            rw [div_sub_div _ _ (by positivity) (by positivity), div_le_iff₀ (by positivity)]
+            nlinarith [sq_nonneg ((T : ℝ) - 1)]
+          linarith
+        calc exp (-((T : ℝ) * (T - 1) / (4 * k))) ≤ exp (1 / 8 + -((T : ℝ) ^ 2 / (8 * k))) := exp_le_exp.mpr he
+          _ = exp (1 / 8) * exp (-((T : ℝ) ^ 2 / (8 * k))) := exp_add _ _
+          _ ≤ 2 * exp (-((T : ℝ) ^ 2 / (8 * k))) := by gcongr; refine exp_eighth_le_two
+      calc nbw k (2 * k - T) ≤ nbw k (2 * k) * exp (-((T : ℝ) * (T - 1) / (4 * k))) := hb
+        _ ≤ 1 / Real.sqrt (k + 1) * (2 * exp (-((T : ℝ) ^ 2 / (8 * k)))) :=
+            mul_le_mul hmode key (exp_pos _).le (by positivity)
+        _ ≤ 2 / Real.sqrt (k + 1) * (exp (-((T : ℝ) ^ 2 / (8 * k))) + exp (-((T : ℝ) / 8))) := by
+            rw [div_eq_mul_one_div 2]
+            have := exp_pos (-((T : ℝ) / 8))
+            have h0 : 0 ≤ 1 / Real.sqrt (k + 1) := by positivity
+            nlinarith [mul_nonneg h0 this.le]
+
+/-- **The `l`-coordinate's local law, Tao-shaped**: with `k = 2m+1`,
+`P(b_{[1,m+1]} = L+1) ≤ (1/√(2m+2)) (e^{−(L−2k)²/(8k)} + e^{−|L−2k|/8})`. -/
+theorem pc_succ_le_gauss (m L : ℕ) :
+    pc (m + 1) (L + 1) ≤ 1 / Real.sqrt (2 * m + 2) *
+      (exp (-(((L : ℝ) - 2 * (2 * m + 1)) ^ 2 / (8 * (2 * m + 1)))) + exp (-(|(L : ℝ) - 2 * (2 * m + 1)| / 8))) := by
+  have h := nbw_le_gauss (2 * m + 1) (by omega) L
+  have e : pc (m + 1) (L + 1) = nbw (2 * m + 1) L / 2 := by
+    rw [pc_succ, Nat.add_sub_cancel, nbw, pow_succ]; field_simp
+  rw [e]
+  push_cast at h
+  rw [show (2 * (m : ℝ) + 1 + 1) = 2 * m + 2 by ring] at h
+  calc nbw (2 * m + 1) L / 2 ≤ (2 / Real.sqrt (2 * m + 2) * (exp (-(((L : ℝ) - 2 * (2 * m + 1)) ^ 2 / (8 * (2 * m + 1)))) +
+      exp (-(|(L : ℝ) - 2 * (2 * m + 1)| / 8)))) / 2 := by gcongr
+    _ = _ := by ring
+
+end Gauss
 
 end Riemann.Collatz.Tao.Hold

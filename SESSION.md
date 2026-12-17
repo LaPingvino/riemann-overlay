@@ -22392,3 +22392,47 @@ new files at 0 on the overclaim floor (total unchanged at 203).
 **Might-mean:** Lemma 2.1 shows what an i.i.d. geometric variable looks like in Lean: "one residue class per
 vector". It mirrors `457`'s uniform parity vectors, one level up. The hard part of Tao, the Fourier decay, is
 now a single named Prop with the plumbing on both sides of it.
+
+## 461 — toward Fourier decay: Tao's statements checked, the probability layer, a second kernel for Beal
+
+**Piece (Joop, 2026-12-17).** "commit, push and continue with the Fourier decay". `460` was pushed as `e5e0767`.
+
+**Statements checked against the paper** (a delegated read of arXiv v7, [secondhand]). `Syrac(ℤ/3^n) = Σ_m 3^{m-1} 2^{-a_{[1,m]}}`
+(1.29) is the index reversal of `syracValue`. The i.i.d. law is reversal-invariant, so `syracChar` matches the paper's characteristic function [inferred, not proved here].
+Fourier decay is Prop. 1.17, mixing is Prop. 1.14, and the theorem is Thm 1.3, all stated with logarithmic density as here.
+The `[RECALL]` tag on the numbering in `CollatzTao.lean` was lifted. The proof's §§7.3–7.4 were **not read**, and `LEADS 461` records the route only as far as it was read.
+
+**Placed in `Riemann/CollatzTao.lean`.** Standard three axioms each.
+* `two_pow_mod_three`, **`syr_mod_three`**: `Syr n ≡ 1 (mod 3)` if `ν₂(3n+1)` is even, and `≡ 2` if it is odd. So `3 ∤ Syr n`, and with
+  Lemma 2.1, `Syrac(ℤ/3) = (0, 1/3, 2/3)`. This matches the paper's hand check.
+* `weight`, `hasSum_geom_half`, `weight_cons`, **`hasSum_weight`**: the `Geom(2)^n` weights sum to `1`, by induction through
+  `Fin.consEquiv` and `HasSum.mul`.
+* **`norm_syracChar_le`** (`‖syracChar n ξ‖ ≤ 1`) and **`syracChar_zero`** (`= 1` at `ξ = 0`). The tsum in `syracChar` is
+  therefore a genuine expectation, not a junk value.
+It compiled in four rounds. Two were heartbeat timeouts in unification (`HasSum.mul` with implicit families), fixed by naming `f`, `g` and `R`.
+
+**A second kernel for OpenAI's Beal** (delegated, [secondhand], logs in `~/riemann-trees/tools/logs/`).
+* `leanchecker --fresh OAI.NumberTheory.Beal.GCD` (Lean 4.34.1's C++ kernel, replaying every imported constant): exit 0, 1,285 s.
+  This is a replay, not an independent check.
+* nanoda_lib `7aa17cf6` (Rust) on a lean4export `v4.34.0` export of the closure (1.32 GB): `Checked 129737 declarations with
+  no errors`, 227 s. Only propext, Quot.sound and Classical.choice are permitted. The printed statement matches the comparator's.
+* Negative controls: a `sorry` theorem was rejected, a numeral-tampered export was rejected, and `2+2=4` was accepted. Caveat: nanoda reports
+  `Checked 0 declarations` on an empty export, so `tools/trees.sh beal_check` greps for a five-digit count.
+So both of the kernels that exist for Lean 4 accept OpenAI's Beal. This is a statement about the proof checking, not about whether the mathematics is
+sound in a refereed sense. The spectral inequality remains the thing to read.
+
+**On abc (Joop, mid-session).** "ABC has also been proven after your cut-off ;) … Alpöge's obfuscated bunch I think...".
+`460` called `c4_lt` "stronger than published mathematics". That was relative to the literature I know, which ends at my
+training cutoff. The repo already records OpenAI's abc (`0a7d702b`) as a claim, unbuilt here (`LEADS 454`(a)). I have not verified any
+abc proof, including the one Joop attributes to Alpöge's tree. A grep there for abc found only incidental names [read, 461]. What was checked
+here: the Beal cone imports 7 of OpenAI's 332 abc modules, and both rest on the same `Transcendence` engine. So `c4_lt` is
+not independent evidence. It is an abc-type output of that engine, in a special case.
+
+**Guards.** `lake build` exit 0. `statement_index` 5,602 rows. `consequences.json` 52 edges, `--check` green, and the `oai.beal` status was updated.
+`session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean (Joop): "a new world of obvious truths … it was just hard to get into that world".** `syr_mod_three` is
+an instance. Tao's paper verifies `Syrac(ℤ/3) = (0, 1/3, 2/3)` by hand. Here it falls out of two lemmas that existed for
+other reasons. Once the vocabulary exists, the checks it makes possible are cheap.

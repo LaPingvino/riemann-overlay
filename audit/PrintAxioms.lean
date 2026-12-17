@@ -141,3 +141,8 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.matches_iff
 #print axioms Riemann.Collatz.Tao.card_matches
 #print axioms Riemann.Collatz.Tao.syr_iterate_zmod
+-- 461: Tao layer 1b
+#print axioms Riemann.Collatz.Tao.syr_mod_three
+#print axioms Riemann.Collatz.Tao.hasSum_weight
+#print axioms Riemann.Collatz.Tao.norm_syracChar_le
+#print axioms Riemann.Collatz.Tao.syracChar_zero

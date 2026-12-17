@@ -7,6 +7,7 @@
 #   tools/trees.sh index    per-declaration index of every tree (tools/explorer -index)
 #   tools/trees.sh xref     cross-reference the indexes (tools/xref.py) -> $W/xref.md, $W/xref.json
 #   tools/trees.sh beal     check out OpenAI's Beal update, slice its cone, build it, print axioms (~10 min)
+#   tools/trees.sh beal_check  re-check OpenAI's Beal: leanchecker --fresh (~21 min) and nanoda, an independent Rust kernel (~5 min)
 #   tools/trees.sh all      fetch slice index xref (build is left out: it is the slow one)
 #
 # Every step is idempotent and reads only; nothing is written into this repository.
@@ -141,8 +142,39 @@ xref() {
   echo "wrote $W/xref.md and $W/xref.json"
 }
 
+# `460`: the second kernel. OpenAI's comparator ran with `enable_nanoda: false`.
+LEAN4EXPORT_TAG=v4.34.0   # 076e8e57707e813375e8f9da8bf989799ace9680, run on toolchain v4.34.1
+NANODA_COMMIT=7aa17cf6d5aca6a298db935f5a317076db2d1e25
+beal_check() {
+  local T="$W/tools"; mkdir -p "$T/export"
+  # 1. Lean's own C++ kernel, replaying every imported constant into a fresh environment (a replay, not independent).
+  ( cd "$W/oai-beal" && time lake env leanchecker --fresh OAI.NumberTheory.Beal.GCD ) && echo "leanchecker --fresh: ok"
+  # 2. An independent kernel: lean4export to nanoda_lib (Rust).
+  [ -d "$T/lean4export" ] || git clone -q https://github.com/leanprover/lean4export "$T/lean4export"
+  git -C "$T/lean4export" checkout -q "$LEAN4EXPORT_TAG"
+  cp "$W/oai-beal/lean-toolchain" "$T/lean4export/lean-toolchain"
+  ( cd "$T/lean4export" && lake build )
+  [ -d "$T/nanoda_lib" ] || git clone -q https://github.com/ammkrn/nanoda_lib "$T/nanoda_lib"
+  git -C "$T/nanoda_lib" checkout -q "$NANODA_COMMIT"
+  ( cd "$T/nanoda_lib" && cargo build --release -q )
+  ( cd "$W/oai-beal" && lake env "$T/lean4export/.lake/build/bin/lean4export" OAI.NumberTheory.Beal.GCD -- \
+      BealConjecture.beal_conjecture BealConjecture.bealConjecture \
+      OAI.NumberTheory.Beal.conjecture OAI.NumberTheory.Beal.Spectral.inequality ) > "$T/export/beal.ndjson"
+  cat > "$T/export/nanoda-beal.json" <<EOF2
+{ "export_file_path": "$T/export/beal.ndjson", "use_stdin": false,
+  "num_threads": $(nproc), "stack_size_bytes": 1073741824,
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
+  "unpermitted_axiom_hard_error": true, "nat_extension": true, "string_extension": true,
+  "pp_declars": ["BealConjecture.bealConjecture", "BealConjecture.beal_conjecture"],
+  "pp_to_stdout": true, "print_success_message": true }
+EOF2
+  "$T/nanoda_lib/target/release/nanoda_bin" "$T/export/nanoda-beal.json" | tee "$T/export/nanoda.log"
+  # nanoda prints "Checked 0 declarations" on an empty export, so require a real count.
+  grep -qE '^Checked [1-9][0-9]{4,} declarations with no errors' "$T/export/nanoda.log" && echo "nanoda: ok"
+}
+
 case "${1:-all}" in
-  fetch) fetch ;; slice) slice ;; build) build ;; beal) beal ;; index) index ;; xref) xref ;;
+  fetch) fetch ;; slice) slice ;; build) build ;; beal) beal ;; beal_check) beal_check ;; index) index ;; xref) xref ;;
   all) fetch; slice; index; xref ;;
-  *) sed -n 2,12p "$0"; exit 2 ;;
+  *) sed -n 2,13p "$0"; exit 2 ;;
 esac

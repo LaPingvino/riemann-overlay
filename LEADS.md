@@ -3124,3 +3124,14 @@ The chain is `SyracFourierDecay` + Lemma 2.1 + bridge ⇒ `TaoAlmostBounded` (`C
   first-passage arguments. It is long, but elementary given (b).
 * **(d) The Syracuse analogue of `457`.** `Syr^n N ≈ (3/4)^n N` for most `N`. This is the first-passage input, and it is cheap:
   the same generating-function trick, with geometric weights in place of fair coins.
+
+## `461` — Fourier decay: the route, as read
+
+The source is Tao arXiv v7, §7. A delegated reader covered §7.1–7.2 directly; §7.3 (holding time) and §7.4 (maximal expression) are **unread**.
+* **(a) Pairing and Lemma 7.2.** `b_j = a_{2j-1} + a_{2j}`. Conditioned on `b_j = 3`, the pair is `(1,2)` or `(2,1)`, each with probability
+  `1/2`, so the factor is `½(χ(5x) + χ(7x))`, whose norm is `|cos πθ|`. Then `|S_χ(n)| ≤ E exp(−ε³ · #white points with b_j = 3)`.
+  This is formalisable now. The cosine identity is elementary, and the conditioning is a finite reweighting.
+* **(b) The black set is a union of separated triangles** (Lemma 7.4). It rests on the identities `θ(j+1,l) ≡ 9θ(j,l)`,
+  `θ(j,l−1) ≡ 2θ(j,l)`, `|θ(j,l)| ≤ |θ(j+1,l)| + 4|θ(j,l−1)|`. The identities are cheap; the proof's Cases 2–3 are unread.
+* **(c) Prop 7.3, the renewal estimate.** A two-dimensional renewal walk with mean slope `4 > log 9/log 2`
+  leaves black triangles through the horizontal side. This is the hard core and needs a full read of §§7.3–7.4 first.

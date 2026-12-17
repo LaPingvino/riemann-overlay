@@ -13,7 +13,7 @@
    "statement": "OpenAI's abc: for each eps > 0 there is K with c < K rad(abc)^(1+eps) for coprime a + b = c",
    "prop": "Riemann.Beal:OaiABC",
    "source": "openai/math 0a7d702b, ComparatorChallenges/ClassicalABC.lean, release 2026-12-11",
-   "status": "claimed; not built here (LEADS 454(a)); unrefereed"
+   "status": "claimed; not built here (LEADS 454(a)); unrefereed (461: the Beal cone imports 7 of these 332 modules; both rest on OpenAI's `Transcendence` engine)"
   },
   {
    "id": "oai.abcExplicit",
@@ -34,7 +34,7 @@
    "statement": "OpenAI's Beal: A^x + B^y = C^z with x, y, z > 2 forces a common prime factor",
    "prop": "Riemann.Beal:oaiBealConjecture",
    "source": "openai/math d8a83e95 (update 2026-12-14), ComparatorChallenges/Beal.lean",
-   "status": "claimed; their proof built here at their pin (455): 5,242 jobs, `#print axioms` standard three, statement identical to the comparator; unrefereed"
+   "status": "claimed; their proof built here at their pin (455): 5,242 jobs, `#print axioms` standard three, statement identical to the comparator. Two kernels (460): `leanchecker --fresh` (Lean's C++ kernel, 21 min, exit 0) and nanoda, an independent Rust kernel (`Checked 129737 declarations with no errors`, with negative controls rejected). Unrefereed; the mathematics rests on `Spectral.inequality` (audit/oai_beal_spectral_report.md)"
   }
  ],
  "nodes": {
@@ -87,7 +87,8 @@
   "collatz.syracuse": "Syracuse iterates are Collatz iterates: Syr^i n = Col^k n for some k (odd n)",
   "collatz.taoLemma21": "Tao's Lemma 2.1: valuation vectors of the Syracuse map are i.i.d. geometric. One residue class mod 2^(|a|+1) per vector a; the congruence is 3^n N + F(a) ≡ 2^|a|",
   "collatz.syracBridge": "Syr^n(N) mod 3^n depends only on N's valuation vector: it equals 2^(−|a|) F(a), the Syracuse random variable's value",
-  "collatz.fourierDecay": "Tao's Fourier decay: |E e(ξ·Syrac(ℤ/3^n)/3^n)| ≪_A n^(−A) for 3 ∤ ξ (Prop. SyracFourierDecay)"
+  "collatz.fourierDecay": "Tao's Fourier decay: |E e(ξ·Syrac(ℤ/3^n)/3^n)| ≪_A n^(−A) for 3 ∤ ξ (Prop. SyracFourierDecay)",
+  "collatz.syrMod3": "Syr n mod 3 is fixed by the parity of ν₂(3n+1): it is ≡ 1 if even and ≡ 2 if odd. So 3 ∤ Syr n, and Syrac(ℤ/3) = (0, 1/3, 2/3)"
  },
  "edges": [
   {
@@ -458,6 +459,11 @@
    "source": "Tao, arXiv:1909.03562, §§1.3–5: 3-adic mixing, then stabilisation and a first-passage argument",
    "grade": "RECALL",
    "couldFall": "medium: the reduction is long but elementary probability once Fourier decay is in"
+  },
+  {
+   "from": [],
+   "to": "collatz.syrMod3",
+   "lean": "Riemann.CollatzTao:syr_mod_three"
   }
  ]
 }

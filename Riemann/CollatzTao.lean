@@ -14,6 +14,10 @@ This file builds the first layer of his argument.
   `SyracFourierDecay`: Tao's Fourier decay, his main technical proposition, stated as a Prop.
   `TaoAlmostBounded`: his theorem, stated as a Prop. **Neither is proved here.**
 
+`461`: `syr_mod_three` (the parity of `ν₂(3n+1)` fixes `Syr n mod 3`); `hasSum_weight` (the geometric
+weights sum to `1`); `norm_syracChar_le` and `syracChar_zero`. The statements were checked against the paper (v7, §1) by a
+delegated reader: `Syrac(ℤ/3^n) = Σ_m 3^{m-1} 2^{-a_{[1,m]}}` (1.29) is the reversal of our `2^{-|a|} F(a)`, and
+the i.i.d. law is invariant under reversal. Fourier decay is Prop. 1.17, and the main theorem is Thm 1.3.
 A numerical check (`SESSION 460`) of `syracChar` for `n ≤ 6`: the total mass is `1`, and `max_ξ |·|` falls from 0.577 to 0.096.
 -/
 import Riemann.Collatz
@@ -23,6 +27,8 @@ import Mathlib.Data.ZMod.Units
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Topology.Algebra.InfiniteSum.Basic
+import Mathlib.Analysis.Normed.Ring.InfiniteSum
+import Mathlib.Analysis.SpecificLimits.Basic
 
 namespace Riemann.Collatz.Tao
 open Riemann.Collatz Finset
@@ -264,7 +270,7 @@ noncomputable def syracChar (n : ℕ) (ξ : ℤ) : ℂ :=
   ∑' a : Fin n → ℕ, ((1 / 2 : ℂ) ^ (∑ i, (a i + 1))) *
     Complex.exp (-2 * Real.pi * Complex.I * ξ * (syracValue n a).val / 3 ^ n)
 
-/-- **Tao's Fourier decay** (Tao 2019, Proposition 1.17 [RECALL, UNVERIFIED numbering]): for `ξ` coprime to `3`,
+/-- **Tao's Fourier decay** (Tao 2019, Proposition 1.17; numbering checked in `461`): for `ξ` coprime to `3`,
 the characteristic function of the Syracuse random variable decays faster than any power of `n`. A Prop. -/
 def SyracFourierDecay : Prop :=
   ∀ A : ℝ, 0 < A → ∃ C : ℝ, ∀ n : ℕ, 1 ≤ n → ∀ ξ : ℤ, ¬ (3 : ℤ) ∣ ξ →
@@ -278,5 +284,105 @@ def TaoAlmostBounded : Prop :=
     Filter.Tendsto (fun X : ℕ =>
       (∑ N ∈ (Finset.Icc 1 X).filter (fun N => ∃ k, (collatz^[k] N : ℝ) ≤ f N), (1 / (N : ℝ))) /
         Real.log X) Filter.atTop (nhds 1)
+
+/-! ## `SESSION 461` -/
+
+/-! ### What drops out: `Syr n mod 3` -/
+
+theorem two_pow_mod_three (v : ℕ) : 2 ^ v % 3 = if v % 2 = 0 then 1 else 2 := by
+  induction v using Nat.strong_induction_on with
+  | _ v ih =>
+    rcases v with _ | _ | v
+    · rfl
+    · rfl
+    · rw [show v + 1 + 1 = v + 2 from rfl, pow_add, Nat.mul_mod, ih v (by omega)]
+      split <;> split <;> omega
+
+/-- **`Syr n mod 3` is fixed by the parity of the halving count**: `Syr n ≡ 1` if `ν₂(3n+1)` is even and
+`≡ 2` if odd, hence `Syr n % 3 ≠ 0`. With Lemma 2.1, `Syr N ≡ 2 (mod 3)` has
+probability `1/2 + 1/8 + … = 2/3`, `Syrac(ℤ/3) = (0, 1/3, 2/3)`. -/
+theorem syr_mod_three (n : ℕ) :
+    syr n % 3 = if padicValNat 2 (3 * n + 1) % 2 = 0 then 1 else 2 := by
+  have e := syr_mul_two_pow n
+  have h1 : syr n % 3 * (2 ^ padicValNat 2 (3 * n + 1) % 3) % 3 = 1 := by
+    rw [← Nat.mul_mod, e]; omega
+  rw [two_pow_mod_three] at h1
+  split_ifs at h1 ⊢ <;> omega
+
+/-! ### The geometric weights are a probability; `‖syracChar‖ ≤ 1` -/
+
+/-- The weight of a valuation vector: `∏ (1/2)^{a_i+1}`. -/
+noncomputable def weight (n : ℕ) (a : Fin n → ℕ) : ℝ := ∏ i, ((1 : ℝ) / 2) ^ (a i + 1)
+
+theorem hasSum_geom_half : HasSum (fun k : ℕ => ((1 : ℝ) / 2) ^ (k + 1)) 1 := by
+  have h : (fun k : ℕ => ((1 : ℝ) / 2) ^ (k + 1)) = fun k => 1 / 2 * (1 / 2) ^ k := by
+    funext k; ring
+  rw [h]
+  have := hasSum_geometric_two.mul_left (1 / 2)
+  rwa [show (1 : ℝ) / 2 * 2 = 1 by norm_num] at this
+
+theorem weight_cons (n k : ℕ) (a : Fin n → ℕ) :
+    weight (n + 1) (Fin.cons k a) = ((1 : ℝ) / 2) ^ (k + 1) * weight n a := by
+  simp only [weight, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ]
+
+theorem weight_nonneg (n : ℕ) (a : Fin n → ℕ) : 0 ≤ weight n a :=
+  prod_nonneg fun _ _ => by positivity
+
+/-- **The weights sum to `1`**: independent `Geom(2)` valuations. -/
+theorem hasSum_weight (n : ℕ) : HasSum (weight n) 1 := by
+  induction n with
+  | zero =>
+    have hw : weight 0 = fun _ => 1 := by funext a; simp [weight]
+    rw [hw]
+    have := hasSum_single (f := fun _ : Fin 0 → ℕ => (1 : ℝ)) (default : Fin 0 → ℕ)
+      (fun b hb => absurd (Subsingleton.elim b default) hb)
+    refine this
+  | succ n ih =>
+    have h1 : Summable fun k : ℕ => ‖((1 : ℝ) / 2) ^ (k + 1)‖ :=
+      hasSum_geom_half.summable.congr fun k => by rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+    have h2 : Summable fun a : Fin n → ℕ => ‖weight n a‖ :=
+      ih.summable.congr fun a => by rw [Real.norm_eq_abs, abs_of_nonneg (weight_nonneg n a)]
+    have hs : Summable fun x : ℕ × (Fin n → ℕ) => ((1 : ℝ) / 2) ^ (x.1 + 1) * weight n x.2 :=
+      summable_mul_of_summable_norm (R := ℝ) (f := fun k : ℕ => ((1 : ℝ) / 2) ^ (k + 1)) (g := weight n) h1 h2
+    have hprod := HasSum.mul (f := fun k : ℕ => ((1 : ℝ) / 2) ^ (k + 1)) (g := weight n)
+      hasSum_geom_half ih hs
+    rw [mul_one] at hprod
+    rw [← (Fin.consEquiv fun _ => ℕ).hasSum_iff]
+    have : (weight (n + 1) ∘ (Fin.consEquiv fun _ => ℕ)) =
+        fun x : ℕ × (Fin n → ℕ) => ((1 : ℝ) / 2) ^ (x.1 + 1) * weight n x.2 := by
+      funext x; refine weight_cons n x.1 x.2
+    rw [this]; refine hprod
+
+theorem syracChar_term_norm (n : ℕ) (ξ : ℤ) (a : Fin n → ℕ) :
+    ‖((1 / 2 : ℂ) ^ (∑ i, (a i + 1))) *
+      Complex.exp (-2 * Real.pi * Complex.I * ξ * (syracValue n a).val / 3 ^ n)‖ = weight n a := by
+  rw [norm_mul, norm_pow, weight, ← prod_pow_eq_pow_sum]
+  have : ‖Complex.exp (-2 * Real.pi * Complex.I * ξ * (syracValue n a).val / 3 ^ n)‖ = 1 := by
+    have e : -2 * Real.pi * Complex.I * ξ * (syracValue n a).val / 3 ^ n =
+        ((-2 * Real.pi * ξ * (syracValue n a).val / 3 ^ n : ℝ) : ℂ) * Complex.I := by
+      push_cast; ring
+    rw [e, Complex.norm_exp_ofReal_mul_I]
+  rw [this, mul_one]
+  simp
+
+/-- **`‖syracChar n ξ‖ ≤ 1`**: a characteristic function of a probability law. -/
+theorem norm_syracChar_le (n : ℕ) (ξ : ℤ) : ‖syracChar n ξ‖ ≤ 1 := by
+  have hs : Summable fun a : Fin n → ℕ => ‖((1 / 2 : ℂ) ^ (∑ i, (a i + 1))) *
+      Complex.exp (-2 * Real.pi * Complex.I * ξ * (syracValue n a).val / 3 ^ n)‖ := by
+    simp only [syracChar_term_norm]; refine (hasSum_weight n).summable
+  calc ‖syracChar n ξ‖ ≤ ∑' a, ‖((1 / 2 : ℂ) ^ (∑ i, (a i + 1))) *
+        Complex.exp (-2 * Real.pi * Complex.I * ξ * (syracValue n a).val / 3 ^ n)‖ := norm_tsum_le_tsum_norm hs
+    _ = 1 := by simp only [syracChar_term_norm]; refine (hasSum_weight n).tsum_eq
+
+/-- At `ξ = 0` the characteristic function is `1`: the law has total mass `1`. -/
+theorem syracChar_zero (n : ℕ) : syracChar n 0 = 1 := by
+  have h := (Complex.hasSum_ofReal.2 (hasSum_weight n)).tsum_eq
+  unfold syracChar
+  simp only [Int.cast_zero, mul_zero, zero_mul, zero_div, Complex.exp_zero, mul_one]
+  rw [Complex.ofReal_one] at h
+  refine Eq.trans ?_ h
+  congr 1; funext a
+  simp only [weight, Complex.ofReal_prod, Complex.ofReal_pow, ← prod_pow_eq_pow_sum]
+  push_cast; rfl
 
 end Riemann.Collatz.Tao

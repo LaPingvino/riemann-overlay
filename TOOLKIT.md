@@ -192,6 +192,8 @@ them is a Beal counterexample.
 | Almost all orbits go below `3 n^θ`, `θ = log₂(15/8) ≈ 0.907` (literature: `θ > 0.79`, Korec) | proved (`459`) | `tendsto_density_goesBelow` |
 | Korec's exponent: below `3 n^θ` for every `θ > log 3/log 4 ≈ 0.7925` | proved (`460`) | `tendsto_density_goesBelowAt_of_lt` |
 | Tao's Lemma 2.1: Syracuse valuations are i.i.d. geometric; `Syr^n N mod 3^n` depends only on them | proved (`460`) | `CollatzTao.card_matches`, `syr_iterate_zmod` |
+| `Syr n mod 3` is fixed by the parity of `ν₂(3n+1)`; `Syrac(ℤ/3) = (0, 1/3, 2/3)` | proved (`461`) | `CollatzTao.syr_mod_three` |
+| Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's Fourier decay for `Syrac(ℤ/3^n)` | literature; stated as `SyracFourierDecay` | — |
 | Tao 2019: almost all orbits attain almost bounded values | literature | — | *(2026-12-17, `460`: stated as `TaoAlmostBounded`; first layer built in `CollatzTao.lean`)*
 | The conjecture | open | `CollatzConjecture` |

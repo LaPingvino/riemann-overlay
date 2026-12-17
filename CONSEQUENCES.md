@@ -12,10 +12,10 @@ true: each claim is unrefereed, and its status column says what has been built.
 | claim | as a Prop here | source | status |
 |---|---|---|---|
 | OpenAI's `CriticalLine`: a continuation of every Dedekind zeta with its nontrivial zeros on Re s = 1/2 (ERH, all number fields) | `CriticalLine` | github.com/openai/math 0a7d702b, release 2026-12-11 | claimed; their proof built here at their pin with standard axioms (449-451); unrefereed |
-| OpenAI's abc: for each eps > 0 there is K with c < K rad(abc)^(1+eps) for coprime a + b = c | `OaiABC` | openai/math 0a7d702b, ComparatorChallenges/ClassicalABC.lean, release 2026-12-11 | claimed; not built here (LEADS 454(a)); unrefereed |
+| OpenAI's abc: for each eps > 0 there is K with c < K rad(abc)^(1+eps) for coprime a + b = c | `OaiABC` | openai/math 0a7d702b, ComparatorChallenges/ClassicalABC.lean, release 2026-12-11 | claimed; not built here (LEADS 454(a)); unrefereed (461: the Beal cone imports 7 of these 332 modules; both rest on OpenAI's `Transcendence` engine) |
 | OpenAI's explicit abc: c <= cutoff(delta) rad(abc)^(1+delta), cutoff a tower of exponentials | `Effective.OaiExplicitABC` | openai/math 0a7d702b, ComparatorChallenges/EffectiveABC.lean | claimed; not built here; unrefereed |
 | OpenAI's abc over every number field | — | openai/math lean/docs/383.md [read] | claimed; no Prop here yet |
-| OpenAI's Beal: A^x + B^y = C^z with x, y, z > 2 forces a common prime factor | `oaiBealConjecture` | openai/math d8a83e95 (update 2026-12-14), ComparatorChallenges/Beal.lean | claimed; their proof built here at their pin (455): 5,242 jobs, `#print axioms` standard three, statement identical to the comparator; unrefereed |
+| OpenAI's Beal: A^x + B^y = C^z with x, y, z > 2 forces a common prime factor | `oaiBealConjecture` | openai/math d8a83e95 (update 2026-12-14), ComparatorChallenges/Beal.lean | claimed; their proof built here at their pin (455): 5,242 jobs, `#print axioms` standard three, statement identical to the comparator. Two kernels (460): `leanchecker --fresh` (Lean's C++ kernel, 21 min, exit 0) and nanoda, an independent Rust kernel (`Checked 129737 declarations with no errors`, with negative controls rejected). Unrefereed; the mathematics rests on `Spectral.inequality` (audit/oai_beal_spectral_report.md) |
 
 ## If oai.erh holds
 
@@ -94,6 +94,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Syracuse iterates are Collatz iterates: Syr^i n = Col^k n for some k (odd n) | `exists_collatz_iterate_eq_syr` (CollatzTao) |
 | Tao's Lemma 2.1: valuation vectors of the Syracuse map are i.i.d. geometric. One residue class mod 2^(\|a\|+1) per vector a; the congruence is 3^n N + F(a) ≡ 2^\|a\| | `card_matches` (CollatzTao) |
 | Syr^n(N) mod 3^n depends only on N's valuation vector: it equals 2^(−\|a\|) F(a), the Syracuse random variable's value | `syr_iterate_zmod` (CollatzTao) |
+| Syr n mod 3 is fixed by the parity of ν₂(3n+1): it is ≡ 1 if even and ≡ 2 if odd. So 3 ∤ Syr n, and Syrac(ℤ/3) = (0, 1/3, 2/3) | `syr_mod_three` (CollatzTao) |
 
 ## Proven in the literature, not formalised here
 

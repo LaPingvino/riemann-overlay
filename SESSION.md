@@ -22665,3 +22665,23 @@ stopping times. The finite recursions cannot express those, so this session buil
 
 **Might-mean:** the Collatz work now uses Mathlib's measure-theoretic probability (`infinitePi`, `iIndepFun`), not only weighted
 sums. Stopping-time arguments can be stated next (`LEADS 472`).
+
+## 473 — `QG` is Tao's expectation over the walk
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `472` was pushed as `0fb7368`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `cwb` (step factor), `QG_succ_pascal` (`QG`'s step in `Pascal` form, from `QG_succ_split`).
+* `pathW`, `pathW_nonneg`, **`hasSum_pathW`**: `Σ_{v : Fin K → ℕ} pathW K j l v = QG K j l`. The induction reindexes by `Fin.consEquiv` and uses
+  `summable_prod_of_nonneg` and `tsum_prod`.
+* `R` (first `K` coordinates), **`P_R_eq`**: `P(b_1..b_K = v) = Π P(v_i)`, via `Measure.infinitePi_pi`. The rewrite needed explicit
+  `(μ := …) (s := …) (t := …)`.
+* `wprod`, `wprod_bounds`, `pathW_eq`, and **`integral_wprod`**: `∫ wprod K j l (R K ω) dP = QG K j l`, by `integral_map` and then
+  `integral_countable` on the discrete marginal.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 64 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** this closes the formal chain from the Syracuse characteristic function to Tao's renewal expectation: `syracChar = chiT`,
+`|chiT| ≤ QG`, and `QG = E_P[…]`. What remains is the stopping-time analysis.

@@ -189,3 +189,6 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.law_B
 #print axioms Riemann.Collatz.Tao.Walk.green
 #print axioms Riemann.Collatz.Tao.Walk.green_le
+-- 473: QG as an expectation
+#print axioms Riemann.Collatz.Tao.Walk.integral_wprod
+#print axioms Riemann.Collatz.Tao.Walk.hasSum_pathW

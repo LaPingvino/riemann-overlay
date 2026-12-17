@@ -12,6 +12,9 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * **`green`**: `P(b_{j+1} = 3, B_{j+1} = s + 3) = ¼ Pascal^{∗j}(s)`. This is the Green's function of the `Hold` renewal, as a probability.
 * **`green_le`**: with `pc_succ_le_gauss`, the Green's function is `≪ j^{−1/2}(e^{−(s−4j)²/(cj)} + e^{−|s−4j|/c})`. This is Tao's
   Lemma 7.7 input.
+* `473`: **`integral_wprod`**: `E_P[Π_{i<K} c_{b_{i+1}}(j+i, l+b_{[1,i]})] = QG K j l`. The grid recursion of `SESSION 467` is Tao's
+  expectation (7.10)/(7.28) at finite horizon. It goes through `hasSum_pathW` (`QG` as a sum over paths, reindexed by `Fin.consEquiv`), `P_R_eq`
+  (`infinitePi_pi` on cylinders), and `integral_countable` on the discrete marginal.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -133,5 +136,154 @@ theorem green_le (m L : ℕ) :
   refine ENNReal.ofReal_le_ofReal ?_
   have := pc_succ_le_gauss m L
   linarith
+
+/-! ## `QG` is an expectation over the walk (`SESSION 473`) -/
+
+open Riemann.Collatz.Tao.Black
+
+open Classical in
+/-- The step factor: `c(j,l)` on a `b = 3` pair, `1` otherwise. -/
+noncomputable def cwb (ε : ℝ) (φ : ℤ → ℤ → ℝ) (j l : ℤ) (b : ℕ) : ℝ := if b = 3 then cw ε φ j l else 1
+
+theorem cwb_bounds {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) (j l : ℤ) (b : ℕ) :
+    0 ≤ cwb ε φ j l b ∧ cwb ε φ j l b ≤ 1 := by
+  unfold cwb; split_ifs
+  · refine cw_bounds hε hε1 φ j l
+  · norm_num
+
+/-- `QG`'s step in `Pascal` form: `Q_{K+1}(j,l) = Σ_b P(b) c_b(j,l) Q_K(j+1, l+b)`. -/
+theorem QG_succ_pascal {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) (K : ℕ) (j l : ℤ) :
+    QG ε φ (K + 1) j l = ∑' b : ℕ, pascal b * cwb ε φ j l b * QG ε φ K (j + 1) (l + b) := by
+  rw [QG_succ_split hε hε1]
+  set X : ℕ → ℝ := fun b => QG ε φ K (j + 1) (l + b)
+  have hX := fun b : ℕ => QG_bounds hε hε1 φ K (j + 1) (l + b)
+  have hsX : Summable fun b => pascal' b * X b :=
+    Summable.of_nonneg_of_le (fun b => mul_nonneg (pascal'_nonneg b) (hX b).1)
+      (fun b => by simpa using mul_le_mul_of_nonneg_left (hX b).2 (pascal'_nonneg b)) hasSum_pascal'.summable
+  have e : (fun b : ℕ => pascal b * cwb ε φ j l b * X b) =
+      fun b => pascal' b * X b + if b = 3 then 1 / 4 * cw ε φ j l * X 3 else 0 := by
+    funext b; unfold cwb pascal'
+    by_cases h : b = 3
+    · subst h; simp only [if_true, zero_mul, zero_add]; norm_num [pascal]
+    · simp [h]
+  have hs := hsX.hasSum.add (hasSum_ite_eq 3 (1 / 4 * cw ε φ j l * X 3))
+  rw [e, hs.tsum_eq]; simp only [X, Nat.cast_ofNat]; ring
+
+/-- The weight of a path `v` of `K` pair sums from `(j, l)`: `Π_i P(v_i) c_{v_i}(j+i, l+v_0+⋯+v_{i−1})`. -/
+noncomputable def pathW (ε : ℝ) (φ : ℤ → ℤ → ℝ) : (K : ℕ) → ℤ → ℤ → (Fin K → ℕ) → ℝ
+  | 0, _, _, _ => 1
+  | K + 1, j, l, v => pascal (v 0) * cwb ε φ j l (v 0) * pathW ε φ K (j + 1) (l + v 0) (Fin.tail v)
+
+theorem pathW_nonneg {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) :
+    ∀ K j l v, 0 ≤ pathW ε φ K j l v
+  | 0, _, _, _ => zero_le_one
+  | K + 1, j, l, _ => mul_nonneg (mul_nonneg (pascal_nonneg _) (cwb_bounds hε hε1 φ j l _).1)
+      (pathW_nonneg hε hε1 φ K _ _ _)
+
+/-- **`QG` is a sum over paths**: `Σ_v pathW K j l v = QG K j l`. -/
+theorem hasSum_pathW {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) :
+    ∀ K j l, HasSum (pathW ε φ K j l) (QG ε φ K j l)
+  | 0, j, l => by
+    simp only [pathW, QG]
+    have : (fun _ : Fin 0 → ℕ => (1 : ℝ)) = fun v => if v = Fin.elim0 then 1 else 0 := by
+      funext v; simp [Subsingleton.elim v Fin.elim0]
+    rw [this]; refine hasSum_ite_eq _ _
+  | K + 1, j, l => by
+    rw [QG_succ_pascal hε hε1]
+    -- reindex `Fin (K+1) → ℕ` as `ℕ × (Fin K → ℕ)`
+    rw [← (Fin.consEquiv (fun _ : Fin (K + 1) => ℕ)).hasSum_iff]
+    have hfib : ∀ b : ℕ, HasSum (fun v' : Fin K → ℕ => pathW ε φ (K + 1) j l (Fin.cons b v'))
+        (pascal b * cwb ε φ j l b * QG ε φ K (j + 1) (l + b)) := by
+      intro b
+      have := (hasSum_pathW hε hε1 φ K (j + 1) (l + b)).mul_left (pascal b * cwb ε φ j l b)
+      simpa [pathW, Fin.cons_zero, Fin.tail_cons] using this
+    have hnn : ∀ p : ℕ × (Fin K → ℕ), 0 ≤ pathW ε φ (K + 1) j l (Fin.consEquiv (fun _ => ℕ) p) :=
+      fun p => pathW_nonneg hε hε1 φ _ _ _ _
+    have hsumm : Summable fun b : ℕ => pascal b * cwb ε φ j l b * QG ε φ K (j + 1) (l + b) :=
+      Summable.of_nonneg_of_le
+        (fun b => mul_nonneg (mul_nonneg (pascal_nonneg b) (cwb_bounds hε hε1 φ j l b).1) (QG_bounds hε hε1 φ K _ _).1)
+        (fun b => by
+          have h1 := cwb_bounds hε hε1 φ j l b
+          have h2 := QG_bounds hε hε1 φ K (j + 1) (l + b)
+          calc pascal b * cwb ε φ j l b * QG ε φ K (j + 1) (l + b) ≤ pascal b * 1 * 1 :=
+                mul_le_mul (mul_le_mul_of_nonneg_left h1.2 (pascal_nonneg b)) h2.2 h2.1 (by simpa using pascal_nonneg b)
+            _ = pascal b := by ring)
+        Hold.hasSum_pascal.summable
+    have hs : Summable fun p : ℕ × (Fin K → ℕ) => pathW ε φ (K + 1) j l (Fin.consEquiv (fun _ => ℕ) p) := by
+      rw [summable_prod_of_nonneg hnn]
+      refine ⟨fun b => (hfib b).summable, ?_⟩
+      have : (fun b : ℕ => ∑' v' : Fin K → ℕ, pathW ε φ (K + 1) j l (Fin.consEquiv (fun _ => ℕ) (b, v'))) =
+          fun b => pascal b * cwb ε φ j l b * QG ε φ K (j + 1) (l + b) := funext fun b => (hfib b).tsum_eq
+      rw [this]; refine hsumm
+    have ht := hs.tsum_prod
+    have : (fun b : ℕ => ∑' v' : Fin K → ℕ, pathW ε φ (K + 1) j l (Fin.consEquiv (fun _ => ℕ) (b, v'))) =
+        fun b => pascal b * cwb ε φ j l b * QG ε φ K (j + 1) (l + b) := funext fun b => (hfib b).tsum_eq
+    simp only [this] at ht
+    simp only [Function.comp_def]
+    rw [← ht]; refine hs.hasSum
+
+
+/-- The first `K` coordinates. -/
+def R (K : ℕ) (ω : ℕ → ℕ) : Fin K → ℕ := fun i => ω i
+
+theorem measurable_R (K : ℕ) : Measurable (R K) := by unfold R; fun_prop
+
+/-- `P(b_1, …, b_K = v) = Π_i P(v_i)`. -/
+theorem P_R_eq (K : ℕ) (v : Fin K → ℕ) : P (R K ⁻¹' {v}) = ∏ i : Fin K, ENNReal.ofReal (pascal (v i)) := by
+  set t : ℕ → Set ℕ := fun i => {if h : i < K then v ⟨i, h⟩ else 0}
+  have e : R K ⁻¹' {v} = Set.pi (range K : Set ℕ) t := by
+    ext ω
+    simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_pi, Finset.coe_range, Set.mem_Iio, t]
+    constructor
+    · rintro h i hi; simp only [hi, dite_true]; rw [← h]; rfl
+    · intro h; funext i; have := h i i.2; simp only [i.2, dite_true] at this
+      simpa [R] using this
+  rw [e]; unfold P
+  rw [Measure.infinitePi_pi (μ := fun _ : ℕ => pascalPMF.toMeasure) (s := range K) (t := t)
+    (fun i _ => measurableSet_singleton _)]
+  rw [← Fin.prod_univ_eq_prod_range]
+  refine Finset.prod_congr rfl fun i _ => ?_
+  simp only [t, i.2, dite_true, Fin.eta]
+  rw [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _)]; rfl
+
+/-- The step factors along a path, without the probabilities. -/
+noncomputable def wprod (ε : ℝ) (φ : ℤ → ℤ → ℝ) : (K : ℕ) → ℤ → ℤ → (Fin K → ℕ) → ℝ
+  | 0, _, _, _ => 1
+  | K + 1, j, l, v => cwb ε φ j l (v 0) * wprod ε φ K (j + 1) (l + v 0) (Fin.tail v)
+
+theorem wprod_bounds {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) :
+    ∀ K j l v, 0 ≤ wprod ε φ K j l v ∧ wprod ε φ K j l v ≤ 1
+  | 0, _, _, _ => by simp [wprod]
+  | K + 1, j, l, v => by
+    have h1 := cwb_bounds hε hε1 φ j l (v 0)
+    have h2 := wprod_bounds hε hε1 φ K (j + 1) (l + v 0) (Fin.tail v)
+    simp only [wprod]
+    refine ⟨mul_nonneg h1.1 h2.1, ?_⟩
+    calc _ ≤ 1 * 1 := mul_le_mul h1.2 h2.2 h2.1 zero_le_one
+      _ = 1 := one_mul 1
+
+theorem pathW_eq (ε : ℝ) (φ : ℤ → ℤ → ℝ) :
+    ∀ K j l v, pathW ε φ K j l v = (∏ i : Fin K, pascal (v i)) * wprod ε φ K j l v
+  | 0, _, _, _ => by simp [pathW, wprod]
+  | K + 1, j, l, v => by
+    simp only [pathW, wprod, pathW_eq ε φ K, Fin.prod_univ_succ, Fin.tail]
+    ring
+
+/-- **`QG` is Tao's expectation** (Tao (7.10)/(7.28) at finite horizon): `E_P[Π_{i<K} c_{b_{i+1}}(j+i, l+b_{[1,i]})] = QG K j l`. -/
+theorem integral_wprod {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) (K : ℕ) (j l : ℤ) :
+    ∫ ω, wprod ε φ K j l (R K ω) ∂P = QG ε φ K j l := by
+  rw [← integral_map (measurable_R K).aemeasurable (Measurable.aestronglyMeasurable (by fun_prop))]
+  have hint : Integrable (wprod ε φ K j l) (P.map (R K)) := by
+    refine Integrable.mono' (integrable_const (1 : ℝ)) (Measurable.aestronglyMeasurable (by fun_prop))
+      (Filter.Eventually.of_forall fun v => ?_)
+    have := wprod_bounds hε hε1 φ K j l v
+    rw [Real.norm_eq_abs, abs_of_nonneg this.1]; refine this.2
+  rw [integral_countable hint]
+  rw [← (hasSum_pathW hε hε1 φ K j l).tsum_eq]
+  refine tsum_congr fun v => ?_
+  rw [pathW_eq, measureReal_def, Measure.map_apply (measurable_R K) (measurableSet_singleton v), P_R_eq,
+    ENNReal.toReal_prod, smul_eq_mul]
+  congr 1
+  refine Finset.prod_congr rfl fun i _ => ENNReal.toReal_ofReal (pascal_nonneg _)
 
 end Riemann.Collatz.Tao.Walk

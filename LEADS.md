@@ -3226,3 +3226,8 @@ would need: `Σ_L pk m L y^L = R(y)^m` follows from `hasSum_antidiagonal`, and M
   (`integral_restrict_infinitePi` / `lintegral_infinitePi_of_piFinset`). This identifies the recursions with Tao's expectations.
 * **Next (b):** Lemma 7.7 proper, for the first `j` with `B_j > s` (a stopping time). Tao's (7.45) iterates `Q` along it; on `P` it is
   a strong-Markov statement for i.i.d. coordinates, provable from `indep` with a sum over the stopping value.
+
+## `473` — (a) of `LEADS 472` done
+
+`integral_wprod` closes the chain `|χ_n(ζ)| ≤ QG = E_P[Π c]`. Tao's (7.10) now holds literally on a probability space, at horizon
+`K = n/2`. The remaining item is (b): the first-passage stopping time and Lemma 7.7, followed by the three-case induction of Prop 7.8.

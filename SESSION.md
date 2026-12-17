@@ -23013,3 +23013,19 @@ induction.
 **Ledger.** Unchanged.
 
 **Might-mean:** `Qt_case2`'s late-passage hypothesis is now an inequality between explicit reals (`LEADS 492`).
+
+## 493 — late passage beats every power
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `492` was pushed as `e1b89de`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`** (section `LateSmall`). Standard three axioms each.
+* `P_no_FP_by_explicit`: for `10s ≤ m`, the no-first-passage mass is `≤ 121/40·(83/100)^m + (m+1)(87/100)^m`. It uses `y = 9/10` and
+  `i₀ = ⌊(m+1)/2⌋` in `P_no_FP_by_le`, with `(10/9)^s ≤ 1.011^m` from `1.011^{10} ≥ 10/9`, `(9/11)(1.011) ≤ 0.83`, and `0.87² ≥ 3/4`.
+* **`P_no_FP_by_small`**: `∀ A, c > 0, ∃ m₀, ∀ m ≥ m₀, ∀ s, 10s ≤ m →` mass `≤ c m^{−A}`. Proved via
+  `tendsto_pow_const_mul_const_pow_of_abs_lt_one`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 82 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** `Qt_case2`'s `hlate` holds for large `m` (`LEADS 493`).

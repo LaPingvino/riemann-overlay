@@ -46,6 +46,8 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
   except on mass `≤ ε² m^{−A}/16`. Helpers: `half_le_of_hM`, `Qt_case2_point`.
 * `492`: `P_no_FP_by_le`: the mass with no first passage by step `m` is at most the late tail of `tsum_FP_late_le` at `J = m + 1`. This is the
   form `Qt_case2`'s late-passage hypothesis takes.
+* `493`: `P_no_FP_by_explicit` (`10s ≤ m` gives the bound `121/40·(83/100)^m + (m+1)(87/100)^m`) and **`P_no_FP_by_small`**: for `A` and
+  `c > 0` there is `m₀` with that mass `≤ c m^{−A}` for `m ≥ m₀`, `10s ≤ m`. At `c = ε²/16` this discharges `Qt_case2`'s `hlate`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -2092,5 +2094,82 @@ theorem P_no_FP_by_le (s m i0 : ℕ) (hi0 : i0 ≤ m + 1) {y : ℝ} (hy0 : 0 < y
         rw [ENNReal.tsum_prod']
         refine tsum_congr fun j => tsum_congr fun l => ?_
         split_ifs <;> simp
+
+/-! ## Late passage beats every power (`SESSION 493`) -/
+
+section LateSmall
+open Filter Topology
+
+/-- **Explicit late passage**: for `10 s ≤ m`, `P(no FP over s by step m) ≤ 121/40 · (83/100)^m + (m+1)(87/100)^m`. -/
+theorem P_no_FP_by_explicit {s m : ℕ} (hs : 10 * s ≤ m) :
+    P (⋃ j' ∈ range (m + 1), ⋃ l' : ℕ, FP s j' l')ᶜ ≤
+      ENNReal.ofReal (121 / 40 * (83 / 100 : ℝ) ^ m + (m + 1) * (87 / 100) ^ m) := by
+  have h := P_no_FP_by_le s m ((m + 1) / 2) (by omega) (y := 9 / 10) (by norm_num) (by norm_num) (by norm_num)
+  refine h.trans (ENNReal.ofReal_le_ofReal ?_)
+  have e1 : (9 / 10 : ℝ) ^ 2 / (2 - 9 / 10) ^ 2 = (9 / 11) ^ 2 := by norm_num
+  rw [e1]
+  -- first term
+  have hA : ((9 / 11 : ℝ) ^ 2) ^ ((m + 1) / 2) ≤ (9 / 11) ^ m := by
+    rw [← pow_mul]; refine pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
+  have hB : 1 / (9 / 10 : ℝ) ^ s ≤ (1011 / 1000) ^ m := by
+    rw [one_div, ← inv_pow, show (9 / 10 : ℝ)⁻¹ = 10 / 9 by norm_num]
+    calc (10 / 9 : ℝ) ^ s ≤ ((1011 / 1000) ^ 10) ^ s := by gcongr; norm_num
+      _ = (1011 / 1000) ^ (10 * s) := by rw [← pow_mul, mul_comm]
+      _ ≤ (1011 / 1000) ^ m := pow_le_pow_right₀ (by norm_num) hs
+  have hT1 : ((9 / 11 : ℝ) ^ 2) ^ ((m + 1) / 2) / (1 - (9 / 11) ^ 2) / (9 / 10) ^ s ≤ 121 / 40 * (83 / 100) ^ m := by
+    rw [div_div, div_eq_mul_inv, show (1 - (9 / 11 : ℝ) ^ 2) = 40 / 121 by norm_num]
+    have hpos : (0 : ℝ) < (9 / 10) ^ s := by positivity
+    have : (40 / 121 * (9 / 10 : ℝ) ^ s)⁻¹ = 121 / 40 * (1 / (9 / 10) ^ s) := by
+      rw [mul_inv, one_div]; norm_num
+    rw [this]
+    calc ((9 / 11 : ℝ) ^ 2) ^ ((m + 1) / 2) * (121 / 40 * (1 / (9 / 10) ^ s))
+        ≤ (9 / 11) ^ m * (121 / 40 * (1011 / 1000) ^ m) := by gcongr
+      _ = 121 / 40 * ((9 / 11) * (1011 / 1000)) ^ m := by rw [mul_pow]; ring
+      _ ≤ 121 / 40 * (83 / 100) ^ m := by gcongr; norm_num
+  -- second term
+  have hT2 : ((s : ℝ) + 1) * (3 / 4) ^ (m + 1 - (m + 1) / 2) ≤ (m + 1) * (87 / 100) ^ m := by
+    have h1 : (s : ℝ) + 1 ≤ m + 1 := by
+      have : (s : ℝ) ≤ m := by exact_mod_cast (by omega : s ≤ m)
+      linarith
+    have h2 : (3 / 4 : ℝ) ^ (m + 1 - (m + 1) / 2) ≤ (87 / 100) ^ m := by
+      calc (3 / 4 : ℝ) ^ (m + 1 - (m + 1) / 2) ≤ ((87 / 100) ^ 2) ^ (m + 1 - (m + 1) / 2) := by gcongr; norm_num
+        _ = (87 / 100) ^ (2 * (m + 1 - (m + 1) / 2)) := by rw [← pow_mul]
+        _ ≤ (87 / 100) ^ m := pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
+    gcongr
+  linarith
+
+/-- **Late passage beats every power**: for `A` and `c > 0` there is `m₀` with
+`P(no FP over s by step m) ≤ c · m^{−A}` for `m ≥ m₀` and `10 s ≤ m`. -/
+theorem P_no_FP_by_small (A : ℕ) {c : ℝ} (hc : 0 < c) :
+    ∃ m0 : ℕ, ∀ m, m0 ≤ m → ∀ s, 10 * s ≤ m →
+      P (⋃ j' ∈ range (m + 1), ⋃ l' : ℕ, FP s j' l')ᶜ ≤ ENNReal.ofReal (c * (1 / m) ^ A) := by
+  have t1 := (tendsto_pow_const_mul_const_pow_of_abs_lt_one A (r := 83 / 100) (by norm_num [abs_of_pos])).const_mul (121 / 40)
+  have t2 := (tendsto_pow_const_mul_const_pow_of_abs_lt_one (A + 1) (r := 87 / 100) (by norm_num [abs_of_pos])).const_mul 2
+  have t := t1.add t2
+  rw [mul_zero, mul_zero, add_zero] at t
+  obtain ⟨m0, hm0⟩ := eventually_atTop.mp (t.eventually (gt_mem_nhds hc))
+  refine ⟨m0 + 1, fun m hm s hs => (P_no_FP_by_explicit hs).trans (ENNReal.ofReal_le_ofReal ?_)⟩
+  have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast (by omega : 1 ≤ m)
+  have hmA : (0 : ℝ) < (m : ℝ) ^ A := by positivity
+  have hx : (1 / (m : ℝ)) ^ A * (m : ℝ) ^ A = 1 := by
+    rw [← mul_pow, one_div_mul_cancel (by positivity), one_pow]
+  have key := hm0 m (by omega)
+  -- `(m+1) ≤ 2m`
+  have hm2 : ((m : ℝ) + 1) * (m : ℝ) ^ A ≤ 2 * (m : ℝ) ^ (A + 1) := by
+    rw [pow_succ]; nlinarith
+  have hp1 : (0 : ℝ) ≤ (83 / 100) ^ m := by positivity
+  have hp2 : (0 : ℝ) ≤ (87 / 100) ^ m := by positivity
+  have hstep : (121 / 40 * (83 / 100 : ℝ) ^ m + (m + 1) * (87 / 100) ^ m) * (m : ℝ) ^ A < c := by
+    have : (121 / 40 * (83 / 100 : ℝ) ^ m + (m + 1) * (87 / 100) ^ m) * (m : ℝ) ^ A ≤
+        121 / 40 * ((m : ℝ) ^ A * (83 / 100) ^ m) + 2 * ((m : ℝ) ^ (A + 1) * (87 / 100) ^ m) := by
+      nlinarith [mul_le_mul_of_nonneg_right hm2 hp2]
+    linarith
+  have hxpos : 0 < (1 / (m : ℝ)) ^ A := by positivity
+  calc 121 / 40 * (83 / 100 : ℝ) ^ m + (m + 1) * (87 / 100) ^ m
+      = (121 / 40 * (83 / 100 : ℝ) ^ m + (m + 1) * (87 / 100) ^ m) * (m : ℝ) ^ A * (1 / (m : ℝ)) ^ A := by
+        rw [mul_assoc, mul_comm ((m : ℝ) ^ A), hx, mul_one]
+    _ ≤ c * (1 / m) ^ A := mul_le_mul_of_nonneg_right hstep.le hxpos.le
+
+end LateSmall
 
 end Riemann.Collatz.Tao.Walk

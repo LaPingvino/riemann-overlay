@@ -238,3 +238,6 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.Qt_case2
 -- 492: no first passage by step m
 #print axioms Riemann.Collatz.Tao.Walk.P_no_FP_by_le
+-- 493: late passage beats every power
+#print axioms Riemann.Collatz.Tao.Walk.P_no_FP_by_explicit
+#print axioms Riemann.Collatz.Tao.Walk.P_no_FP_by_small

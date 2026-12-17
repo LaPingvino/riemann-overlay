@@ -3362,3 +3362,8 @@ has `s ≤ log² m`, so it fits. `hlate` needs `P(j_FP > m) ≤ ε² m^{−A}/16
 
 `P_no_FP_by_le` turns `Qt_case2`'s late-passage hypothesis into a numeric inequality. Next: for `s ≤ log² m` and `y = 9/10`, `i₀ = ⌈m/2⌉`, both
 terms decay like `c^m` with `c < 1`, so they beat `ε² m^{−A}/16` for `m ≥ m₀(ε, A)`.
+
+## `493` — `hlate` is discharged for `10s ≤ m`
+
+`P_no_FP_by_small` at `c = ε²/16` gives `Qt_case2`'s `hlate` for `m ≥ m₀(A, ε)`. What remains of Case 2: `hK` (`η(s+1)e^{ηs/2}` small),
+`hη`, and the window's largeness and `m − j' ≥ 2` conditions. With `s ≤ log² m`, all of these are eventually-true statements in `m`.

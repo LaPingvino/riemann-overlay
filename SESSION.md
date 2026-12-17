@@ -22827,3 +22827,19 @@ tail.
 **Ledger.** Unchanged.
 
 **Might-mean:** both forms of Tao's (7.45) used in Prop 7.8 are now one theorem.
+
+## 482 — first passage happens almost surely
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `481` was pushed as `92730d9`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `P_no_three`: `P(no b = 3 among b_{k+1..k+n}) = (3/4)^n`. The event is a disjoint union over the run total `L` (`P_run`, `hasSum_pk`).
+* **`tsum_FP_eq_one`**: `Σ_{(j,l)} P(FP s j l) = 1`. On `G2`, any `b = 3` at time `≥ s+1` is a renewal above `s`, and `Nat.find` gives the
+  first one, which is a first passage. So `Uᶜ ∩ G2` has no `b = 3` after `s+1` and probability `≤ (3/4)^n` for every `n`.
+  `prob_compl_eq_zero_iff` finishes.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 72 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** `tsum_FP_le_one` becomes an equality, so the first-passage upper bounds give lower bounds on windows (`LEADS 482`).

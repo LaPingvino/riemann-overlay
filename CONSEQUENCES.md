@@ -114,6 +114,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Exponential moment of Tao's first-passage time: first passage is unique (Σ P ≤ 1), B_j ≥ 2j a.s., so E e^{η j_FP} ≤ 1 + O(η (s+1) e^{ηs/2}) — the input of Prop 7.8 Case 2, without Gaussian localization | `tsum_FP_exp_le` (CollatzTaoWalk) |
 | Late first passage on Tao's walk: P(j_FP ≥ J) ≤ ρ^{i₀}/((1−ρ)y^s) + (s+1)(3/4)^{J−i₀}, ρ = y²/(2−y)² — Chernoff on B_{i₀} plus the Hold time tail (input of Prop 7.8 Case 3) | `tsum_FP_late_le` (CollatzTaoWalk) |
 | Strong Markov at first passage (Tao (7.45), inequality form, penalty kept): QG K j l ≤ Σ_{j'≤K} Σ_{l'} P(FP s j' l')·c(j+j'−1, l+l'−3)·QG(K−j')(j+j', l+l') + P(no first passage by K) | `QG_le_FP` (CollatzTaoWalk) |
+| First passage over any level s happens almost surely on Tao's walk: Σ_{(j,l)} P(FP s j l) = 1 (no b = 3 in n steps has probability (3/4)^n; B_j ≥ 2j) | `tsum_FP_eq_one` (CollatzTaoWalk) |
 
 ## Proven in the literature, not formalised here
 

@@ -3287,3 +3287,9 @@ With `tsum_FP_exp_le` and `tsum_FP_late_le`, the parts of Prop 7.8 that use the 
 `QG_le_FP` now carries `c(j+j'−1, l+l'−3)`, the white-point factor of the `b = 3` step into the first-passage point. Case 2's
 `E[exp(−ε³ 1_W(first passage)) …]` is therefore available. [inferred] Our penalties sit at the departure point of each `b = 3` step, Tao's at
 the renewal point. `pairQ_eq_QG` (`467`) already absorbed that index shift.
+
+## `482` — first passage is a.s.; lower bounds are now possible
+
+With `tsum_FP_eq_one`, `P(first passage in window) = 1 − P(outside)`, so the upper bounds `tsum_FP_le` and `tsum_FP_late_le` turn into
+lower bounds on windows. This is the shape of Tao's (7.51). Still missing is an early-passage tail (`j_FP ≤ s/4 − C√s`). That is an upper
+tail of `B` (Chernoff with `y > 1`, `y < 2`, by the same generating function).

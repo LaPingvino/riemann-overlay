@@ -107,7 +107,8 @@
   "collatz.chernoff": "Chernoff lower tail on Tao's walk: E y^{B_m} = (y²/(2−y)²)^m, so P(B_m ≤ x) ≤ (y²/(2−y)²)^m / y^x for 0 < y ≤ 1; e.g. P(B_m ≤ 3m) ≤ (27/32)^m",
   "collatz.fpMoment": "Exponential moment of Tao's first-passage time: first passage is unique (Σ P ≤ 1), B_j ≥ 2j a.s., so E e^{η j_FP} ≤ 1 + O(η (s+1) e^{ηs/2}) — the input of Prop 7.8 Case 2, without Gaussian localization",
   "collatz.latePassage": "Late first passage on Tao's walk: P(j_FP ≥ J) ≤ ρ^{i₀}/((1−ρ)y^s) + (s+1)(3/4)^{J−i₀}, ρ = y²/(2−y)² — Chernoff on B_{i₀} plus the Hold time tail (input of Prop 7.8 Case 3)",
-  "collatz.strongMarkov": "Strong Markov at first passage (Tao (7.45), inequality form, penalty kept): QG K j l ≤ Σ_{j'≤K} Σ_{l'} P(FP s j' l')·c(j+j'−1, l+l'−3)·QG(K−j')(j+j', l+l') + P(no first passage by K)"
+  "collatz.strongMarkov": "Strong Markov at first passage (Tao (7.45), inequality form, penalty kept): QG K j l ≤ Σ_{j'≤K} Σ_{l'} P(FP s j' l')·c(j+j'−1, l+l'−3)·QG(K−j')(j+j', l+l') + P(no first passage by K)",
+  "collatz.fpAS": "First passage over any level s happens almost surely on Tao's walk: Σ_{(j,l)} P(FP s j l) = 1 (no b = 3 in n steps has probability (3/4)^n; B_j ≥ 2j)"
  },
  "edges": [
   {
@@ -612,6 +613,13 @@
    ],
    "to": "collatz.strongMarkov",
    "lean": "Riemann.CollatzTaoWalk:QG_le_FP"
+  },
+  {
+   "from": [
+    "collatz.blocks"
+   ],
+   "to": "collatz.fpAS",
+   "lean": "Riemann.CollatzTaoWalk:tsum_FP_eq_one"
   }
  ]
 }

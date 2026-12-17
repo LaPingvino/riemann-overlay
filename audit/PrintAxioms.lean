@@ -213,3 +213,5 @@ import Riemann
 -- 480: strong Markov at first passage
 #print axioms Riemann.Collatz.Tao.Walk.lintegral_wpath
 #print axioms Riemann.Collatz.Tao.Walk.QG_le_FP
+-- 482: first passage a.s.
+#print axioms Riemann.Collatz.Tao.Walk.tsum_FP_eq_one

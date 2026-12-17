@@ -28,6 +28,8 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
   `indepFun_R_Rb`, and **`QG_le_FP`**, the strong Markov inequality behind Tao's (7.45):
   `QG K j l ≤ Σ_{j'≤K} Σ_{l'} P(FP s j' l') c(j+j'−1, l+l'−3) QG(K−j')(j+j', l+l') + P(no first passage by K)`. The penalty `c` of the
   `b = 3` step into the first-passage point is kept, as in Tao's Case 2.
+* `482`: `P_no_three` (no `b = 3` in `n` steps has probability `(3/4)^n`) and **`tsum_FP_eq_one`**: first passage over any level happens
+  almost surely.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -1224,5 +1226,61 @@ theorem QG_le_FP {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ →
         rw [Finset.mem_range] at hj'
         rw [lintegral_tsum fun l' => (hgm j' l').aemeasurable]
         refine tsum_congr fun l' => hterm j' l' (by omega)
+
+/-! ## First passage happens almost surely (`SESSION 482`) -/
+
+/-- No `b = 3` among `b_{k+1}, …, b_{k+n}` has probability `(3/4)^n`. -/
+theorem P_no_three (k n : ℕ) : P {ω | ∀ t < n, ω (k + t) ≠ 3} = ENNReal.ofReal ((3 / 4) ^ n) := by
+  have e : {ω : ℕ → ℕ | ∀ t < n, ω (k + t) ≠ 3} = ⋃ L, Rb k n ⁻¹' runSet n L := by
+    ext ω
+    simp only [Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_preimage, runSet, Rb]
+    constructor
+    · intro h; refine ⟨_, rfl, fun t => h t t.2⟩
+    · rintro ⟨L, -, h⟩ t ht; refine h ⟨t, ht⟩
+  have hdisj : Pairwise (Function.onFun Disjoint fun L => Rb k n ⁻¹' runSet n L) := by
+    intro L L' hLL'
+    refine Set.disjoint_left.mpr fun ω h h' => hLL' ?_
+    simp only [Set.mem_preimage, runSet, Set.mem_ofPred_eq] at h h'
+    rw [← h.1, ← h'.1]
+  rw [e, measure_iUnion hdisj fun L => (measurable_Rb k n) (Set.to_countable _).measurableSet]
+  simp only [P_run]
+  rw [← ENNReal.ofReal_tsum_of_nonneg (pk_nonneg n) (hasSum_pk n).summable, (hasSum_pk n).tsum_eq]
+
+/-- **First passage happens almost surely**: `Σ_{(j,l)} P(FP s j l) = 1`. Past level `s`, `B_j ≥ 2j` forces every renewal at
+`j > s/2` to lie above `s`, and some `b = 3` occurs after any time with probability `1`. -/
+theorem tsum_FP_eq_one (s : ℕ) : ∑' p : ℕ × ℕ, P (FP s p.1 p.2) = 1 := by
+  set U := ⋃ p : ℕ × ℕ, FP s p.1 p.2
+  have hU : MeasurableSet U := MeasurableSet.iUnion fun p => measurableSet_FP s p.1 p.2
+  rw [← measure_iUnion (FP_disjoint s) fun p => measurableSet_FP s p.1 p.2]
+  -- the complement is null
+  have hc : P Uᶜ = 0 := by
+    set k0 := s + 1
+    have hsub : Uᶜ ∩ G2 ⊆ {ω | ∀ t, ω (k0 + t) ≠ 3} := by
+      rintro ω ⟨hω, hg⟩ t h3
+      refine hω ?_
+      -- the first renewal above `s`
+      have hex : ∃ i, 1 ≤ i ∧ ω (i - 1) = 3 ∧ s < B i ω := by
+        refine ⟨k0 + t + 1, by omega, by simpa using h3, ?_⟩
+        have := B_add_le hg 0 (k0 + t + 1)
+        simp only [B, Finset.range_zero, Finset.sum_empty, zero_add] at this
+        simp only [B]; omega
+      classical
+      let i := Nat.find hex
+      have hi := Nat.find_spec hex
+      have hmin : ∀ i' < i, ¬ (1 ≤ i' ∧ ω (i' - 1) = 3 ∧ s < B i' ω) := fun i' h => Nat.find_min hex h
+      simp only [U, Set.mem_iUnion]
+      refine ⟨(i, B i ω), hi.1, hi.2.1, rfl, hi.2.2, fun i' h1 h2 h3' => ?_⟩
+      by_contra hcon
+      refine hmin i' h2 ⟨h1, h3', by omega⟩
+    have hle : ∀ n, P Uᶜ ≤ ENNReal.ofReal ((3 / 4) ^ n) := by
+      intro n
+      calc P Uᶜ = P (Uᶜ ∩ G2) := (measure_inter_conull P_G2_compl).symm
+        _ ≤ P {ω | ∀ t < n, ω (k0 + t) ≠ 3} := measure_mono fun ω h t _ => hsub h t
+        _ = _ := P_no_three k0 n
+    have := tendsto_pow_atTop_nhds_zero_of_lt_one (r := (3 / 4 : ℝ)) (by norm_num) (by norm_num)
+    have h2 := (ENNReal.continuous_ofReal.tendsto 0).comp this
+    rw [ENNReal.ofReal_zero] at h2
+    refine le_antisymm (ge_of_tendsto' (f := fun n : ℕ => ENNReal.ofReal ((3 / 4 : ℝ) ^ n)) h2 hle) zero_le
+  refine (prob_compl_eq_zero_iff hU).mp hc
 
 end Riemann.Collatz.Tao.Walk

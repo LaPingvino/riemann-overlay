@@ -152,3 +152,7 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.norm_chiT_pair_le
 #print axioms Riemann.Collatz.Tao.norm_pairSum_one
 #print axioms Riemann.Collatz.Tao.syracChar_eq_chiT
+-- 463: Lemma 7.2, majorant (7.5)
+#print axioms Riemann.Collatz.Tao.norm_pairSum_one_le_of_white
+#print axioms Riemann.Collatz.Tao.norm_chiT_le_pairMaj
+#print axioms Riemann.Collatz.Tao.pairMaj_le_of_white

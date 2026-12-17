@@ -22468,3 +22468,26 @@ It compiled in eight rounds. The recurring obstacle was dependent `rw` motives: 
 **Might-mean:** the formalisation chose its own route. Peeling recursively instead of conditioning made the pairing a plain
 algebraic identity, and the `(2^{a_2}+3)` factor appeared by itself. What remains of Fourier decay is now combinatorial:
 the black/white colouring and the renewal estimate (`LEADS 461`(b)–(c)).
+
+## 463 — Lemma 7.2 and Tao's majorant (7.5); §7 read in full
+
+**Piece (Joop, 2026-12-17).** "Continue commit, push and next logical thing cycle." `462` was pushed as `37c4c36`.
+This standing instruction covers the commits from here on.
+
+**Reading.** A delegated reader's fetch was truncated at Lemma 7.4. The arXiv PDF it saved was run through `pdftotext` here, and
+§§7.1–7.4 were read directly. The text stays local in the scratchpad and is not committed. The findings are in `LEADS 463`.
+
+**Placed in `Riemann/CollatzTao.lean`.** Standard three axioms each.
+* `abs_cos_pi_le_of_far`: if `x` is more than `ε` from `ℤ`, then `|cos πx| ≤ 1 − 2ε²`. It uses `cos_sub_int_mul_pi`, `abs_neg_one_zpow`, and
+  Mathlib's `cos_le_one_sub_mul_cos_sq`. **`norm_pairSum_one_le_of_white`**: Lemma 7.2, `|G_1| ≤ 2(1 − 2ε²)` at a white point.
+* `pairMaj`, the recursive majorant; `hasSum_pascal`, `Σ (s+1)/2^{s+2} = 1`, which is the Pascal law `P(b) = (b−1)/2^b`;
+  `pairMaj_bounds` (`0 ≤ M ≤ 1`); **`norm_chiT_le_pairMaj`**, Tao's (7.5) `|χ_n| ≤ M_n`.
+* `pairMaj_le_of_white`: one white `b = 3` step gives `M_{n+2} ≤ 1 − ε²/2`. The first statement claimed `1 − ε²`. The
+  compiler refused it, because the gain is `(1/8) · 2 · 2ε² = ε²/2`, and the statement was corrected.
+
+**Guards.** `lake build` exit 0. `statement_index` 5,637 rows. `consequences.json` 54 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** what was left of Fourier decay separates cleanly. Lemma 7.4 is deterministic and next. Prop 7.3 depends on a 2-D local
+limit theorem (Tao's Lemma 2.2) that Mathlib does not have. That is the real wall, and it is now named.

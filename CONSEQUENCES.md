@@ -96,6 +96,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Syr^n(N) mod 3^n depends only on N's valuation vector: it equals 2^(−\|a\|) F(a), the Syracuse random variable's value | `syr_iterate_zmod` (CollatzTao) |
 | Syr n mod 3 is fixed by the parity of ν₂(3n+1): it is ≡ 1 if even and ≡ 2 if odd. So 3 ∤ Syr n, and Syrac(ℤ/3) = (0, 1/3, 2/3) | `syr_mod_three` (CollatzTao) |
 | Tao's pairing (§7, (7.4)–(7.6)): χ_{n+2}(ζ) = Σ_b 2^(−b) G_b(ζ2^(−b)) χ_n(ζ2^(−b) mod 3^n). At b = 3, \|G\| = 2\|cos(π·2u/3^m)\| (the Lemma 7.2 identity) | `chiT_pair` (CollatzTao) |
+| Tao (7.5) and Lemma 7.2: \|χ_n\| ≤ M_n ≤ 1 (pair majorant), and a white b = 3 point gives \|f\| ≤ 1 − 2ε² | `norm_chiT_le_pairMaj` (CollatzTao) |
 
 ## Proven in the literature, not formalised here
 
@@ -103,7 +104,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 |---|---|---|
 | Tao: almost all Collatz orbits attain almost bounded values. For any f with f(N) → ∞, Col_min(N) < f(N) for almost all N, in logarithmic density | Tao, arXiv:1909.03562 (2019); Forum Math. Pi 10 (2022) [RECALL] | medium: a long probabilistic argument (3-adic mixing of Syracuse random variables); a real formalisation project. Neither OpenAI's tree (d8a83e95) nor this pin's Mathlib mentions Collatz [read, grep 455] |
 | Tao: almost all Collatz orbits attain almost bounded values. For any f with f(N) → ∞, Col_min(N) < f(N) for almost all N, in logarithmic density | Tao, arXiv:1909.03562, §§1.3–5: 3-adic mixing, then stabilisation and a first-passage argument [RECALL] | medium: the reduction is long but elementary probability once Fourier decay is in |
-| Tao's Fourier decay: \|E e(ξ·Syrac(ℤ/3^n)/3^n)\| ≪_A n^(−A) for 3 ∤ ξ (Prop. SyracFourierDecay) | Tao, arXiv:1909.03562, Prop. 1.17 [RECALL] | medium-hard: a renewal-process argument on 'black' and 'white' triangles; the core of a multi-session project. A numeric check for n ≤ 6 decays: 0.577 → 0.096 (SESSION 460) |
+| Tao's Fourier decay: \|E e(ξ·Syrac(ℤ/3^n)/3^n)\| ≪_A n^(−A) for 3 ∤ ξ (Prop. SyracFourierDecay) | Tao, arXiv:1909.03562, Prop. 1.17 [RECALL] | hard: after Lemma 7.4 (deterministic, next), Prop 7.3 needs Tao's Lemma 2.2, a 2-D lattice local limit / Chernoff bound for the holding time Hold (mean (4,16)), and that is absent from Mathlib. A numeric check for n ≤ 6 decays: 0.577 → 0.096 (SESSION 460) |
 
 ## Cheapest next to formalise
 

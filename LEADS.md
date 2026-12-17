@@ -3135,3 +3135,16 @@ The source is Tao arXiv v7, §7. A delegated reader covered §7.1–7.2 directly
   `θ(j,l−1) ≡ 2θ(j,l)`, `|θ(j,l)| ≤ |θ(j+1,l)| + 4|θ(j,l−1)|`. The identities are cheap; the proof's Cases 2–3 are unread.
 * **(c) Prop 7.3, the renewal estimate.** A two-dimensional renewal walk with mean slope `4 > log 9/log 2`
   leaves black triangles through the horizontal side. This is the hard core and needs a full read of §§7.3–7.4 first.
+
+## `463` — §7 read in full; where the wall is
+
+§7 was read from the arXiv v7 PDF (`pdftotext`, local only; the paper is not committed).
+* **(a) Lemma 7.4** (the black set is a disjoint union of separated triangles). It is **deterministic** and all its cases have been read:
+  the identities (7.12)–(7.15), "weakly black" rules (i)–(iii), the strip bound (7.16), the corner construction `(j*, l*)`, and Claim (*) in
+  three cases. It is formalisable with integer and real inequalities only. **Next.**
+* **(b) §7.3**: the holding time `Hold` (first `j` with `b_j = 3`, then `(j, b_{[1,j]})`), Lemma 7.6 (exponential tail, mean
+  `(4,16)`, non-degenerate), and Lemma 7.7 (the first-passage location is approximately uniform).
+* **(c) §7.4**: `Q(j,l) = E Π exp(−ε³ 1_W(…))`, the recursion (7.35), and an induction on triangle size giving (7.36).
+* **The wall.** (b) and (c) use Tao's Lemma 2.2: `P(v_{[1,n]} = L) ≪ n^{−d/2} G_n(c(L − nμ))` for lattice variables with
+  exponential tails. That is a local limit theorem with Gaussian-plus-exponential decay, and it is not in Mathlib. The options are to formalise a
+  Chernoff-type local bound directly, since the generating-function method of `457` might reach the 1-D case, or to state Lemma 2.2 as a Prop.

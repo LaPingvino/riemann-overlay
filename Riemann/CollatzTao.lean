@@ -25,6 +25,9 @@ the i.i.d. law is invariant under reversal. Fourier decay is Prop. 1.17, and the
   `G_s(u) = Σ_{c=1}^{s+1} e(u(2^c+3))`. `norm_chiT_pair_le` is the resulting inequality, and `norm_pairSum_le` gives `|G_s| ≤ s+1`.
 * **`norm_pairSum_one`**: at `b = 3`, `|G_1(u)| = |e(5u) + e(7u)| = 2|cos(π · val(2u)/3^m)|`.
 * **`syracChar_eq_chiT`**, via `syracValue_eq_tval`: all of this applies to the `syracChar` of `SyracFourierDecay`.
+`463`: **`norm_chiT_le_pairMaj`**, Tao's (7.5) in recursive form, `|χ_n| ≤ M_n ≤ 1`, using the Pascal law
+`Σ (s+1)/2^{s+2} = 1` (`hasSum_pascal`). **`norm_pairSum_one_le_of_white`** is Lemma 7.2: a white `b = 3` point has
+`|f| ≤ 1 − 2ε²`, through `abs_cos_pi_le_of_far` and Mathlib's `cos_le_one_sub_mul_cos_sq`. `pairMaj_le_of_white` says one white step gives `M ≤ 1 − ε²/2`.
 A numerical check (`SESSION 460`) of `syracChar` for `n ≤ 6`: the total mass is `1`, and `max_ξ |·|` falls from 0.577 to 0.096.
 -/
 import Riemann.Collatz
@@ -38,6 +41,8 @@ import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Algebra.Order.Antidiag.Prod
 import Mathlib.Data.Finset.NatAntidiagonal
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Algebra.Order.Round
 
 namespace Riemann.Collatz.Tao
 open Riemann.Collatz Finset
@@ -732,5 +737,144 @@ theorem syracChar_eq_chiT (n : ℕ) (ξ : ℤ) : syracChar n ξ = chiT n (ξ : Z
     rw [← Complex.exp_int_mul]; congr 1; ring
 
 end Pairing
+
+/-! ## Lemma 7.2 and the majorant (7.5) (`SESSION 463`) -/
+
+/-! ### Lemma 7.2: white points cost a factor -/
+
+/-- If `x` is more than `ε` from the nearest integer, `|cos πx| ≤ 1 − 2ε²`. -/
+theorem abs_cos_pi_le_of_far {x ε : ℝ} (hε : 0 ≤ ε) (h : ε < |x - round x|) :
+    |Real.cos (Real.pi * x)| ≤ 1 - 2 * ε ^ 2 := by
+  set d := x - round x
+  have hd : |d| ≤ 1 / 2 := abs_sub_round x
+  have e0 : Real.cos (Real.pi * d) = (-1) ^ (round x) * Real.cos (Real.pi * x) := by
+    rw [← Real.cos_sub_int_mul_pi]; congr 1; simp only [d]; ring
+  have e : |Real.cos (Real.pi * x)| = |Real.cos (Real.pi * d)| := by
+    rw [e0, abs_mul, abs_neg_one_zpow, one_mul]
+  have hpd : |Real.pi * d| ≤ Real.pi / 2 := by
+    rw [abs_mul, abs_of_pos Real.pi_pos]; nlinarith [Real.pi_pos]
+  have hc0 : 0 ≤ Real.cos (Real.pi * d) := Real.cos_nonneg_of_mem_Icc ⟨by linarith [abs_le.1 hpd], (abs_le.1 hpd).2⟩
+  have hc1 : Real.cos (Real.pi * d) ≤ 1 - 2 / Real.pi ^ 2 * (Real.pi * d) ^ 2 :=
+    Real.cos_le_one_sub_mul_cos_sq (by linarith [Real.pi_pos])
+  have hsq : 2 / Real.pi ^ 2 * (Real.pi * d) ^ 2 = 2 * d ^ 2 := by
+    field_simp
+  have hεd : ε ^ 2 ≤ d ^ 2 := by
+    have : ε ≤ |d| := h.le
+    nlinarith [abs_nonneg d, sq_abs d]
+  rw [e, abs_of_nonneg hc0]
+  linarith
+
+/-- **Lemma 7.2** (with Tao's `exp(−cε²)` form): if `val(2u)/3^m` is more than `ε` from `ℤ`, the `b = 3` pair has
+`|G_1(u)| ≤ 2(1 − 2ε²)`. Tao's `f(x,3) = G_1/2`. -/
+theorem norm_pairSum_one_le_of_white {m : ℕ} {u : ZMod (3 ^ m)} {ε : ℝ} (hε : 0 ≤ ε)
+    (h : ε < |((2 * u).val : ℝ) / 3 ^ m - round (((2 * u).val : ℝ) / 3 ^ m)|) :
+    ‖pairSum m 1 u‖ ≤ 2 * (1 - 2 * ε ^ 2) := by
+  rw [norm_pairSum_one, mul_div_assoc]
+  have := abs_cos_pi_le_of_far hε h
+  linarith
+
+/-! ### Iterating the pairing: Tao's majorant (7.5) -/
+
+/-- Tao's (7.5) majorant, recursively: `M_{n+2}(ζ) = Σ_s 2^{-(s+2)} |G_s(u_s)| M_n(u_s mod 3^n)`. -/
+noncomputable def pairMaj : (n : ℕ) → ZMod (3 ^ n) → ℝ
+  | 0, _ => 1
+  | 1, _ => 1
+  | n + 2, ζ => ∑' s : ℕ, ((1 : ℝ) / 2) ^ (s + 2) * ‖pairSum (n + 2) s (ζ * twoInv (n + 2) ^ (s + 2))‖ *
+      pairMaj n (red n (red (n + 1) (ζ * twoInv (n + 2) ^ (s + 2))))
+
+/-- `Σ_s (s+1)/2^{s+2} = 1`: the Pascal law `P(b) = (b−1)/2^b`. -/
+theorem hasSum_pascal : HasSum (fun s : ℕ => ((1 : ℝ) / 2) ^ (s + 2) * (s + 1)) 1 := by
+  have h1 := hasSum_coe_mul_geometric_of_norm_lt_one (𝕜 := ℝ) (r := 1 / 2) (by norm_num)
+  have h2 := hasSum_geometric_two
+  have := (h1.add h2).mul_left (1 / 4)
+  have key : (fun s : ℕ => ((1 : ℝ) / 2) ^ (s + 2) * (s + 1)) =
+      fun i : ℕ => 1 / 4 * ((i : ℝ) * (1 / 2) ^ i + (1 / 2) ^ i) := by
+    funext s; simp only [pow_add]; ring
+  rw [key]
+  rwa [show (1 / 4 : ℝ) * (1 / 2 / (1 - 1 / 2) ^ 2 + 2) = 1 by norm_num] at this
+
+theorem summable_pascal : Summable fun s : ℕ => ((1 : ℝ) / 2) ^ (s + 2) * (s + 1) := hasSum_pascal.summable
+
+theorem pairMaj_bounds : ∀ n (ζ : ZMod (3 ^ n)), 0 ≤ pairMaj n ζ ∧ pairMaj n ζ ≤ 1
+  | 0, _ => by simp [pairMaj]
+  | 1, _ => by simp [pairMaj]
+  | n + 2, ζ => by
+    have ih := pairMaj_bounds n
+    have hle : ∀ s : ℕ, ((1 : ℝ) / 2) ^ (s + 2) * ‖pairSum (n + 2) s (ζ * twoInv (n + 2) ^ (s + 2))‖ *
+        pairMaj n (red n (red (n + 1) (ζ * twoInv (n + 2) ^ (s + 2)))) ≤ ((1 : ℝ) / 2) ^ (s + 2) * (s + 1) := by
+      intro s
+      calc _ ≤ ((1 : ℝ) / 2) ^ (s + 2) * (s + 1) * 1 := by
+            gcongr
+            · refine (ih _).1
+            · refine norm_pairSum_le _ _ _
+            · refine (ih _).2
+        _ = _ := mul_one _
+    have h0 : ∀ s : ℕ, 0 ≤ ((1 : ℝ) / 2) ^ (s + 2) * ‖pairSum (n + 2) s (ζ * twoInv (n + 2) ^ (s + 2))‖ *
+        pairMaj n (red n (red (n + 1) (ζ * twoInv (n + 2) ^ (s + 2)))) :=
+      fun s => mul_nonneg (by positivity) (ih _).1
+    refine ⟨tsum_nonneg h0, ?_⟩
+    simp only [pairMaj]
+    calc _ ≤ ∑' s : ℕ, ((1 : ℝ) / 2) ^ (s + 2) * (s + 1) :=
+          Summable.tsum_le_tsum hle (Summable.of_nonneg_of_le h0 hle summable_pascal) summable_pascal
+      _ = 1 := hasSum_pascal.tsum_eq
+
+/-- **Tao's (7.5)**: `|χ_n(ζ)| ≤ M_n(ζ)`. -/
+theorem norm_chiT_le_pairMaj : ∀ n (ζ : ZMod (3 ^ n)), ‖chiT n ζ‖ ≤ pairMaj n ζ
+  | 0, ζ => by simp only [pairMaj]; refine norm_chiT_le _ _
+  | 1, ζ => by simp only [pairMaj]; refine norm_chiT_le _ _
+  | n + 2, ζ => by
+    have ih := norm_chiT_le_pairMaj n
+    refine (norm_chiT_pair_le n ζ).trans ?_
+    simp only [pairMaj]
+    have hle : ∀ s : ℕ, ((1 : ℝ) / 2) ^ (s + 2) * ‖pairSum (n + 2) s (ζ * twoInv (n + 2) ^ (s + 2))‖ *
+        pairMaj n (red n (red (n + 1) (ζ * twoInv (n + 2) ^ (s + 2)))) ≤ ((1 : ℝ) / 2) ^ (s + 2) * (s + 1) := by
+      intro s
+      calc _ ≤ ((1 : ℝ) / 2) ^ (s + 2) * (s + 1) * 1 := by
+            gcongr
+            · refine (pairMaj_bounds _ _).1
+            · refine norm_pairSum_le _ _ _
+            · refine (pairMaj_bounds _ _).2
+        _ = _ := mul_one _
+    have hle' : ∀ s : ℕ, ((1 : ℝ) / 2) ^ (s + 2) * ‖pairSum (n + 2) s (ζ * twoInv (n + 2) ^ (s + 2))‖ *
+        ‖chiT n (red n (red (n + 1) (ζ * twoInv (n + 2) ^ (s + 2))))‖ ≤ ((1 : ℝ) / 2) ^ (s + 2) * (s + 1) := by
+      intro s
+      refine le_trans (mul_le_mul_of_nonneg_left (ih _) (by positivity)) (hle s)
+    refine Summable.tsum_le_tsum (fun s => mul_le_mul_of_nonneg_left (ih _) (by positivity))
+      (Summable.of_nonneg_of_le (fun s => by positivity) hle' summable_pascal)
+      (Summable.of_nonneg_of_le (fun s => mul_nonneg (by positivity) (pairMaj_bounds _ _).1) hle summable_pascal)
+
+/-- **One white `b = 3` point costs a factor**: if the `b = 3` frequency `u_1 = ζ 2^{-3}` is white
+(`val(2u_1)/3^{n+2}` more than `ε` from `ℤ`), then `M_{n+2}(ζ) ≤ 1 − ε²/2`. -/
+theorem pairMaj_le_of_white {n : ℕ} {ζ : ZMod (3 ^ (n + 2))} {ε : ℝ} (hε : 0 ≤ ε)
+    (h : ε < |((2 * (ζ * twoInv (n + 2) ^ 3)).val : ℝ) / 3 ^ (n + 2) -
+      round (((2 * (ζ * twoInv (n + 2) ^ 3)).val : ℝ) / 3 ^ (n + 2))|) :
+    pairMaj (n + 2) ζ ≤ 1 - ε ^ 2 / 2 := by
+  set g : ℕ → ℝ := fun s => ((1 : ℝ) / 2) ^ (s + 2) * (s + 1) - if s = 1 then ε ^ 2 / 2 else 0
+  have hg : HasSum g (1 - ε ^ 2 / 2) := hasSum_pascal.sub (hasSum_ite_eq 1 (ε ^ 2 / 2))
+  have hle : ∀ s : ℕ, ((1 : ℝ) / 2) ^ (s + 2) * ‖pairSum (n + 2) s (ζ * twoInv (n + 2) ^ (s + 2))‖ *
+      pairMaj n (red n (red (n + 1) (ζ * twoInv (n + 2) ^ (s + 2)))) ≤ g s := by
+    intro s
+    have hM := pairMaj_bounds n (red n (red (n + 1) (ζ * twoInv (n + 2) ^ (s + 2))))
+    simp only [g]
+    split_ifs with hs
+    · subst hs
+      have hw := norm_pairSum_one_le_of_white hε h
+      calc _ ≤ ((1 : ℝ) / 2) ^ (1 + 2) * (2 * (1 - 2 * ε ^ 2)) * 1 := by
+            refine mul_le_mul (mul_le_mul_of_nonneg_left hw (by positivity)) hM.2 hM.1 ?_
+            refine mul_nonneg (by positivity) (le_trans (norm_nonneg _) hw)
+        _ = _ := by push_cast; ring
+    · calc _ ≤ ((1 : ℝ) / 2) ^ (s + 2) * (s + 1) * 1 := by
+            gcongr
+            · refine hM.1
+            · refine norm_pairSum_le _ _ _
+            · refine hM.2
+        _ = _ := by ring
+  have h0 : ∀ s : ℕ, 0 ≤ ((1 : ℝ) / 2) ^ (s + 2) * ‖pairSum (n + 2) s (ζ * twoInv (n + 2) ^ (s + 2))‖ *
+      pairMaj n (red n (red (n + 1) (ζ * twoInv (n + 2) ^ (s + 2)))) :=
+    fun s => mul_nonneg (by positivity) (pairMaj_bounds _ _).1
+  simp only [pairMaj]
+  calc _ ≤ ∑' s, g s := Summable.tsum_le_tsum hle (Summable.of_nonneg_of_le h0 (fun s => (hle s)) hg.summable |>
+        fun h => h) hg.summable
+    _ = 1 - ε ^ 2 / 2 := hg.tsum_eq
 
 end Riemann.Collatz.Tao

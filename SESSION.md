@@ -22811,3 +22811,19 @@ tail.
 **Ledger.** Unchanged.
 
 **Might-mean:** Tao's grid quantity `Q` can now be restarted at a random stopping location, as in his (7.45).
+
+## 481 — the first-passage penalty kept in `QG_le_FP`
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `480` was pushed as `5bae86a`.
+
+**Changed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms.
+* **`QG_le_FP`** now reads `QG K j l ≤ Σ_{j'≤K} Σ_{l'} P(FP s j' l') · c(j+j'−1, l+l'−3) · QG(K−j')(j+j', l+l') + P(Uᶜ)`.
+* The pointwise step splits the first `j'` steps once more, at `j' − 1`, with `wpath_split ε φ 1`. On `FP`, `ω(j'−1) = 3` and `B_{j'−1} = l' − 3`,
+  so that factor is the deterministic `cw`. In the integral, `lintegral_const_mul` pulls it out.
+* The `480` statement is implied, since `cw ≤ 1`. It was replaced rather than kept beside the new one.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` node text updated, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** both forms of Tao's (7.45) used in Prop 7.8 are now one theorem.

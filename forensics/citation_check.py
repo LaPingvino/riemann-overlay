@@ -107,6 +107,8 @@ ALLOW = {
     "Nat.pair": "mathlib, kernel-checked 372 — ℕ → ℕ → ℕ",
     "Nat.unpair": "mathlib, kernel-checked 372 — ℕ → ℕ × ℕ",
     "DirichletCharacter.LFunction_changeLevel": "mathlib, kernel-checked 451 — used in Trees.LPrim_of_isPrimitive",
+    "OAI.NumberTheory.Beal.conjecture_of_signature_families": "OpenAI tree, Beal/Signatures.lean at d8a83e95 (read 455); ported as Beal.Route.bealConjecture_of_families",
+    "OAI.NumberTheory.Beal.Spectral.inequality": "OpenAI tree, Beal/SpectralBound/Inequality.lean at d8a83e95 (read 455), other pin",
     "BealConjecture.bealConjecture": "OpenAI / Formal Conjectures, ComparatorChallenges/Beal.lean at openai/math d8a83e95 (read 454); restated verbatim as Beal.oaiBealConjecture",
     "OAI.NumberTheory.Beal.conjecture": "OpenAI tree, lean/OAI/NumberTheory/Beal/Main.lean at d8a83e95 (read 454), other pin, not built here",
     "OAI.NumberTheory.ABC.radical": "OpenAI tree (oai-full ComparatorChallenges/ClassicalABC.lean, read 454), other pin; restated verbatim as Beal.oaiRadical",

@@ -319,7 +319,9 @@ theorem beal_bounded_of_explicit_abc (habc : Effective.OaiExplicitABC) :
 OpenAI's repository at `d8a83e95` (github.com/openai/math, Apache-2.0) claims Beal in Lean:
 the comparator statement is `ComparatorChallenges/Beal.lean`, the Formal Conjectures form with a
 `gcd`; the proof is `OAI.NumberTheory.Beal.conjecture`, 655 files under `OAI/NumberTheory/Beal`, at
-Lean `v4.34.1`. That proof has not been built here. The statement below is theirs, verbatim, and
+Lean `v4.34.1`. That proof was built at their pin in `SESSION 455` (`tools/trees.sh beal`); `#print axioms` gives the
+standard three, and `diff` finds no change between their comparator `def` and their solution's. Their pin
+differs from this repository's, so the proof is not imported. The statement below is theirs, verbatim, and
 `bealConjecture_iff` shows it is equivalent to `BealConjecture` on this pin, so
 `fermatLastTheorem_of_beal ∘ bealConjecture_iff.1` turns it into Fermat.
 -/
@@ -363,5 +365,134 @@ theorem bealConjecture_iff : oaiBealConjecture ↔ BealConjecture := by
   · intro h A B C x y z hA hB hC hx hy hz heq
     refine (one_lt_gcd_iff hA).2 (h x y z hx hy hz A B C (Nat.pos_of_ne_zero hA)
       (Nat.pos_of_ne_zero hB) (Nat.pos_of_ne_zero hC) heq)
+
+/-! ## OpenAI's route, top layer, on this pin
+
+Ported from `OAI/NumberTheory/Beal/{PrimitiveSum,ReducedPowers,SmallSignatures,Signatures}.lean`
+(github.com/openai/math at `d8a83e95`, Apache-2.0). Changes: only the fields and symmetries of
+`PrimitiveSum` that the split uses; the tactic `exact` became `refine`; `exclude334` and
+`exclude344` (their `Eisenstein.no_334`, `QuarticCube`) enter as hypotheses here.
+
+`bealConjecture_of_families` shows which inputs carry the proof: six signature families. In their tree
+the four large families are proved from height bounds, and every height bound comes from one theorem,
+`OAI.NumberTheory.Beal.Spectral.inequality`. By the import cone (`SESSION 455`), that theorem is
+150,400 of the 176,129 lines.
+-/
+
+namespace Route
+
+/-- OpenAI `Beal.PrimitiveSum`, the fields used here. -/
+structure PrimitiveSum (a b c : ℕ) : Prop where
+  a_pos : 0 < a
+  b_pos : 0 < b
+  c_pos : 0 < c
+  ab : a.Coprime b
+  bc : b.Coprime c
+  ac : a.Coprime c
+  eqn : a = b + c ∨ b = a + c ∨ c = a + b
+
+namespace PrimitiveSum
+variable {a b c : ℕ}
+theorem bac (h : PrimitiveSum a b c) : PrimitiveSum b a c :=
+  ⟨h.b_pos, h.a_pos, h.c_pos, h.ab.symm, h.ac, h.bc, by have := h.eqn; omega⟩
+theorem acb (h : PrimitiveSum a b c) : PrimitiveSum a c b :=
+  ⟨h.a_pos, h.c_pos, h.b_pos, h.ac, h.bc.symm, h.ab, by have := h.eqn; omega⟩
+theorem bca (h : PrimitiveSum a b c) : PrimitiveSum b c a := h.bac.acb
+theorem cab (h : PrimitiveSum a b c) : PrimitiveSum c a b := h.acb.bac
+theorem cba (h : PrimitiveSum a b c) : PrimitiveSum c b a := h.bca.bac
+end PrimitiveSum
+
+/-- OpenAI `Beal.Exclude`: no primitive sum at signature `(i, j, k)`, in any order. -/
+def Exclude (i j k : ℕ) : Prop :=
+  ∀ ⦃a b c : ℕ⦄, ¬PrimitiveSum (a ^ i) (b ^ j) (c ^ k)
+
+/-- OpenAI `Beal.ReducedExponent`: an odd prime or four. -/
+def ReducedExponent (i : ℕ) : Prop := 3 ≤ i ∧ (i.Prime ∨ i = 4)
+
+theorem shrink (a : ℕ) {x : ℕ} (hx : 3 ≤ x) :
+    ∃ i b : ℕ, ReducedExponent i ∧ a ^ x = b ^ i := by
+  have d : ∃ i, ReducedExponent i ∧ i ∣ x := by
+    rcases Nat.four_dvd_or_exists_odd_prime_and_dvd_of_two_lt hx with h | ⟨p, hp, d, z, hz⟩
+    · refine ⟨4, ⟨by decide, Or.inr rfl⟩, h⟩
+    · refine ⟨p, ⟨by have := hp.two_le; omega, Or.inl hp⟩, d⟩
+  obtain ⟨i, hi, q, e⟩ := d
+  refine ⟨i, a ^ q, hi, by rw [← pow_mul, e, Nat.mul_comm]⟩
+
+/-- OpenAI `conjecture_of_sorted_exclusions`: Beal follows from the sorted reduced signatures. -/
+theorem conjecture_of_sorted_exclusions
+    (H : ∀ i j k, ReducedExponent i → ReducedExponent j → ReducedExponent k →
+      i ≤ j → j ≤ k → Exclude i j k) :
+    ∀ a b c x y z : ℕ, 0 < a → 0 < b → 0 < c →
+      3 ≤ x → 3 ≤ y → 3 ≤ z →
+      a ^ x + b ^ y = c ^ z →
+      ∃ p : ℕ, Nat.Prime p ∧ p ∣ a ∧ p ∣ b ∧ p ∣ c := by
+  intro a b c x y z ha hb hc hx hy hz e
+  by_contra fail
+  have hab : (a ^ x).Coprime (b ^ y) := by
+    apply Nat.coprime_of_dvd
+    intro p hp pa pb
+    have pc : p ∣ c ^ z := e ▸ dvd_add pa pb
+    refine fail ⟨p, hp, hp.dvd_of_dvd_pow pa, hp.dvd_of_dvd_pow pb, hp.dvd_of_dvd_pow pc⟩
+  have h : PrimitiveSum (a ^ x) (b ^ y) (c ^ z) :=
+    ⟨pow_pos ha _, pow_pos hb _, pow_pos hc _, hab,
+     by rw [← e]; refine Nat.coprime_add_self_right.mpr hab.symm,
+     by rw [← e, Nat.add_comm]; refine Nat.coprime_add_self_right.mpr hab,
+     Or.inr (Or.inr e.symm)⟩
+  obtain ⟨i, a', hi, ei⟩ := shrink a hx
+  obtain ⟨j, b', hj, ej⟩ := shrink b hy
+  obtain ⟨k, c', hk, ek⟩ := shrink c hz
+  rw [ei, ej, ek] at h
+  rcases le_total i j with ij | ji
+  · rcases le_total j k with jk | kj
+    · refine H i j k hi hj hk ij jk h
+    rcases le_total i k with ik | ki
+    · refine H i k j hi hk hj ik kj h.acb
+    · refine H k i j hk hi hj ki ij h.cab
+  rcases le_total i k with ik | ki
+  · refine H j i k hj hi hk ji ik h.bac
+  rcases le_total j k with jk | kj
+  · refine H j k i hj hk hi jk ki h.bca
+  · refine H k j i hk hj hi kj ji h.cba
+
+/-- OpenAI `exclude333`, from Mathlib's `fermatLastTheoremThree`. -/
+theorem exclude333 : Exclude 3 3 3 := by
+  intro a b c h
+  have nz : ∀ {a : ℕ}, 0 < a ^ 3 → a ≠ 0 := fun {a} h ha => by subst ha; simp at h
+  have ha := nz h.a_pos
+  have hb := nz h.b_pos
+  have hc := nz h.c_pos
+  rcases h.eqn with e | e | e
+  · refine fermatLastTheoremThree b c a hb hc ha e.symm
+  · refine fermatLastTheoremThree a c b ha hc hb e.symm
+  · refine fermatLastTheoremThree a b c ha hb hc e.symm
+
+/-- **Beal from six signature families** (OpenAI `OAI.NumberTheory.Beal.conjecture_of_signature_families`, with their
+`exclude334` and `exclude344` as hypotheses). -/
+theorem bealConjecture_of_families
+    (hbulk : ∀ ⦃i j k⦄, ReducedExponent i → ReducedExponent j → ReducedExponent k →
+      i ≤ j → j ≤ k → (i ≥ 4 ∨ j ≥ 5) → Exclude i j k)
+    (h33 : ∀ ⦃k : ℕ⦄, k.Prime → 5 ≤ k → Exclude 3 3 k)
+    (h334 : Exclude 3 3 4) (h344 : Exclude 3 4 4) (h345 : Exclude 3 4 5)
+    (h34 : ∀ ⦃k : ℕ⦄, k.Prime → 7 ≤ k → Exclude 3 4 k) :
+    BealConjecture := by
+  intro x y z hx hy hz A B C hA hB hC heq
+  refine conjecture_of_sorted_exclusions ?_ A B C x y z hA hB hC hx hy hz heq
+  intro i j k hi hj hk ij jk
+  by_cases hb : i ≥ 4 ∨ j ≥ 5
+  · refine hbulk hi hj hk ij jk hb
+  have hi3 : i = 3 := by have := hi.1; omega
+  subst i
+  rcases (show j = 3 ∨ j = 4 by omega) with rfl | rfl
+  · rcases (show k = 3 ∨ k = 4 ∨ k ≥ 5 by omega) with rfl | rfl | hk5
+    · refine exclude333
+    · refine h334
+    · refine h33 (hk.2.resolve_right (by omega)) hk5
+  rcases (show k = 4 ∨ k = 5 ∨ k = 6 ∨ k ≥ 7 by omega) with rfl | rfl | rfl | hk7
+  · refine h344
+  · refine h345
+  · refine ((by decide : ¬ Nat.Prime 6) (hk.2.resolve_right (by decide))).elim
+  · refine h34 (hk.2.resolve_right (by omega)) hk7
+
+end Route
 
 end Riemann.Beal

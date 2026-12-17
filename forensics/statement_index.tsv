@@ -72,6 +72,15 @@ ours	Riemann.Beal	theorem	beal_bounded_of_abc	(habc : OaiABC) : ∃ N : ℕ, ∀
 ours	Riemann.Beal	theorem	beal_bounded_of_explicit_abc	(habc : Effective.OaiExplicitABC) : ∀ A B C x y z : ℕ, 0 < A → 0 < B → 0 < C → 3 ≤ x → 3 ≤ y → 3 ≤ z → A.Coprime B → A ^ x + B ^ y = C ^ z → C ^ z ≤ Effective.cutoff (1 / 22) ^ 24	-	**The same with OpenAI's explicit constant**: every coprime solution with `x, y, z ≥ 3` has `C^z ≤ cutoff(1/22)^24`. The bound is a tower of exponentials, so th
 ours	Riemann.Beal	theorem	one_lt_gcd_iff	{A B C : ℕ} (hA : A ≠ 0) : 1 < Finset.gcd {A, B, C} id ↔ ∃ p : ℕ, p.Prime ∧ p ∣ A ∧ p ∣ B ∧ p ∣ C	-	For `A ≠ 0`, `1 < gcd {A, B, C}` is equivalent to a common prime divisor of `A`, `B`, `C`.
 ours	Riemann.Beal	theorem	bealConjecture_iff	: oaiBealConjecture ↔ BealConjecture	-	**OpenAI's Beal statement is ours**: `oaiBealConjecture ↔ BealConjecture`.
+ours	Riemann.Beal	theorem	bac	(h : PrimitiveSum a b c) : PrimitiveSum b a c	-	
+ours	Riemann.Beal	theorem	acb	(h : PrimitiveSum a b c) : PrimitiveSum a c b	-	
+ours	Riemann.Beal	theorem	bca	(h : PrimitiveSum a b c) : PrimitiveSum b c a	-	
+ours	Riemann.Beal	theorem	cab	(h : PrimitiveSum a b c) : PrimitiveSum c a b	-	
+ours	Riemann.Beal	theorem	cba	(h : PrimitiveSum a b c) : PrimitiveSum c b a	-	
+ours	Riemann.Beal	theorem	shrink	(a : ℕ) {x : ℕ} (hx : 3 ≤ x) : ∃ i b : ℕ, ReducedExponent i ∧ a ^ x = b ^ i	-	
+ours	Riemann.Beal	theorem	conjecture_of_sorted_exclusions	(H : ∀ i j k, ReducedExponent i → ReducedExponent j → ReducedExponent k → i ≤ j → j ≤ k → Exclude i j k) : ∀ a b c x y z : ℕ, 0 < a → 0 < b → 0 < c → 3 ≤ x → 3 ≤ y → 3 ≤ z → a ^ x + b ^ y = c ^ z → ∃ p : ℕ, Nat.Prime p ∧ p ∣ a ∧ p ∣ b ∧ p ∣ c	-	OpenAI `conjecture_of_sorted_exclusions`: Beal follows from the sorted reduced signatures.
+ours	Riemann.Beal	theorem	exclude333	: Exclude 3 3 3	-	OpenAI `exclude333`, from Mathlib's `fermatLastTheoremThree`.
+ours	Riemann.Beal	theorem	bealConjecture_of_families	(hbulk : ∀ ⦃i j k⦄, ReducedExponent i → ReducedExponent j → ReducedExponent k → i ≤ j → j ≤ k → (i ≥ 4 ∨ j ≥ 5) → Exclude i j k) (h33 : ∀ ⦃k : ℕ⦄, k.Prime → 5 ≤ k → Exclude 3 3 k) (h334 : Exclude 3 3 4) (h344 : Exclude 3 4 4) (h345 : Exclude 3 4 5) (h34 : ∀ ⦃k : ℕ⦄, k.Prime → 7 ≤ k → Exclude 3 4 k) : BealConjecture	-	**Beal from six signature families** (OpenAI `OAI.NumberTheory.Beal.conjecture_of_signature_families`, with their `exclude334` and `exclude344` as hypotheses).
 ours	Riemann.Blindness	theorem	muInvariant_of_factors	{α : Type*} (g : Multiset ℝ → α) (p : α → Prop) : MuInvariant fun D => p (g D.ordinates)	-	Anything that factors through `μ_T` is `μ_T`-invariant. This is the sanity check that the definition is not vacuous: it is satisfied by every predicate the cert
 ours	Riemann.Blindness	theorem	MuInvariant.and	{B C : ZeroData → Prop} (hB : MuInvariant B) (hC : MuInvariant C) : MuInvariant fun D => B D ∧ C D	-	
 ours	Riemann.Blindness	theorem	MuInvariant.or	{B C : ZeroData → Prop} (hB : MuInvariant B) (hC : MuInvariant C) : MuInvariant fun D => B D ∨ C D	-	

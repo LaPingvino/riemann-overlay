@@ -6,6 +6,7 @@
 #   tools/trees.sh build    lake build the slice and print its axioms (needs elan; ~10 min, ~24 GB)
 #   tools/trees.sh index    per-declaration index of every tree (tools/explorer -index)
 #   tools/trees.sh xref     cross-reference the indexes (tools/xref.py) -> $W/xref.md, $W/xref.json
+#   tools/trees.sh beal     check out OpenAI's Beal update, slice its cone, build it, print axioms (~10 min)
 #   tools/trees.sh all      fetch slice index xref (build is left out: it is the slow one)
 #
 # Every step is idempotent and reads only; nothing is written into this repository.
@@ -14,6 +15,7 @@ set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 W="${RIEMANN_TREES:-$HOME/riemann-trees}"
 OAI_COMMIT=0a7d702ba75db81ba09de7600adeefcd637588c1
+OAI_BEAL_COMMIT=d8a83e95f2784780115951f4e26343f0de305676   # update of 2026-12-14: Beal (SESSION 455)
 SERNAU_COMMIT=72fead102f663d5c7a407964a13dc0cf9d977207
 ALPOGE_SHA=9631b4f020199e580ba86178cb56c6e9b09f690c2369a80dc4334aa93f49c7fc
 mkdir -p "$W"
@@ -70,6 +72,42 @@ EOF
   ( cd "$W/oai" && lake env lean AxiomCheck.lean )
 }
 
+# OpenAI's Beal claim (d8a83e95): sparse worktree of lean/, slice, build, axioms. Same Mathlib pin as the
+# ERH slice, so its .lake/packages is hard-linked rather than fetched again.
+beal() {
+  if [ ! -d "$W/oai-d8a8" ]; then
+    git -C "$W/oai-full" fetch -q origin
+    git -C "$W/oai-full" worktree add -q --no-checkout "$W/oai-d8a8" "$OAI_BEAL_COMMIT"
+    git -C "$W/oai-d8a8" sparse-checkout set --no-cone '/lean/OAI/' '/lean/ComparatorChallenges/' \
+      '/lean/lean-toolchain' '/lean/lake-manifest.json' '/lean/LICENSE' '/LICENSE'
+    git -C "$W/oai-d8a8" checkout -q "$OAI_BEAL_COMMIT"
+  fi
+  if [ ! -d "$W/oai-beal" ]; then
+    python3 -I "$REPO/tools/oai_slice.py" "$W/oai-d8a8/lean" "$W/oai-beal" \
+      OAI.NumberTheory.Beal.Main OAI.NumberTheory.Beal.GCD OAI.NumberTheory.Beal.FermatLastTheorem \
+      --challenge ComparatorChallenges/Beal.lean --commit "$OAI_BEAL_COMMIT"
+    mkdir -p "$W/oai-beal/.lake"
+    [ -d "$W/oai/.lake/packages" ] && cp -al "$W/oai/.lake/packages" "$W/oai-beal/.lake/" && cp "$W/oai/lake-manifest.json" "$W/oai-beal/"
+  fi
+  ( cd "$W/oai-beal" && { [ -d .lake/packages/mathlib ] || lake exe cache get; } && lake build )
+  cat > "$W/oai-beal/BealAxiomCheck.lean" <<'EOF2'
+import OAI.NumberTheory.Beal.Main
+import OAI.NumberTheory.Beal.GCD
+import OAI.NumberTheory.Beal.FermatLastTheorem
+#print axioms OAI.NumberTheory.Beal.conjecture
+#print axioms BealConjecture.beal_conjecture
+#print axioms OAI.NumberTheory.Beal.fermatLastTheorem
+#print axioms OAI.NumberTheory.Beal.Spectral.inequality
+example : BealConjecture.bealConjecture ↔ ∀ {A B C x y z : ℕ},
+    A ≠ 0 → B ≠ 0 → C ≠ 0 → 2 < x → 2 < y → 2 < z →
+    A^x + B^y = C^z → 1 < Finset.gcd {A, B, C} id := Iff.rfl
+example : FermatLastTheorem := OAI.NumberTheory.Beal.fermatLastTheorem
+EOF2
+  diff <(sed -n '/^def bealConjecture/,/^$/p' "$W/oai-beal/ComparatorChallenges/Beal.lean") \
+       <(sed -n '/^def bealConjecture/,/^$/p' "$W/oai-beal/OAI/NumberTheory/Beal/GCD.lean") && echo "comparator def: identical"
+  ( cd "$W/oai-beal" && lake env lean BealAxiomCheck.lean )
+}
+
 # views with the library under src/, as tools/explorer expects; hard links, no copies
 views() {
   rm -rf "$W/oai-src" "$W/riemann-src"
@@ -104,7 +142,7 @@ xref() {
 }
 
 case "${1:-all}" in
-  fetch) fetch ;; slice) slice ;; build) build ;; index) index ;; xref) xref ;;
+  fetch) fetch ;; slice) slice ;; build) build ;; beal) beal ;; index) index ;; xref) xref ;;
   all) fetch; slice; index; xref ;;
   *) sed -n 2,12p "$0"; exit 2 ;;
 esac

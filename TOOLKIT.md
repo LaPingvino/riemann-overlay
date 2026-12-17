@@ -6,6 +6,9 @@ every tool and guard in this repository, by job. Grades follow `COMPARISON.md`: 
 **[secondhand]**, and **[RECALL, UNVERIFIED]** for literature quoted from memory and not yet fetched (`R11` applies
 before any of it is used).
 
+**The consequences of the claimed results, ERH, abc and Beal, are collected in [`CONSEQUENCES.md`](CONSEQUENCES.md)** (`455`), generated from
+`consequences.json` by `tools/consequences.py`. §1.2, §1.3 and §1.5 remain the narrative record; new edges go into the JSON.
+
 ## Part 1 — the theorem toolkit
 
 ### 1.1 Proved in Lean, by tree
@@ -167,7 +170,8 @@ tree in `trees.json` states it; OpenAI's release mentions neither Beal nor Ferma
 | OpenAI's abc itself | claimed in Lean at their pin (`OAI/NumberTheory/ABC`, 332 files, no `sorry` by grep); **not built here** | `OaiABC`, `Effective.OaiExplicitABC` |
 | OpenAI's Beal statement ⇔ ours | proved | `bealConjecture_iff` |
 | Fermat from OpenAI's Beal statement | proved, by composition | `fermatLastTheorem_of_beal ∘ bealConjecture_iff.1` |
-| Beal itself | **claimed by OpenAI in Lean** (`d8a83e95`), not built here; unrefereed | `BealConjecture`, `oaiBealConjecture` |
+| Beal itself | **claimed by OpenAI in Lean** (`d8a83e95`). *(2026-12-17, `455`: **built here at their pin**, 5,242 jobs, standard three axioms, comparator statement identical; `tools/trees.sh beal`.)* Unrefereed | `BealConjecture`, `oaiBealConjecture` |
+| OpenAI's route, top layer, on this pin | proved: Beal from six signature families | `Route.bealConjecture_of_families` |
 
 So if OpenAI's abc holds, Beal reduces to a finite search, but the bound is a tower of exponentials and nobody can run
 that search. From the literature [RECALL, UNVERIFIED]: Darmon–Granville (finitely many primitive solutions per signature);

@@ -1,0 +1,108 @@
+# CONSEQUENCES — what the claimed results of 2026 imply, and what is checked here
+
+*Generated from `consequences.json` by `tools/consequences.py`; edit the JSON, not this file.*
+
+**How to read.** A row marked **Lean** is a theorem on this pin with the standard three axioms: the
+consequence holds *if the claim holds*, checked by the kernel. A row marked **paper** is a published
+implication not formalised here, graded as in `TOOLKIT.md`. Nothing here asserts that a claim is
+true: each claim is unrefereed, and its status column says what has been built.
+
+## The claims
+
+| claim | as a Prop here | source | status |
+|---|---|---|---|
+| OpenAI's `CriticalLine`: a continuation of every Dedekind zeta with its nontrivial zeros on Re s = 1/2 (ERH, all number fields) | `CriticalLine` | github.com/openai/math 0a7d702b, release 2026-12-11 | claimed; their proof built here at their pin with standard axioms (449-451); unrefereed |
+| OpenAI's abc: for each eps > 0 there is K with c < K rad(abc)^(1+eps) for coprime a + b = c | `OaiABC` | openai/math 0a7d702b, ComparatorChallenges/ClassicalABC.lean, release 2026-12-11 | claimed; not built here (LEADS 454(a)); unrefereed |
+| OpenAI's explicit abc: c <= cutoff(delta) rad(abc)^(1+delta), cutoff a tower of exponentials | `Effective.OaiExplicitABC` | openai/math 0a7d702b, ComparatorChallenges/EffectiveABC.lean | claimed; not built here; unrefereed |
+| OpenAI's abc over every number field | — | openai/math lean/docs/383.md [read] | claimed; no Prop here yet |
+| OpenAI's Beal: A^x + B^y = C^z with x, y, z > 2 forces a common prime factor | `oaiBealConjecture` | openai/math d8a83e95 (update 2026-12-14), ComparatorChallenges/Beal.lean | claimed; their proof built here at their pin (455): 5,242 jobs, `#print axioms` standard three, statement identical to the comparator; unrefereed |
+
+## If oai.erh holds
+
+| consequence | route | status | could a formalisation fail? |
+|---|---|---|---|
+| ERH for every number field K (OpenAI's `ExtendedRiemannHypothesis K`) | `extendedRiemannHypothesis_of_criticalLine` (Trees) | **Lean** | — |
+| GRH for every Dirichlet L-function, imprimitive included (Sernau's `New.grh` statement) | `dirichletLNonvanishingRightOfHalf_of_criticalLine` (TreesCyclotomic) | **Lean** | — |
+| GRH for primitive Dirichlet L-functions (OpenAI's GRH; Alpöge/Sernau's strip form) | `oaiGRH_of_criticalLine` (TreesCyclotomic) | **Lean** | — |
+| No Siegel zeros: L(σ, χ) ≠ 0 for real σ > 1/2 (OpenAI's SiegelZeros challenge with c = 1/2) | `oaiSiegelZeros_of_primitive` (Trees) | **Lean** | — |
+| Quasi-RH: the zeros of ζ with Re s > 0 have Re s ≤ β for some β < 1 | `quasiRiemannHypothesis_of_riemannHypothesis` (Trees) | **Lean** | — |
+| The Riemann hypothesis (Mathlib's `RiemannHypothesis`) | `riemannHypothesis_of_criticalLine` (Trees) | **Lean** | — |
+| OpenAI's 7/8 challenges: Dirichlet L and ζ have no zeros with Re s > 7/8 | `oaiDirichletSevenEighths_of_primitive` (Trees) | **Lean** | — |
+| ζ_K(s) ≠ 0 for Re s > 1/2, s ≠ 1, every number field | `dedekindZeta_continuation_ne_zero_of_criticalLine` (TreesLandau) | **Lean** | — |
+| Artin's primitive-root conjecture (with Hooley's density) | Hooley 1967 (needs ERH for the non-abelian Kummer fields ℚ(ζ_n, a^{1/n})) [RECALL] | paper | low; the density correction factor needs care. Only OpenAI's all-K ERH covers these fields |
+| Effective Chebotarev: least prime in a Frobenius class ≪ (log d_L)² | Lagarias–Odlyzko 1977; Lagarias–Montgomery–Odlyzko 1979 [RECALL] | paper | low for the O; explicit constants fragile |
+| de Bruijn–Newman constant Λ = 0 | Rodgers–Tao 2020 (Λ ≥ 0) with RH (Λ ≤ 0) [RECALL] | paper | medium: long, never formalised |
+| Lindelöf: ζ(1/2 + it) ≪ t^ε | Littlewood 1912 [RECALL] | paper | unlikely; the work is complex-analysis tooling (TOOLKIT T5) |
+| Least quadratic non-residue ≤ 2 log² q; deterministic Miller–Rabin | Ankeny 1952; Bach 1990; Miller 1976 [RECALL] | paper | low for O(log² q); Bach's constant 2 is delicate |
+| Prime gaps p_{n+1} − p_n ≪ √p_n log p_n | Cramér 1920 [RECALL] | paper | unlikely; needs the explicit formula (T6) |
+| ψ(x) = x + O(√x log² x); explicit: \|ψ(x) − x\| < √x log² x / (8π) for x ≥ 73.2 | von Koch 1901; Schoenfeld 1976 for the constant [RECALL] | paper | the O-form unlikely; the explicit constant is the fragile part (T6) |
+| Nyman–Beurling, Riesz, Weil, Li (λ_n ≥ 0), Speiser: each holds | 1916-1997, one paper each [RECALL] | paper | low (T7) |
+| Robin: σ(n) < e^γ n log log n for n > 5040; Lagarias: σ(n) ≤ H_n + e^{H_n} log H_n | Robin 1984; Lagarias 2002 [RECALL] | paper | low; n ≤ 5040 is a finite check (T7) |
+| At least 19/27 ≈ 70.37% of the zeros of ζ are simple | Bui–Heath-Brown 2013, arXiv:1302.5018 [read (abstract, 449)] | paper | medium: many explicit mollifier terms; the one with a ledger payoff (LEADS 449(b)) |
+| At least 2/3 of the zeros of ζ are simple | Montgomery 1973 [RECALL] | paper | medium: the 2/3 itself is short given pair correlation, but pair correlation is heavy (T8) |
+| Rings of integers with infinite unit group: Euclidean ⇔ PID | Weinberger 1973 [RECALL] | paper | medium: older argument, later refined |
+
+## If oai.abc holds
+
+| consequence | route | status | could a formalisation fail? |
+|---|---|---|---|
+| Every coprime solution of A^x + B^y = C^z (x, y, z ≥ 3) has C^z ≤ N for some N | `beal_bounded_of_abc` (Beal) | **Lean** | — |
+| Brocard–Ramanujan n! + 1 = m² has finitely many solutions | Overholt 1993 (weak abc suffices) [RECALL] | paper | low |
+| The Erdős–Woods conjecture | Langevin 1990s [RECALL] | paper | low |
+| Fermat–Catalan: finitely many coprime solutions of x^p + y^q = z^r with 1/p + 1/q + 1/r < 1 (as distinct powers) | folklore / Darmon–Granville 1995 discussion [RECALL] | paper | low; beal.bounded is the exponents-≥3 corner, in Lean |
+| Weak Hall: \|y² − x³\| ≫ x^{1/2 − ε} when nonzero | folklore (abc applied to y² − x³) [RECALL] | paper | low; a few lines |
+| Infinitely many non-Wieferich primes | Silverman 1988 [RECALL] | paper | low; short |
+| Szpiro's conjecture (conductor bounds the discriminant) | Oesterlé 1988 (abc ⇒ Szpiro, via Frey curves) [RECALL] | paper | medium: needs elliptic-curve conductors and discriminants |
+
+## If oai.abcExplicit holds
+
+| consequence | route | status | could a formalisation fail? |
+|---|---|---|---|
+| Every coprime solution has C^z ≤ cutoff(1/22)^24: Beal is a finite search in principle | `beal_bounded_of_explicit_abc` (Beal) | **Lean** | — |
+
+## If oai.abcNF holds
+
+| consequence | route | status | could a formalisation fail? |
+|---|---|---|---|
+| Effective Mordell: computable height bound for rational points on curves of genus ≥ 2 | Elkies 1991 (effective abc over number fields ⇒ effective Mordell) [RECALL] | paper | medium: Belyi maps; effectivity needs explicit abc over K |
+| No Siegel zeros for L(s, χ_D), D < 0, via abc | Granville–Stark 2000 (needs a uniform abc over number fields) [RECALL] | paper | check uniformity: OpenAI's number-field abc may not be uniform enough |
+
+## If oai.beal holds
+
+| consequence | route | status | could a formalisation fail? |
+|---|---|---|---|
+| Beal's conjecture (this repository's `BealConjecture`) | `bealConjecture_iff` (Beal) | **Lean** | — |
+| Fermat's Last Theorem, by a route avoiding modularity | `fermatLastTheorem_of_beal` (Beal) | **Lean** | — |
+
+## Proved here unconditionally along the way
+
+| result | theorem |
+|---|---|
+| ζ_{ℚ(ζ_q)}(s) = ∏_χ L(s, χ*) for Re s > 1 | `cyclotomicFactorization` (TreesCyclotomic) |
+| Landau: a continuation of ζ_K has Z s ≠ 0 on Re s ≥ 1, s ≠ 1, every K | `continuation_ne_zero_of_one_le_re` (TreesLandau) |
+| Beal for polynomials over a field (exponents ≥ 3, nonzero in the field) | `polynomial_beal` (Beal) |
+| Beal at (n, n, n) is Fermat for n; holds outright when 3 \| n or 4 \| n | `bealFor_of_dvd` (Beal) |
+| Beal follows from six signature families (OpenAI's split, ported) | `bealConjecture_of_families` (Beal) |
+
+## Proven in the literature, not formalised here
+
+| result | source | could a formalisation fail? |
+|---|---|---|
+| Tao: almost all Collatz orbits attain almost bounded values. For any f with f(N) → ∞, Col_min(N) < f(N) for almost all N, in logarithmic density | Tao, arXiv:1909.03562 (2019); Forum Math. Pi 10 (2022) [RECALL] | medium: a long probabilistic argument (3-adic mixing of Syracuse random variables); a real formalisation project. Neither OpenAI's tree (d8a83e95) nor this pin's Mathlib mentions Collatz [read, grep 455] |
+
+## Cheapest next to formalise
+
+Paper edges whose premises are already in Lean from some claim, and graded "low" for failure risk.
+
+| consequence | from | source | note |
+|---|---|---|---|
+| Artin's primitive-root conjecture (with Hooley's density) | oai.erh | Hooley 1967 (needs ERH for the non-abelian Kummer fields ℚ(ζ_n, a^{1/n})) [RECALL] | low; the density correction factor needs care. Only OpenAI's all-K ERH covers these fields |
+| Brocard–Ramanujan n! + 1 = m² has finitely many solutions | oai.abc | Overholt 1993 (weak abc suffices) [RECALL] | low |
+| Effective Chebotarev: least prime in a Frobenius class ≪ (log d_L)² | oai.erh | Lagarias–Odlyzko 1977; Lagarias–Montgomery–Odlyzko 1979 [RECALL] | low for the O; explicit constants fragile |
+| Fermat–Catalan: finitely many coprime solutions of x^p + y^q = z^r with 1/p + 1/q + 1/r < 1 (as distinct powers) | oai.abc | folklore / Darmon–Granville 1995 discussion [RECALL] | low; beal.bounded is the exponents-≥3 corner, in Lean |
+| Infinitely many non-Wieferich primes | oai.abc | Silverman 1988 [RECALL] | low; short |
+| Least quadratic non-residue ≤ 2 log² q; deterministic Miller–Rabin | oai.erh | Ankeny 1952; Bach 1990; Miller 1976 [RECALL] | low for O(log² q); Bach's constant 2 is delicate |
+| Nyman–Beurling, Riesz, Weil, Li (λ_n ≥ 0), Speiser: each holds | oai.erh | 1916-1997, one paper each [RECALL] | low (T7) |
+| Robin: σ(n) < e^γ n log log n for n > 5040; Lagarias: σ(n) ≤ H_n + e^{H_n} log H_n | oai.erh | Robin 1984; Lagarias 2002 [RECALL] | low; n ≤ 5040 is a finite check (T7) |
+| The Erdős–Woods conjecture | oai.abc | Langevin 1990s [RECALL] | low |
+| Weak Hall: \|y² − x³\| ≫ x^{1/2 − ε} when nonzero | oai.abc | folklore (abc applied to y² − x³) [RECALL] | low; a few lines |

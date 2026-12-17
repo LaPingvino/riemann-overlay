@@ -24,6 +24,8 @@ is the point as much as the theorems, and it is all here:
 | [`SESSION.md`](SESSION.md) | the numbered, append-only log of every cycle — the primary record |
 | [`MAP.md`](MAP.md) | what the project has established, in one page, with a declaration name behind every claim |
 | [`VERIFYING.md`](VERIFYING.md) | how to reproduce the build and check each headline claim yourself |
+| [`TOOLKIT.md`](TOOLKIT.md) | what the claimed RH/ERH/GRH proofs supply, where each is proved, and the repository's tools by job |
+| [`CONSEQUENCES.md`](CONSEQUENCES.md) | what the claimed results of 2026 (ERH, abc, Beal) imply, which implications are checked in Lean here, and which are cheapest to formalise next |
 
 Further registers: `LOOP.md` (the rules R1–R33, authoritative over `METHOD.md`),
 `ISSUES.md` (the friction), `FAILURES.md` (the census of dead routes and why

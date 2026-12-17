@@ -3071,7 +3071,17 @@ All of these go in `Riemann/Trees.lean`, on this repository's pin, with nothing 
   **Kill condition:** its cone reaches beyond `OAI/NumberTheory/{ABC,Vojta}` into most of the release, which would cost more than a session.
 * **(b) Per-signature finiteness.** Darmon–Granville (Faltings) is out of reach; the abc route above already
   gives the uniform bound conditionally.
-* **(c) Build OpenAI's Beal at `d8a83e95`.** This one comes before (a). `OAI.NumberTheory.Beal.conjecture` is the headline, at Lean
+* **(c) Build OpenAI's Beal at `d8a83e95`.** *(2026-12-17, `455`: **done**. The slice is 925 modules and 176k lines, Mathlib-only. `lake build` exit 0. The four top theorems print the standard three axioms, and the comparator `def` text is identical. The kill condition did not fire. Next: an independent kernel recheck (`lean4checker` or nanoda) of the built `.olean`s.)* This one comes before (a). `OAI.NumberTheory.Beal.conjecture` is the headline, at Lean
   `v4.34.1` with 655 files. Check its `#print axioms` and that the comparator statement is the one in `Beal.oaiBealConjecture`.
   Then `fermatLastTheorem_of_beal ∘ bealConjecture_iff.1` gives a route to Fermat's Last Theorem that does not go through modularity, checked by the kernel but resting on their Lean.
   **Kill condition:** the cone is most of the release, or the toolchain cannot be installed without root.
+
+## `455` — after the Beal build
+
+* **(a) Recheck with a second kernel.** Their comparator JSON says `"enable_nanoda": false`. Run `lean4checker` (or nanoda) over
+  `~/riemann-trees/oai-beal` so the trust rests on two kernels, not one.
+* **(b) Read the spectral inequality.** `OAI.NumberTheory.Beal.Spectral.inequality` is 150,400 of the cone's 176,129 lines
+  and carries every large signature family. Map its sub-lemmas as `450` mapped ERH's; this is where any insight, or any gap, sits.
+* **(c) Port the elementary families.** `exclude334` (Eisenstein, ~700 lines) and `exclude344` (QuarticCube, ~600) are free of
+  the spectral inequality. Porting them would leave `Route.bealConjecture_of_families` with four hypotheses.
+* **(d) Cheapest consequences** (`CONSEQUENCES.md`): Artin via Hooley from ERH; weak Hall and non-Wieferich from abc.

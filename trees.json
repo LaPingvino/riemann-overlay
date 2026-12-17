@@ -84,6 +84,23 @@
       "top": ["OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis", "OAI.NumberTheory.ERH.extended_riemann_hypothesis", "OAI.NumberTheory.GRH.generalized_riemann_hypothesis"],
       "endgame": ["OAI.NumberTheory.ExtendedRiemannHypothesis.Primes.primeTarget"],
       "waist": ["OAI.NumberTheory.ExtendedRiemannHypothesis.critical_line_of_comparison"]
+    },
+    {
+      "id": "oai-beal",
+      "family": "oai",
+      "what": "OpenAI's Beal's conjecture (update of 2026-12-14), the Mathlib-only slice of its cone",
+      "source": "https://github.com/openai/math",
+      "commit": "d8a83e95f2784780115951f4e26343f0de305676",
+      "subdir": "lean",
+      "licence": "Apache-2.0",
+      "toolchain": "leanprover/lean4:v4.34.1",
+      "mathlib": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+      "slice_roots": ["OAI.NumberTheory.Beal.Main", "OAI.NumberTheory.Beal.GCD", "OAI.NumberTheory.Beal.FermatLastTheorem"],
+      "challenge": "ComparatorChallenges/Beal.lean",
+      "local": "oai-beal",
+      "built": "SESSION 455: lake build exit 0, 5,242 jobs, 9m37s; #print axioms = the three standard axioms on conjecture, beal_conjecture, fermatLastTheorem, Spectral.inequality; comparator def text identical (tools/trees.sh beal)",
+      "top": ["OAI.NumberTheory.Beal.conjecture", "BealConjecture.beal_conjecture", "OAI.NumberTheory.Beal.fermatLastTheorem"],
+      "waist": ["OAI.NumberTheory.Beal.Spectral.inequality"]
     }
   ]
 }

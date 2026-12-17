@@ -108,3 +108,7 @@ import Riemann
 #print axioms Riemann.Beal.beal_bounded_of_explicit_abc
 #print axioms Riemann.Beal.one_lt_gcd_iff
 #print axioms Riemann.Beal.bealConjecture_iff
+-- 455: OpenAI's Beal route, top layer, ported
+#print axioms Riemann.Beal.Route.conjecture_of_sorted_exclusions
+#print axioms Riemann.Beal.Route.exclude333
+#print axioms Riemann.Beal.Route.bealConjecture_of_families

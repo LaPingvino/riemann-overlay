@@ -22179,3 +22179,56 @@ only. `git fetch` brought `d8a83e95` (update of 2026-12-14). [read] `ComparatorC
 statement with a `gcd`. `lean/docs/385.md` says the Lean route differs from the paper's, and derives Fermat. `Beal/Main.lean`'s
 `conjecture` has exactly our `BealConjecture`'s shape. Placed: `oaiBealConjecture` (verbatim), `one_lt_gcd_iff`,
 `bealConjecture_iff` (Fermat then follows by composing with `fermatLastTheorem_of_beal`; a named composite was dropped to keep `duplication_floor` at 35). Not built: their proof (`LEADS 454`(c)).
+
+## 455 — OpenAI's Beal built; their route's top layer ported; a consequences catalog
+
+**Piece (Joop, 2026-12-17).** "commit, push, build and simplify". `454` was pushed as `25cc8c3`. Mid-turn: "collecting
+consequences from this work and put them easy to find", then "Can we add Tao's 2019 Collatz result as well?"
+
+**Wildcard and kill condition, registered before running.** *"OpenAI's Beal cone is Mathlib-only and builds like the ERH
+slice."* Kill condition (`LEADS 454`(c)): the cone covers most of the release, or the toolchain needs root. **It did not fire.**
+
+**Built.** `tools/trees.sh beal` (new) checks out a sparse worktree of `lean/` at `d8a83e95` and slices the roots `Beal.Main`,
+`Beal.GCD` and `Beal.FermatLastTheorem` with `tools/oai_slice.py`. The slice is 925 modules and 176,129 lines, Mathlib-only, on the
+same Mathlib pin as the ERH slice, whose `.lake/packages` is hard-linked. `lake build`: exit 0, 5,242 jobs, 9m37s. `#print
+axioms` gives `[propext, Classical.choice, Quot.sound]` on `OAI.NumberTheory.Beal.conjecture`, `BealConjecture.beal_conjecture`,
+`OAI.NumberTheory.Beal.fermatLastTheorem` and `OAI.NumberTheory.Beal.Spectral.inequality`. The comparator's `def bealConjecture`
+and the solution's are textually identical, and `Iff.rfl` against the retyped statement closes. The FLT they prove is Mathlib's
+`FermatLastTheorem`. A trust scan of the cone:
+* no `sorry`, `axiom`, `native_decide`, `implemented_by`, `unsafe`, `run_cmd` or `modifyEnv`;
+* `extern` and `addDecl` occur only in comments;
+* 24 uses of `decide +kernel`, which is kernel evaluation;
+* custom `elab` tactics, whose output the kernel checks.
+
+Recorded in `trees.json` as `oai-beal`. **What this does and does not establish.** The kernel at their pin accepts a proof of
+Beal's conjecture, and with it Fermat's Last Theorem. Nobody has refereed the mathematics, and one kernel checked it, not two
+(`LEADS 455`(a)).
+
+**Simplified: where the depth sits.** Import-cone sizes, by the slicer:
+* the spectral inequality: 150,400 lines, 774 modules;
+* the signature split: 1.6k lines;
+* each family exclusion: 0.4k–8k lines, none of which imports the spectral inequality, since the families take height bounds as arguments.
+
+So Beal decomposes as one deep theorem plus about 25k lines of reductions and finite checks. Ported to this pin as
+`Riemann.Beal.Route`:
+* `PrimitiveSum`, `Exclude`, `ReducedExponent`, `conjecture_of_sorted_exclusions`;
+* `exclude333` (Mathlib's FLT 3);
+* `bealConjecture_of_families`: Beal from six named families, with their `exclude334`/`exclude344` as hypotheses.
+
+The port compiled first try, with standard three axioms.
+
+**Consequences catalog.** `consequences.json`, rendered by `tools/consequences.py` (`--check`: Lean names resolve, the
+rendering is fresh) to `CONSEQUENCES.md`, linked from README and TOOLKIT. It has 5 claims and 38 edges:
+* 13 edges in Lean, of which 8 reach out from ERH, 2 from abc, 1 from Beal and 2 between consequences;
+* 5 unconditional results proved here;
+* the rest paper edges, graded, mostly [RECALL];
+* Tao's 2019 Collatz theorem (arXiv:1909.03562) as a literature landmark, since neither OpenAI's tree nor Mathlib has Collatz.
+
+"Cheapest next" ranks Artin via Hooley first. Not added to `session_gate`: a 17th guard is Joop's call.
+
+**Guards.** `lake build` exit 0 (8,868 jobs). One docstring sentence, about the build, was flagged by `overclaim_floor` and reworded to name the checks (`#print axioms`, `diff`). Floors held: overclaim 203, duplication 35. `citation_check` has two new OpenAI names on `ALLOW`. `statement_index` 5,522 rows. `consequences.py --check` green. `session_gate` 16/16 green. `trees.json` gained one entry, inserted as text because re-serialising reformatted the file (caught and reverted).
+
+**Ledger.** Unchanged, outside the headline cone.
+
+**Might-mean:** the trust question for Beal has moved from "does it compile" to "is the spectral inequality the mathematics it
+claims to be". Lean answers the first; only reading answers the second.

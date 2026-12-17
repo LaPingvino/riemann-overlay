@@ -1,0 +1,378 @@
+{
+ "about": "What the claimed results of 2026 imply, and what is checked here. Rendered to CONSEQUENCES.md by tools/consequences.py; edit this file, not the rendering. Lean names are Module:declaration on this repository's pin; the script checks each against forensics/statement_index.tsv. Grades follow TOOLKIT.md: [read], [secondhand], [RECALL, UNVERIFIED].",
+ "claims": [
+  {
+   "id": "oai.erh",
+   "statement": "OpenAI's `CriticalLine`: a continuation of every Dedekind zeta with its nontrivial zeros on Re s = 1/2 (ERH, all number fields)",
+   "prop": "Riemann.Trees:CriticalLine",
+   "source": "github.com/openai/math 0a7d702b, release 2026-12-11",
+   "status": "claimed; their proof built here at their pin with standard axioms (449-451); unrefereed"
+  },
+  {
+   "id": "oai.abc",
+   "statement": "OpenAI's abc: for each eps > 0 there is K with c < K rad(abc)^(1+eps) for coprime a + b = c",
+   "prop": "Riemann.Beal:OaiABC",
+   "source": "openai/math 0a7d702b, ComparatorChallenges/ClassicalABC.lean, release 2026-12-11",
+   "status": "claimed; not built here (LEADS 454(a)); unrefereed"
+  },
+  {
+   "id": "oai.abcExplicit",
+   "statement": "OpenAI's explicit abc: c <= cutoff(delta) rad(abc)^(1+delta), cutoff a tower of exponentials",
+   "prop": "Riemann.Beal:Effective.OaiExplicitABC",
+   "source": "openai/math 0a7d702b, ComparatorChallenges/EffectiveABC.lean",
+   "status": "claimed; not built here; unrefereed"
+  },
+  {
+   "id": "oai.abcNF",
+   "statement": "OpenAI's abc over every number field",
+   "prop": null,
+   "source": "openai/math lean/docs/383.md [read]",
+   "status": "claimed; no Prop here yet"
+  },
+  {
+   "id": "oai.beal",
+   "statement": "OpenAI's Beal: A^x + B^y = C^z with x, y, z > 2 forces a common prime factor",
+   "prop": "Riemann.Beal:oaiBealConjecture",
+   "source": "openai/math d8a83e95 (update 2026-12-14), ComparatorChallenges/Beal.lean",
+   "status": "claimed; their proof built here at their pin (455): 5,242 jobs, `#print axioms` standard three, statement identical to the comparator; unrefereed"
+  }
+ ],
+ "nodes": {
+  "erh.allK": "ERH for every number field K (OpenAI's `ExtendedRiemannHypothesis K`)",
+  "rh": "The Riemann hypothesis (Mathlib's `RiemannHypothesis`)",
+  "grh.primitive": "GRH for primitive Dirichlet L-functions (OpenAI's GRH; Alpöge/Sernau's strip form)",
+  "grh.all": "GRH for every Dirichlet L-function, imprimitive included (Sernau's `New.grh` statement)",
+  "noSiegel": "No Siegel zeros: L(σ, χ) ≠ 0 for real σ > 1/2 (OpenAI's SiegelZeros challenge with c = 1/2)",
+  "quasiRH": "Quasi-RH: the zeros of ζ with Re s > 0 have Re s ≤ β for some β < 1",
+  "sevenEighths": "OpenAI's 7/8 challenges: Dirichlet L and ζ have no zeros with Re s > 7/8",
+  "zetaK.nonvanishing": "ζ_K(s) ≠ 0 for Re s > 1/2, s ≠ 1, every number field",
+  "lindelof": "Lindelöf: ζ(1/2 + it) ≪ t^ε",
+  "psi.error": "ψ(x) = x + O(√x log² x); explicit: |ψ(x) − x| < √x log² x / (8π) for x ≥ 73.2",
+  "primeGaps": "Prime gaps p_{n+1} − p_n ≪ √p_n log p_n",
+  "robin": "Robin: σ(n) < e^γ n log log n for n > 5040; Lagarias: σ(n) ≤ H_n + e^{H_n} log H_n",
+  "rh.criteria": "Nyman–Beurling, Riesz, Weil, Li (λ_n ≥ 0), Speiser: each holds",
+  "lambda0": "de Bruijn–Newman constant Λ = 0",
+  "simple.2/3": "At least 2/3 of the zeros of ζ are simple",
+  "simple.19/27": "At least 19/27 ≈ 70.37% of the zeros of ζ are simple",
+  "nonresidue": "Least quadratic non-residue ≤ 2 log² q; deterministic Miller–Rabin",
+  "chebotarev": "Effective Chebotarev: least prime in a Frobenius class ≪ (log d_L)²",
+  "artin": "Artin's primitive-root conjecture (with Hooley's density)",
+  "weinberger": "Rings of integers with infinite unit group: Euclidean ⇔ PID",
+  "beal.bounded": "Every coprime solution of A^x + B^y = C^z (x, y, z ≥ 3) has C^z ≤ N for some N",
+  "beal.bounded.explicit": "Every coprime solution has C^z ≤ cutoff(1/22)^24: Beal is a finite search in principle",
+  "fermatCatalan": "Fermat–Catalan: finitely many coprime solutions of x^p + y^q = z^r with 1/p + 1/q + 1/r < 1 (as distinct powers)",
+  "nonWieferich": "Infinitely many non-Wieferich primes",
+  "hall": "Weak Hall: |y² − x³| ≫ x^{1/2 − ε} when nonzero",
+  "brocard": "Brocard–Ramanujan n! + 1 = m² has finitely many solutions",
+  "erdosWoods": "The Erdős–Woods conjecture",
+  "szpiro": "Szpiro's conjecture (conductor bounds the discriminant)",
+  "mordell.effective": "Effective Mordell: computable height bound for rational points on curves of genus ≥ 2",
+  "siegel.abc": "No Siegel zeros for L(s, χ_D), D < 0, via abc",
+  "beal": "Beal's conjecture (this repository's `BealConjecture`)",
+  "flt": "Fermat's Last Theorem, by a route avoiding modularity",
+  "cyclotomicFactorization": "ζ_{ℚ(ζ_q)}(s) = ∏_χ L(s, χ*) for Re s > 1",
+  "landau": "Landau: a continuation of ζ_K has Z s ≠ 0 on Re s ≥ 1, s ≠ 1, every K",
+  "polynomialBeal": "Beal for polynomials over a field (exponents ≥ 3, nonzero in the field)",
+  "beal.nnn": "Beal at (n, n, n) is Fermat for n; holds outright when 3 | n or 4 | n",
+  "beal.families": "Beal follows from six signature families (OpenAI's split, ported)",
+  "collatz.tao": "Tao: almost all Collatz orbits attain almost bounded values. For any f with f(N) → ∞, Col_min(N) < f(N) for almost all N, in logarithmic density"
+ },
+ "edges": [
+  {
+   "from": [
+    "oai.erh"
+   ],
+   "to": "erh.allK",
+   "lean": "Riemann.Trees:extendedRiemannHypothesis_of_criticalLine"
+  },
+  {
+   "from": [
+    "oai.erh"
+   ],
+   "to": "rh",
+   "lean": "Riemann.Trees:riemannHypothesis_of_criticalLine"
+  },
+  {
+   "from": [
+    "oai.erh"
+   ],
+   "to": "grh.primitive",
+   "lean": "Riemann.TreesCyclotomic:oaiGRH_of_criticalLine"
+  },
+  {
+   "from": [
+    "oai.erh"
+   ],
+   "to": "grh.all",
+   "lean": "Riemann.TreesCyclotomic:dirichletLNonvanishingRightOfHalf_of_criticalLine"
+  },
+  {
+   "from": [
+    "grh.primitive"
+   ],
+   "to": "noSiegel",
+   "lean": "Riemann.Trees:oaiSiegelZeros_of_primitive"
+  },
+  {
+   "from": [
+    "grh.primitive"
+   ],
+   "to": "sevenEighths",
+   "lean": "Riemann.Trees:oaiDirichletSevenEighths_of_primitive"
+  },
+  {
+   "from": [
+    "rh"
+   ],
+   "to": "quasiRH",
+   "lean": "Riemann.Trees:quasiRiemannHypothesis_of_riemannHypothesis"
+  },
+  {
+   "from": [
+    "oai.erh"
+   ],
+   "to": "zetaK.nonvanishing",
+   "lean": "Riemann.TreesLandau:dedekindZeta_continuation_ne_zero_of_criticalLine"
+  },
+  {
+   "from": [
+    "rh"
+   ],
+   "to": "lindelof",
+   "source": "Littlewood 1912",
+   "grade": "RECALL",
+   "couldFall": "unlikely; the work is complex-analysis tooling (TOOLKIT T5)"
+  },
+  {
+   "from": [
+    "rh"
+   ],
+   "to": "psi.error",
+   "source": "von Koch 1901; Schoenfeld 1976 for the constant",
+   "grade": "RECALL",
+   "couldFall": "the O-form unlikely; the explicit constant is the fragile part (T6)"
+  },
+  {
+   "from": [
+    "rh"
+   ],
+   "to": "primeGaps",
+   "source": "Cramér 1920",
+   "grade": "RECALL",
+   "couldFall": "unlikely; needs the explicit formula (T6)"
+  },
+  {
+   "from": [
+    "rh"
+   ],
+   "to": "robin",
+   "source": "Robin 1984; Lagarias 2002",
+   "grade": "RECALL",
+   "couldFall": "low; n ≤ 5040 is a finite check (T7)"
+  },
+  {
+   "from": [
+    "rh"
+   ],
+   "to": "rh.criteria",
+   "source": "1916-1997, one paper each",
+   "grade": "RECALL",
+   "couldFall": "low (T7)"
+  },
+  {
+   "from": [
+    "rh"
+   ],
+   "to": "lambda0",
+   "source": "Rodgers–Tao 2020 (Λ ≥ 0) with RH (Λ ≤ 0)",
+   "grade": "RECALL",
+   "couldFall": "medium: long, never formalised"
+  },
+  {
+   "from": [
+    "rh"
+   ],
+   "to": "simple.2/3",
+   "source": "Montgomery 1973",
+   "grade": "RECALL",
+   "couldFall": "medium: the 2/3 itself is short given pair correlation, but pair correlation is heavy (T8)"
+  },
+  {
+   "from": [
+    "rh"
+   ],
+   "to": "simple.19/27",
+   "source": "Bui–Heath-Brown 2013, arXiv:1302.5018",
+   "grade": "read (abstract, 449)",
+   "couldFall": "medium: many explicit mollifier terms; the one with a ledger payoff (LEADS 449(b))"
+  },
+  {
+   "from": [
+    "grh.all"
+   ],
+   "to": "nonresidue",
+   "source": "Ankeny 1952; Bach 1990; Miller 1976",
+   "grade": "RECALL",
+   "couldFall": "low for O(log² q); Bach's constant 2 is delicate"
+  },
+  {
+   "from": [
+    "erh.allK"
+   ],
+   "to": "chebotarev",
+   "source": "Lagarias–Odlyzko 1977; Lagarias–Montgomery–Odlyzko 1979",
+   "grade": "RECALL",
+   "couldFall": "low for the O; explicit constants fragile"
+  },
+  {
+   "from": [
+    "erh.allK"
+   ],
+   "to": "artin",
+   "source": "Hooley 1967 (needs ERH for the non-abelian Kummer fields ℚ(ζ_n, a^{1/n}))",
+   "grade": "RECALL",
+   "couldFall": "low; the density correction factor needs care. Only OpenAI's all-K ERH covers these fields"
+  },
+  {
+   "from": [
+    "erh.allK"
+   ],
+   "to": "weinberger",
+   "source": "Weinberger 1973",
+   "grade": "RECALL",
+   "couldFall": "medium: older argument, later refined"
+  },
+  {
+   "from": [
+    "oai.abc"
+   ],
+   "to": "beal.bounded",
+   "lean": "Riemann.Beal:beal_bounded_of_abc"
+  },
+  {
+   "from": [
+    "oai.abcExplicit"
+   ],
+   "to": "beal.bounded.explicit",
+   "lean": "Riemann.Beal:beal_bounded_of_explicit_abc"
+  },
+  {
+   "from": [
+    "oai.abc"
+   ],
+   "to": "fermatCatalan",
+   "source": "folklore / Darmon–Granville 1995 discussion",
+   "grade": "RECALL",
+   "couldFall": "low; beal.bounded is the exponents-≥3 corner, in Lean"
+  },
+  {
+   "from": [
+    "oai.abc"
+   ],
+   "to": "nonWieferich",
+   "source": "Silverman 1988",
+   "grade": "RECALL",
+   "couldFall": "low; short"
+  },
+  {
+   "from": [
+    "oai.abc"
+   ],
+   "to": "hall",
+   "source": "folklore (abc applied to y² − x³)",
+   "grade": "RECALL",
+   "couldFall": "low; a few lines"
+  },
+  {
+   "from": [
+    "oai.abc"
+   ],
+   "to": "brocard",
+   "source": "Overholt 1993 (weak abc suffices)",
+   "grade": "RECALL",
+   "couldFall": "low"
+  },
+  {
+   "from": [
+    "oai.abc"
+   ],
+   "to": "erdosWoods",
+   "source": "Langevin 1990s",
+   "grade": "RECALL",
+   "couldFall": "low"
+  },
+  {
+   "from": [
+    "oai.abc"
+   ],
+   "to": "szpiro",
+   "source": "Oesterlé 1988 (abc ⇒ Szpiro, via Frey curves)",
+   "grade": "RECALL",
+   "couldFall": "medium: needs elliptic-curve conductors and discriminants"
+  },
+  {
+   "from": [
+    "oai.abcNF"
+   ],
+   "to": "mordell.effective",
+   "source": "Elkies 1991 (effective abc over number fields ⇒ effective Mordell)",
+   "grade": "RECALL",
+   "couldFall": "medium: Belyi maps; effectivity needs explicit abc over K"
+  },
+  {
+   "from": [
+    "oai.abcNF"
+   ],
+   "to": "siegel.abc",
+   "source": "Granville–Stark 2000 (needs a uniform abc over number fields)",
+   "grade": "RECALL",
+   "couldFall": "check uniformity: OpenAI's number-field abc may not be uniform enough"
+  },
+  {
+   "from": [
+    "oai.beal"
+   ],
+   "to": "beal",
+   "lean": "Riemann.Beal:bealConjecture_iff"
+  },
+  {
+   "from": [
+    "beal"
+   ],
+   "to": "flt",
+   "lean": "Riemann.Beal:fermatLastTheorem_of_beal"
+  },
+  {
+   "from": [],
+   "to": "cyclotomicFactorization",
+   "lean": "Riemann.TreesCyclotomic:cyclotomicFactorization"
+  },
+  {
+   "from": [],
+   "to": "landau",
+   "lean": "Riemann.TreesLandau:continuation_ne_zero_of_one_le_re"
+  },
+  {
+   "from": [],
+   "to": "polynomialBeal",
+   "lean": "Riemann.Beal:polynomial_beal"
+  },
+  {
+   "from": [],
+   "to": "beal.nnn",
+   "lean": "Riemann.Beal:bealFor_of_dvd"
+  },
+  {
+   "from": [],
+   "to": "beal.families",
+   "lean": "Riemann.Beal:bealConjecture_of_families"
+  },
+  {
+   "from": [],
+   "to": "collatz.tao",
+   "source": "Tao, arXiv:1909.03562 (2019); Forum Math. Pi 10 (2022)",
+   "grade": "RECALL",
+   "couldFall": "medium: a long probabilistic argument (3-adic mixing of Syracuse random variables); a real formalisation project. Neither OpenAI's tree (d8a83e95) nor this pin's Mathlib mentions Collatz [read, grep 455]"
+  }
+ ]
+}

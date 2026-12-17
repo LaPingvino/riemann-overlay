@@ -166,3 +166,7 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Black.pairMaj_le_pairQ
 #print axioms Riemann.Collatz.Tao.Black.sfr_red_red
 #print axioms Riemann.Collatz.Tao.Black.white_iff_taoθ
+-- 467: grid shift, Tao (7.35)
+#print axioms Riemann.Collatz.Tao.Black.taoθ_red2
+#print axioms Riemann.Collatz.Tao.Black.pairQ_eq_QG
+#print axioms Riemann.Collatz.Tao.Black.norm_chiT_le_QG

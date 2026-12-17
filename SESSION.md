@@ -22551,3 +22551,21 @@ variables from the pairing (`norm_pairSum_one_le_of_white`'s `u`) to the grid `(
 
 **Might-mean:** `Q` and the black-triangle geometry now use the same `taoθ` grid. What separates them from Prop 7.3 is unrolling `Q` along
 the walk and the probability estimates.
+
+## 467 — the grid shift and Tao's (7.35)
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `466` was pushed as `fc44ce5`.
+
+**Placed in `Riemann/CollatzTaoBlack.lean`.** Standard three axioms each.
+* `red2`, `red2_twoInv`, `red2_twoU_zpow` (units map commutes with `zpow`), and **`taoθ_red2`**: the phase at frequency `red²(ζ 2^{−b})` at
+  `(j,l)` equals the phase of `ζ` at `(j+1, l+b)`, for `j ≥ 1`. `white_red2_iff` is its depth-1 white test.
+* `wG`, `QG` (Tao's (7.35) as a grid recursion), `QG_congr`, `QG_shift`, `pairW_eq_wG`, and **`pairQ_eq_QG`**. The frequency recursion is the grid
+  recursion for `taoθ`, started at `(1,3)`, run `n/2` steps.
+* **`norm_chiT_le_QG`**: `|χ_n(ζ)| ≤ QG ε (taoθ n ζ) (n/2) 1 3` for `0 ≤ ε ≤ 1/2`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 58 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** of Tao's §7, only the probabilistic induction (7.36) remains, with Lemmas 7.6/7.7 and Lemma 2.2 behind it. `LEADS 467`
+lists two routes.

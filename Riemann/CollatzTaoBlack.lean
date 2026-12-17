@@ -26,6 +26,8 @@ Lemma 7.4 is deterministic. It uses only the facts `θ(j+1,l) ≡ 9θ(j,l)` and 
 `taoθ_isPhase`. Its floor `|θ| ≥ 3^{−n}` holds for `3 ∤ ξ` and `2(j−1) < n` (`taoθ_ge`). Together they give **`tao_black_triangle`**.
 `466`: `pairQ`, Tao's `Q` as a recursion on frequencies, with **`pairMaj_le_pairQ`**. **`sfr_red_red`**: reducing `ℤ/3^{n+2} → ℤ/3^n`
 keeps the phase of `9y`, which is where Tao's `3^{2j−2}` comes from. `white_iff_taoθ` puts the top white test at grid point `(1, 3)`.
+`467`: **`taoθ_red2`** (one pair step with `b` moves `(j,l)` to `(j+1, l+b)`), the grid recursion `QG` (Tao's (7.35)),
+**`pairQ_eq_QG`**, and **`norm_chiT_le_QG`**: `|χ_n(ζ)| ≤ QG ε (taoθ n ζ) (n/2) 1 3`.
 Not yet done: the disjoint-union bookkeeping. Prop 7.3 then needs Tao's Lemma 2.2 (see `LEADS 463`).
 -/
 
@@ -705,5 +707,102 @@ theorem white_iff_taoθ {ε : ℝ} {n : ℕ} (ζ : ZMod (3 ^ (n + 2))) :
     have := two_mul_twoInv (n + 2)
     linear_combination (ζ * twoInv (n + 2) ^ 2) * this
   simp only [White, taoθ, e]
+
+/-! ## The grid shift and Tao's (7.35) (`SESSION 467`) -/
+
+/-- Reduction `ℤ/3^{n+2} → ℤ/3^n`. -/
+noncomputable abbrev red2 (n : ℕ) : ZMod (3 ^ (n + 2)) →+* ZMod (3 ^ n) := (red n).comp (red (n + 1))
+
+theorem red2_twoInv (n : ℕ) : red2 n (twoInv (n + 2)) = twoInv n := by
+  simp only [red2, RingHom.comp_apply, red_twoInv]
+
+theorem red2_twoU_zpow (n : ℕ) (z : ℤ) :
+    red2 n (((twoU (n + 2))⁻¹ ^ z : (ZMod (3 ^ (n + 2)))ˣ) : ZMod (3 ^ (n + 2))) =
+      (((twoU n)⁻¹ ^ z : (ZMod (3 ^ n))ˣ) : ZMod (3 ^ n)) := by
+  have hu : Units.map (red2 n).toMonoidHom (twoU (n + 2))⁻¹ = (twoU n)⁻¹ := by
+    ext; simp only [Units.coe_map, RingHom.toMonoidHom_eq_coe, MonoidHom.coe_coe]
+    refine red2_twoInv n
+  have := congrArg (fun u : (ZMod (3 ^ n))ˣ => (u : ZMod (3 ^ n))) (map_zpow (Units.map (red2 n).toMonoidHom) ((twoU (n + 2))⁻¹) z)
+  simp only [Units.coe_map, RingHom.toMonoidHom_eq_coe, MonoidHom.coe_coe] at this
+  rw [this]
+  refine congrArg (fun u : (ZMod (3 ^ n))ˣ => ((u ^ z : (ZMod (3 ^ n))ˣ) : ZMod (3 ^ n))) hu
+
+/-- **Tao's grid shift**: one pair step with `b = a_1 + a_2` moves the grid point `(j, l)` to `(j + 1, l + b)`.
+The phase at frequency `red²(ζ 2^{−b})` in `ℤ/3^n` equals the phase of `ζ` at `(j+1, l+b)` in `ℤ/3^{n+2}`. -/
+theorem taoθ_red2 {n : ℕ} (ζ : ZMod (3 ^ (n + 2))) (b : ℕ) {j : ℤ} (hj : 1 ≤ j) (l : ℤ) :
+    taoθ n (red2 n (ζ * twoInv (n + 2) ^ b)) j l = taoθ (n + 2) ζ (j + 1) (l + b) := by
+  have hb : (twoInv (n + 2)) ^ b = (((twoU (n + 2))⁻¹ ^ (b : ℤ) : (ZMod (3 ^ (n + 2)))ˣ) : ZMod (3 ^ (n + 2))) := by
+    rw [zpow_natCast, Units.val_pow_eq_pow_val]; rfl
+  have e : taoPt n (red2 n (ζ * twoInv (n + 2) ^ b)) j l = red2 n (taoPt (n + 2) ζ j (l + b)) := by
+    simp only [taoPt, map_mul, map_pow, map_ofNat, red2_twoU_zpow, hb]
+    rw [show l + (b : ℤ) - 1 = (l - 1) + b by ring, zpow_add, Units.val_mul]
+    ring
+  have e9 : 9 * taoPt (n + 2) ζ j (l + b) = taoPt (n + 2) ζ (j + 1) (l + b) := by
+    simp only [taoPt]
+    rw [show (j + 1 - 1).toNat = (j - 1).toNat + 1 by omega, pow_succ (9 : ZMod (3 ^ (n + 2)))]; ring
+  simp only [taoθ]
+  rw [e, show (red2 n) = (red n).comp (red (n + 1)) from rfl, RingHom.comp_apply, sfr_red_red, e9]
+
+/-- The white test at the next level is the white test of `ζ` at the grid point `(2, b + 3)`. -/
+theorem white_red2_iff {ε : ℝ} {n : ℕ} (ζ : ZMod (3 ^ (n + 4))) (b : ℕ) :
+    White ε (n + 2) (red2 (n + 2) (ζ * twoInv (n + 4) ^ b) * twoInv (n + 2) ^ 3) ↔
+      ε < |taoθ (n + 4) ζ 2 (3 + b)| := by
+  rw [white_iff_taoθ, taoθ_red2 ζ b le_rfl]; norm_num
+
+
+open Classical in
+/-- The grid weight at `(j, l)` for `b = s + 2`. -/
+noncomputable def wG (ε : ℝ) (φ : ℤ → ℤ → ℝ) (j l : ℤ) (s : ℕ) : ℝ :=
+  if s = 1 ∧ ε < |φ j l| then 2 * (1 - 2 * ε ^ 2) else s + 1
+
+/-- **Tao's (7.35)** on the grid: `Q_{K+1}(j,l) = Σ_b P(b) w_b(j,l) Q_K(j+1, l+b)`, with `P(b) = 2^{-b}` per pair
+`(a_1, a_2)` and `b = s + 2`. -/
+noncomputable def QG (ε : ℝ) (φ : ℤ → ℤ → ℝ) : ℕ → ℤ → ℤ → ℝ
+  | 0, _, _ => 1
+  | K + 1, j, l => ∑' s : ℕ, ((1 : ℝ) / 2) ^ (s + 2) * wG ε φ j l s * QG ε φ K (j + 1) (l + (s + 2 : ℕ))
+
+theorem QG_congr {ε : ℝ} {φ ψ : ℤ → ℤ → ℝ} :
+    ∀ (K : ℕ) (j l : ℤ), (∀ j' l', j ≤ j' → φ j' l' = ψ j' l') → QG ε φ K j l = QG ε ψ K j l
+  | 0, _, _, _ => rfl
+  | K + 1, j, l, h => by
+    simp only [QG, wG, h j l le_rfl]
+    congr 1; funext s; congr 1
+    refine QG_congr K (j + 1) _ fun j' l' hj' => h j' l' (by omega)
+
+theorem QG_shift {ε : ℝ} (φ : ℤ → ℤ → ℝ) (b : ℕ) :
+    ∀ (K : ℕ) (j l : ℤ), QG ε (fun j l => φ (j + 1) (l + b)) K j l = QG ε φ K (j + 1) (l + b)
+  | 0, _, _ => rfl
+  | K + 1, j, l => by
+    simp only [QG, wG]
+    congr 1; funext s; congr 1
+    rw [QG_shift φ b K (j + 1) _, show l + ((s + 2 : ℕ) : ℤ) + b = l + b + ((s + 2 : ℕ) : ℤ) by ring]
+
+theorem pairW_eq_wG {ε : ℝ} {n : ℕ} (ζ : ZMod (3 ^ (n + 2))) (s : ℕ) :
+    pairW ε n ζ s = wG ε (taoθ (n + 2) ζ) 1 3 s := by
+  unfold pairW wG
+  simp only [white_iff_taoθ]
+
+/-- **`Q` lives on Tao's grid**: the frequency recursion `pairQ` is the grid recursion `QG` for Tao's phase, started at
+`(1, 3)`, run for `n/2` pair steps. -/
+theorem pairQ_eq_QG {ε : ℝ} : ∀ (n : ℕ) (ζ : ZMod (3 ^ n)), pairQ ε n ζ = QG ε (taoθ n ζ) (n / 2) 1 3
+  | 0, _ => by simp [pairQ, QG]
+  | 1, _ => by simp [pairQ, QG]
+  | n + 2, ζ => by
+    rw [show (n + 2) / 2 = n / 2 + 1 by omega]
+    simp only [pairQ, QG]
+    congr 1; funext s
+    rw [pairW_eq_wG, pairQ_eq_QG n]
+    congr 1
+    have h1 : QG ε (taoθ n (red n (red (n + 1) (ζ * twoInv (n + 2) ^ (s + 2))))) (n / 2) 1 3 =
+        QG ε (fun j l => taoθ (n + 2) ζ (j + 1) (l + ((s + 2 : ℕ) : ℤ))) (n / 2) 1 3 :=
+      QG_congr _ _ _ fun j' l' hj' => taoθ_red2 ζ (s + 2) hj' l'
+    rw [h1, QG_shift]
+
+/-- **Tao's (7.5)–(7.35), assembled**: the Syracuse characteristic function is bounded by the grid recursion `QG` for Tao's
+phase. A white `b = 3` pair at `(j, l)` costs the factor `2(1 − 2ε²)/2`. -/
+theorem norm_chiT_le_QG {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (n : ℕ) (ζ : ZMod (3 ^ n)) :
+    ‖chiT n ζ‖ ≤ QG ε (taoθ n ζ) (n / 2) 1 3 :=
+  (norm_chiT_le_pairMaj n ζ).trans ((pairMaj_le_pairQ hε hε1 n ζ).trans (pairQ_eq_QG n ζ).le)
+
 
 end Riemann.Collatz.Tao.Black

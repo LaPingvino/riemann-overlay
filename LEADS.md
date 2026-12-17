@@ -3173,3 +3173,14 @@ The source is Tao arXiv v7, §7. A delegated reader covered §7.1–7.2 directly
 * Next: the depth-`k` version of `white_iff_taoθ`. It says `pairQ` unrolled `K` levels equals `E Π_k (1 − (ε²/2)·1[b_{k+1} = 3, (k+1, B_k+3) white])`.
   That is Tao's (7.34) over the random walk `(j, B_j)`. Then Prop 7.3 needs: a walk crossing `≥ c·n` triangles hits a white
   `b = 3` point with positive probability at each crossing (Lemmas 7.6/7.7). Those use Lemma 2.2.
+
+## `467` — the deterministic and algebraic parts of §7 are complete up to (7.35)
+
+`norm_chiT_le_QG`: `|χ_n(ζ)| ≤ QG ε (taoθ n ζ) (n/2) 1 3`, where `QG` is Tao's grid recursion. All of §7 that does not involve probability is now in Lean:
+pairing, Lemma 7.2, the black triangles, and `Q`. **What remains is Prop 7.3's induction (7.36)**: `QG ≤ exp(−ε³·(#triangles crossed))`-type
+bounds. These need the walk `(j, B_j)` to hit a white `b = 3` point near each triangle with probability bounded below
+(Lemmas 7.6/7.7), and through them Lemma 2.2. Two possible routes:
+* (A) Prove Lemma 2.2 in the 1-D special case needed for `B_j` (sum of i.i.d. Pascal(b) variables). This is a local limit theorem
+  `P(B_j = L) ≪ j^{−1/2}`, and the tilting machinery of `457`–`459` may reach the Chernoff half of it.
+* (B) A weaker, non-Tao decay: any white `b = 3` point along the walk gives a factor `1 − ε²/2`, so counting white points
+  deterministically for small `n` gives explicit decay (compare `tao/char.py`).

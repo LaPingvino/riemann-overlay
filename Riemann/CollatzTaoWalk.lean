@@ -286,4 +286,152 @@ theorem integral_wprod {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : �
   congr 1
   refine Finset.prod_congr rfl fun i _ => ENNReal.toReal_ofReal (pascal_nonneg _)
 
+/-! ## Blocks: marginals, runs, `Hold` blocks (`SESSION 474`) -/
+
+/-- The block `b_{i+1}, …, b_{i+m}`. -/
+def Rb (i m : ℕ) (ω : ℕ → ℕ) : Fin m → ℕ := fun t => ω (i + t)
+
+theorem measurable_Rb (i m : ℕ) : Measurable (Rb i m) := by unfold Rb; fun_prop
+
+/-- **Block marginals**: `E_P[G(b_{i+1..i+m})] = Σ_v G(v) Π_t P(v_t)` for `G ≥ 0`. -/
+theorem lintegral_Rb (i m : ℕ) (G : (Fin m → ℕ) → ENNReal) :
+    ∫⁻ ω, G (Rb i m ω) ∂P = ∑' v, G v * ∏ t : Fin m, ENNReal.ofReal (pascal (v t)) := by
+  -- blocks have product law: `P(b_{i+1..i+m} = v) = Π_t P(v_t)`
+  have P_Rb_eq : ∀ v : Fin m → ℕ, P (Rb i m ⁻¹' {v}) = ∏ t : Fin m, ENNReal.ofReal (pascal (v t)) := by
+    intro v
+    set u : ℕ → Set ℕ := fun k => {if h : i ≤ k ∧ k - i < m then v ⟨k - i, h.2⟩ else 0}
+    have e : Rb i m ⁻¹' {v} = Set.pi (Finset.Ico i (i + m) : Set ℕ) u := by
+      ext ω
+      simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_pi, Finset.coe_Ico, Set.mem_Ico, u]
+      constructor
+      · rintro h k ⟨hk1, hk2⟩
+        have hh : i ≤ k ∧ k - i < m := ⟨hk1, by omega⟩
+        simp only [hh, and_self, dite_true]
+        rw [← h]; simp only [Rb]; congr 1; omega
+      · intro h; funext t
+        have := h (i + t) ⟨by omega, by omega⟩
+        have hh : i ≤ i + t ∧ i + t - i < m := ⟨by omega, by omega⟩
+        simp only [hh, and_self, dite_true] at this
+        simp only [Rb, this]; congr 1; ext; simp
+    rw [e]; unfold P
+    rw [Measure.infinitePi_pi (μ := fun _ : ℕ => pascalPMF.toMeasure) (s := Finset.Ico i (i + m)) (t := u)
+      (fun k _ => measurableSet_singleton _)]
+    rw [Finset.prod_Ico_eq_prod_range (fun k => pascalPMF.toMeasure (u k)) i (i + m), Nat.add_sub_cancel_left,
+      ← Fin.prod_univ_eq_prod_range (fun k => pascalPMF.toMeasure (u (i + k))) m]
+    refine Finset.prod_congr rfl fun t _ => ?_
+    have hh : i ≤ i + (t : ℕ) ∧ i + (t : ℕ) - i < m := ⟨by omega, by omega⟩
+    simp only [u, hh, and_self, dite_true]
+    rw [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _)]
+    simp only [Nat.add_sub_cancel_left, Fin.eta]; rfl
+  rw [← lintegral_map (by fun_prop) (measurable_Rb i m), lintegral_countable']
+  refine tsum_congr fun v => ?_
+  rw [Measure.map_apply (measurable_Rb i m) (measurableSet_singleton v), P_Rb_eq]
+
+
+open Classical in
+/-- The weight of a run `v` of `m` pair sums, none equal to `3`, with total `L`. -/
+noncomputable def runW (m L : ℕ) (v : Fin m → ℕ) : ℝ :=
+  if (∑ t, v t = L ∧ ∀ t, v t ≠ 3) then ∏ t, pascal (v t) else 0
+
+theorem runW_nonneg (m L : ℕ) (v : Fin m → ℕ) : 0 ≤ runW m L v := by
+  unfold runW; split_ifs
+  · refine Finset.prod_nonneg fun t _ => pascal_nonneg _
+  · refine le_rfl
+
+theorem runW_cons (m L b : ℕ) (v : Fin m → ℕ) :
+    runW (m + 1) L (Fin.cons b v) = if b ≤ L then pascal' b * runW m (L - b) v else 0 := by
+  unfold runW pascal'
+  simp only [Fin.sum_univ_succ, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ, Fin.forall_fin_succ]
+  by_cases hb : b ≤ L
+  · by_cases h3 : b = 3
+    · simp [h3]
+    · simp only [hb, h3, if_true, if_false, ne_eq, not_false_eq_true, true_and]
+      by_cases hc : ∑ t, v t = L - b ∧ ∀ t, v t ≠ 3
+      · have hc' : b + ∑ t, v t = L ∧ ∀ t, ¬ v t = 3 := ⟨by omega, hc.2⟩
+        rw [if_pos hc', if_pos hc]
+      · have hc' : ¬ (b + ∑ t, v t = L ∧ ∀ t, ¬ v t = 3) := fun h => hc ⟨by omega, h.2⟩
+        rw [if_neg hc', if_neg hc, mul_zero]
+  · simp only [hb, if_false]
+    rw [if_neg]; omega
+
+/-- **Runs have law `pk`**: `Σ_v runW m L v = Pascal'^{∗m}(L)`. -/
+theorem hasSum_runW : ∀ m L, HasSum (runW m L) (pk m L)
+  | 0, L => by
+    have e : runW 0 L = fun v => if v = Fin.elim0 then (if L = 0 then 1 else 0) else 0 := by
+      funext v; rw [Subsingleton.elim v Fin.elim0]; simp [runW, eq_comm]
+    rw [e]; simp only [pk]; refine hasSum_ite_eq _ _
+  | m + 1, L => by
+    rw [← (Fin.consEquiv (fun _ : Fin (m + 1) => ℕ)).hasSum_iff]
+    have hfib : ∀ b : ℕ, HasSum (fun v : Fin m → ℕ => runW (m + 1) L (Fin.cons b v))
+        (if b ≤ L then pascal' b * pk m (L - b) else 0) := by
+      intro b
+      simp only [runW_cons]
+      split_ifs
+      · refine (hasSum_runW m (L - b)).mul_left _
+      · refine hasSum_zero
+    have hnn : ∀ p : ℕ × (Fin m → ℕ), 0 ≤ runW (m + 1) L (Fin.consEquiv (fun _ => ℕ) p) := fun p => runW_nonneg _ _ _
+    have hout : HasSum (fun b : ℕ => if b ≤ L then pascal' b * pk m (L - b) else 0) (pk (m + 1) L) := by
+      have : pk (m + 1) L = ∑ b ∈ range (L + 1), if b ≤ L then pascal' b * pk m (L - b) else 0 := by
+        show (∑ kl ∈ antidiagonal L, pascal' kl.1 * pk m kl.2) = _
+        rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun a c => pascal' a * pk m c)]
+        refine Finset.sum_congr rfl fun b hb => ?_
+        rw [Finset.mem_range] at hb; rw [if_pos (by omega)]
+      rw [this]
+      refine hasSum_sum_of_ne_finset_zero fun b hb => ?_
+      rw [Finset.mem_range] at hb; rw [if_neg (by omega)]
+    have hs : Summable fun p : ℕ × (Fin m → ℕ) => runW (m + 1) L (Fin.consEquiv (fun _ => ℕ) p) := by
+      rw [summable_prod_of_nonneg hnn]
+      refine ⟨fun b => (hfib b).summable, ?_⟩
+      have : (fun b : ℕ => ∑' v : Fin m → ℕ, runW (m + 1) L (Fin.consEquiv (fun _ => ℕ) (b, v))) =
+          fun b => if b ≤ L then pascal' b * pk m (L - b) else 0 := funext fun b => (hfib b).tsum_eq
+      rw [this]; refine hout.summable
+    have ht := hs.tsum_prod
+    have : (fun b : ℕ => ∑' v : Fin m → ℕ, runW (m + 1) L (Fin.consEquiv (fun _ => ℕ) (b, v))) =
+        fun b => if b ≤ L then pascal' b * pk m (L - b) else 0 := funext fun b => (hfib b).tsum_eq
+    simp only [this, hout.tsum_eq] at ht
+    simp only [Function.comp_def]
+    rw [← ht]; refine hs.hasSum
+
+
+/-- The run event: `b_{i+1}, …, b_{i+m}` avoid `3` and sum to `L`. -/
+def runSet (m L : ℕ) : Set (Fin m → ℕ) := {v | ∑ t, v t = L ∧ ∀ t, v t ≠ 3}
+
+/-- **Law of a run**, at any offset: `P(b_{i+1..i+m} avoid 3, sum L) = Pascal'^{∗m}(L)`. -/
+theorem P_run (i m L : ℕ) : P (Rb i m ⁻¹' runSet m L) = ENNReal.ofReal (pk m L) := by
+  have h := lintegral_Rb i m ((runSet m L).indicator 1)
+  have hA : MeasurableSet (runSet m L) := (Set.to_countable _).measurableSet
+  have e : (fun ω => (runSet m L).indicator (1 : (Fin m → ℕ) → ENNReal) (Rb i m ω)) =
+      (Rb i m ⁻¹' runSet m L).indicator 1 := by
+    funext ω; simp only [Set.indicator, Set.mem_preimage]; rfl
+  rw [e, lintegral_indicator_one (hA.preimage (measurable_Rb i m))] at h
+  · rw [h, ← (hasSum_runW m L).tsum_eq, ENNReal.ofReal_tsum_of_nonneg (runW_nonneg m L) (hasSum_runW m L).summable]
+    refine tsum_congr fun v => ?_
+    unfold runW
+    by_cases hv : v ∈ runSet m L
+    · have hv' : ∑ t, v t = L ∧ ∀ t, v t ≠ 3 := hv
+      rw [Set.indicator_of_mem hv, if_pos hv', Pi.one_apply, one_mul,
+        ENNReal.ofReal_prod_of_nonneg fun t _ => pascal_nonneg _]
+    · have hv' : ¬ (∑ t, v t = L ∧ ∀ t, v t ≠ 3) := hv
+      rw [Set.indicator_of_notMem hv, if_neg hv', zero_mul, ENNReal.ofReal_zero]
+
+/-- **Law of a `Hold` block**, at any offset: a run of `m` non-`3` pair sums with total `L`, then `b = 3`, has probability
+`hold (m+1) (L+3)`. -/
+theorem P_holdBlock (i m L : ℕ) :
+    P (Rb i m ⁻¹' runSet m L ∩ {ω | ω (i + m) = 3}) = ENNReal.ofReal (hold (m + 1) (L + 3)) := by
+  have hind := indep.indepFun_finset (Finset.Ico i (i + m)) {i + m} (by simp) (fun k => measurable_pi_apply k)
+  set φ : (Finset.Ico i (i + m) → ℕ) → (Fin m → ℕ) := fun x t => x ⟨i + t, by simp⟩
+  set ψ : (({i + m} : Finset ℕ) → ℕ) → ℕ := fun x => x ⟨i + m, by simp⟩
+  have hφ : Measurable φ := by fun_prop
+  have hψ : Measurable ψ := by fun_prop
+  have hc := hind.comp hφ hψ
+  have e1 : Rb i m = φ ∘ fun ω (k : Finset.Ico i (i + m)) => ω k := rfl
+  have e2 : (fun ω : ℕ → ℕ => ω (i + m)) = ψ ∘ fun ω (k : ({i + m} : Finset ℕ)) => ω k := rfl
+  have hm := hc.measure_inter_preimage_eq_mul (runSet m L) {3} ((Set.to_countable _).measurableSet) (measurableSet_singleton 3)
+  rw [← e1, ← e2] at hm
+  have e3 : {ω : ℕ → ℕ | ω (i + m) = 3} = (fun ω : ℕ → ℕ => ω (i + m)) ⁻¹' {3} := rfl
+  rw [e3, hm, P_run]
+  have e4 : (fun ω : ℕ → ℕ => ω (i + m)) ⁻¹' {3} = {ω | ω (i + m) = 3} := rfl
+  rw [e4, law_b, ← ENNReal.ofReal_mul (pk_nonneg m L), hold_succ_eq, if_pos (by omega), Nat.add_sub_cancel]
+  congr 1; norm_num [pascal]; ring
+
 end Riemann.Collatz.Tao.Walk

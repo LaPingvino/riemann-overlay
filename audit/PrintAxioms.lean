@@ -192,3 +192,6 @@ import Riemann
 -- 473: QG as an expectation
 #print axioms Riemann.Collatz.Tao.Walk.integral_wprod
 #print axioms Riemann.Collatz.Tao.Walk.hasSum_pathW
+-- 474: block laws
+#print axioms Riemann.Collatz.Tao.Walk.P_run
+#print axioms Riemann.Collatz.Tao.Walk.P_holdBlock

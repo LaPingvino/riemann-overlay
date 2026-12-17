@@ -3231,3 +3231,10 @@ would need: `Σ_L pk m L y^L = R(y)^m` follows from `hasSum_antidiagonal`, and M
 
 `integral_wprod` closes the chain `|χ_n(ζ)| ≤ QG = E_P[Π c]`. Tao's (7.10) now holds literally on a probability space, at horizon
 `K = n/2`. The remaining item is (b): the first-passage stopping time and Lemma 7.7, followed by the three-case induction of Prop 7.8.
+
+## `474` — the union-bound pieces of Lemma 7.7
+
+`P_run` and `P_holdBlock` give the laws of the blocks in Tao's union bound. Next is the bound itself: the first renewal point above level `s`
+lies at `(j, l)` only if there is a renewal point (or the origin) at some `(j'', l'')` with `l'' ≤ s` followed by a `Hold` block of shape
+`(j − j'', l − l'')`. So `P(first passage at (j,l)) ≤ Σ_{j'' < j, l'' ≤ s} green(j'', l'') · hold(j − j'', l − l'')`. Then
+`green_le` and the `hold` exponential tail (`summable_hold_mul_exp`) give Tao's (7.32)–(7.33).

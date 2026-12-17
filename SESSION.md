@@ -22685,3 +22685,21 @@ sums. Stopping-time arguments can be stated next (`LEADS 472`).
 
 **Might-mean:** this closes the formal chain from the Syracuse characteristic function to Tao's renewal expectation: `syracChar = chiT`,
 `|chiT| ≤ QG`, and `QG = E_P[…]`. What remains is the stopping-time analysis.
+
+## 474 — block laws of the walk
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `473` was pushed as `0a0eabf`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `Rb i m` (the block `b_{i+1..i+m}`), `measurable_Rb`, and **`lintegral_Rb`**: `E_P[G(block)] = Σ_v G(v) Π P(v_t)`. The cylinder computation
+  (`infinitePi_pi` on `Ico i (i+m)`, reindexed by `prod_Ico_eq_prod_range` and `Fin.prod_univ_eq_prod_range`) is a `have` inside it. A separate
+  `P_Rb_eq` was flagged by the duplication gate and folded in.
+* `runW`, `runW_nonneg`, `runW_cons`, and **`hasSum_runW`**: the run weights sum to `pk m L`.
+* `runSet`, **`P_run`** (`P(run) = Pascal'^{∗m}(L)`), and **`P_holdBlock`** (`P(run, then b = 3) = hold (m+1) (L+3)`, by
+  `iIndepFun.indepFun_finset` on `Ico i (i+m)` and `{i+m}`).
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 65 edges, `--check` green. `session_gate` 16/16 green, after the fold.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the walk now supports the event calculus Tao's Lemma 7.7 uses: a past block, independence, and a future block.

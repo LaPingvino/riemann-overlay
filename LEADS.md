@@ -3320,3 +3320,12 @@ plus the white point near each triangle's top (Case 2, (7.51)) and the `P` white
 `Qt_case1_white` takes Tao's "`m ≥ C_{A,ε}`" as two explicit hypotheses: `4A log m/(m−1) ≤ ε²` and `2(3/4)^m m^A ≤ ε²`. `M ≥ ½` comes from
 `j' = N` (`QG 0 = 1`, `cw ≥ 1 − 2ε²`). Next is Case 2: `(j,l)` in a black triangle within `log² m` of its top. It needs the triangle family
 in `Qt` coordinates, and (7.51), first passage landing white with probability `≫ 1`.
+
+## `487` — Case 2 plan, with the window in hand
+
+[inferred] Case 2 needs no Gaussian localization. Write `(j,l) ∈ ∆` with `s = l∆ − l`. Then the top row of `∆` reaches column
+`j + ⌊s log 2/log 9⌋`, and points outside `∆` within box distance `R` are white (third conjunct of `tao_black_triangle`). So first passage
+at `(j + j', l + l')` lands white once `j' ≤ R + ⌊s log 2/log 9⌋` and `l + l' ≤ l∆ + R`. Take `J ≈ 0.3s + R`, `i₀ ≈ 0.29s + R/2`, `y = 9/10`
+(`ρ^{0.29}/y ≤ 1`). The window then holds with probability `≥ ½` for a fixed large `R`, uniformly in `s`.
+After that comes the combination: one more renewal past first passage (`Qt_case1` at the landing point), then `tsum_FP_exp_le` for
+`E[e^{ηj'}]`.

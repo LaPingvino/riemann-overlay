@@ -112,7 +112,8 @@
   "collatz.earlyPassage": "Upper-tail Chernoff for B_m (P(B_m ≥ x) ≤ (y²/(2−y)²)^m / y^x, 1 ≤ y < 2) and early first passage P(j_FP ≤ J) ≤ (y²/(2−y)²)^J / y^{s+1}",
   "collatz.case1": "Tao (7.42) 1/max(m−r,1) ≤ (1/m)exp(r log m/(m−1)) and the Case 1 average of Prop 7.8: E_Hold[max(m−R,1)^{−A}] ≤ m^{−A}/(1 − 4A log m/(m−1))",
   "collatz.case1step": "Tao Prop 7.8 Case 1 step, in our convention: with Qt = cw(j−1,l−3)·QG and max(N−j',1)^A Qt ≤ M for j' > N−m, Qt(N−m,l) ≤ cw(N−m−1,l−3)(M m^{−A}/(1−4A log m/(m−1)) + (3/4)^m)",
-  "collatz.case1white": "Tao Prop 7.8 Case 1 in (7.41) form: at a white point (N−m, l), if 4A log m/(m−1) ≤ ε² and 2(3/4)^m m^A ≤ ε², then Qt(N−m,l) ≤ m^{−A}·M where M bounds max(N−j',1)^A Qt for j' > N−m"
+  "collatz.case1white": "Tao Prop 7.8 Case 1 in (7.41) form: at a white point (N−m, l), if 4A log m/(m−1) ≤ ε² and 2(3/4)^m m^A ≤ ε², then Qt(N−m,l) ≤ m^{−A}·M where M bounds max(N−j',1)^A Qt for j' > N−m",
+  "collatz.fpWindow": "First-passage window: first passages with j ≥ J or overshoot > R have mass ≤ (late-passage Chernoff bound) + 441·C·(20/21)^{R+1}; with Σ P(FP) = 1 the window j < J, l ≤ s+R carries the rest"
  },
  "edges": [
   {
@@ -654,6 +655,14 @@
    ],
    "to": "collatz.case1white",
    "lean": "Riemann.CollatzTaoWalk:Qt_case1_white"
+  },
+  {
+   "from": [
+    "collatz.latePassage",
+    "collatz.overshoot"
+   ],
+   "to": "collatz.fpWindow",
+   "lean": "Riemann.CollatzTaoWalk:tsum_FP_outside_le"
   }
  ]
 }

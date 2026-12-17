@@ -225,3 +225,5 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.Qt_case1
 -- 486: Prop 7.8 Case 1, (7.41) form
 #print axioms Riemann.Collatz.Tao.Walk.Qt_case1_white
+-- 487: first-passage window
+#print axioms Riemann.Collatz.Tao.Walk.tsum_FP_outside_le

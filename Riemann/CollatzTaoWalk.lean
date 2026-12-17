@@ -37,6 +37,8 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
   **`Qt_case1`**: if `max(N−j',1)^A Qt(j',·) ≤ M` for `j' > N−m`, then `Qt(N−m, l) ≤ cw(N−m−1, l−3)(M m^{−A}/(1−4t) + (3/4)^m)`.
 * `486`: **`Qt_case1_white`**: at a white point, when `4A log m/(m−1) ≤ ε²` and `2(3/4)^m m^A ≤ ε²`, `Qt(N−m, l) ≤ m^{−A} M`. This is Tao's (7.41)
   in Case 1.
+* `487`: `tsum_FP_overshoot_le` (overshoot `> R` has mass `≤ 441 C (20/21)^{R+1}`) and **`tsum_FP_outside_le`**: first passages with `j ≥ J`
+  or overshoot `> R` have mass at most the late-passage bound plus that. This is the window estimate of Tao's Case 2.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -1673,5 +1675,48 @@ theorem Qt_case1_white {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : �
     _ ≤ x * M := by
         have := mul_nonneg (mul_nonneg (sq_nonneg ε) hx0.le) (by linarith : (0 : ℝ) ≤ M - 1 / 2)
         nlinarith
+
+/-! ## The first-passage window (`SESSION 487`) -/
+
+/-- **Large overshoot is rare**: `Σ_{l > s+R} Σ_j P(FP s j l) ≤ 441 C (20/21)^{R+1}`. -/
+theorem tsum_FP_overshoot_le (s R : ℕ) :
+    ∑' l, (if s + R < l then ∑' j, P (FP s j l) else 0) ≤ ENNReal.ofReal (441 * Chold * (20 / 21) ^ (R + 1)) := by
+  have hC : 0 ≤ Chold := tsum_nonneg fun p => mul_nonneg (hold_nonneg _ _) (by positivity)
+  rw [← ENNReal.summable.sum_add_tsum_nat_add' (k := s + R + 1)]
+  have hz : ∑ l ∈ range (s + R + 1), (if s + R < l then ∑' j, P (FP s j l) else 0) = 0 :=
+    Finset.sum_eq_zero fun l hl => by rw [Finset.mem_range] at hl; rw [if_neg (by omega)]
+  rw [hz, zero_add]
+  have hs : HasSum (fun d : ℕ => 21 * Chold * (20 / 21 : ℝ) ^ (d + (R + 1))) (441 * Chold * (20 / 21) ^ (R + 1)) := by
+    have h := (hasSum_geometric_of_lt_one (r := (20 / 21 : ℝ)) (by norm_num) (by norm_num)).mul_left
+      (21 * Chold * (20 / 21) ^ (R + 1))
+    have e1 : (fun d : ℕ => 21 * Chold * (20 / 21 : ℝ) ^ (d + (R + 1))) =
+        fun d => 21 * Chold * (20 / 21) ^ (R + 1) * (20 / 21) ^ d := by funext d; rw [pow_add]; ring
+    have e2 : 21 * Chold * (20 / 21 : ℝ) ^ (R + 1) * (1 - 20 / 21)⁻¹ = 441 * Chold * (20 / 21) ^ (R + 1) := by
+      rw [show (1 : ℝ) - 20 / 21 = 1 / 21 by norm_num]; ring
+    rw [e2] at h; rw [e1]; refine h
+  calc ∑' d, (if s + R < d + (s + R + 1) then ∑' j, P (FP s j (d + (s + R + 1))) else 0)
+      ≤ ∑' d : ℕ, ENNReal.ofReal (21 * Chold * (20 / 21) ^ (d + (R + 1))) := ENNReal.tsum_le_tsum fun d => by
+        rw [if_pos (by omega)]
+        refine (tsum_FP_le s _ (by omega)).trans (le_of_eq ?_)
+        congr 3; omega
+    _ = _ := by rw [← ENNReal.ofReal_tsum_of_nonneg (fun d => by positivity) hs.summable, hs.tsum_eq]
+
+/-- **The first-passage window**: the mass of first passages with `j ≥ J` or overshoot `> R` is at most the late-passage bound
+plus the overshoot bound. With `tsum_FP_eq_one`, the window `j < J`, `l ≤ s + R` gets the rest. -/
+theorem tsum_FP_outside_le (s J i0 R : ℕ) (hi0 : i0 ≤ J) {y : ℝ} (hy0 : 0 < y) (hy1 : y ≤ 1)
+    (hρ : y ^ 2 / (2 - y) ^ 2 < 1) :
+    ∑' p : ℕ × ℕ, (if J ≤ p.1 ∨ s + R < p.2 then P (FP s p.1 p.2) else 0) ≤
+      ENNReal.ofReal ((y ^ 2 / (2 - y) ^ 2) ^ i0 / (1 - y ^ 2 / (2 - y) ^ 2) / y ^ s + (s + 1) * (3 / 4) ^ (J - i0)) +
+        ENNReal.ofReal (441 * Chold * (20 / 21) ^ (R + 1)) := by
+  calc ∑' p : ℕ × ℕ, (if J ≤ p.1 ∨ s + R < p.2 then P (FP s p.1 p.2) else 0)
+      ≤ ∑' p : ℕ × ℕ, ((if J ≤ p.1 then P (FP s p.1 p.2) else 0) + (if s + R < p.2 then P (FP s p.1 p.2) else 0)) :=
+        ENNReal.tsum_le_tsum fun p => by split_ifs <;> simp_all
+    _ = ∑' j, ∑' l, (if J ≤ j then P (FP s j l) else 0) + ∑' l, (if s + R < l then ∑' j, P (FP s j l) else 0) := by
+        rw [ENNReal.tsum_add, ENNReal.tsum_prod', ENNReal.tsum_prod', ENNReal.tsum_comm (f := fun j l =>
+          if s + R < l then P (FP s j l) else 0)]
+        congr 1
+        refine tsum_congr fun l => ?_
+        split_ifs <;> simp
+    _ ≤ _ := add_le_add (tsum_FP_late_le s J i0 hi0 hy0 hy1 hρ) (tsum_FP_overshoot_le s R)
 
 end Riemann.Collatz.Tao.Walk

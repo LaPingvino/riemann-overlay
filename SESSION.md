@@ -22913,3 +22913,20 @@ Prop 7.8 (`Q_m`, (7.38)–(7.41)) and Case 1.
 **Ledger.** Unchanged.
 
 **Might-mean:** one of the three cases of Tao's monotonicity proposition (7.40) is formal, with explicit thresholds.
+
+## 487 — the first-passage window
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `486` was pushed as `dfbca47`. [read] `tao_black_triangle`'s third conjunct
+(`CollatzTaoBlack.lean` 584–593): points outside a triangle within box distance `R` of it are white. With that, Case 2 reduces to a window
+estimate for first passage (`LEADS 487`).
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `tsum_FP_overshoot_le`: `Σ_{l > s+R} Σ_j P(FP s j l) ≤ 441 C (20/21)^{R+1}`, from `tsum_FP_le` and a geometric tail.
+* **`tsum_FP_outside_le`**: `Σ_{(j,l)} [j ≥ J ∨ l > s+R] P(FP s j l) ≤ (late bound of tsum_FP_late_le) + 441 C (20/21)^{R+1}`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 77 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** [inferred] Tao's (7.51) may need only exponential tails at linear scale plus the `R`-neighbourhood whiteness of Lemma 7.4,
+without the `√s` Gaussian window. If so, the Gaussian bounds of `471` are not on the critical path.

@@ -22607,3 +22607,24 @@ for a weaker exponent or a local limit theorem for Tao's (`LEADS 468`).
 **Ledger.** Unchanged.
 
 **Might-mean:** all of §7 short of Prop 7.8 and Lemmas 7.7/2.2 is formal. Those are analytic: local limit estimates for a 2-D renewal process.
+
+## 470 — `b_{[1,m]}` is negative binomial; a uniform local bound
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `469` was pushed as `d66c54f`.
+
+**Observation (inferred, then used).** The Green's function of Tao's `Hold` renewal is one-dimensional: `(j, s)` is a renewal point
+when `b_j = 3` and `B_j = s`, which has probability `¼ P(B_{j−1} = s−3)`. So Lemma 7.7's input reduces to the negative binomial law of `B`.
+
+**Placed in `Riemann/CollatzTaoHold.lean`.** Standard three axioms each.
+* `sum_antidiagonal_choose_snd` (hockey stick) and `sum_antidiagonal_mul_choose`: `Σ_{i+j=N} i·C(j,q) = C(N+1, q+2)`.
+* `pc` (`Pascal^{∗m}`). **`pc_succ`**: `pc (m+1) L = C(L−1, 2m+1)/2^L`.
+* `centralBinom_sq_le`: `(2k+1)(C(2k,k)/4^k)² ≤ 1`. Mathlib has the lower bound `four_pow_le_two_mul_self_mul_centralBinom` but not this upper bound.
+  `choose_half_div_le`: `C(n,⌊n/2⌋)/2^n ≤ 1/√(n+1)`. **`choose_div_two_pow_le`**: `C(n,k)/2^n ≤ 1/√(k+1)`.
+* **`pc_succ_le`**: `P(b_{[1,m+1]} = L) ≤ 1/(2√(2m+2))`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 61 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the `√`-factor of Tao's Lemma 2.2, where it is used (Lemma 7.7), comes from elementary binomial estimates.
+The Gaussian localisation is next (`LEADS 470`).

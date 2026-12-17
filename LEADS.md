@@ -3201,3 +3201,11 @@ The chain `|χ_n| ≤ QG = renewal over Hold` is formal, and so are the black tr
 (monotonicity of `Q_m`). It uses Lemma 7.7 (first passage) to get a white `b = 3` hit with probability `≫ 1` when the walk exits a triangle,
 and Lemma 7.7 rests on Lemma 2.2. The `tsum_mul_tsum_conv` / `pk` machinery is the convolution calculus that a Chernoff version of 2.2
 would need: `Σ_L pk m L y^L = R(y)^m` follows from `hasSum_antidiagonal`, and Markov gives `P(B ≥ t) ≤ R(y)^m y^{−t}`.
+
+## `470` — the 2-D Green's function is 1-D, and its uniform bound is proved
+
+* The `Hold` renewal's Green's function at `(j, s)` is `P(b_j = 3, B_j = s) = ¼ P(B_{j−1} = s−3)`, by independence of `b_j`. So Tao's
+  Lemma 7.7 input (`Σ_k P(v_{[1,k]} = (j,s)) ≪ (1+s)^{−1/2} G(c(j − s/4))`) is a statement about the negative binomial
+  `C(s−4, 2j−3)/2^{s−3}` alone. `pc_succ` gives the closed form, and `pc_succ_le` the `m^{−1/2}` factor.
+* **Next: the Gaussian factor** `exp(−c(s − 4j)²/j) + exp(−c|s − 4j|)`. The ratio `C(n+1,k)/2^{n+1} : C(n,k)/2^n = (n+1)/(2(n+1−k))`
+  is explicit. A product-of-ratios argument gives Gaussian decay away from the mode `n ≈ 2k`, and exponential decay beyond.

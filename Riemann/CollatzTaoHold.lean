@@ -18,6 +18,11 @@ This follows Tao, *Almost all orbits of the Collatz map attain almost bounded va
 step, with kernel `Pascal'^{∗m}` (`pk`). **`hold_succ_eq`** identifies that kernel with `Hold`. Supporting lemmas:
 `QG_succ_split`, `QG_bounds`, `tsum_mul_tsum_conv`, `hasSum_pk`.
 
+`470`: **`pc_succ`**: `Pascal^{∗(m+1)}(L) = C(L−1, 2m+1)/2^L`, via `sum_antidiagonal_mul_choose` (Vandermonde with a moving upper
+index). **`pc_succ_le`**: `P(b_{[1,m+1]} = L) ≤ 1/(2√(2m+2))`, through `centralBinom_sq_le`, `(2k+1)(C(2k,k)/4^k)² ≤ 1`. This is the
+uniform half of Tao's Lemma 2.2 for the `l`-coordinate, with no Fourier analysis. The Green's function of the `Hold` renewal at
+`(j, s)` is `P(b_j = 3, b_{[1,j]} = s) = ¼ P(b_{[1,j−1]} = s − 3)`.
+
 Tao uses Lemma 7.6 to feed Lemma 2.2 (a local limit theorem), which Mathlib does not have. That is the next wall (`LEADS 467`).
 -/
 
@@ -538,5 +543,130 @@ theorem hold_succ_eq : ∀ m N, hold (m + 1) N = if 3 ≤ N then 1 / 4 * pk m (N
       rw [if_pos (by omega), show M + 3 - k - 3 = M - k by omega]; ring
     · refine Finset.sum_eq_zero fun k hk => ?_
       rw [if_neg (by omega), mul_zero]
+
+/-! ## `b_{[1,m]}` is negative binomial; a uniform local bound (`SESSION 470`) -/
+
+/-- Hockey stick along the antidiagonal: `Σ_{i+j=N} C(j,q) = C(N+1, q+1)`. -/
+theorem sum_antidiagonal_choose_snd (q : ℕ) : ∀ N, ∑ ij ∈ antidiagonal N, ij.2.choose q = (N + 1).choose (q + 1)
+  | 0 => by rcases q with _ | q <;> simp [Nat.choose_eq_zero_of_lt]
+  | N + 1 => by
+    rw [Finset.Nat.sum_antidiagonal_succ, sum_antidiagonal_choose_snd q N, Nat.choose_succ_succ' (N + 1) q]
+
+/-- Vandermonde with a moving upper index: `Σ_{i+j=N} i·C(j,q) = C(N+1, q+2)`. -/
+theorem sum_antidiagonal_mul_choose (q : ℕ) : ∀ N, ∑ ij ∈ antidiagonal N, ij.1 * ij.2.choose q = (N + 1).choose (q + 2)
+  | 0 => by simp [Nat.choose_eq_zero_of_lt (show 1 < q + 2 by omega)]
+  | N + 1 => by
+    rw [Finset.Nat.sum_antidiagonal_succ]
+    simp only [zero_mul, zero_add, add_mul, one_mul, Finset.sum_add_distrib]
+    rw [sum_antidiagonal_mul_choose q N, sum_antidiagonal_choose_snd q N, Nat.choose_succ_succ' (N + 1) (q + 1)]
+    ring
+
+/-- `Pascal^{∗m}`, the law of `b_{[1,m]}`. -/
+noncomputable def pc : ℕ → ℕ → ℝ
+  | 0, L => if L = 0 then 1 else 0
+  | m + 1, L => ∑ kl ∈ antidiagonal L, pascal kl.1 * pc m kl.2
+
+/-- **`b_{[1,m+1]}` is negative binomial**: `Pascal^{∗(m+1)}(L) = C(L−1, 2m+1)/2^L`. It is the law of a sum of `2m+2`
+independent `Geom(2)` variables. -/
+theorem pc_succ : ∀ m L, pc (m + 1) L = ((L - 1).choose (2 * m + 1) : ℝ) / 2 ^ L
+  | 0, L => by
+    simp only [pc]
+    rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, Finset.sum_eq_single L]
+    · simp [pascal]
+    · intro b hb hbL
+      rw [Finset.mem_range] at hb
+      simp [show L - b ≠ 0 by omega]
+    · intro h; simp at h
+  | m + 1, L => by
+    show (∑ kl ∈ antidiagonal L, pascal kl.1 * pc (m + 1) kl.2) = _
+    simp only [pc_succ m]
+    rcases L with _ | _ | N
+    · simp
+    · simp [Finset.Nat.antidiagonal_succ, pascal]
+    · rw [Finset.Nat.sum_antidiagonal_succ, Finset.Nat.sum_antidiagonal_succ']
+      simp only [pascal, Nat.zero_sub, Nat.cast_zero, zero_div, zero_mul, zero_add, Nat.choose_zero_succ,
+        mul_zero, Nat.add_sub_cancel]
+      have h := congrArg (fun x : ℕ => (x : ℝ)) (sum_antidiagonal_mul_choose (2 * m + 1) N)
+      simp only [Nat.cast_sum, Nat.cast_mul] at h
+      rw [show 2 * (m + 1) + 1 = 2 * m + 1 + 2 by ring, ← h, Finset.sum_div]
+      refine Finset.sum_congr rfl fun ij hij => ?_
+      rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
+      rw [← hij, pow_succ, pow_succ, pow_add]; field_simp; rw [pow_succ, pow_add]; ring
+
+
+/-- `(2k+1) (C(2k,k)/4^k)² ≤ 1`, from `(2k+1)(2k+3) ≤ (2k+2)²`. -/
+theorem centralBinom_sq_le : ∀ k : ℕ, (2 * k + 1 : ℝ) * ((k.centralBinom : ℝ) / 4 ^ k) ^ 2 ≤ 1
+  | 0 => by simp
+  | k + 1 => by
+    have ih := centralBinom_sq_le k
+    have hrec := Nat.succ_mul_centralBinom_succ k
+    have hr : ((k + 1).centralBinom : ℝ) = 2 * (2 * k + 1) / (k + 1) * k.centralBinom := by
+      have : ((k + 1 : ℕ) : ℝ) * ((k + 1).centralBinom : ℝ) = 2 * (2 * k + 1) * k.centralBinom := by
+        exact_mod_cast hrec
+      field_simp; push_cast at this; linarith
+    rw [hr]
+    set c := (k.centralBinom : ℝ) / 4 ^ k
+    have e : 2 * (2 * k + 1) / (k + 1) * (k.centralBinom : ℝ) / 4 ^ (k + 1) = (2 * k + 1) / (2 * k + 2) * c := by
+      simp only [c, pow_succ]; field_simp; ring
+    rw [e]
+    have hc : 0 ≤ c ^ 2 := sq_nonneg c
+    have key : (2 * ((k + 1 : ℕ) : ℝ) + 1) * ((2 * k + 1) / (2 * k + 2)) ^ 2 ≤ 2 * k + 1 := by
+      push_cast
+      rw [div_pow, mul_div_assoc', div_le_iff₀ (by positivity)]
+      nlinarith
+    calc (2 * ((k + 1 : ℕ) : ℝ) + 1) * ((2 * k + 1) / (2 * k + 2) * c) ^ 2
+        = ((2 * ((k + 1 : ℕ) : ℝ) + 1) * ((2 * k + 1) / (2 * k + 2)) ^ 2) * c ^ 2 := by ring
+      _ ≤ (2 * k + 1) * c ^ 2 := by gcongr
+      _ ≤ 1 := ih
+
+theorem le_inv_sqrt_of_mul_sq_le {a c : ℝ} (ha : 0 < a) (hc : 0 ≤ c) (h : a * c ^ 2 ≤ 1) : c ≤ 1 / Real.sqrt a := by
+  have hs : 0 < Real.sqrt a := Real.sqrt_pos.mpr ha
+  rw [le_div_iff₀ hs]
+  have h2 : (c * Real.sqrt a) ^ 2 ≤ 1 := by rw [mul_pow, Real.sq_sqrt ha.le]; linarith
+  refine (sq_le_one_iff₀ (mul_nonneg hc hs.le)).mp h2
+
+/-- `C(n, ⌊n/2⌋)/2^n ≤ 1/√(n+1)`. -/
+theorem choose_half_div_le (n : ℕ) : ((n.choose (n / 2) : ℕ) : ℝ) / 2 ^ n ≤ 1 / Real.sqrt (n + 1) := by
+  rcases Nat.even_or_odd' n with ⟨t, rfl | rfl⟩
+  · rw [show 2 * t / 2 = t by omega, ← Nat.centralBinom_eq_two_mul_choose, pow_mul,
+      show ((2 : ℝ) ^ 2) = 4 by norm_num]
+    have h := le_inv_sqrt_of_mul_sq_le (a := 2 * (t : ℝ) + 1) (by positivity) (by positivity) (centralBinom_sq_le t)
+    push_cast; refine h
+  · rw [show (2 * t + 1) / 2 = t by omega]
+    have hc : ((2 * t + 1).choose t : ℝ) * 2 = (t + 1).centralBinom := by
+      rw [Nat.centralBinom_eq_two_mul_choose, show 2 * (t + 1) = (2 * t + 1) + 1 by ring,
+        Nat.choose_succ_succ', ← Nat.choose_symm_half t]
+      push_cast; ring
+    have e : ((2 * t + 1).choose t : ℝ) / 2 ^ (2 * t + 1) = (t + 1).centralBinom / 4 ^ (t + 1) := by
+      rw [← hc, show (4 : ℝ) ^ (t + 1) = 2 ^ (2 * t + 1) * 2 by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, ← pow_mul]; ring]
+      field_simp
+    rw [e]
+    have h1 := centralBinom_sq_le (t + 1)
+    have h2 := le_inv_sqrt_of_mul_sq_le (a := 2 * ((t + 1 : ℕ) : ℝ) + 1) (by positivity) (by positivity) h1
+    refine h2.trans ?_
+    gcongr
+    push_cast; linarith
+
+/-- **Uniform local bound**: `C(n,k)/2^n ≤ 1/√(k+1)`. -/
+theorem choose_div_two_pow_le (n k : ℕ) : ((n.choose k : ℕ) : ℝ) / 2 ^ n ≤ 1 / Real.sqrt (k + 1) := by
+  rcases lt_or_ge n k with h | h
+  · rw [Nat.choose_eq_zero_of_lt h]; simp
+  · calc ((n.choose k : ℕ) : ℝ) / 2 ^ n ≤ ((n.choose (n / 2) : ℕ) : ℝ) / 2 ^ n := by
+          gcongr; exact_mod_cast Nat.choose_le_middle k n
+      _ ≤ 1 / Real.sqrt (n + 1) := choose_half_div_le n
+      _ ≤ 1 / Real.sqrt (k + 1) := by
+          gcongr
+
+/-- **Tao's Lemma 2.2 for `b_{[1,m+1]}`, uniform form**: `P(b_{[1,m+1]} = L) ≤ 1/(2√(2m+2))`. -/
+theorem pc_succ_le (m L : ℕ) : pc (m + 1) L ≤ 1 / (2 * Real.sqrt (2 * m + 2)) := by
+  rw [pc_succ]
+  rcases L with _ | L
+  · simp
+  · rw [Nat.add_sub_cancel, pow_succ, ← div_div]
+    have := choose_div_two_pow_le L (2 * m + 1)
+    push_cast at this
+    rw [show (2 * (m : ℝ) + 1 + 1) = 2 * m + 2 by ring] at this
+    calc _ ≤ 1 / Real.sqrt (2 * m + 2) / 2 := by gcongr
+      _ = _ := by rw [div_div, mul_comm]
 
 end Riemann.Collatz.Tao.Hold

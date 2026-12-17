@@ -178,3 +178,7 @@ import Riemann
 -- 469: renewal identity (7.35)
 #print axioms Riemann.Collatz.Tao.Hold.QG_renewal
 #print axioms Riemann.Collatz.Tao.Hold.hold_succ_eq
+-- 470: negative binomial, uniform local bound
+#print axioms Riemann.Collatz.Tao.Hold.pc_succ
+#print axioms Riemann.Collatz.Tao.Hold.pc_succ_le
+#print axioms Riemann.Collatz.Tao.Hold.choose_div_two_pow_le

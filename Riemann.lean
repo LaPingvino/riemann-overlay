@@ -21,4 +21,5 @@ import Riemann.Collatz
 import Riemann.CollatzTheta
 import Riemann.CollatzTao
 import Riemann.CollatzTaoBlack
+import Riemann.CollatzTaoHold
 import Zeta23.PairCeiling.CeilingLaw256

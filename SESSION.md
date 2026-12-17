@@ -22569,3 +22569,23 @@ the walk and the probability estimates.
 
 **Might-mean:** of Tao's §7, only the probabilistic induction (7.36) remains, with Lemmas 7.6/7.7 and Lemma 2.2 behind it. `LEADS 467`
 lists two routes.
+
+## 468 — Tao's Lemma 7.6 (the holding time)
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `467` was pushed as `f97a7d9`. §7.3–7.4 were reread first (`taopdf/tao.txt`,
+lines 2100–2340) to pick a target that avoids Lemma 2.2. Lemma 7.6 is one.
+
+**Placed in `Riemann/CollatzTaoHold.lean`** (new; overclaim floor registered at 0). Standard three axioms.
+* `pascal`, `hasSum_pascal_mul_pow` (`y²/(2−y)²`), `hasSum_pascal`, `hasSum_mul_pascal` (`E Pascal = 4`, via
+  `hasSum_choose_mul_geometric_of_norm_lt_one`). `pascal'`, `R`, `hasSum_pascal'_mul_pow`, `hasSum_mul_pascal'` (`13/4`).
+* `hold`, the law of `Hold`, defined recursively by convolution in `l`. `hasSum_antidiagonal` is a Cauchy product for nonnegative series.
+  `hasSum_hold_mul_pow`: `(y³/4)R(y)^j`. `hasSum_hold` and `hasSum_mul_hold`: the slice mass `(1/4)(3/4)^j` and first moment `(1/4)(3/4)^j(3 + 13j/3)`.
+* **`hasSum_hold_prod`** (mass `1` on `ℕ × ℕ`), **`hasSum_hold_mean_fst`** (`4`), **`hasSum_hold_mean_snd`** (`16`),
+  **`summable_hold_mul_exp`** (`E (21/20)^{j+l} < ∞`, because `(21/20) R(21/20) ≈ 0.979 < 1`), and `hold_pos`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 59 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Tao's "exponential tail, mean `(4,16)`" now has a formal proof with an explicit constant. A Green's-function bound is next, through Chernoff
+for a weaker exponent or a local limit theorem for Tao's (`LEADS 468`).

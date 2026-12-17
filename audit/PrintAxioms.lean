@@ -170,3 +170,8 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Black.taoθ_red2
 #print axioms Riemann.Collatz.Tao.Black.pairQ_eq_QG
 #print axioms Riemann.Collatz.Tao.Black.norm_chiT_le_QG
+-- 468: Tao Lemma 7.6 (holding time)
+#print axioms Riemann.Collatz.Tao.Hold.hasSum_hold_prod
+#print axioms Riemann.Collatz.Tao.Hold.hasSum_hold_mean_fst
+#print axioms Riemann.Collatz.Tao.Hold.hasSum_hold_mean_snd
+#print axioms Riemann.Collatz.Tao.Hold.summable_hold_mul_exp

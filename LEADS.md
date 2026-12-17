@@ -3184,3 +3184,13 @@ bounds. These need the walk `(j, B_j)` to hit a white `b = 3` point near each tr
   `P(B_j = L) ≪ j^{−1/2}`, and the tilting machinery of `457`–`459` may reach the Chernoff half of it.
 * (B) A weaker, non-Tao decay: any white `b = 3` point along the walk gives a factor `1 − ε²/2`, so counting white points
   deterministically for small `n` gives explicit decay (compare `tao/char.py`).
+
+## `468` — Lemma 7.6 done; Lemma 7.7 is the next target, through a 2-D local bound
+
+* `Riemann/CollatzTaoHold.lean` holds the law of `Hold`, proved with generating functions. The technique: `hasSum_antidiagonal`, a Cauchy product for
+  nonnegative series, and slice generating functions `(y³/4)R(y)^j`. It should carry over to the `k`-fold convolution `hold^{∗k}`.
+* **Next: Lemma 7.7's input.** `Σ_k P(v_{[1,k]} = (j', s')) ≪ (1+s')^{−1/2} G(c(j' − s'/4))`. This is a Green's-function bound for
+  the renewal process. The generating function of `hold^{∗k}` is `G(x,y)^k`, and `Σ_k G^k = G/(1−G)`, so the Green's function is a ratio of
+  explicit rational functions in `(x, y)`. The `(1+s')^{−1/2}` decay is a saddle-point or local-limit statement. A Chernoff
+  (exponential-tilt) bound would give the `G(c(j' − s'/4))` factor without the `(1+s')^{−1/2}`. That might be enough for a weaker
+  Prop 7.3 (a power saving `n^{−c}` in place of `n^{−A}`).

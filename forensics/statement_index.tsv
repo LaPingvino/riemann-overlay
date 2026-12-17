@@ -136,6 +136,17 @@ ours	Riemann.Collatz	theorem	card_good_ten	: ((Finset.range (2 ^ 10)).filter fun
 ours	Riemann.Collatz	theorem	density_drops	(k N : ℕ) : ((Finset.range (2 ^ k)).filter fun r => good k r = true).card * N ≤ ((Finset.Ico (2 ^ k) (2 ^ k * (N + 1))).filter fun n => ∃ i, 0 < i ∧ i ≤ k ∧ T^[i] n < n).card	-	**The density bound**: among `n ∈ [2^k, 2^k (N+1))`, at least c(k) · N have some `T^i n < n` with `1 ≤ i ≤ k`, where c(k) counts the residues mod `2^k` that pas
 ours	Riemann.Collatz	theorem	card_good_sixteen	: ((Finset.range (2 ^ 16)).filter fun r => good 16 r = true).card = 63422	-	`63422` of the `65536` residues mod `2^16` pass (kernel evaluation, about 70 s).
 ours	Riemann.Collatz	theorem	density_drops_sixteen	(N : ℕ) : 63422 * N ≤ ((Finset.Ico (2 ^ 16) (2 ^ 16 * (N + 1))).filter fun n => ∃ i, 0 < i ∧ i ≤ 16 ∧ T^[i] n < n).card	-	**A certified density**: among `n ∈ [2^16, 2^16 (N+1))`, at least `63422 · N` drop below themselves within 16 steps of `T`. As a lower density: `≥ 63422/65536 >
+ours	Riemann.Collatz	theorem	oddCount_succ'	(i n : ℕ) : oddCount (i + 1) n = oddCount i n + (T^[i] n) % 2	-	
+ours	Riemann.Collatz	theorem	oddCount_two_pow_mul_add	(i m r : ℕ) : oddCount i (2 ^ i * m + r) = oddCount i r	-	
+ours	Riemann.Collatz	theorem	iterate_T_two_pow_add_mod	(k r : ℕ) : (T^[k] (2 ^ k + r)) % 2 = 1 - (T^[k] r) % 2	-	
+ours	Riemann.Collatz	theorem	sum_pow_oddCount	(x : ℝ) (k : ℕ) : ∑ r ∈ range (2 ^ k), x ^ oddCount k r = (1 + x) ^ k	-	
+ours	Riemann.Collatz	theorem	card_bad_le	(k : ℕ) : ((bad k).card : ℝ) ≤ ((1 + √3) / √2) ^ k	-	**The tail bound**: `#bad k ≤ ((1 + √3)/√2)^k`.
+ours	Riemann.Collatz	theorem	rho_lt_one	: (1 + √3) / (2 * √2) < 1	-	
+ours	Riemann.Collatz	theorem	T_le_two_mul	(x : ℕ) : T x ≤ 2 * x	-	
+ours	Riemann.Collatz	theorem	iterate_T_le	(k x : ℕ) : T^[k] x ≤ 2 ^ k * x	-	
+ours	Riemann.Collatz	theorem	drops_of_not_bad	{k r m : ℕ} (hr : r < 2 ^ k) (hj : 3 ^ oddCount k r < 2 ^ k) (hm : 4 ^ k ≤ m) : T^[k] (2 ^ k * m + r) < 2 ^ k * m + r	-	**A good residue drops once `m ≥ 4^k`.**
+ours	Riemann.Collatz	theorem	card_not_drops_le	(k N : ℕ) : ((range (2 ^ k * N)).filter fun n => ¬ Drops n).card ≤ (bad k).card * N + 8 ^ k	-	**Few non-dropping `n`**: below `2^k N`, at most `#bad k · N + 8^k` do not drop.
+ours	Riemann.Collatz	theorem	tendsto_density_drops	: Tendsto (fun X : ℕ => (((range X).filter Drops).card : ℝ) / X) atTop (𝓝 1)	-	**Terras–Everett**: almost every `n` drops below itself under `T`. The proportion of `n < X` with some `T^i n < n` tends to `1`.
 ours	Riemann.Fiber	lemma	filter_replicate_pos	{α : Type*} (p : α → Prop) [DecidablePred p] (n : ℕ) (x : α) (h : p x) : Multiset.filter p (Multiset.replicate n x) = Multiset.replicate n x	-	
 ours	Riemann.Fiber	lemma	filter_replicate_neg	{α : Type*} (p : α → Prop) [DecidablePred p] (n : ℕ) (x : α) (h : ¬ p x) : Multiset.filter p (Multiset.replicate n x) = 0	-	
 ours	Riemann.Fiber	lemma	config_ordinates	(k j : ℕ) (a : ℝ) : (config k j a).ordinates = Multiset.replicate (k + 2 * j) (0:ℝ)	-	

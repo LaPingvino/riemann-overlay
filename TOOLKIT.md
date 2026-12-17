@@ -186,7 +186,7 @@ them is a Beal counterexample.
 | Terras's lemma: `T^i(2^i m + r) = 3^j m + T^i r` | proved | `iterate_T_two_pow_mul_add` |
 | A passing residue class mod `2^k` drops within `k` steps | proved | `drops_of_good`, `density_drops` |
 | ≥ 63422/65536 > 96.7% of `n` drop within 16 steps | proved, kernel count (~70 s) | `density_drops_sixteen` |
-| Terras–Everett: density of finite stopping time is 1 | literature; the remaining step is a binomial tail bound | — (`LEADS 456`(a)) |
+| Terras–Everett: density of finite stopping time is 1 | *(2026-12-17, `457`: **proved**)*, via uniform parity vectors and a `√3/√2` tail bound | `tendsto_density_drops` |
 | Tao 2019: almost all orbits attain almost bounded values | literature | — |
 | The conjecture | open | `CollatzConjecture` |
 

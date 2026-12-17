@@ -120,3 +120,8 @@ import Riemann
 #print axioms Riemann.Collatz.card_good_ten
 #print axioms Riemann.Collatz.card_good_sixteen
 #print axioms Riemann.Collatz.density_drops_sixteen
+-- 457: Terras–Everett in full
+#print axioms Riemann.Collatz.sum_pow_oddCount
+#print axioms Riemann.Collatz.card_bad_le
+#print axioms Riemann.Collatz.card_not_drops_le
+#print axioms Riemann.Collatz.tendsto_density_drops

@@ -17,15 +17,25 @@ Not part of the headline program; a side chapter beside `CONSEQUENCES.md`.
 * `density_drops`: among `n ∈ [2^k, 2^k (N+1))`, at least c(k) · N drop below themselves within `k` steps,
   where c(k) counts the residues that pass. With `k = 16` this is a lower density `≥ 63422/65536 > 0.967`.
 
-Terras (1976) and Everett (1977) proved that this density tends to `1`; Tao (2019) proved far more
-(`CONSEQUENCES.md`). Neither is formalised here. What is here is their common starting point, and a
-kernel-certified instance of it.
+**Terras–Everett, in full** (`457`): `tendsto_density_drops`, the proportion of `n < X` that drop below
+themselves tends to `1`. The route:
+* `sum_pow_oddCount`: parity vectors are uniform, as `∑_{r < 2^k} x^{oddCount k r} = (1 + x)^k`.
+  The residues `r` and `r + 2^k` share their first `k` parities and differ at step `k + 1`.
+* `card_bad_le`: with `x = √3/√2`, the residues whose first `k` steps multiply by at least `2^k` number at most
+  `((1 + √3)/√2)^k`, a fraction `ρ^k` of `2^k`, where `ρ = (1 + √3)/(2√2) < 1` (`rho_lt_one`).
+* `drops_of_not_bad`, `card_not_drops_le`: the other residues drop once `n ≥ 8^k`, so below `2^k N`
+  at most `#bad k · N + 8^k` do not drop.
+Tao (2019) proved far more (`CONSEQUENCES.md`); it is not formalised here.
 -/
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Prod
 import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Logic.Function.Iterate
 import Mathlib.Tactic.Ring
+import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Algebra.BigOperators.Ring.Finset
 
 namespace Riemann.Collatz
 
@@ -188,5 +198,221 @@ theorem density_drops_sixteen (N : ℕ) :
         fun n => ∃ i, 0 < i ∧ i ≤ 16 ∧ T^[i] n < n).card := by
   have h := density_drops 16 N
   rwa [card_good_sixteen] at h
+
+/-! ## Terras–Everett: almost every `n` drops (`SESSION 457`) -/
+
+section TerrasEverett
+open Finset Filter Topology
+
+theorem oddCount_succ' (i n : ℕ) : oddCount (i + 1) n = oddCount i n + (T^[i] n) % 2 := by
+  induction i generalizing n with
+  | zero => simp [oddCount]
+  | succ i ih =>
+    rw [oddCount, ih (T n), oddCount, Function.iterate_succ_apply]
+    ring
+theorem oddCount_two_pow_mul_add (i m r : ℕ) : oddCount i (2 ^ i * m + r) = oddCount i r := by
+  induction i generalizing m r with
+  | zero => simp [oddCount]
+  | succ i ih =>
+    rw [oddCount, oddCount, show 2 ^ (i + 1) * m + r = 2 * (2 ^ i * m) + r by ring, T_two_mul_add,
+      show 3 ^ (r % 2) * (2 ^ i * m) = 2 ^ i * (3 ^ (r % 2) * m) by ring, ih]
+    congr 1; omega
+theorem iterate_T_two_pow_add_mod (k r : ℕ) :
+    (T^[k] (2 ^ k + r)) % 2 = 1 - (T^[k] r) % 2 := by
+  have h := iterate_T_two_pow_mul_add k 1 r
+  rw [mul_one, mul_one] at h
+  rw [h]
+  have h3 : (3 ^ oddCount k r) % 2 = 1 := Nat.odd_iff.mp (Odd.pow (by decide))
+  omega
+theorem sum_pow_oddCount (x : ℝ) (k : ℕ) :
+    ∑ r ∈ range (2 ^ k), x ^ oddCount k r = (1 + x) ^ k := by
+  induction k with
+  | zero => simp [oddCount]
+  | succ k ih =>
+    rw [pow_succ 2 k, mul_two, Finset.sum_range_add, ← Finset.sum_add_distrib, pow_succ, ← ih,
+      Finset.sum_mul]
+    refine Finset.sum_congr rfl fun r hr => ?_
+    rw [oddCount_succ', oddCount_succ', show 2 ^ k + r = 2 ^ k * 1 + r by ring,
+      oddCount_two_pow_mul_add, show 2 ^ k * 1 + r = 2 ^ k + r by ring, iterate_T_two_pow_add_mod]
+    rcases Nat.mod_two_eq_zero_or_one (T^[k] r) with h | h <;> rw [h] <;> simp [pow_add] <;> ring
+
+/-- The residues mod `2^k` whose first `k` steps multiply by at least `2^k`. -/
+def bad (k : ℕ) : Finset ℕ := (range (2 ^ k)).filter fun r => 2 ^ k ≤ 3 ^ oddCount k r
+
+/-- **The tail bound**: `#bad k ≤ ((1 + √3)/√2)^k`. -/
+theorem card_bad_le (k : ℕ) : ((bad k).card : ℝ) ≤ ((1 + √3) / √2) ^ k := by
+  have h2 : (0 : ℝ) < √2 ^ k := pow_pos (Real.sqrt_pos.2 (by norm_num)) k
+  calc ((bad k).card : ℝ) = ∑ r ∈ range (2 ^ k), if 2 ^ k ≤ 3 ^ oddCount k r then (1 : ℝ) else 0 := by
+        rw [bad, Finset.card_filter]; push_cast; rfl
+    _ ≤ ∑ r ∈ range (2 ^ k), √3 ^ oddCount k r / √2 ^ k := by
+        refine Finset.sum_le_sum fun r _ => ?_
+        split
+        · next h =>
+          rw [le_div_iff₀ h2, one_mul]
+          have e2 : (√2 ^ k) ^ 2 = (2 : ℝ) ^ k := by
+            rw [← pow_mul, mul_comm, pow_mul, Real.sq_sqrt (by norm_num)]
+          have e3 : (√3 ^ oddCount k r) ^ 2 = (3 : ℝ) ^ oddCount k r := by
+            rw [← pow_mul, mul_comm, pow_mul, Real.sq_sqrt (by norm_num)]
+          refine le_of_pow_le_pow_left₀ two_ne_zero (by positivity) ?_
+          rw [e2, e3]
+          exact_mod_cast h
+        · positivity
+    _ = ((1 + √3) / √2) ^ k := by
+        simp only [div_eq_mul_inv]
+        rw [← Finset.sum_mul, sum_pow_oddCount, mul_pow, inv_pow]
+
+theorem rho_lt_one : (1 + √3) / (2 * √2) < 1 := by
+  have h3 : √3 < 2 := by
+    rw [show (2:ℝ) = √4 by rw [show (4:ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
+    refine Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+  have h2 : 0 < √2 := Real.sqrt_pos.2 (by norm_num)
+  have hs2 : √2 * √2 = 2 := Real.mul_self_sqrt (by norm_num)
+  have hs3 : √3 * √3 = 3 := Real.mul_self_sqrt (by norm_num)
+  rw [div_lt_one (by positivity)]
+  nlinarith [Real.sqrt_nonneg 3]
+
+theorem T_le_two_mul (x : ℕ) : T x ≤ 2 * x := by
+  unfold T; split <;> omega
+
+theorem iterate_T_le (k x : ℕ) : T^[k] x ≤ 2 ^ k * x := by
+  induction k generalizing x with
+  | zero => simp
+  | succ k ih =>
+    rw [Function.iterate_succ_apply]
+    calc T^[k] (T x) ≤ 2 ^ k * T x := ih _
+      _ ≤ 2 ^ k * (2 * x) := Nat.mul_le_mul_left _ (T_le_two_mul x)
+      _ = 2 ^ (k + 1) * x := by ring
+
+/-- **A good residue drops once `m ≥ 4^k`.** -/
+theorem drops_of_not_bad {k r m : ℕ} (hr : r < 2 ^ k) (hj : 3 ^ oddCount k r < 2 ^ k)
+    (hm : 4 ^ k ≤ m) : T^[k] (2 ^ k * m + r) < 2 ^ k * m + r := by
+  rw [iterate_T_two_pow_mul_add]
+  have h1 : T^[k] r < 4 ^ k := by
+    calc T^[k] r ≤ 2 ^ k * r := iterate_T_le k r
+      _ < 2 ^ k * 2 ^ k := Nat.mul_lt_mul_of_pos_left hr (pow_pos (by norm_num) k)
+      _ = 4 ^ k := by rw [← mul_pow]; norm_num
+  have h2 : 3 ^ oddCount k r * m + m ≤ 2 ^ k * m := by
+    have := Nat.mul_le_mul_right m (Nat.succ_le_of_lt hj)
+    rw [Nat.succ_mul] at this; omega
+  omega
+
+/-- `n` drops below itself under `T`. -/
+def Drops (n : ℕ) : Prop := ∃ i, 0 < i ∧ T^[i] n < n
+
+open Classical in
+/-- **Few non-dropping `n`**: below `2^k N`, at most `#bad k · N + 8^k` do not drop. -/
+theorem card_not_drops_le (k N : ℕ) :
+    ((range (2 ^ k * N)).filter fun n => ¬ Drops n).card ≤ (bad k).card * N + 8 ^ k := by
+  have hpos : 0 < 2 ^ k := pow_pos (by norm_num) k
+  set A := (range (2 ^ k * N)).filter fun n => n % 2 ^ k ∈ bad k
+  have hsub : ((range (2 ^ k * N)).filter fun n => ¬ Drops n) ⊆ A ∪ range (8 ^ k) := by
+    intro n hn
+    simp only [mem_filter, mem_range] at hn
+    simp only [mem_union, mem_filter, mem_range, A]
+    by_contra hc
+    push Not at hc
+    obtain ⟨hA, hB⟩ := hc
+    have hr : n % 2 ^ k < 2 ^ k := Nat.mod_lt _ hpos
+    have hgood : 3 ^ oddCount k (n % 2 ^ k) < 2 ^ k := by
+      by_contra h
+      refine hA hn.1 ?_
+      simp only [bad, mem_filter, mem_range]
+      refine ⟨hr, by omega⟩
+    have hk : 0 < k := by
+      rcases Nat.eq_zero_or_pos k with rfl | h
+      · simp at hgood
+      · refine h
+    have hm : 4 ^ k ≤ n / 2 ^ k := by
+      rw [Nat.le_div_iff_mul_le hpos, ← mul_pow]
+      norm_num; omega
+    have hd := drops_of_not_bad hr hgood hm
+    rw [Nat.div_add_mod] at hd
+    refine hn.2 ⟨k, hk, hd⟩
+  have hA : A.card ≤ (bad k).card * N := by
+    have hinj : Set.InjOn (fun n => (n / 2 ^ k, n % 2 ^ k)) ↑A := by
+      intro a _ b _ h
+      simp only [Prod.mk.injEq] at h
+      rw [← Nat.div_add_mod a (2 ^ k), ← Nat.div_add_mod b (2 ^ k), h.1, h.2]
+    have hmaps : ∀ n ∈ A, (n / 2 ^ k, n % 2 ^ k) ∈ range N ×ˢ bad k := by
+      intro n hn
+      simp only [A, mem_filter, mem_range] at hn
+      simp only [mem_product, mem_range]
+      refine ⟨Nat.div_lt_of_lt_mul hn.1, hn.2⟩
+    calc A.card ≤ (range N ×ˢ bad k).card := Finset.card_le_card_of_injOn _ hmaps hinj
+      _ = (bad k).card * N := by rw [card_product, card_range, mul_comm]
+  calc _ ≤ (A ∪ range (8 ^ k)).card := card_le_card hsub
+    _ ≤ A.card + (range (8 ^ k)).card := card_union_le _ _
+    _ ≤ (bad k).card * N + 8 ^ k := by rw [card_range]; omega
+
+open Classical in
+/-- **Terras–Everett**: almost every `n` drops below itself under `T`. The proportion of `n < X` with
+some `T^i n < n` tends to `1`. -/
+theorem tendsto_density_drops :
+    Tendsto (fun X : ℕ => (((range X).filter Drops).card : ℝ) / X) atTop (𝓝 1) := by
+  set ρ : ℝ := (1 + √3) / (2 * √2)
+  have hρ0 : 0 ≤ ρ := by positivity
+  have hρ1 : ρ < 1 := rho_lt_one
+  have hbad : ∀ k, ((bad k).card : ℝ) ≤ ρ ^ k * 2 ^ k := fun k => by
+    refine (card_bad_le k).trans (le_of_eq ?_)
+    rw [← mul_pow]; congr 1
+    have : √2 ≠ 0 := (Real.sqrt_pos.2 (by norm_num)).ne'
+    simp only [ρ]; field_simp
+  rw [tendsto_order]
+  constructor
+  · intro a ha
+    set ε := 1 - a with hε
+    have hεpos : 0 < ε := by linarith
+    obtain ⟨k, hk⟩ := exists_pow_lt_of_lt_one (by linarith : 0 < ε / 2) hρ1
+    set C : ℝ := ρ ^ k * 2 ^ k + 8 ^ k with hC
+    have hC0 : 0 ≤ C := by positivity
+    obtain ⟨X0, hX0⟩ := exists_nat_gt (2 * C / ε)
+    filter_upwards [eventually_ge_atTop (X0 + 1)] with X hX
+    have hXpos : (0 : ℝ) < X := by exact_mod_cast (show 0 < X by omega)
+    have hXbig : 2 * C / ε < X := lt_of_lt_of_le hX0 (by exact_mod_cast (show X0 ≤ X by omega))
+    have hpos : 0 < 2 ^ k := pow_pos (by norm_num) k
+    set N := X / 2 ^ k + 1
+    have hXN : X ≤ 2 ^ k * N := by
+      have := Nat.lt_mul_div_succ X hpos
+      simp only [N]; omega
+    have hNX : ((2 ^ k * N : ℕ) : ℝ) ≤ X + 2 ^ k := by
+      have : 2 ^ k * (X / 2 ^ k) ≤ X := Nat.mul_div_le X (2 ^ k)
+      have h' : 2 ^ k * N ≤ X + 2 ^ k := by simp only [N]; rw [Nat.mul_add, Nat.mul_one]; omega
+      exact_mod_cast h'
+    -- non-dropping count below `X`
+    have hnd : (((range X).filter fun n => ¬ Drops n).card : ℝ) ≤ ρ ^ k * X + C := by
+      have h1 : ((range X).filter fun n => ¬ Drops n).card ≤
+          ((range (2 ^ k * N)).filter fun n => ¬ Drops n).card :=
+        card_le_card (filter_subset_filter _ (range_subset_range.2 hXN))
+      have h2 := card_not_drops_le k N
+      have h3 : (((range X).filter fun n => ¬ Drops n).card : ℝ) ≤ (bad k).card * N + 8 ^ k := by
+        exact_mod_cast h1.trans h2
+      have hN : ((bad k).card : ℝ) * N ≤ ρ ^ k * (X + 2 ^ k) := by
+        calc ((bad k).card : ℝ) * N ≤ ρ ^ k * 2 ^ k * N :=
+              mul_le_mul_of_nonneg_right (hbad k) (Nat.cast_nonneg _)
+          _ = ρ ^ k * ((2 ^ k * N : ℕ) : ℝ) := by push_cast; ring
+          _ ≤ ρ ^ k * (X + 2 ^ k) := mul_le_mul_of_nonneg_left hNX (by positivity)
+      calc _ ≤ ((bad k).card : ℝ) * N + 8 ^ k := h3
+        _ ≤ ρ ^ k * (X + 2 ^ k) + 8 ^ k := by linarith
+        _ = ρ ^ k * X + C := by rw [hC]; ring
+    have hsplit : (((range X).filter Drops).card : ℝ) =
+        X - (((range X).filter fun n => ¬ Drops n).card : ℝ) := by
+      have := card_filter_add_card_filter_not (s := range X) (p := Drops)
+      rw [card_range] at this
+      have h' : (((range X).filter Drops).card : ℝ) + ((range X).filter fun n => ¬ Drops n).card = X := by
+        exact_mod_cast this
+      linarith
+    rw [lt_div_iff₀ hXpos, hsplit]
+    have hCX : C < ε / 2 * X := by
+      rw [div_lt_iff₀ hεpos] at hXbig; linarith
+    have hkX : ρ ^ k * X < ε / 2 * X := mul_lt_mul_of_pos_right hk hXpos
+    nlinarith
+  · intro a ha
+    refine Eventually.of_forall fun X => lt_of_le_of_lt ?_ ha
+    rcases Nat.eq_zero_or_pos X with rfl | hX
+    · simp
+    refine div_le_one_of_le₀ ?_ (Nat.cast_nonneg _)
+    exact_mod_cast (card_filter_le _ _).trans (card_range X).le
+
+end TerrasEverett
 
 end Riemann.Collatz

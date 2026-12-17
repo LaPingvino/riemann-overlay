@@ -3088,8 +3088,15 @@ All of these go in `Riemann/Trees.lean`, on this repository's pin, with nothing 
 
 ## `456` — Collatz
 
-* **(a) Terras–Everett in full.** Density 1 of finite stopping time. `iterate_T_two_pow_mul_add` and `density_drops` are
+* **(a) Terras–Everett in full.** *(2026-12-17, `457`: **done**, `Collatz.tendsto_density_drops`. The kill condition did not fire: no Chernoff bound was needed, since the generating function `(1+x)^k` at `x = √3/√2` gives the tail directly.)* Density 1 of finite stopping time. `iterate_T_two_pow_mul_add` and `density_drops` are
   in place. What is missing: parity vectors of length `k` are uniform over residues mod `2^k` (a bijection, Terras), and a
   binomial tail bound, so that the fraction of vectors with `#odd > k · log 2 / log 3` tends to 0. Mathlib's coverage of
   binomial tails decides the cost. **Kill condition:** a usable Chernoff/Hoeffding bound for binomial counts is absent.
 * **(b) Tao 2019** is a formalisation project, not a session.
+
+## `457` — after Terras–Everett
+
+* **(a) A rate.** The proof gives non-dropping `≤ ρ^k X + ρ^k 2^k + 8^k` with `ρ ≈ 0.966`. Optimising `k ≈ c log X` would
+  give a power saving, `#{n < X : n does not drop} ≪ X^{1-δ}`, for an explicit `δ`. That would be a short addition.
+* **(b) Toward Tao.** Next layers, in order: Allouche/Korec-type bounds (almost all orbits go below `n^θ`, `θ < 1`), then
+  Tao's `f(N) → ∞`. Each needs the 3-adic distribution of `Syr^n`. That is a project, not a session.

@@ -22264,3 +22264,32 @@ c(k). The overclaim floor stays at 203, with the new file registered at 0. Dupli
 **Might-mean:** the certified part is a part Collatz has tools for: residue classes and 2-adic structure. The
 step to density 1 is probability (binomial tails), and Tao's step beyond that is 3-adic mixing. Each layer needs a different
 tool, as Joop said: the problem's shape is what lacks tools.
+
+## 457 — Terras–Everett in full: almost every starting value drops
+
+**Piece (Joop, 2026-12-17).** "commit, push and try Terras–Everett in full". `456` was pushed as `4e37f37`.
+
+**Wildcard and kill condition, registered before running.** *"Density 1 of finite stopping time falls in one session from
+Terras's lemma."* Kill condition (`LEADS 456`(a)): no usable binomial tail bound on this pin. **It did not fire**, because none
+was needed. The generating function gives the tail directly.
+
+**Placed in `Riemann/Collatz.lean`**, section `TerrasEverett`. Standard three axioms each (`audit/PrintAxioms.lean`).
+* `oddCount_succ'`, `oddCount_two_pow_mul_add`, `iterate_T_two_pow_add_mod`: `r` and `r + 2^k` share their first `k`
+  parities, and differ at step `k + 1` because `3^j` is odd.
+* `sum_pow_oddCount`: `∑_{r < 2^k} x^{oddCount k r} = (1 + x)^k`. Uniformity of parity vectors, with no bijection built.
+* `card_bad_le`: the residues with `3^{oddCount k r} ≥ 2^k` number at most `((1 + √3)/√2)^k`. The proof bounds the
+  indicator by `√3^j/√2^k` and sums. `rho_lt_one`: `(1 + √3)/(2√2) < 1`, since `√3 < 2`.
+* `drops_of_not_bad`: the other residues drop at step `k` once `m ≥ 4^k`, since `T^k r ≤ 2^k r`.
+* `card_not_drops_le`: below `2^k N`, at most `#bad k · N + 8^k` do not drop.
+* **`tendsto_density_drops`**: `#{n < X : ∃ i > 0, T^i n < n} / X → 1`.
+
+It compiled in four rounds, all name or lemma lookups (`Real.sqrt_pow` and `Finset.sum_div` absent under these imports;
+`card_filter_add_card_filter_not`). The mathematics needed no change.
+
+**Guards.** `lake build` exit 0. `statement_index` 5,545 rows. `consequences.json`: the Terras–Everett edge is now Lean.
+`overclaim_floor` 203 and `duplication_floor` 35, both held. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged, outside the headline cone.
+
+**Might-mean:** the probabilistic layer was cheaper than expected: one identity, `(1+x)^k`, in place of a probability library.
+The next layer, Tao's, is the one that needs genuinely new tools.

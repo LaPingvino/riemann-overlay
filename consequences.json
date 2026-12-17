@@ -396,9 +396,7 @@
   {
    "from": [],
    "to": "collatz.terrasEverett",
-   "source": "Terras 1976; Everett 1977",
-   "grade": "RECALL",
-   "couldFall": "low: Terras's lemma and the count are in Lean here; what remains is a binomial tail bound (#odd steps ≤ k·log 2/log 3 for most parity vectors)"
+   "lean": "Riemann.Collatz:tendsto_density_drops"
   }
  ]
 }

@@ -236,3 +236,5 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.half_le_of_hM
 #print axioms Riemann.Collatz.Tao.Walk.Qt_case2_point
 #print axioms Riemann.Collatz.Tao.Walk.Qt_case2
+-- 492: no first passage by step m
+#print axioms Riemann.Collatz.Tao.Walk.P_no_FP_by_le

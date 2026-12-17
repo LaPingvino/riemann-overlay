@@ -22999,3 +22999,17 @@ first-passage point has to contribute a factor strictly below `1`. `486`'s bound
 
 **Might-mean:** both cases of Prop 7.8's inductive step are formal as conditional bounds. What remains is large-`m` bookkeeping, Case 3, and the
 induction.
+
+## 492 — no first passage by step `m`
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `491` was pushed as `567ed8f`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms.
+* **`P_no_FP_by_le`**: `P((⋃_{j' ≤ m} ⋃_{l'} FP s j' l')ᶜ) ≤ ρ^{i₀}/(1−ρ)/y^s + (s+1)(3/4)^{m+1−i₀}`. The proof uses `P(⋃ FP) = 1`
+  (`tsum_FP_eq_one`), so the complement lies a.s. in the late union, which `tsum_FP_late_le` bounds at `J = m + 1`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 81 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** `Qt_case2`'s late-passage hypothesis is now an inequality between explicit reals (`LEADS 492`).

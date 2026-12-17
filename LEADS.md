@@ -3357,3 +3357,8 @@ The result is `≤ M m^{−A}(1 + ηK(s) − ε²/4) + P(j_FP > m)`. That is `�
 `window_half`, and `hη` for small `η`. Two remain. `hK` needs `η (s+1) e^{ηs/2} ≲ ε²`; with `η ~ A log m/m` that means `s ≲ m/log m`. Tao's Case 2
 has `s ≤ log² m`, so it fits. `hlate` needs `P(j_FP > m) ≤ ε² m^{−A}/16`; `tsum_FP_late_le` gives roughly `(s+1)(3/4)^{m−i₀}`, also fine for
 `s ≤ log² m`. Next: an explicit large-`m` theorem that discharges `hK`, `hη`, `hlate` and the window largeness from `s ≤ log² m`.
+
+## `492` — late passage in Case 2's form
+
+`P_no_FP_by_le` turns `Qt_case2`'s late-passage hypothesis into a numeric inequality. Next: for `s ≤ log² m` and `y = 9/10`, `i₀ = ⌈m/2⌉`, both
+terms decay like `c^m` with `c < 1`, so they beat `ε² m^{−A}/16` for `m ≥ m₀(ε, A)`.

@@ -44,6 +44,8 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `491`: **`Qt_case2`**: Tao's Case 2 of Prop 7.8 as a conditional bound `Qt(N−m, l) ≤ m^{−A} M`. Its hypotheses are explicit: whiteness and
   largeness on the window, window probability `≥ 1/2`, smallness of `η = A log m/(m−1)` against `ε²/(s+1)`, and first passage by step `m`
   except on mass `≤ ε² m^{−A}/16`. Helpers: `half_le_of_hM`, `Qt_case2_point`.
+* `492`: `P_no_FP_by_le`: the mass with no first passage by step `m` is at most the late tail of `tsum_FP_late_le` at `J = m + 1`. This is the
+  form `Qt_case2`'s late-passage hypothesis takes.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -2047,5 +2049,48 @@ theorem Qt_case2 {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ →
   refine hQt.trans ((ENNReal.ofReal_le_ofReal_iff (by positivity)).mp hfin)
 
 end Case2
+
+/-! ## No first passage by step `m` (`SESSION 492`) -/
+
+/-- **No first passage by step `m`** has probability at most the late tail with `J = m + 1`:
+`P(no FP over s at any j' ≤ m) ≤ ρ^{i₀}/(1−ρ)/y^s + (s+1)(3/4)^{m+1−i₀}`, with `ρ = y²/(2−y)²`. -/
+theorem P_no_FP_by_le (s m i0 : ℕ) (hi0 : i0 ≤ m + 1) {y : ℝ} (hy0 : 0 < y) (hy1 : y ≤ 1)
+    (hρ : y ^ 2 / (2 - y) ^ 2 < 1) :
+    P (⋃ j' ∈ range (m + 1), ⋃ l' : ℕ, FP s j' l')ᶜ ≤
+      ENNReal.ofReal ((y ^ 2 / (2 - y) ^ 2) ^ i0 / (1 - y ^ 2 / (2 - y) ^ 2) / y ^ s + (s + 1) * (3 / 4) ^ (m + 1 - i0)) := by
+  refine le_trans ?_ (tsum_FP_late_le s (m + 1) i0 hi0 hy0 hy1 hρ)
+  set U := ⋃ p : ℕ × ℕ, FP s p.1 p.2
+  have hU : MeasurableSet U := MeasurableSet.iUnion fun p => measurableSet_FP s p.1 p.2
+  have hU1 : P U = 1 := by
+    rw [measure_iUnion (FP_disjoint s) fun p => measurableSet_FP s p.1 p.2]; refine tsum_FP_eq_one s
+  have hUc : P Uᶜ = 0 := by rw [measure_compl hU (measure_ne_top _ _), hU1, measure_univ, tsub_self]
+  set L := ⋃ p : ℕ × ℕ, (if m + 1 ≤ p.1 then FP s p.1 p.2 else ∅)
+  have hsub : (⋃ j' ∈ range (m + 1), ⋃ l' : ℕ, FP s j' l')ᶜ ∩ U ⊆ L := by
+    rintro ω ⟨hω, hu⟩
+    obtain ⟨p, hp⟩ := Set.mem_iUnion.mp hu
+    refine Set.mem_iUnion.mpr ⟨p, ?_⟩
+    have hp1 : m + 1 ≤ p.1 := by
+      by_contra h
+      refine hω (Set.mem_iUnion₂.mpr ⟨p.1, Finset.mem_range.mpr (by omega), Set.mem_iUnion.mpr ⟨p.2, hp⟩⟩)
+    rw [if_pos hp1]; refine hp
+  have hdisj : Pairwise (Function.onFun Disjoint fun p : ℕ × ℕ => if m + 1 ≤ p.1 then FP s p.1 p.2 else ∅) := by
+    intro p q hpq
+    have := FP_disjoint s hpq
+    simp only [Function.onFun] at this ⊢
+    split_ifs
+    · refine this
+    all_goals simp
+  have hmeas : ∀ p : ℕ × ℕ, MeasurableSet (if m + 1 ≤ p.1 then FP s p.1 p.2 else ∅) := fun p => by
+    split_ifs
+    · refine measurableSet_FP s p.1 p.2
+    · refine MeasurableSet.empty
+  calc P (⋃ j' ∈ range (m + 1), ⋃ l' : ℕ, FP s j' l')ᶜ
+        = P ((⋃ j' ∈ range (m + 1), ⋃ l' : ℕ, FP s j' l')ᶜ ∩ U) := (measure_inter_conull hUc).symm
+    _ ≤ P L := measure_mono hsub
+    _ = ∑' p : ℕ × ℕ, P (if m + 1 ≤ p.1 then FP s p.1 p.2 else ∅) := measure_iUnion hdisj hmeas
+    _ = ∑' j, ∑' l, (if m + 1 ≤ j then P (FP s j l) else 0) := by
+        rw [ENNReal.tsum_prod']
+        refine tsum_congr fun j => tsum_congr fun l => ?_
+        split_ifs <;> simp
 
 end Riemann.Collatz.Tao.Walk

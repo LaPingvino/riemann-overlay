@@ -3165,3 +3165,11 @@ The source is Tao arXiv v7, §7. A delegated reader covered §7.1–7.2 directly
   congruences only at `j ≥ 1`, because `×9` cannot be inverted mod `ℤ`. Tao uses `1 ≤ j ≤ n/2` only.
 * Open: the separation bookkeeping, and the link from the pairing variable `u` of `norm_pairSum_one_le_of_white` to the
   grid point `(j, l)` (§7.4's change of variables). After that comes Lemma 2.2.
+
+## `466` — `Q` as a frequency recursion
+
+* `pairMaj_le_pairQ` gives Tao's `Q` in recursive form. At depth `k` the frequency is `red²ᵏ(ξ 2^{−B_k})`. By `sfr_red_red`, applied `k` times,
+  its phase is that of `9^k ξ 2^{−B_k}`, the grid point `(k+1, B_k + 3)`. `white_iff_taoθ` covers depth 0.
+* Next: the depth-`k` version of `white_iff_taoθ`. It says `pairQ` unrolled `K` levels equals `E Π_k (1 − (ε²/2)·1[b_{k+1} = 3, (k+1, B_k+3) white])`.
+  That is Tao's (7.34) over the random walk `(j, B_j)`. Then Prop 7.3 needs: a walk crossing `≥ c·n` triangles hits a white
+  `b = 3` point with positive probability at each crossing (Lemmas 7.6/7.7). Those use Lemma 2.2.

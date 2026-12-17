@@ -24,6 +24,8 @@ Lemma 7.4 is deterministic. It uses only the facts `θ(j+1,l) ≡ 9θ(j,l)` and 
 
 `465`: the field is restricted to `j ≥ 1`, because dividing by `9` mod `ℤ` is not well defined. Tao's own `θ` is the instance:
 `taoθ_isPhase`. Its floor `|θ| ≥ 3^{−n}` holds for `3 ∤ ξ` and `2(j−1) < n` (`taoθ_ge`). Together they give **`tao_black_triangle`**.
+`466`: `pairQ`, Tao's `Q` as a recursion on frequencies, with **`pairMaj_le_pairQ`**. **`sfr_red_red`**: reducing `ℤ/3^{n+2} → ℤ/3^n`
+keeps the phase of `9y`, which is where Tao's `3^{2j−2}` comes from. `white_iff_taoθ` puts the top white test at grid point `(1, 3)`.
 Not yet done: the disjoint-union bookkeeping. Prop 7.3 then needs Tao's Lemma 2.2 (see `LEADS 463`).
 -/
 
@@ -587,5 +589,121 @@ theorem tao_black_triangle {n : ℕ} {ξ : ZMod (3 ^ n)} (hξ : ¬ 3 ∣ ξ.val)
           ε < |taoθ n ξ q.1 q.2|) :=
   black_triangle (taoθ_isPhase n ξ) hε hR hR1 (by positivity)
     (fun j' l' h1 h2 => taoθ_ge hξ h1 (by omega)) hj1 hjJ hb
+
+/-! ## Tao's `Q` and the change of variables (`SESSION 466`) -/
+
+theorem sfr_add_intCast (r : ℝ) (k : ℤ) : sfr (r + k) = sfr r := by
+  simp only [sfr, round_add_intCast]; push_cast; ring
+
+theorem val_red_red {n : ℕ} (y : ZMod (3 ^ (n + 2))) :
+    (red n (red (n + 1) y)).val = y.val % 3 ^ n := by
+  simp only [red, ZMod.castHom_apply, ZMod.cast_eq_val, ZMod.val_natCast]
+  refine Nat.mod_mod_of_dvd _ (pow_dvd_pow 3 (Nat.le_succ n))
+
+/-- **The change of variables** behind Tao's `3^{2j−2}`: reducing from `ℤ/3^{n+2}` to `ℤ/3^n` keeps the phase of `9y`. -/
+theorem sfr_red_red {n : ℕ} (y : ZMod (3 ^ (n + 2))) :
+    sfr (((red n (red (n + 1) y)).val : ℝ) / 3 ^ n) = sfr (((9 * y).val : ℝ) / 3 ^ (n + 2)) := by
+  obtain ⟨k, hk⟩ := val_div_of_eq_mul (n := n + 2) (y := y) (y' := 9 * y) (c := 9) (by push_cast; ring)
+  rw [hk, val_red_red]
+  have h3 : (3 : ℝ) ^ n ≠ 0 := by positivity
+  set q := y.val / 3 ^ n with hq
+  have e : ((y.val % 3 ^ n : ℕ) : ℝ) / 3 ^ n =
+      ((9 : ℤ) : ℝ) * ((y.val : ℝ) / 3 ^ (n + 2)) + (((-(q : ℤ)) : ℤ) : ℝ) := by
+    have := Nat.mod_add_div y.val (3 ^ n)
+    have : ((y.val % 3 ^ n : ℕ) : ℝ) = y.val - 3 ^ n * (q : ℝ) := by
+      rw [eq_sub_iff_add_eq]; exact_mod_cast this
+    rw [this]; push_cast; field_simp; ring
+  rw [e, sfr_add_intCast, sfr_add_intCast]
+
+/-- White at modulus `3^m`: Tao's `b = 3` frequency `2u` has phase more than `ε` from `ℤ`. -/
+def White (ε : ℝ) (m : ℕ) (u : ZMod (3 ^ m)) : Prop := ε < |sfr (((2 * u).val : ℝ) / 3 ^ m)|
+
+open Classical in
+/-- The weight of the pair `b = s + 2`: `s + 1` in general, `2(1 − 2ε²)` at a white `b = 3` pair (Lemma 7.2). -/
+noncomputable def pairW (ε : ℝ) (n : ℕ) (ζ : ZMod (3 ^ (n + 2))) (s : ℕ) : ℝ :=
+  if s = 1 ∧ White ε (n + 2) (ζ * twoInv (n + 2) ^ 3) then 2 * (1 - 2 * ε ^ 2) else s + 1
+
+/-- Tao's `Q`, as a recursion on frequencies: `pairMaj` with `|G_s|` replaced by the weight `pairW`. -/
+noncomputable def pairQ (ε : ℝ) : (n : ℕ) → ZMod (3 ^ n) → ℝ
+  | 0, _ => 1
+  | 1, _ => 1
+  | n + 2, ζ => ∑' s : ℕ, ((1 : ℝ) / 2) ^ (s + 2) * pairW ε n ζ s *
+      pairQ ε n (red n (red (n + 1) (ζ * twoInv (n + 2) ^ (s + 2))))
+
+theorem pairW_nonneg {ε : ℝ} (hε1 : ε ≤ 1 / 2) (hε : 0 ≤ ε) (n : ℕ) (ζ : ZMod (3 ^ (n + 2))) (s : ℕ) :
+    0 ≤ pairW ε n ζ s := by
+  unfold pairW; split_ifs <;> nlinarith
+
+theorem pairW_le {ε : ℝ} (n : ℕ) (ζ : ZMod (3 ^ (n + 2))) (s : ℕ) : pairW ε n ζ s ≤ s + 1 := by
+  unfold pairW; split_ifs with h
+  · rw [h.1]; push_cast; nlinarith [sq_nonneg ε]
+  · refine le_rfl
+
+theorem norm_pairSum_le_pairW {ε : ℝ} (hε : 0 ≤ ε) (n : ℕ) (ζ : ZMod (3 ^ (n + 2))) (s : ℕ) :
+    ‖pairSum (n + 2) s (ζ * twoInv (n + 2) ^ (s + 2))‖ ≤ pairW ε n ζ s := by
+  unfold pairW; split_ifs with h
+  · obtain ⟨rfl, hw⟩ := h
+    refine norm_pairSum_one_le_of_white hε hw
+  · refine norm_pairSum_le _ _ _
+
+theorem pairQ_bounds {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) :
+    ∀ n (ζ : ZMod (3 ^ n)), 0 ≤ pairQ ε n ζ ∧ pairQ ε n ζ ≤ 1
+  | 0, _ => by simp [pairQ]
+  | 1, _ => by simp [pairQ]
+  | n + 2, ζ => by
+    have ih := pairQ_bounds hε hε1 n
+    have hle : ∀ s : ℕ, ((1 : ℝ) / 2) ^ (s + 2) * pairW ε n ζ s *
+        pairQ ε n (red n (red (n + 1) (ζ * twoInv (n + 2) ^ (s + 2)))) ≤ ((1 : ℝ) / 2) ^ (s + 2) * (s + 1) := by
+      intro s
+      calc _ ≤ ((1 : ℝ) / 2) ^ (s + 2) * (s + 1) * 1 := by
+            gcongr <;> first | refine (ih _).1 | refine (ih _).2 | refine pairW_nonneg hε1 hε _ _ _ | refine pairW_le _ _ _
+        _ = _ := mul_one _
+    have h0 : ∀ s : ℕ, 0 ≤ ((1 : ℝ) / 2) ^ (s + 2) * pairW ε n ζ s *
+        pairQ ε n (red n (red (n + 1) (ζ * twoInv (n + 2) ^ (s + 2)))) :=
+      fun s => mul_nonneg (mul_nonneg (by positivity) (pairW_nonneg hε1 hε _ _ _)) (ih _).1
+    refine ⟨tsum_nonneg h0, ?_⟩
+    simp only [pairQ]
+    calc _ ≤ ∑' s : ℕ, ((1 : ℝ) / 2) ^ (s + 2) * (s + 1) :=
+          Summable.tsum_le_tsum hle (Summable.of_nonneg_of_le h0 hle summable_pascal) summable_pascal
+      _ = 1 := hasSum_pascal.tsum_eq
+
+/-- **Tao's (7.5) with Lemma 7.2 built in**: `M_n ≤ Q_n`. So `|χ_n| ≤ Q_n`. -/
+theorem pairMaj_le_pairQ {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) :
+    ∀ n (ζ : ZMod (3 ^ n)), pairMaj n ζ ≤ pairQ ε n ζ
+  | 0, _ => by simp [pairMaj, pairQ]
+  | 1, _ => by simp [pairMaj, pairQ]
+  | n + 2, ζ => by
+    have ih := pairMaj_le_pairQ hε hε1 n
+    simp only [pairMaj, pairQ]
+    have hQ : ∀ s : ℕ, ((1 : ℝ) / 2) ^ (s + 2) * pairW ε n ζ s *
+        pairQ ε n (red n (red (n + 1) (ζ * twoInv (n + 2) ^ (s + 2)))) ≤ ((1 : ℝ) / 2) ^ (s + 2) * (s + 1) := by
+      intro s
+      calc _ ≤ ((1 : ℝ) / 2) ^ (s + 2) * (s + 1) * 1 := by
+            gcongr <;> first | refine (pairQ_bounds hε hε1 _ _).1 | refine (pairQ_bounds hε hε1 _ _).2 | refine pairW_nonneg hε1 hε _ _ _ | refine pairW_le _ _ _
+        _ = _ := mul_one _
+    have hM : ∀ s : ℕ, ((1 : ℝ) / 2) ^ (s + 2) * ‖pairSum (n + 2) s (ζ * twoInv (n + 2) ^ (s + 2))‖ *
+        pairMaj n (red n (red (n + 1) (ζ * twoInv (n + 2) ^ (s + 2)))) ≤ ((1 : ℝ) / 2) ^ (s + 2) * pairW ε n ζ s *
+        pairQ ε n (red n (red (n + 1) (ζ * twoInv (n + 2) ^ (s + 2)))) := by
+      intro s
+      refine mul_le_mul (mul_le_mul_of_nonneg_left (norm_pairSum_le_pairW hε _ _ _) (by positivity)) (ih _)
+        (pairMaj_bounds _ _).1 (mul_nonneg (by positivity) (pairW_nonneg hε1 hε _ _ _))
+    have hM0 : ∀ s : ℕ, 0 ≤ ((1 : ℝ) / 2) ^ (s + 2) * ‖pairSum (n + 2) s (ζ * twoInv (n + 2) ^ (s + 2))‖ *
+        pairMaj n (red n (red (n + 1) (ζ * twoInv (n + 2) ^ (s + 2)))) :=
+      fun s => mul_nonneg (by positivity) (pairMaj_bounds _ _).1
+    refine Summable.tsum_le_tsum hM (Summable.of_nonneg_of_le hM0 (fun s => (hM s).trans (hQ s)) summable_pascal)
+      (Summable.of_nonneg_of_le (fun s => mul_nonneg (mul_nonneg (by positivity) (pairW_nonneg hε1 hε _ _ _))
+        (pairQ_bounds hε hε1 _ _).1) hQ summable_pascal)
+
+/-- The top `b = 3` frequency is Tao's grid point `(1, 3)`: `White` there is whiteness of `taoθ` at `(1, 3)`. -/
+theorem white_iff_taoθ {ε : ℝ} {n : ℕ} (ζ : ZMod (3 ^ (n + 2))) :
+    White ε (n + 2) (ζ * twoInv (n + 2) ^ 3) ↔ ε < |taoθ (n + 2) ζ 1 3| := by
+  have e : 2 * (ζ * twoInv (n + 2) ^ 3) = taoPt (n + 2) ζ 1 3 := by
+    simp only [taoPt, show (1 : ℤ) - 1 = 0 by norm_num, Int.toNat_zero, pow_zero, mul_one,
+      show (3 : ℤ) - 1 = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast, Units.val_pow_eq_pow_val]
+    have h2 : ((twoU (n + 2))⁻¹ : (ZMod (3 ^ (n + 2)))ˣ).val = twoInv (n + 2) := rfl
+    rw [h2]
+    have := two_mul_twoInv (n + 2)
+    linear_combination (ζ * twoInv (n + 2) ^ 2) * this
+  simp only [White, taoθ, e]
 
 end Riemann.Collatz.Tao.Black

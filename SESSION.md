@@ -22533,3 +22533,21 @@ steps are the instance for Tao's `θ` and Lemma 2.2.
 
 **Might-mean:** the deterministic half of Tao's §7.2 is formal for the real `θ`. What remains in §7 before probability is the change of
 variables from the pairing (`norm_pairSum_one_le_of_white`'s `u`) to the grid `(j, l)`.
+
+## 466 — Tao's `Q` recursion and the change of variables
+
+**Piece (Joop, 2026-12-17).** "I said to continue commiting, pushing and cycling." The cycle runs without pausing between steps. `465` was pushed as `46254be`.
+
+**Placed in `Riemann/CollatzTaoBlack.lean`.** Standard three axioms each.
+* `White ε m u` (Lemma 7.2's hypothesis, through `sfr`). `pairW`: the pair weight is `2(1 − 2ε²)` at a white `b = 3` pair and `s + 1` otherwise.
+  `pairQ`: Tao's `Q` as a frequency recursion. `pairQ_bounds` (`0 ≤ Q ≤ 1` for `ε ≤ 1/2`). **`pairMaj_le_pairQ`**.
+* `val_red_red` and **`sfr_red_red`**: the phase of `red²(y)` in `ℤ/3^n` equals the phase of `9y` in `ℤ/3^{n+2}`. This turns the
+  recursion's successive reductions into Tao's `3^{2j−2}` factors.
+* `white_iff_taoθ`: the top-level white test is `ε < |taoθ (n+2) ζ 1 3|`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 57 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** `Q` and the black-triangle geometry now use the same `taoθ` grid. What separates them from Prop 7.3 is unrolling `Q` along
+the walk and the probability estimates.

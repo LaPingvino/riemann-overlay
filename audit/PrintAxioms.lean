@@ -162,3 +162,7 @@ import Riemann
 -- 465: Tao's θ is a phase field
 #print axioms Riemann.Collatz.Tao.Black.taoθ_isPhase
 #print axioms Riemann.Collatz.Tao.Black.tao_black_triangle
+-- 466: Tao's Q, change of variables
+#print axioms Riemann.Collatz.Tao.Black.pairMaj_le_pairQ
+#print axioms Riemann.Collatz.Tao.Black.sfr_red_red
+#print axioms Riemann.Collatz.Tao.Black.white_iff_taoθ

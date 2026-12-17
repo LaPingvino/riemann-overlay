@@ -99,6 +99,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Tao (7.5) and Lemma 7.2: \|χ_n\| ≤ M_n ≤ 1 (pair majorant), and a white b = 3 point gives \|f\| ≤ 1 − 2ε² | `norm_chiT_le_pairMaj` (CollatzTao) |
 | Tao Lemma 7.4: for a phase field θ (θ(j+1,l) ≡ 9θ, θ(j,l−1) ≡ 2θ mod ℤ), black points (\|θ\| ≤ ε) lie in triangles whose R-neighbourhoods are white, when 18^R ε ≤ 1/100 | `black_triangle` (CollatzTaoBlack) |
 | Tao's θ(j,l) = signed frac of ξ 9^{j−1} 2^{−(l−1)}/3^n is a phase field with \|θ\| ≥ 3^{−n} for 3 ∤ ξ, 2(j−1) < n; so Lemma 7.4 holds for it | `tao_black_triangle` (CollatzTaoBlack) |
+| Tao's Q as a recursion on frequencies: \|χ_n\| ≤ M_n ≤ Q_n, where Q weights a white b = 3 pair by 2(1−2ε²); reduction mod 9 keeps the phase of 9y (Tao's 3^{2j−2}) | `pairMaj_le_pairQ` (CollatzTaoBlack) |
 
 ## Proven in the literature, not formalised here
 

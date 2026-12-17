@@ -92,7 +92,8 @@
   "collatz.pairing": "Tao's pairing (§7, (7.4)–(7.6)): χ_{n+2}(ζ) = Σ_b 2^(−b) G_b(ζ2^(−b)) χ_n(ζ2^(−b) mod 3^n). At b = 3, |G| = 2|cos(π·2u/3^m)| (the Lemma 7.2 identity)",
   "collatz.majorant": "Tao (7.5) and Lemma 7.2: |χ_n| ≤ M_n ≤ 1 (pair majorant), and a white b = 3 point gives |f| ≤ 1 − 2ε²",
   "collatz.blackTriangles": "Tao Lemma 7.4: for a phase field θ (θ(j+1,l) ≡ 9θ, θ(j,l−1) ≡ 2θ mod ℤ), black points (|θ| ≤ ε) lie in triangles whose R-neighbourhoods are white, when 18^R ε ≤ 1/100",
-  "collatz.taoPhase": "Tao's θ(j,l) = signed frac of ξ 9^{j−1} 2^{−(l−1)}/3^n is a phase field with |θ| ≥ 3^{−n} for 3 ∤ ξ, 2(j−1) < n; so Lemma 7.4 holds for it"
+  "collatz.taoPhase": "Tao's θ(j,l) = signed frac of ξ 9^{j−1} 2^{−(l−1)}/3^n is a phase field with |θ| ≥ 3^{−n} for 3 ∤ ξ, 2(j−1) < n; so Lemma 7.4 holds for it",
+  "collatz.taoQ": "Tao's Q as a recursion on frequencies: |χ_n| ≤ M_n ≤ Q_n, where Q weights a white b = 3 pair by 2(1−2ε²); reduction mod 9 keeps the phase of 9y (Tao's 3^{2j−2})"
  },
  "edges": [
   {
@@ -490,6 +491,13 @@
    ],
    "to": "collatz.taoPhase",
    "lean": "Riemann.CollatzTaoBlack:tao_black_triangle"
+  },
+  {
+   "from": [
+    "collatz.majorant"
+   ],
+   "to": "collatz.taoQ",
+   "lean": "Riemann.CollatzTaoBlack:pairMaj_le_pairQ"
   }
  ]
 }

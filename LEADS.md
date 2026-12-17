@@ -3329,3 +3329,9 @@ at `(j + j', l + l')` lands white once `j' ≤ R + ⌊s log 2/log 9⌋` and `l +
 (`ρ^{0.29}/y ≤ 1`). The window then holds with probability `≥ ½` for a fixed large `R`, uniformly in `s`.
 After that comes the combination: one more renewal past first passage (`Qt_case1` at the landing point), then `tsum_FP_exp_le` for
 `E[e^{ηj'}]`.
+
+## `488` — the probabilistic half of (7.51) is formal
+
+`window_half` gives probability `≥ 1/2` that first passage over `s` lands in the window. What remains for (7.51) is geometric: a window point
+`(j + j', l + l')` is outside the triangle and within box distance `R` of it, so white by `tao_black_triangle`. This uses
+`9^{⌊3s/10⌋} ≤ 2^s` and `InTri`. It is a statement about `InTri` alone and needs no probability.

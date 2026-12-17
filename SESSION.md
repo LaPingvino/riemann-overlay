@@ -22930,3 +22930,20 @@ estimate for first passage (`LEADS 487`).
 
 **Might-mean:** [inferred] Tao's (7.51) may need only exponential tails at linear scale plus the `R`-neighbourhood whiteness of Lemma 7.4,
 without the `√s` Gaussian window. If so, the Gaussian bounds of `471` are not on the critical path.
+
+## 488 — the first-passage window, uniformly in the level
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `487` was pushed as `85eabd4`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`** (section `Window`). Standard three axioms each.
+* `succ_mul_pow_div_le`: `(s+1)(3/4)^{⌊s/70⌋} ≤ 210`, by Bernoulli's inequality (`one_add_mul_le_pow`).
+* **`window_half`**: `∃ R₀, ∀ R ≥ R₀, ∀ s`, first passages with `j ≥ ⌊3s/10⌋ + R + 1` or overshoot `> R` have mass `≤ 1/2`. The input is
+  `tsum_FP_outside_le` at `y = 9/10`, `i₀ = ⌊(2s+6)/7⌋ + ⌊R/2⌋`. The bounds are `ρ^{⌊(2s+6)/7⌋} ≤ (9/10)^s` (from `ρ² ≤ (9/10)^7`, via seventh powers),
+  `J − i₀ + 1 ≥ ⌊s/70⌋ + ⌊R/2⌋`, and a limit in `R/2` that absorbs the unknown constant `Chold`.
+* [inferred] The cutoff `⌊3s/10⌋` is meant for Case 2's geometry (`9^{3/10} < 2`). The docstring says that step is not formal yet.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 78 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the probabilistic content of Tao's (7.51) is formal, uniformly in `s`. The rest is the geometry of `InTri` (`LEADS 488`).

@@ -227,3 +227,5 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.Qt_case1_white
 -- 487: first-passage window
 #print axioms Riemann.Collatz.Tao.Walk.tsum_FP_outside_le
+-- 488: window, uniformly in the level
+#print axioms Riemann.Collatz.Tao.Walk.window_half

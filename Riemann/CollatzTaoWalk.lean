@@ -39,6 +39,8 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
   in Case 1.
 * `487`: `tsum_FP_overshoot_le` (overshoot `> R` has mass `≤ 441 C (20/21)^{R+1}`) and **`tsum_FP_outside_le`**: first passages with `j ≥ J`
   or overshoot `> R` have mass at most the late-passage bound plus that. This is the window estimate of Tao's Case 2.
+* `488`: **`window_half`**: there is `R₀` with `P(j_FP ≥ ⌊3s/10⌋ + R + 1 or overshoot > R) ≤ 1/2` for all `R ≥ R₀` and all `s`.
+  The cutoff `⌊3s/10⌋` is chosen from `9^{3/10} < 2` for the triangle geometry of Case 2 (`LEADS 487`); that geometric step is not formal yet.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -1718,5 +1720,94 @@ theorem tsum_FP_outside_le (s J i0 R : ℕ) (hi0 : i0 ≤ J) {y : ℝ} (hy0 : 0 
         refine tsum_congr fun l => ?_
         split_ifs <;> simp
     _ ≤ _ := add_le_add (tsum_FP_late_le s J i0 hi0 hy0 hy1 hρ) (tsum_FP_overshoot_le s R)
+
+/-! ## The window, uniformly in the level (`SESSION 488`) -/
+
+section Window
+open Filter Topology
+
+/-- `(s+1)(3/4)^{⌊s/70⌋} ≤ 210`. -/
+theorem succ_mul_pow_div_le (s : ℕ) : ((s : ℝ) + 1) * (3 / 4 : ℝ) ^ (s / 70) ≤ 210 := by
+  set q := s / 70
+  have hs : (s : ℝ) + 1 ≤ 70 * (q + 1) := by
+    have : s + 1 ≤ 70 * (q + 1) := by omega
+    exact_mod_cast this
+  have hb : 1 + (q : ℝ) * (1 / 3) ≤ (4 / 3 : ℝ) ^ q := by
+    have := one_add_mul_le_pow (show (-2 : ℝ) ≤ 1 / 3 by norm_num) q
+    rw [show (1 : ℝ) + 1 / 3 = 4 / 3 by norm_num] at this
+    refine this
+  have hq : (3 / 4 : ℝ) ^ q * (4 / 3) ^ q = 1 := by rw [← mul_pow]; norm_num
+  have hp : (3 / 4 : ℝ) ^ q ≤ 3 / (q + 3) := by
+    rw [le_div_iff₀ (by positivity)]
+    nlinarith [pow_pos (by norm_num : (0 : ℝ) < 3 / 4) q]
+  have hq0 : (0 : ℝ) ≤ q := by positivity
+  calc ((s : ℝ) + 1) * (3 / 4 : ℝ) ^ q ≤ 70 * (q + 1) * (3 / (q + 3)) := by gcongr
+    _ ≤ 210 := by rw [mul_div_assoc', div_le_iff₀ (by positivity)]; nlinarith
+
+/-- **The window holds with probability `≥ 1/2`, uniformly in the level**: there is `R₀` such that for `R ≥ R₀` and every `s`,
+first passage over `s` has `j < ⌊3s/10⌋ + R + 1` and overshoot `≤ R` except on mass `≤ 1/2`. The constants come from `y = 9/10`
+(`ρ = 81/121`, `ρ² ≤ y⁷`) and `i₀ = ⌊(2s+6)/7⌋ + ⌊R/2⌋`. -/
+theorem window_half : ∃ R0 : ℕ, ∀ R, R0 ≤ R → ∀ s : ℕ,
+    ∑' p : ℕ × ℕ, (if 3 * s / 10 + R + 1 ≤ p.1 ∨ s + R < p.2 then P (FP s p.1 p.2) else 0) ≤ 1 / 2 := by
+  have hC : 0 ≤ Chold := tsum_nonneg fun p => mul_nonneg (hold_nonneg _ _) (by positivity)
+  set ρ : ℝ := (9 / 10) ^ 2 / (2 - 9 / 10) ^ 2
+  have hρ : ρ = 81 / 121 := by norm_num [ρ]
+  set g : ℕ → ℝ := fun k => 121 / 40 * ρ ^ k + 280 * (3 / 4) ^ k + 441 * Chold * (20 / 21) ^ k
+  -- `g → 0`
+  have hg : Tendsto g atTop (𝓝 0) := by
+    have h1 := tendsto_pow_atTop_nhds_zero_of_lt_one (r := ρ) (by rw [hρ]; norm_num) (by rw [hρ]; norm_num)
+    have h2 := tendsto_pow_atTop_nhds_zero_of_lt_one (r := (3 / 4 : ℝ)) (by norm_num) (by norm_num)
+    have h3 := tendsto_pow_atTop_nhds_zero_of_lt_one (r := (20 / 21 : ℝ)) (by norm_num) (by norm_num)
+    have := ((h1.const_mul (121 / 40)).add (h2.const_mul 280)).add (h3.const_mul (441 * Chold))
+    simpa [g] using this
+  obtain ⟨K0, hK0⟩ := eventually_atTop.mp (hg.eventually (ge_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2)))
+  refine ⟨2 * K0 + 2, fun R hR s => ?_⟩
+  set J := 3 * s / 10 + R + 1
+  set i0 := (2 * s + 6) / 7 + R / 2
+  have hi0 : i0 ≤ J := by omega
+  have h := tsum_FP_outside_le s J i0 R hi0 (y := 9 / 10) (by norm_num) (by norm_num) (by norm_num)
+  refine h.trans ?_
+  have hρ0 : 0 ≤ ρ := by rw [hρ]; norm_num
+  have hρ1 : ρ ≤ 1 := by rw [hρ]; norm_num
+  -- (a) the Chernoff term
+  have ha : ρ ^ i0 / (1 - ρ) / (9 / 10 : ℝ) ^ s ≤ 121 / 40 * ρ ^ (R / 2) := by
+    have hk : ρ ^ ((2 * s + 6) / 7) ≤ (9 / 10 : ℝ) ^ s := by
+      have h7 : (ρ ^ ((2 * s + 6) / 7)) ^ 7 ≤ ((9 / 10 : ℝ) ^ s) ^ 7 := by
+        rw [← pow_mul, ← pow_mul]
+        calc ρ ^ ((2 * s + 6) / 7 * 7) ≤ ρ ^ (2 * s) := pow_le_pow_of_le_one hρ0 hρ1 (by omega)
+          _ = (ρ ^ 2) ^ s := by rw [pow_mul]
+          _ ≤ ((9 / 10 : ℝ) ^ 7) ^ s := by gcongr; rw [hρ]; norm_num
+          _ = _ := by rw [← pow_mul]; ring
+      refine (pow_le_pow_iff_left₀ (by positivity) (by positivity) (by norm_num : (7 : ℕ) ≠ 0)).mp h7
+    have hy : (0 : ℝ) < (9 / 10) ^ s := by positivity
+    rw [show i0 = (2 * s + 6) / 7 + R / 2 from rfl, pow_add, div_div, div_le_iff₀ (by rw [hρ]; positivity)]
+    have h1ρ : 1 - ρ = 40 / 121 := by rw [hρ]; norm_num
+    rw [h1ρ]
+    calc ρ ^ ((2 * s + 6) / 7) * ρ ^ (R / 2) ≤ (9 / 10 : ℝ) ^ s * ρ ^ (R / 2) := by gcongr
+      _ = _ := by ring
+  -- (b) the long-block term
+  have hb : ((s : ℝ) + 1) * (3 / 4) ^ (J - i0) ≤ 280 * (3 / 4) ^ (R / 2) := by
+    have hJ : s / 70 + R / 2 ≤ J - i0 + 1 := by omega
+    have hp : (3 / 4 : ℝ) ^ (J - i0) = 4 / 3 * (3 / 4) ^ (J - i0 + 1) := by rw [pow_succ]; ring
+    have hp2 : (3 / 4 : ℝ) ^ (J - i0 + 1) ≤ (3 / 4) ^ (s / 70) * (3 / 4) ^ (R / 2) := by
+      rw [← pow_add]; refine pow_le_pow_of_le_one (by norm_num) (by norm_num) hJ
+    have := succ_mul_pow_div_le s
+    calc ((s : ℝ) + 1) * (3 / 4) ^ (J - i0) = 4 / 3 * (((s : ℝ) + 1) * (3 / 4) ^ (J - i0 + 1)) := by rw [hp]; ring
+      _ ≤ 4 / 3 * (((s : ℝ) + 1) * ((3 / 4) ^ (s / 70) * (3 / 4) ^ (R / 2))) := by gcongr
+      _ = 4 / 3 * (((s : ℝ) + 1) * (3 / 4) ^ (s / 70)) * (3 / 4) ^ (R / 2) := by ring
+      _ ≤ 4 / 3 * 210 * (3 / 4) ^ (R / 2) := by gcongr
+      _ = _ := by ring
+  -- (c) the overshoot term
+  have hc : 441 * Chold * (20 / 21 : ℝ) ^ (R + 1) ≤ 441 * Chold * (20 / 21) ^ (R / 2) :=
+    mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)) (by positivity)
+  have hK : g (R / 2) ≤ 1 / 2 := hK0 (R / 2) (by omega)
+  rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
+  have : (1 / 2 : ENNReal) = ENNReal.ofReal (1 / 2) := by rw [ENNReal.ofReal_div_of_pos (by norm_num)]; simp
+  rw [this]
+  refine ENNReal.ofReal_le_ofReal ?_
+  simp only [g] at hK
+  linarith
+
+end Window
 
 end Riemann.Collatz.Tao.Walk

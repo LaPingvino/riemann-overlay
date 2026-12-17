@@ -3148,3 +3148,13 @@ The source is Tao arXiv v7, §7. A delegated reader covered §7.1–7.2 directly
 * **The wall.** (b) and (c) use Tao's Lemma 2.2: `P(v_{[1,n]} = L) ≪ n^{−d/2} G_n(c(L − nμ))` for lattice variables with
   exponential tails. That is a local limit theorem with Gaussian-plus-exponential decay, and it is not in Mathlib. The options are to formalise a
   Chernoff-type local bound directly, since the generating-function method of `457` might reach the 1-D case, or to state Lemma 2.2 as a Prop.
+
+## `464` — Lemma 7.4 done for an abstract phase field; two pieces remain before Prop 7.3's probability
+
+* **Done (`464`):** `black_triangle` in `Riemann/CollatzTaoBlack.lean`. Its hypotheses are `IsPhase θ` and a floor `|θ| ≥ δ > 0` on the strip.
+* **Next, small: the instance.** Tao's `θ(j,l)` is the signed fractional part of `(ξ · 9^{j−1} · 2^{−(l−1)}).val / 3^n` in `ZMod (3^n)`.
+  It is a phase field, and for `ξ ≢ 0 mod 3` it has `|θ| ≥ 3^{−n}` while `2j − 2 < n`. Both follow from `ZMod.val` arithmetic
+  and the unit `twoInv`.
+* **Next, small: separation as Tao states it.** Two distinct triangles are at box distance `> R`. This follows from `black_triangle`
+  applied to a corner of each.
+* **Then the wall (unchanged since `463`):** Lemma 2.2, the 2-D local limit theorem.

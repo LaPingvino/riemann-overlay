@@ -22491,3 +22491,25 @@ This standing instruction covers the commits from here on.
 
 **Might-mean:** what was left of Fourier decay separates cleanly. Lemma 7.4 is deterministic and next. Prop 7.3 depends on a 2-D local
 limit theorem (Tao's Lemma 2.2) that Mathlib does not have. That is the real wall, and it is now named.
+
+## 464 — Tao's Lemma 7.4 (black points form separated triangles)
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued: "Continue commit, push and next logical thing cycle." `463` was pushed as `7756d5c`.
+
+**Placed in `Riemann/CollatzTaoBlack.lean`** (new; overclaim floor registered at 0). Standard three axioms each.
+* `IsPhase θ` abstracts Tao's (7.13)/(7.14): `θ(j+1,l) ≡ 9θ(j,l)` and `θ(j,l−1) ≡ 2θ(j,l)` mod `ℤ`, with `|θ| ≤ 1/2`.
+* (7.12)–(7.15): `shift_le` and `shift_eq` (equality below `1/2`), and `mid_le` (`|θ| ≤ |θ(j+1,l)| + 4|θ(j,l−1)|`).
+* Tao's weakly-black rules: `rule_i` and `rule_ii_iii`. Tao's (i) was stated as two lemmas, and so was (ii)/(iii). The duplication gate flagged both pairs, and they were
+  folded into disjunctive hypotheses.
+* **`claim_star`**: Claim (*), in Tao's three cases (inside the quadrant, above the corner row, left of the corner).
+* **`black_triangle`**: Lemma 7.4 for one black point. It goes up the column to the last black point, then left along the row
+  to the corner. The point then lies in the triangle. All points of the triangle are black, and points with `j ≥ 1` outside it within box distance `R` are white,
+  provided `18^R ε ≤ 1/100`. A floor `|θ| ≥ δ > 0` on the strip ensures the climb up the column stops.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 55 edges, `--check` green. `session_gate` 16/16 green.
+The duplication floor briefly went 35 → 37 and was fixed by folding, not by `--update`.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the geometry of Tao's §7 is now in Lean as an abstract statement about `×9`/`×2` phase fields. The remaining
+steps are the instance for Tao's `θ` and Lemma 2.2.

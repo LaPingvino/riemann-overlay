@@ -97,6 +97,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Syr n mod 3 is fixed by the parity of ν₂(3n+1): it is ≡ 1 if even and ≡ 2 if odd. So 3 ∤ Syr n, and Syrac(ℤ/3) = (0, 1/3, 2/3) | `syr_mod_three` (CollatzTao) |
 | Tao's pairing (§7, (7.4)–(7.6)): χ_{n+2}(ζ) = Σ_b 2^(−b) G_b(ζ2^(−b)) χ_n(ζ2^(−b) mod 3^n). At b = 3, \|G\| = 2\|cos(π·2u/3^m)\| (the Lemma 7.2 identity) | `chiT_pair` (CollatzTao) |
 | Tao (7.5) and Lemma 7.2: \|χ_n\| ≤ M_n ≤ 1 (pair majorant), and a white b = 3 point gives \|f\| ≤ 1 − 2ε² | `norm_chiT_le_pairMaj` (CollatzTao) |
+| Tao Lemma 7.4: for a phase field θ (θ(j+1,l) ≡ 9θ, θ(j,l−1) ≡ 2θ mod ℤ), black points (\|θ\| ≤ ε) lie in triangles whose R-neighbourhoods are white, when 18^R ε ≤ 1/100 | `black_triangle` (CollatzTaoBlack) |
 
 ## Proven in the literature, not formalised here
 

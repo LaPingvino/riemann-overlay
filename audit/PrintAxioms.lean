@@ -156,3 +156,6 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.norm_pairSum_one_le_of_white
 #print axioms Riemann.Collatz.Tao.norm_chiT_le_pairMaj
 #print axioms Riemann.Collatz.Tao.pairMaj_le_of_white
+-- 464: Lemma 7.4 (black triangles)
+#print axioms Riemann.Collatz.Tao.Black.claim_star
+#print axioms Riemann.Collatz.Tao.Black.black_triangle

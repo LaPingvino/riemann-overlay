@@ -134,3 +134,10 @@ import Riemann
 #print axioms Riemann.Collatz.card_not_drops_le_rpow'
 #print axioms Riemann.Collatz.card_not_goesBelow_le
 #print axioms Riemann.Collatz.tendsto_density_goesBelow
+-- 460: Korec's exponent; Tao foundations
+#print axioms Riemann.Collatz.tendsto_density_goesBelowAt_of_lt
+#print axioms Riemann.Collatz.tendsto_density_goesBelowAt_four_fifths
+#print axioms Riemann.Collatz.Tao.exists_collatz_iterate_eq_syr
+#print axioms Riemann.Collatz.Tao.matches_iff
+#print axioms Riemann.Collatz.Tao.card_matches
+#print axioms Riemann.Collatz.Tao.syr_iterate_zmod

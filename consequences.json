@@ -82,7 +82,12 @@
   "collatz.terrasEverett": "Terras–Everett: almost all n (natural density 1) have finite stopping time",
   "collatz.rate": "A power saving: at most 3·9^δ·X^(1−δ) of the n < X fail to drop, δ = log(1/ρ)/log 9 ≈ 0.0158",
   "collatz.rate2": "Sharper saving: at most (2+2√2)/ρ·X^(1−δ') of the n < X fail to drop, δ' = log(1/ρ)/log(2/ρ) ≈ 0.048",
-  "collatz.below": "Almost every n reaches some T^i n < 3·n^θ, θ = log₂(15/8) ≈ 0.907 (density 1)"
+  "collatz.below": "Almost every n reaches some T^i n < 3·n^θ, θ = log₂(15/8) ≈ 0.907 (density 1)",
+  "collatz.korec": "Korec's exponent: for every θ > log 3/log 4 ≈ 0.7925, almost every n reaches some T^i n < 3·n^θ (density 1)",
+  "collatz.syracuse": "Syracuse iterates are Collatz iterates: Syr^i n = Col^k n for some k (odd n)",
+  "collatz.taoLemma21": "Tao's Lemma 2.1: valuation vectors of the Syracuse map are i.i.d. geometric. One residue class mod 2^(|a|+1) per vector a; the congruence is 3^n N + F(a) ≡ 2^|a|",
+  "collatz.syracBridge": "Syr^n(N) mod 3^n depends only on N's valuation vector: it equals 2^(−|a|) F(a), the Syracuse random variable's value",
+  "collatz.fourierDecay": "Tao's Fourier decay: |E e(ξ·Syrac(ℤ/3^n)/3^n)| ≪_A n^(−A) for 3 ∤ ξ (Prop. SyracFourierDecay)"
  },
  "edges": [
   {
@@ -415,6 +420,44 @@
    "from": [],
    "to": "collatz.below",
    "lean": "Riemann.Collatz:tendsto_density_goesBelow"
+  },
+  {
+   "from": [],
+   "to": "collatz.korec",
+   "lean": "Riemann.CollatzTheta:tendsto_density_goesBelowAt_of_lt"
+  },
+  {
+   "from": [],
+   "to": "collatz.syracuse",
+   "lean": "Riemann.CollatzTao:exists_collatz_iterate_eq_syr"
+  },
+  {
+   "from": [],
+   "to": "collatz.taoLemma21",
+   "lean": "Riemann.CollatzTao:card_matches"
+  },
+  {
+   "from": [],
+   "to": "collatz.syracBridge",
+   "lean": "Riemann.CollatzTao:syr_iterate_zmod"
+  },
+  {
+   "from": [],
+   "to": "collatz.fourierDecay",
+   "source": "Tao, arXiv:1909.03562, Prop. 1.17",
+   "grade": "RECALL",
+   "couldFall": "medium-hard: a renewal-process argument on 'black' and 'white' triangles; the core of a multi-session project. A numeric check for n ≤ 6 decays: 0.577 → 0.096 (SESSION 460)"
+  },
+  {
+   "from": [
+    "collatz.fourierDecay",
+    "collatz.taoLemma21",
+    "collatz.syracBridge"
+   ],
+   "to": "collatz.tao",
+   "source": "Tao, arXiv:1909.03562, §§1.3–5: 3-adic mixing, then stabilisation and a first-passage argument",
+   "grade": "RECALL",
+   "couldFall": "medium: the reduction is long but elementary probability once Fourier decay is in"
   }
  ]
 }

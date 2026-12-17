@@ -18,4 +18,6 @@ import Riemann.TreesHeckeArtin
 import Riemann.TreesLandau
 import Riemann.Beal
 import Riemann.Collatz
+import Riemann.CollatzTheta
+import Riemann.CollatzTao
 import Zeta23.PairCeiling.CeilingLaw256

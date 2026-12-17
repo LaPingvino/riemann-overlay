@@ -3080,7 +3080,7 @@ All of these go in `Riemann/Trees.lean`, on this repository's pin, with nothing 
 
 * **(a) Recheck with a second kernel.** Their comparator JSON says `"enable_nanoda": false`. Run `lean4checker` (or nanoda) over
   `~/riemann-trees/oai-beal` so the trust rests on two kernels, not one.
-* **(b) Read the spectral inequality.** `OAI.NumberTheory.Beal.Spectral.inequality` is 150,400 of the cone's 176,129 lines
+* **(b) Read the spectral inequality.** *(2026-12-17, `460`: **first read done** by a delegated reader, `audit/oai_beal_spectral_report.md` [secondhand]. In brief: an effective Diophantine-approximation inequality on `ℙ¹` over Galois CM fields, with p-adic "jets" and a tensor-"price" calculus. It has no modularity and no Baker. It yields an abc-for-powerful-numbers bound (`Cyclic/Rational.c4_lt`: coprime `T = U ± V`, all 4-full, forces max `< 2^74`). That bound is stronger than published mathematics. The next check is a numerical test of `Spectral.inequality` on small inputs.)* `OAI.NumberTheory.Beal.Spectral.inequality` is 150,400 of the cone's 176,129 lines
   and carries every large signature family. Map its sub-lemmas as `450` mapped ERH's; this is where any insight, or any gap, sits.
 * **(c) Port the elementary families.** `exclude334` (Eisenstein, ~700 lines) and `exclude344` (QuarticCube, ~600) are free of
   the spectral inequality. Porting them would leave `Route.bealConjecture_of_families` with four hypotheses.
@@ -3109,6 +3109,18 @@ All of these go in `Riemann/Trees.lean`, on this repository's pin, with nothing 
 
 ## `459` — after orbits below `n^θ`
 
-* **(a) Lower `θ`.** The tail used the fixed tilt `x = √3`. A free tilt `x = 3^s` with the optimum chosen per `θ` would
+* **(a) Lower `θ`.** *(2026-12-17, `460`: **done to Korec's exponent**, every `θ > log 3/log 4`, `CollatzTheta.lean`, delegated.)* The tail used the fixed tilt `x = √3`. A free tilt `x = 3^s` with the optimum chosen per `θ` would
   approach Korec's `log 3/log 4 ≈ 0.79` [RECALL, UNVERIFIED]. This is mechanical: the identity `(1+x)^k` already allows any `x`.
-* **(b) Tao.** Unchanged from `457`(b).
+* **(b) Tao.** Unchanged from `457`(b). *(2026-12-17, `460`: **started**, see `460` below.)*
+
+## `460` — Tao, layer 1 in; what is next
+
+The chain is `SyracFourierDecay` + Lemma 2.1 + bridge ⇒ `TaoAlmostBounded` (`CONSEQUENCES.md`). In order:
+* **(a) Syrac's distribution is consistent.** `Syrac(ℤ/3^n) mod 3^m` has the law of `Syrac(ℤ/3^m)`. This is a reindexing of
+  the geometric product, and needs the summability of `syracChar`'s weights first (they sum to `1`; checked numerically only).
+* **(b) Fourier decay** (`SyracFourierDecay`). Tao's renewal argument. This is the hard core and will take several sessions. Before attempting it,
+  check Tao's exact statement and numbering against the paper; the Props here are [RECALL].
+* **(c) Mixing ⇒ the theorem.** Fourier inversion on `ℤ/3^n` gives total-variation mixing, then Tao's stabilisation and
+  first-passage arguments. It is long, but elementary given (b).
+* **(d) The Syracuse analogue of `457`.** `Syr^n N ≈ (3/4)^n N` for most `N`. This is the first-passage input, and it is cheap:
+  the same generating-function trick, with geometric weights in place of fair coins.

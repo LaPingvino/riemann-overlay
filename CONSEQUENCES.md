@@ -90,12 +90,18 @@ true: each claim is unrefereed, and its status column says what has been built.
 | A power saving: at most 3·9^δ·X^(1−δ) of the n < X fail to drop, δ = log(1/ρ)/log 9 ≈ 0.0158 | `card_not_drops_le_rpow` (Collatz) |
 | Sharper saving: at most (2+2√2)/ρ·X^(1−δ') of the n < X fail to drop, δ' = log(1/ρ)/log(2/ρ) ≈ 0.048 | `card_not_drops_le_rpow'` (Collatz) |
 | Almost every n reaches some T^i n < 3·n^θ, θ = log₂(15/8) ≈ 0.907 (density 1) | `tendsto_density_goesBelow` (Collatz) |
+| Korec's exponent: for every θ > log 3/log 4 ≈ 0.7925, almost every n reaches some T^i n < 3·n^θ (density 1) | `tendsto_density_goesBelowAt_of_lt` (CollatzTheta) |
+| Syracuse iterates are Collatz iterates: Syr^i n = Col^k n for some k (odd n) | `exists_collatz_iterate_eq_syr` (CollatzTao) |
+| Tao's Lemma 2.1: valuation vectors of the Syracuse map are i.i.d. geometric. One residue class mod 2^(\|a\|+1) per vector a; the congruence is 3^n N + F(a) ≡ 2^\|a\| | `card_matches` (CollatzTao) |
+| Syr^n(N) mod 3^n depends only on N's valuation vector: it equals 2^(−\|a\|) F(a), the Syracuse random variable's value | `syr_iterate_zmod` (CollatzTao) |
 
 ## Proven in the literature, not formalised here
 
 | result | source | could a formalisation fail? |
 |---|---|---|
 | Tao: almost all Collatz orbits attain almost bounded values. For any f with f(N) → ∞, Col_min(N) < f(N) for almost all N, in logarithmic density | Tao, arXiv:1909.03562 (2019); Forum Math. Pi 10 (2022) [RECALL] | medium: a long probabilistic argument (3-adic mixing of Syracuse random variables); a real formalisation project. Neither OpenAI's tree (d8a83e95) nor this pin's Mathlib mentions Collatz [read, grep 455] |
+| Tao: almost all Collatz orbits attain almost bounded values. For any f with f(N) → ∞, Col_min(N) < f(N) for almost all N, in logarithmic density | Tao, arXiv:1909.03562, §§1.3–5: 3-adic mixing, then stabilisation and a first-passage argument [RECALL] | medium: the reduction is long but elementary probability once Fourier decay is in |
+| Tao's Fourier decay: \|E e(ξ·Syrac(ℤ/3^n)/3^n)\| ≪_A n^(−A) for 3 ∤ ξ (Prop. SyracFourierDecay) | Tao, arXiv:1909.03562, Prop. 1.17 [RECALL] | medium-hard: a renewal-process argument on 'black' and 'white' triangles; the core of a multi-session project. A numeric check for n ≤ 6 decays: 0.577 → 0.096 (SESSION 460) |
 
 ## Cheapest next to formalise
 

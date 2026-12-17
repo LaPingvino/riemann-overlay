@@ -22342,3 +22342,53 @@ UNVERIFIED]). The gap is the fixed tilt `x = √3`, `LEADS 459`(a).
 
 **Might-mean (Joop, mid-session):** "many actually trivial statements kinda roll out by themselves while doing this work".
 Yes. `459` reused all of `457` and only swapped one brick, the crude growth bound, for the affine one.
+
+## 460 — Tao, layer 1; Korec's exponent; a first read of OpenAI's spectral inequality
+
+**Piece (Joop, 2026-12-17).** "try 4. the others you could do to waste time while doing 4." `459` was pushed as `708b155`.
+Item 4 (Tao) was done here. Items 1 (lower θ) and 3 (read the spectral inequality) were delegated to background agents.
+Item 2 (a second kernel for OpenAI's Beal) is still running at the time of writing.
+
+**Tao, layer 1, in the new file `Riemann/CollatzTao.lean`.** Standard three axioms each.
+* `syr`, `syr_odd`, `syr_eq_iterate_collatz`, `exists_collatz_iterate_eq_syr`: the Syracuse map, whose iterates are Collatz iterates.
+* `Matches l N` (valuation vector `l`), `F l` (front recursion `F (a::l) = 3^{|l|} + 2^a F l`).
+* **`matches_iff`**, Tao's Lemma 2.1 as a congruence: matching `l` is characterised by
+  `3^{|l|} N + F l ≡ 2^{Σl} (mod 2^{Σl+1})`. The induction peels the first step. The key point is that `M = (3N+1)/2^a` is odd,
+  because `F l` is odd for nonempty `l` (`F_odd`).
+* **`card_matches`**: one `N < 2^{Σl+1}` per vector, so the valuations are i.i.d. geometric. Its input is
+  `card_affine_mod_eq_one`: an affine congruence with a unit slope has one solution. That is proved via `ZMod.unitOfCoprime`.
+* `affine_of_matches`: `2^{Σl} Syr^{|l|} N = 3^{|l|} N + F l`.
+  **`syr_iterate_zmod`**: `Syr^n N ≡ 2^{-Σl} F l (mod 3^n)`, with no dependence on `N` beyond its vector. This is the bridge
+  to Tao's Syracuse random variable.
+* `syracValue`, `syracChar`, and the Props **`SyracFourierDecay`** (Tao's key proposition) and **`TaoAlmostBounded`**
+  (his theorem). Both are stated, neither is proved. Their wording is from memory, [RECALL, UNVERIFIED] against the paper.
+* Sanity: a numerical computation of `syracChar` for `n ≤ 6` (`K = 60` truncation) gives mass `1` and a worst
+  `|·|` over `3 ∤ ξ` of 0.577, 0.378, 0.252, 0.177, 0.129, 0.096. So the Prop is neither vacuous nor contradicted at small `n`.
+  It compiled in four rounds, all mechanics (`generalize` before rewriting under `padicValNat`, `Coprime 2 3` by `decide`).
+
+**Korec's exponent, in the new file `Riemann/CollatzTheta.lean`.** Delegated to an agent working in a worktree, then merged and re-checked here.
+* **`tendsto_density_goesBelowAt_of_lt`**: for every `θ > log 3/log 4 ≈ 0.7925`, almost every `n` reaches some
+  `T^i n < 3 n^θ`. `tendsto_density_goesBelowAt_four_fifths` is the instance `θ = 4/5` (`243 < 256`).
+* The route: a free tilt `x = 3^s` in `(1+x)^k` (`card_three_pow_ge_mul_rpow`), a block-counting lemma for any
+  predicate (`tendsto_density_of_block`), and `exists_tilt`. The best `θ` at tilt `s` is `log₂((1+3^s)/2)/s`, which
+  decreases to `log 3/log 4` as `s → 0`. So the theorem quantifies over `θ` rather than fixing one `s`.
+* Merge note: the agent's parametric theorem shared a conclusion with `_of_lt`. It was folded into `_of_lt` to hold
+  the duplication floor at 35.
+
+**A first read of the spectral inequality** (delegated, [secondhand]; the full text is in `audit/oai_beal_spectral_report.md`).
+OpenAI's Beal rests on an effective Diophantine-approximation inequality over Galois CM fields. It uses p-adic "jets", a
+semistability condition, and a 37k-line tensor-"price" calculus. It does not use modularity, Frey curves or Baker. The bulk case goes through
+`Cyclic/Rational.c4_lt`: coprime `T = U ± V` with `T, U, V` all 4-full forces `max < 2^74`, followed by a
+`decide +kernel` sieve. That consequence is stronger than published mathematics, because abc would imply it but it is open.
+A reviewer should check this first. The reader reported no trivialising definition or choice trick.
+It ran no numerical test of the inequality, and its reading of the module semantics is inferred from names.
+
+**Guards.** `lake build` exit 0, 8,871 jobs. `statement_index` 5,593 rows. `consequences.json` 51 edges, `--check`
+green. `session_gate` 16/16 green, after folding one duplicate, rewording one "iff" docstring, and registering the two
+new files at 0 on the overclaim floor (total unchanged at 203).
+
+**Ledger.** Unchanged, outside the headline cone.
+
+**Might-mean:** Lemma 2.1 shows what an i.i.d. geometric variable looks like in Lean: "one residue class per
+vector". It mirrors `457`'s uniform parity vectors, one level up. The hard part of Tao, the Fourier decay, is
+now a single named Prop with the plumbing on both sides of it.

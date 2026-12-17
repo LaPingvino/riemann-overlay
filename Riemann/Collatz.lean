@@ -25,6 +25,9 @@ themselves tends to `1`. The route:
   `((1 + √3)/√2)^k`, a fraction `ρ^k` of `2^k`, where `ρ = (1 + √3)/(2√2) < 1` (`rho_lt_one`).
 * `drops_of_not_bad`, `card_not_drops_le`: the other residues drop once `n ≥ 8^k`, so below `2^k N`
   at most `#bad k · N + 8^k` do not drop.
+**A rate** (`458`): `card_not_drops_le_rpow`, at most `3 · 9^δ · X^{1-δ}` of the `n < X` fail to drop, with
+`δ = log(1/ρ)/log 9 ≈ 0.0158` (`delta`, `delta_pos`). It takes `k = ⌊log₉ X⌋` in the bound
+`ρ^k X + ρ^k 2^k + 8^k` (`card_not_drops_le_real`).
 Tao (2019) proved far more (`CONSEQUENCES.md`); it is not formalised here.
 -/
 import Mathlib.Data.Finset.Card
@@ -36,6 +39,7 @@ import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Data.Nat.Log
 
 namespace Riemann.Collatz
 
@@ -412,6 +416,102 @@ theorem tendsto_density_drops :
     · simp
     refine div_le_one_of_le₀ ?_ (Nat.cast_nonneg _)
     exact_mod_cast (card_filter_le _ _).trans (card_range X).le
+
+/-! ### A power saving (`SESSION 458`) -/
+
+/-- `ρ = (1 + √3)/(2√2)`, the tail ratio. -/
+noncomputable def rho : ℝ := (1 + √3) / (2 * √2)
+
+theorem rho_pos : 0 < rho := by unfold rho; positivity
+
+theorem card_bad_le_rho (k : ℕ) : ((bad k).card : ℝ) ≤ rho ^ k * 2 ^ k := by
+  refine (card_bad_le k).trans (le_of_eq ?_)
+  rw [← mul_pow]; congr 1
+  have : √2 ≠ 0 := (Real.sqrt_pos.2 (by norm_num)).ne'
+  simp only [rho]; field_simp
+
+open Classical in
+/-- Non-dropping `n < X`, for any `k`: at most `ρ^k X + ρ^k 2^k + 8^k`. -/
+theorem card_not_drops_le_real (k X : ℕ) :
+    (((range X).filter fun n => ¬ Drops n).card : ℝ) ≤ rho ^ k * X + rho ^ k * 2 ^ k + 8 ^ k := by
+  have hpos : 0 < 2 ^ k := pow_pos (by norm_num) k
+  set N := X / 2 ^ k + 1
+  have hXN : X ≤ 2 ^ k * N := by
+    have := Nat.lt_mul_div_succ X hpos
+    simp only [N]; omega
+  have hNX : ((2 ^ k * N : ℕ) : ℝ) ≤ X + 2 ^ k := by
+    have : 2 ^ k * (X / 2 ^ k) ≤ X := Nat.mul_div_le X (2 ^ k)
+    have h' : 2 ^ k * N ≤ X + 2 ^ k := by simp only [N]; rw [Nat.mul_add, Nat.mul_one]; omega
+    exact_mod_cast h'
+  have h1 : ((range X).filter fun n => ¬ Drops n).card ≤
+      ((range (2 ^ k * N)).filter fun n => ¬ Drops n).card :=
+    card_le_card (filter_subset_filter _ (range_subset_range.2 hXN))
+  have h3 : (((range X).filter fun n => ¬ Drops n).card : ℝ) ≤ (bad k).card * N + 8 ^ k := by
+    exact_mod_cast h1.trans (card_not_drops_le k N)
+  have hN : ((bad k).card : ℝ) * N ≤ rho ^ k * (X + 2 ^ k) := by
+    calc ((bad k).card : ℝ) * N ≤ rho ^ k * 2 ^ k * N :=
+          mul_le_mul_of_nonneg_right (card_bad_le_rho k) (Nat.cast_nonneg _)
+      _ = rho ^ k * ((2 ^ k * N : ℕ) : ℝ) := by push_cast; ring
+      _ ≤ rho ^ k * (X + 2 ^ k) := mul_le_mul_of_nonneg_left hNX (pow_nonneg rho_pos.le _)
+  linarith
+
+/-- The saving exponent `δ = log(1/ρ) / log 9 ≈ 0.016`. -/
+noncomputable def delta : ℝ := Real.log rho⁻¹ / Real.log 9
+
+theorem delta_pos : 0 < delta := by
+  unfold delta
+  refine div_pos (Real.log_pos ?_) (Real.log_pos (by norm_num))
+  rw [one_lt_inv₀ rho_pos]
+  refine rho_lt_one
+
+theorem nine_rpow_neg_delta : (9 : ℝ) ^ (-delta) = rho := by
+  rw [Real.rpow_def_of_pos (by norm_num), delta, mul_comm, neg_mul, div_mul_cancel₀ _
+    (Real.log_pos (by norm_num : (1:ℝ) < 9)).ne', Real.log_inv, neg_neg, Real.exp_log rho_pos]
+
+open Classical in
+/-- **A power saving**: at most `3 · 9^δ · X^{1-δ}` of the `n < X` fail to drop, with `δ = log(1/ρ)/log 9`. -/
+theorem card_not_drops_le_rpow (X : ℕ) (hX : 1 ≤ X) :
+    (((range X).filter fun n => ¬ Drops n).card : ℝ) ≤ 3 * 9 ^ delta * (X : ℝ) ^ (1 - delta) := by
+  set k := Nat.log 9 X
+  have hk1 : 9 ^ k ≤ X := Nat.pow_log_le_self 9 (by omega)
+  have hk2 : X < 9 ^ (k + 1) := Nat.lt_pow_succ_log_self (by norm_num) X
+  have hXr : (0 : ℝ) < X := by exact_mod_cast (show 0 < X by omega)
+  have h9k : (9 : ℝ) ^ k ≤ X := by exact_mod_cast hk1
+  have hρ1 : rho ≤ 1 := rho_lt_one.le
+  have hρ0 := rho_pos
+  -- each term is at most `ρ^k X`
+  have t2 : rho ^ k * 2 ^ k ≤ rho ^ k * X := by
+    refine mul_le_mul_of_nonneg_left ((pow_le_pow_left₀ (by norm_num) (by norm_num) k).trans h9k)
+      (pow_nonneg hρ0.le k)
+  have t3 : (8 : ℝ) ^ k ≤ rho ^ k * X := by
+    have h89 : (8 : ℝ) / 9 ≤ rho := by
+      have h3 : (1.7 : ℝ) ≤ √3 := by
+        rw [show (1.7 : ℝ) = √(1.7 ^ 2) by rw [Real.sqrt_sq (by norm_num)]]
+        refine Real.sqrt_le_sqrt (by norm_num)
+      have h2 : √2 ≤ 1.42 := by
+        rw [show (1.42 : ℝ) = √(1.42 ^ 2) by rw [Real.sqrt_sq (by norm_num)]]
+        refine Real.sqrt_le_sqrt (by norm_num)
+      unfold rho
+      rw [le_div_iff₀ (by positivity)]
+      nlinarith
+    calc (8 : ℝ) ^ k = (8 / 9) ^ k * 9 ^ k := by rw [← mul_pow]; norm_num
+      _ ≤ rho ^ k * X := mul_le_mul (pow_le_pow_left₀ (by norm_num) h89 k) h9k (by positivity)
+          (pow_nonneg hρ0.le k)
+  -- `ρ^k ≤ 9^δ X^{-δ}`
+  have hρk : rho ^ k ≤ 9 ^ delta * (X : ℝ) ^ (-delta) := by
+    have e : rho ^ k = 9 ^ delta * ((9 : ℝ) ^ (k + 1)) ^ (-delta) := by
+      rw [← nine_rpow_neg_delta, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num),
+        ← Real.rpow_natCast (9 : ℝ) (k + 1), ← Real.rpow_mul (by norm_num), ← Real.rpow_add (by norm_num)]
+      congr 1; push_cast; ring
+    rw [e]
+    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+    refine Real.rpow_le_rpow_of_nonpos hXr ?_ (by linarith [delta_pos])
+    exact_mod_cast hk2.le
+  calc _ ≤ rho ^ k * X + rho ^ k * 2 ^ k + 8 ^ k := card_not_drops_le_real k X
+    _ ≤ 3 * (rho ^ k * X) := by linarith
+    _ ≤ 3 * (9 ^ delta * (X : ℝ) ^ (-delta) * X) := by gcongr
+    _ = 3 * 9 ^ delta * (X : ℝ) ^ (1 - delta) := by
+        rw [Real.rpow_sub hXr, Real.rpow_one, Real.rpow_neg hXr.le]; field_simp
 
 end TerrasEverett
 

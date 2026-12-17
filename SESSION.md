@@ -22293,3 +22293,21 @@ It compiled in four rounds, all name or lemma lookups (`Real.sqrt_pow` and `Fins
 
 **Might-mean:** the probabilistic layer was cheaper than expected: one identity, `(1+x)^k`, in place of a probability library.
 The next layer, Tao's, is the one that needs genuinely new tools.
+
+## 458 — a power saving for Terras–Everett
+
+**Piece (Joop, 2026-12-17).** "commit, push and continue!". `457` was pushed as `486149b`. Continued with `LEADS 457`(a).
+
+**Placed in `Riemann/Collatz.lean`.** Standard three axioms each.
+* `card_not_drops_le_real`: for every `k` and `X`, the non-dropping `n < X` number at most `ρ^k X + ρ^k 2^k + 8^k`.
+* `delta := log(1/ρ)/log 9`, `delta_pos`, `nine_rpow_neg_delta` (`9^{-δ} = ρ`).
+* **`card_not_drops_le_rpow`**: for `X ≥ 1`, the non-dropping `n < X` number at most `3 · 9^δ · X^{1-δ}`. Take
+  `k = Nat.log 9 X`. Then `2^k ≤ 9^k ≤ X`, and `8^k ≤ ρ^k X` because `8/9 ≤ ρ` (checked from `√3 ≥ 1.7`, `√2 ≤ 1.42`).
+  Finally `ρ^k = 9^δ (9^{k+1})^{-δ} ≤ 9^δ X^{-δ}`.
+
+`δ ≈ 0.0158` is small and not optimised. The literature has better [RECALL]. What is new here is only that this one is
+kernel-checked, and that it fell out of the `457` bound in one file with no change to the mathematics. It compiled first try.
+
+**Guards.** `lake build` exit 0. `statement_index` 5,551 rows. `consequences.json` has 43 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged, outside the headline cone.

@@ -125,3 +125,7 @@ import Riemann
 #print axioms Riemann.Collatz.card_bad_le
 #print axioms Riemann.Collatz.card_not_drops_le
 #print axioms Riemann.Collatz.tendsto_density_drops
+-- 458: a power saving
+#print axioms Riemann.Collatz.card_not_drops_le_real
+#print axioms Riemann.Collatz.delta_pos
+#print axioms Riemann.Collatz.card_not_drops_le_rpow

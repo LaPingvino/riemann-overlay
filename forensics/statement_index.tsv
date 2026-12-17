@@ -147,6 +147,12 @@ ours	Riemann.Collatz	theorem	iterate_T_le	(k x : ℕ) : T^[k] x ≤ 2 ^ k * x	-
 ours	Riemann.Collatz	theorem	drops_of_not_bad	{k r m : ℕ} (hr : r < 2 ^ k) (hj : 3 ^ oddCount k r < 2 ^ k) (hm : 4 ^ k ≤ m) : T^[k] (2 ^ k * m + r) < 2 ^ k * m + r	-	**A good residue drops once `m ≥ 4^k`.**
 ours	Riemann.Collatz	theorem	card_not_drops_le	(k N : ℕ) : ((range (2 ^ k * N)).filter fun n => ¬ Drops n).card ≤ (bad k).card * N + 8 ^ k	-	**Few non-dropping `n`**: below `2^k N`, at most `#bad k · N + 8^k` do not drop.
 ours	Riemann.Collatz	theorem	tendsto_density_drops	: Tendsto (fun X : ℕ => (((range X).filter Drops).card : ℝ) / X) atTop (𝓝 1)	-	**Terras–Everett**: almost every `n` drops below itself under `T`. The proportion of `n < X` with some `T^i n < n` tends to `1`.
+ours	Riemann.Collatz	theorem	rho_pos	: 0 < rho	-	
+ours	Riemann.Collatz	theorem	card_bad_le_rho	(k : ℕ) : ((bad k).card : ℝ) ≤ rho ^ k * 2 ^ k	-	
+ours	Riemann.Collatz	theorem	card_not_drops_le_real	(k X : ℕ) : (((range X).filter fun n => ¬ Drops n).card : ℝ) ≤ rho ^ k * X + rho ^ k * 2 ^ k + 8 ^ k	-	Non-dropping `n < X`, for any `k`: at most `ρ^k X + ρ^k 2^k + 8^k`.
+ours	Riemann.Collatz	theorem	delta_pos	: 0 < delta	-	
+ours	Riemann.Collatz	theorem	nine_rpow_neg_delta	: (9 : ℝ) ^ (-delta) = rho	-	
+ours	Riemann.Collatz	theorem	card_not_drops_le_rpow	(X : ℕ) (hX : 1 ≤ X) : (((range X).filter fun n => ¬ Drops n).card : ℝ) ≤ 3 * 9 ^ delta * (X : ℝ) ^ (1 - delta)	-	**A power saving**: at most `3 · 9^δ · X^{1-δ}` of the `n < X` fail to drop, with `δ = log(1/ρ)/log 9`.
 ours	Riemann.Fiber	lemma	filter_replicate_pos	{α : Type*} (p : α → Prop) [DecidablePred p] (n : ℕ) (x : α) (h : p x) : Multiset.filter p (Multiset.replicate n x) = Multiset.replicate n x	-	
 ours	Riemann.Fiber	lemma	filter_replicate_neg	{α : Type*} (p : α → Prop) [DecidablePred p] (n : ℕ) (x : α) (h : ¬ p x) : Multiset.filter p (Multiset.replicate n x) = 0	-	
 ours	Riemann.Fiber	lemma	config_ordinates	(k j : ℕ) (a : ℝ) : (config k j a).ordinates = Multiset.replicate (k + 2 * j) (0:ℝ)	-	

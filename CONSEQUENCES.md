@@ -87,6 +87,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Terras's lemma: T^i(2^i m + r) = 3^j m + T^i r; the first i steps depend only on n mod 2^i | `iterate_T_two_pow_mul_add` (Collatz) |
 | A certified density: at least 63422/65536 > 96.7% of n drop below themselves within 16 Terras steps | `density_drops_sixteen` (Collatz) |
 | Terras–Everett: almost all n (natural density 1) have finite stopping time | `tendsto_density_drops` (Collatz) |
+| A power saving: at most 3·9^δ·X^(1−δ) of the n < X fail to drop, δ = log(1/ρ)/log 9 ≈ 0.0158 | `card_not_drops_le_rpow` (Collatz) |
 
 ## Proven in the literature, not formalised here
 

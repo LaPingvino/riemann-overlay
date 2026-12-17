@@ -3096,7 +3096,13 @@ All of these go in `Riemann/Trees.lean`, on this repository's pin, with nothing 
 
 ## `457` — after Terras–Everett
 
-* **(a) A rate.** The proof gives non-dropping `≤ ρ^k X + ρ^k 2^k + 8^k` with `ρ ≈ 0.966`. Optimising `k ≈ c log X` would
+* **(a) A rate.** *(2026-12-17, `458`: **done**, `Collatz.card_not_drops_le_rpow` with `δ = log(1/ρ)/log 9 ≈ 0.0158`. This is not optimised: the `8^k` term comes from the crude `T^k r ≤ 2^k r`.)* The proof gives non-dropping `≤ ρ^k X + ρ^k 2^k + 8^k` with `ρ ≈ 0.966`. Optimising `k ≈ c log X` would
   give a power saving, `#{n < X : n does not drop} ≪ X^{1-δ}`, for an explicit `δ`. That would be a short addition.
 * **(b) Toward Tao.** Next layers, in order: Allouche/Korec-type bounds (almost all orbits go below `n^θ`, `θ < 1`), then
   Tao's `f(N) → ∞`. Each needs the 3-adic distribution of `Syr^n`. That is a project, not a session.
+
+## `458` — after the rate
+
+* **(a) Almost all orbits go below `n^θ`** (Allouche 1979, Korec 1994 `θ > log 3/log 4` [RECALL]). The same machinery
+  with `k ≈ α log₂ n` gives some `θ < 1` (a heuristic `θ ≈ 0.9`). Its limit is the crude `T^k r ≤ 2^k r`. The exact form
+  `2^k T^k r = 3^j r + s` (Terras's affine formula) would sharpen both this and `458`'s `δ`.

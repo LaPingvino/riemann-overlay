@@ -178,6 +178,18 @@ that search. From the literature [RECALL, UNVERIFIED]: Darmon–Granville (finit
 Darmon–Merel and others for families of signatures; the ten known Fermat–Catalan solutions all have an exponent 2, so none of
 them is a Beal counterexample.
 
+### 1.7 Collatz (`456`, `Riemann/Collatz.lean`, standard three axioms or fewer)
+
+| Result | Status here | Declaration |
+|---|---|---|
+| Collatz ⇐ every `n ≥ 2` has a Terras-map iterate below `n` | proved | `collatzConjecture_of_drops` |
+| Terras's lemma: `T^i(2^i m + r) = 3^j m + T^i r` | proved | `iterate_T_two_pow_mul_add` |
+| A passing residue class mod `2^k` drops within `k` steps | proved | `drops_of_good`, `density_drops` |
+| ≥ 63422/65536 > 96.7% of `n` drop within 16 steps | proved, kernel count (~70 s) | `density_drops_sixteen` |
+| Terras–Everett: density of finite stopping time is 1 | literature; the remaining step is a binomial tail bound | — (`LEADS 456`(a)) |
+| Tao 2019: almost all orbits attain almost bounded values | literature | — |
+| The conjecture | open | `CollatzConjecture` |
+
 ## Part 2 — the software catalog
 
 ### 2.1 Across the trees (`CROSSREF.md`)

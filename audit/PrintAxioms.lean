@@ -112,3 +112,11 @@ import Riemann
 #print axioms Riemann.Beal.Route.conjecture_of_sorted_exclusions
 #print axioms Riemann.Beal.Route.exclude333
 #print axioms Riemann.Beal.Route.bealConjecture_of_families
+-- 456: Collatz — Terras's lemma and a certified density
+#print axioms Riemann.Collatz.collatzConjecture_of_drops
+#print axioms Riemann.Collatz.iterate_T_two_pow_mul_add
+#print axioms Riemann.Collatz.drops_of_good
+#print axioms Riemann.Collatz.density_drops
+#print axioms Riemann.Collatz.card_good_ten
+#print axioms Riemann.Collatz.card_good_sixteen
+#print axioms Riemann.Collatz.density_drops_sixteen

@@ -22232,3 +22232,35 @@ rendering is fresh) to `CONSEQUENCES.md`, linked from README and TOOLKIT. It has
 
 **Might-mean:** the trust question for Beal has moved from "does it compile" to "is the spectral inequality the mathematics it
 claims to be". Lean answers the first; only reading answers the second.
+
+## 456 — Collatz: the reduction, Terras's lemma, and a certified density of 96.7%
+
+**Piece (Joop, 2026-12-17).** "commit, push and see if you can chip anything away on formalizing anything Collatz". `455` was
+pushed as `9bb8239`.
+
+**Wildcard, registered before running.** *"Terras's structural lemma plus a kernel count gives a certified positive-density
+statement in one session."* It held.
+
+**Placed: `Riemann/Collatz.lean`**, imported by `Riemann.lean`. Every theorem has the standard three axioms or a subset: the
+reduction, Terras's lemma and `drops_of_good` print `[propext, Quot.sound]`.
+* `collatz`, `CollatzConjecture`, Terras's map `T`, `oddCount`.
+* `collatzConjecture_of_drops`: if every `n ≥ 2` has some `T^i n < n`, the conjecture holds (strong induction, and
+  `exists_collatz_iterate_eq`: every `T`-iterate is a `collatz`-iterate).
+* `iterate_T_two_pow_mul_add` (Terras 1976): `T^i (2^i m + r) = 3^{oddCount i r} m + T^i r`.
+* `drops_of_good`, `density_drops`: a residue mod `2^k` that passes the finite test `good` drops within `k` steps
+  for every `m ≥ 1`. So among `n ∈ [2^k, 2^k (N+1))`, at least c(k)·N drop.
+* `card_good_ten` (960/1024) and `card_good_sixteen` (63422/65536): `decide +kernel`, the latter about 70 s.
+* `density_drops_sixteen`: a lower density `≥ 63422/65536 > 0.967` of starting values drop below themselves within 16 steps.
+
+Computed before the Lean (Python, the same test): 0.8125 at `k = 4`, 0.9258 at 8, 0.9375 at 10, 0.9677 at 16, 0.9739 at 20.
+The count rises slowly toward Terras's density 1.
+
+**Guards.** `lake build` exit 0 (8,869 jobs). `citation_check` flagged the notation `c_k` as a dangling name; reworded to
+c(k). The overclaim floor stays at 203, with the new file registered at 0. Duplication is unchanged. `consequences.json` gained 4 edges (42), and
+`--check` is green. `statement_index` 5,534 rows. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged, outside the headline cone.
+
+**Might-mean:** the certified part is a part Collatz has tools for: residue classes and 2-adic structure. The
+step to density 1 is probability (binomial tails), and Tao's step beyond that is 3-adic mixing. Each layer needs a different
+tool, as Joop said: the problem's shape is what lacks tools.

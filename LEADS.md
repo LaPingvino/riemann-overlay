@@ -3085,3 +3085,11 @@ All of these go in `Riemann/Trees.lean`, on this repository's pin, with nothing 
 * **(c) Port the elementary families.** `exclude334` (Eisenstein, ~700 lines) and `exclude344` (QuarticCube, ~600) are free of
   the spectral inequality. Porting them would leave `Route.bealConjecture_of_families` with four hypotheses.
 * **(d) Cheapest consequences** (`CONSEQUENCES.md`): Artin via Hooley from ERH; weak Hall and non-Wieferich from abc.
+
+## `456` — Collatz
+
+* **(a) Terras–Everett in full.** Density 1 of finite stopping time. `iterate_T_two_pow_mul_add` and `density_drops` are
+  in place. What is missing: parity vectors of length `k` are uniform over residues mod `2^k` (a bijection, Terras), and a
+  binomial tail bound, so that the fraction of vectors with `#odd > k · log 2 / log 3` tends to 0. Mathlib's coverage of
+  binomial tails decides the cost. **Kill condition:** a usable Chernoff/Hoeffding bound for binomial counts is absent.
+* **(b) Tao 2019** is a formalisation project, not a session.

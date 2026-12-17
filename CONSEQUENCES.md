@@ -83,12 +83,16 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Beal for polynomials over a field (exponents ≥ 3, nonzero in the field) | `polynomial_beal` (Beal) |
 | Beal at (n, n, n) is Fermat for n; holds outright when 3 \| n or 4 \| n | `bealFor_of_dvd` (Beal) |
 | Beal follows from six signature families (OpenAI's split, ported) | `bealConjecture_of_families` (Beal) |
+| Collatz holds if every n ≥ 2 has a Terras-map iterate below n (stopping-time reduction) | `collatzConjecture_of_drops` (Collatz) |
+| Terras's lemma: T^i(2^i m + r) = 3^j m + T^i r; the first i steps depend only on n mod 2^i | `iterate_T_two_pow_mul_add` (Collatz) |
+| A certified density: at least 63422/65536 > 96.7% of n drop below themselves within 16 Terras steps | `density_drops_sixteen` (Collatz) |
 
 ## Proven in the literature, not formalised here
 
 | result | source | could a formalisation fail? |
 |---|---|---|
 | Tao: almost all Collatz orbits attain almost bounded values. For any f with f(N) → ∞, Col_min(N) < f(N) for almost all N, in logarithmic density | Tao, arXiv:1909.03562 (2019); Forum Math. Pi 10 (2022) [RECALL] | medium: a long probabilistic argument (3-adic mixing of Syracuse random variables); a real formalisation project. Neither OpenAI's tree (d8a83e95) nor this pin's Mathlib mentions Collatz [read, grep 455] |
+| Terras–Everett: almost all n (natural density 1) have finite stopping time | Terras 1976; Everett 1977 [RECALL] | low: Terras's lemma and the count are in Lean here; what remains is a binomial tail bound (#odd steps ≤ k·log 2/log 3 for most parity vectors) |
 
 ## Cheapest next to formalise
 

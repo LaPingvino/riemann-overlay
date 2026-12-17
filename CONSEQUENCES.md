@@ -121,6 +121,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Tao Prop 7.8 Case 1 in (7.41) form: at a white point (N−m, l), if 4A log m/(m−1) ≤ ε² and 2(3/4)^m m^A ≤ ε², then Qt(N−m,l) ≤ m^{−A}·M where M bounds max(N−j',1)^A Qt for j' > N−m | `Qt_case1_white` (CollatzTaoWalk) |
 | First-passage window: first passages with j ≥ J or overshoot > R have mass ≤ (late-passage Chernoff bound) + 441·C·(20/21)^{R+1}; with Σ P(FP) = 1 the window j < J, l ≤ s+R carries the rest | `tsum_FP_outside_le` (CollatzTaoWalk) |
 | Uniform first-passage window: ∃ R₀, ∀ R ≥ R₀, ∀ s, P(j_FP ≥ ⌊3s/10⌋+R+1 or overshoot > R) ≤ 1/2 (y = 9/10, ρ² ≤ y⁷, i₀ = ⌊(2s+6)/7⌋ + ⌊R/2⌋) | `window_half` (CollatzTaoWalk) |
+| Case 2's white window (Tao (7.51), geometric half): each black point (j,l) lies in a triangle with apex row ls ≥ l such that every (j+j', l+l') with j' ≤ ⌊3(ls−l)/10⌋+R and ls < l+l' ≤ ls+R is white (9^{⌊3s/10⌋} ≤ 2^s) | `tao_window_white` (CollatzTaoBlack) |
 
 ## Proven in the literature, not formalised here
 

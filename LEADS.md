@@ -3335,3 +3335,11 @@ After that comes the combination: one more renewal past first passage (`Qt_case1
 `window_half` gives probability `≥ 1/2` that first passage over `s` lands in the window. What remains for (7.51) is geometric: a window point
 `(j + j', l + l')` is outside the triangle and within box distance `R` of it, so white by `tao_black_triangle`. This uses
 `9^{⌊3s/10⌋} ≤ 2^s` and `InTri`. It is a statement about `InTri` alone and needs no probability.
+
+## `489` — both halves of (7.51) are formal; assembling Case 2 is next
+
+`window_half` (probability) and `tao_window_white` (geometry) together give: from a black `(j,l)` in a triangle with apex `ls`, first passage
+over `s = ls − l` lands white with probability `≥ 1/2`, once `R ≥ R₀` and `18^R ε ≤ 1/100`. Assembling Case 2 needs three more things:
+the coordinate change between `taoθ` and `Qt`'s `φ` (`white_red2_iff` and the `(1,3)` shift), `QG_le_FP` at level `s`, `Qt_case1` at each
+landing point, and `tsum_FP_exp_le`. There is also a horizon constraint: first passage must happen before `N`. In Case 2, `s ≤ log² m` keeps it
+inside with high probability.

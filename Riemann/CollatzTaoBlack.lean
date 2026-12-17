@@ -805,4 +805,58 @@ theorem norm_chiT_le_QG {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (n : �
   (norm_chiT_le_pairMaj n ζ).trans ((pairMaj_le_pairQ hε hε1 n ζ).trans (pairQ_eq_QG n ζ).le)
 
 
+/-! ## Case 2's window next to a triangle (`SESSION 489`) -/
+
+/-- `9^{⌊3s/10⌋} ≤ 2^s`, since `9³ = 729 ≤ 1024 = 2^{10}`. -/
+theorem nine_pow_le_two_pow (s : ℕ) : (9 : ℝ) ^ (3 * s / 10) ≤ 2 ^ s := by
+  have h : ((9 : ℝ) ^ (3 * s / 10)) ^ 10 ≤ ((2 : ℝ) ^ s) ^ 10 := by
+    rw [← pow_mul, ← pow_mul]
+    calc (9 : ℝ) ^ (3 * s / 10 * 10) ≤ 9 ^ (3 * s) := pow_le_pow_right₀ (by norm_num) (by omega)
+      _ = (9 ^ 3) ^ s := by rw [pow_mul]
+      _ ≤ (2 ^ 10) ^ s := by gcongr; norm_num
+      _ = _ := by rw [← pow_mul, mul_comm]
+  refine (pow_le_pow_iff_left₀ (by positivity) (by positivity) (by norm_num : (10 : ℕ) ≠ 0)).mp h
+
+/-- **The window of Case 2 is next to the triangle.** If `(j, l)` lies in the triangle with apex row `ls`, at depth
+`s = ls − l`, then every `(j + j', l + l')` with `j' ≤ ⌊3s/10⌋ + R` and `ls < l + l' ≤ ls + R` is outside the triangle and within box
+distance `R` of it. By `tao_black_triangle`, such points are white. -/
+theorem window_near_tri {js ls : ℤ} {t ε : ℝ} (ht : 0 ≤ t) {j l : ℤ} (hin : InTri js ls t ε (j, l)) {R j' l' : ℕ}
+    (hj' : j' ≤ 3 * (ls - l).toNat / 10 + R) (hl1 : ls < l + l') (hl2 : l + l' ≤ ls + R) :
+    ¬ InTri js ls t ε (j + j', l + l') ∧
+      ∃ q0 : ℤ × ℤ, InTri js ls t ε q0 ∧ |(j + j') - q0.1| ≤ R ∧ |(l + l') - q0.2| ≤ R := by
+  obtain ⟨hjs, hls, hbound⟩ := hin
+  simp only at hjs hls hbound
+  set s := (ls - l).toNat
+  have hs : ((s : ℕ) : ℤ) = ls - l := Int.toNat_of_nonneg (by omega)
+  set k := 3 * s / 10
+  refine ⟨fun h => by simp only [InTri] at h; omega, ⟨(j + min (j' : ℤ) k, ls), ⟨by simp only; omega, le_refl _, ?_⟩, ?_, ?_⟩⟩
+  · simp only [sub_self, zpow_zero, mul_one]
+    have hk : (9 : ℝ) ^ (j + min (j' : ℤ) k - js) ≤ (9 : ℝ) ^ (j - js) * (2 : ℝ) ^ (ls - l) := by
+      have e : j + min (j' : ℤ) k - js = (j - js) + min (j' : ℤ) k := by ring
+      rw [e, zpow_add₀ (by norm_num)]
+      gcongr
+      calc (9 : ℝ) ^ (min (j' : ℤ) k) ≤ (9 : ℝ) ^ ((k : ℕ) : ℤ) := zpow9_mono (min_le_right _ _)
+        _ = (9 : ℝ) ^ k := zpow_natCast _ _
+        _ ≤ 2 ^ s := nine_pow_le_two_pow s
+        _ = (2 : ℝ) ^ (ls - l) := by rw [← hs, zpow_natCast]
+    calc (9 : ℝ) ^ (j + min (j' : ℤ) k - js) * t ≤ (9 : ℝ) ^ (j - js) * (2 : ℝ) ^ (ls - l) * t :=
+          mul_le_mul_of_nonneg_right hk ht
+      _ ≤ ε := hbound
+  · simp only
+    rw [abs_le]; constructor <;> omega
+  · simp only
+    rw [abs_le]; constructor <;> omega
+
+/-- **Case 2's white window, for Tao's phase**: every black point `(j, l)` lies in a triangle with apex row `ls ≥ l`. Every
+`(j + j', l + l')` with `j' ≤ ⌊3(ls−l)/10⌋ + R` and `ls < l + l' ≤ ls + R` is white. -/
+theorem tao_window_white {n : ℕ} {ξ : ZMod (3 ^ n)} (hξ : ¬ 3 ∣ ξ.val) {ε : ℝ} {R : ℕ} {J : ℤ}
+    (hε : 0 < ε) (hR : (18 : ℝ) ^ R * ε ≤ 1 / 100) (hR1 : 1 ≤ R) (hJ : 2 * (J - 1) < n)
+    {j l : ℤ} (hj1 : 1 ≤ j) (hjJ : j ≤ J) (hb : |taoθ n ξ j l| ≤ ε) :
+    ∃ ls : ℤ, l ≤ ls ∧ ∀ j' l' : ℕ, j' ≤ 3 * (ls - l).toNat / 10 + R → ls < l + l' → l + l' ≤ ls + R →
+      ε < |taoθ n ξ (j + j') (l + l')| := by
+  obtain ⟨js, ls, -, -, hlls, hin, -, hout⟩ := tao_black_triangle hξ hε hR hR1 hJ hj1 hjJ hb
+  refine ⟨ls, hlls, fun j' l' hj' hl1 hl2 => ?_⟩
+  obtain ⟨hnot, hnear⟩ := window_near_tri (abs_nonneg _) hin hj' hl1 hl2
+  refine hout (j + j', l + l') (by simp only; omega) hnot hnear
+
 end Riemann.Collatz.Tao.Black

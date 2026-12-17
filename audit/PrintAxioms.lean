@@ -229,3 +229,6 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.tsum_FP_outside_le
 -- 488: window, uniformly in the level
 #print axioms Riemann.Collatz.Tao.Walk.window_half
+-- 489: Case 2's white window
+#print axioms Riemann.Collatz.Tao.Black.window_near_tri
+#print axioms Riemann.Collatz.Tao.Black.tao_window_white

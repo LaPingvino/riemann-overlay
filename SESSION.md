@@ -22947,3 +22947,21 @@ without the `√s` Gaussian window. If so, the Gaussian bounds of `471` are not 
 **Ledger.** Unchanged.
 
 **Might-mean:** the probabilistic content of Tao's (7.51) is formal, uniformly in `s`. The rest is the geometry of `InTri` (`LEADS 488`).
+
+## 489 — Case 2's white window next to each black triangle
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `488` was pushed as `21c4961`.
+
+**Placed in `Riemann/CollatzTaoBlack.lean`.** Standard three axioms each.
+* `nine_pow_le_two_pow`: `9^{⌊3s/10⌋} ≤ 2^s`, since `9³ ≤ 2^{10}`, compared at tenth powers.
+* **`window_near_tri`**: for `(j,l)` in `InTri js ls t ε` with `t ≥ 0` and depth `s = ls − l`, every `(j+j', l+l')` with `j' ≤ ⌊3s/10⌋ + R` and
+  `ls < l + l' ≤ ls + R` lies outside the triangle and within box distance `R` of `(j + min(j', ⌊3s/10⌋), ls)`, which is in the triangle.
+* **`tao_window_white`**: for Tao's phase, a black `(j,l)` gets an apex row `ls ≥ l`, and every such window point is white. It uses the third conjunct
+  of `tao_black_triangle`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 79 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** [inferred] Tao's (7.51) is now formal in two halves, probability (`488`) and geometry (`489`), at `R`-neighbourhood scale.
+The `√s` window of Lemma 7.7 was not used.

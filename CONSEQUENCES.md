@@ -105,6 +105,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Tao (7.35) at finite horizon: the grid recursion QG equals a sum over the first b = 3 step with kernel Pascal'^{*m}, which is Hold: hold(m+1, N) = ¼ Pascal'^{*m}(N−3) | `QG_renewal` (CollatzTaoHold) |
 | b_[1,m+1] (Tao's l-coordinate) is negative binomial C(L−1,2m+1)/2^L, and P(b_[1,m+1] = L) ≤ 1/(2√(2m+2)) (uniform local bound; C(n,k)/2^n ≤ 1/√(k+1)) | `pc_succ_le` (CollatzTaoHold) |
 | Tao's Lemma 2.2 shape for the l-coordinate: C(n,k)/2^n ≤ (2/√(k+1))(e^{−(n−2k)²/(8k)} + e^{−\|n−2k\|/8}); so P(b_[1,m+1] = L+1) ≪ m^{−1/2} G(L − 4m − 2) | `pc_succ_le_gauss` (CollatzTaoHold) |
+| Tao's walk as a probability space (ℕ^ℕ, infinitePi Pascal): P(B_m = L) = Pascal^{*m}(L); the Hold-renewal Green's function P(b_{j+1} = 3, B_{j+1} = s+3) = ¼ Pascal^{*j}(s) ≪ j^{−1/2} G(s − 4j) | `green_le` (CollatzTaoWalk) |
 
 ## Proven in the literature, not formalised here
 

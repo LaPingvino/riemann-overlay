@@ -9,6 +9,7 @@
     "Riemann/CollatzTao.lean": 0,
     "Riemann/CollatzTaoBlack.lean": 0,
     "Riemann/CollatzTaoHold.lean": 0,
+    "Riemann/CollatzTaoWalk.lean": 0,
     "Riemann/CollatzTheta.lean": 0,
     "Riemann/Fiber.lean": 107,
     "Riemann/Fujii.lean": 1,

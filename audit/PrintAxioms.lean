@@ -185,3 +185,7 @@ import Riemann
 -- 471: Gaussian localisation of the negative binomial
 #print axioms Riemann.Collatz.Tao.Hold.nbw_le_gauss
 #print axioms Riemann.Collatz.Tao.Hold.pc_succ_le_gauss
+-- 472: Tao's walk as a probability space
+#print axioms Riemann.Collatz.Tao.Walk.law_B
+#print axioms Riemann.Collatz.Tao.Walk.green
+#print axioms Riemann.Collatz.Tao.Walk.green_le

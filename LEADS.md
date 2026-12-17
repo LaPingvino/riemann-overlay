@@ -3218,3 +3218,11 @@ would need: `Σ_L pk m L y^L = R(y)^m` follows from `hasSum_antidiagonal`, and M
 * **Next:** state the Green's-function bound literally (`hold`-renewal mass at `(j, s)`), then Lemma 7.7, the first-passage location. Its proof is the
   union bound plus the exponential tail of `Hold` (`summable_hold_mul_exp`), summed against this Green's bound. After that comes Prop 7.8 (the
   triangle-by-triangle induction). That is the last and longest piece.
+
+## `472` — the walk has a probability space; next, connect `QG` and do the stopping-time step
+
+* `Riemann/CollatzTaoWalk.lean`: `P = infinitePi Pascal` on `ℕ^ℕ`. `law_B`, `green`, `green_le`.
+* **Next (a):** `QG = E_P[Π_{k<K} f(b_{k+1}, …)]`. The integral of a function of the first `K` coordinates is an iterated sum
+  (`integral_restrict_infinitePi` / `lintegral_infinitePi_of_piFinset`). This identifies the recursions with Tao's expectations.
+* **Next (b):** Lemma 7.7 proper, for the first `j` with `B_j > s` (a stopping time). Tao's (7.45) iterates `Q` along it; on `P` it is
+  a strong-Markov statement for i.i.d. coordinates, provable from `indep` with a sum over the stopping value.

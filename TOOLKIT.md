@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| Tao's walk on `(ℕ^ℕ, infinitePi Pascal)`: law of `B_m`; the renewal Green's function as a probability with Gaussian bound | proved (`472`) | `law_B`, `green`, `green_le` |
 | Gaussian local bound `C(n,k)/2^n ≤ (2/√(k+1))(e^{−(n−2k)²/(8k)} + e^{−|n−2k|/8})` (Tao's Lemma 2.2 shape, `l`-coordinate) | proved (`471`) | `nbw_le_gauss`, `pc_succ_le_gauss` |
 | `b_{[1,m]}` is negative binomial; uniform local bound `P(b_{[1,m+1]} = L) ≤ 1/(2√(2m+2))`; `C(n,k)/2^n ≤ 1/√(k+1)` | proved (`470`) | `pc_succ`, `pc_succ_le`, `choose_div_two_pow_le` |
 | Tao's renewal identity (7.35), finite horizon; kernel equals `Hold` | proved (`469`) | `QG_renewal`, `hold_succ_eq` |

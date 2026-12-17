@@ -22647,3 +22647,21 @@ The Gaussian localisation is next (`LEADS 470`).
 
 **Might-mean:** the analytic input Tao takes from Lemma 2.2, where Prop 7.3 uses it, is now proved by elementary means for the case that
 occurs here. The Green's-function statement and Lemma 7.7 are next.
+
+## 472 — Tao's walk as a probability space; the Green's function as a probability
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `471` was pushed as `dcb79a1`. Tao's Prop 7.8 (read at `taopdf/tao.txt` 2340–2560) argues with first-passage
+stopping times. The finite recursions cannot express those, so this session builds the probability space they need.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`** (new; overclaim floor registered at 0). Standard three axioms each.
+* `pascalPMF` (from `ENNReal.ofReal_tsum_of_nonneg`). `P = Measure.infinitePi Pascal` on `ℕ → ℕ`, a probability measure.
+* `indep` (`iIndepFun_infinitePi`), `law_b` (`infinitePi_map_eval`), `B`, `measurable_B`, `indep_B` (`iIndepFun.indepFun_finsetSum_of_notMem`).
+* **`law_B`**: `P(B_m = L) = ENNReal.ofReal (pc m L)`, by induction using `measure_biUnion_finset` over the antidiagonal and independence.
+* **`green`**: `P(b_{j+1} = 3 ∧ B_{j+1} = s + 3) = ¼ pc j s`. **`green_le`**: its Gaussian bound, through `pc_succ_le_gauss`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 63 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the Collatz work now uses Mathlib's measure-theoretic probability (`infinitePi`, `iIndepFun`), not only weighted
+sums. Stopping-time arguments can be stated next (`LEADS 472`).

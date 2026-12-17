@@ -3238,3 +3238,9 @@ would need: `Σ_L pk m L y^L = R(y)^m` follows from `hasSum_antidiagonal`, and M
 lies at `(j, l)` only if there is a renewal point (or the origin) at some `(j'', l'')` with `l'' ≤ s` followed by a `Hold` block of shape
 `(j − j'', l − l'')`. So `P(first passage at (j,l)) ≤ Σ_{j'' < j, l'' ≤ s} green(j'', l'') · hold(j − j'', l − l'')`. Then
 `green_le` and the `hold` exponential tail (`summable_hold_mul_exp`) give Tao's (7.32)–(7.33).
+
+## `475` — union bound placed; next, the numeric Lemma 7.7
+
+`P_FP_le` reduces first passage to `P(A(i,l''))` times `hold`. For `i ≥ 1`, `P(A(i,l''))` is the Green's function (`green`, `green_le`).
+Next, sum this against the `hold` tail `summable_hold_mul_exp` (base `21/20`) to get Tao's (7.32): `P(FP s j l) ≪ s^{−1/2} G(j − s/4) e^{−c(l−s)}`.
+This is a calculus estimate on the bounds already in hand.

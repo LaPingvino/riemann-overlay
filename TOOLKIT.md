@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| Lemma 7.7 union bound: first passage above level `s` via the last renewal point | proved (`475`) | `P_A_inter_H`, `P_FP_le` |
 | Block laws at any offset: runs (`Pascal'^{∗m}`) and `Hold` blocks (`hold`) | proved (`474`) | `lintegral_Rb`, `P_run`, `P_holdBlock` |
 | `QG` equals Tao's expectation over the walk (finite horizon) | proved (`473`) | `integral_wprod`, `hasSum_pathW`, `P_R_eq` |
 | Tao's walk on `(ℕ^ℕ, infinitePi Pascal)`: law of `B_m`; the renewal Green's function as a probability with Gaussian bound | proved (`472`) | `law_B`, `green`, `green_le` |

@@ -108,6 +108,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Tao's walk as a probability space (ℕ^ℕ, infinitePi Pascal): P(B_m = L) = Pascal^{*m}(L); the Hold-renewal Green's function P(b_{j+1} = 3, B_{j+1} = s+3) = ¼ Pascal^{*j}(s) ≪ j^{−1/2} G(s − 4j) | `green_le` (CollatzTaoWalk) |
 | QG is Tao's expectation over the walk: E_P[Π_{i<K} c_{b_{i+1}}(j+i, l+b_[1,i])] = QG K j l; so \|χ_n(ζ)\| ≤ E_P[...] (Tao (7.10)/(7.28), finite horizon) | `integral_wprod` (CollatzTaoWalk) |
 | Block laws of Tao's walk at any offset: a run of m non-3 pair sums with total L has probability Pascal'^{*m}(L); followed by b = 3 it is a Hold block with probability hold(m+1, L+3) | `P_holdBlock` (CollatzTaoWalk) |
+| Tao Lemma 7.7 union bound: P(first renewal point above level s is (j,l)) ≤ Σ_{i<j, l''≤s} P(renewal at (i,l'')) · hold(j−i, l−l''), via independence of past and future | `P_FP_le` (CollatzTaoWalk) |
 
 ## Proven in the literature, not formalised here
 

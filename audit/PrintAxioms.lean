@@ -195,3 +195,6 @@ import Riemann
 -- 474: block laws
 #print axioms Riemann.Collatz.Tao.Walk.P_run
 #print axioms Riemann.Collatz.Tao.Walk.P_holdBlock
+-- 475: first-passage union bound
+#print axioms Riemann.Collatz.Tao.Walk.P_A_inter_H
+#print axioms Riemann.Collatz.Tao.Walk.P_FP_le

@@ -22703,3 +22703,20 @@ sums. Stopping-time arguments can be stated next (`LEADS 472`).
 **Ledger.** Unchanged.
 
 **Might-mean:** the walk now supports the event calculus Tao's Lemma 7.7 uses: a past block, independence, and a future block.
+
+## 475 — first passage: Tao's Lemma 7.7 union bound
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `474` was pushed as `a708a86`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `Aset i l''` (`i = 0` or `b_i = 3`, with `B_i = l''`), `Hset i m L` (a run then `b = 3`), `FP s j l` (first renewal point above `s` at `(j,l)`).
+* **`P_A_inter_H`**: `P(A ∩ H) = P(A) P(H)`. It uses `iIndepFun.indepFun_finset` on `range i` and `Ico i (i+m+1)`, with `A` and `H` written as
+  preimages of countable (hence measurable) sets.
+* **`P_FP_le`**: `P(FP s j l) ≤ Σ_{i<j} Σ_{l''≤s} P(A(i,l'')) · hold(j−i, l−l'')`. The proof takes the last renewal index before `j`
+  (`Finset.max'` of a filter, or `0`), splits `B_j` there, applies `measure_biUnion_finset_le` twice, and then `P_A_inter_H` and `P_holdBlock`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 66 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the probabilistic content of Lemma 7.7 is now formal. What remains for (7.32) is analysis on explicit kernels.

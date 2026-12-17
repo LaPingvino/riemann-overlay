@@ -434,4 +434,97 @@ theorem P_holdBlock (i m L : ℕ) :
   rw [e4, law_b, ← ENNReal.ofReal_mul (pk_nonneg m L), hold_succ_eq, if_pos (by omega), Nat.add_sub_cancel]
   congr 1; norm_num [pascal]; ring
 
+/-! ## First passage: Tao's Lemma 7.7 union bound (`SESSION 475`) -/
+
+/-- `(i, B_i)` is the origin (`i = 0`) or a renewal point (`b_i = 3`), with `B_i = l''`. -/
+def Aset (i l'' : ℕ) : Set (ℕ → ℕ) := {ω | (i = 0 ∨ ω (i - 1) = 3) ∧ B i ω = l''}
+
+/-- A `Hold` block after time `i`: `m` non-`3` pair sums with total `L`, then `b_{i+m+1} = 3`. -/
+def Hset (i m L : ℕ) : Set (ℕ → ℕ) := Rb i m ⁻¹' runSet m L ∩ {ω | ω (i + m) = 3}
+
+/-- The first renewal point strictly above level `s` is `(j, l)`. -/
+def FP (s j l : ℕ) : Set (ℕ → ℕ) :=
+  {ω | 1 ≤ j ∧ ω (j - 1) = 3 ∧ B j ω = l ∧ s < l ∧ ∀ i, 1 ≤ i → i < j → ω (i - 1) = 3 → B i ω ≤ s}
+
+/-- The past and the future of time `i` are independent: `P(A ∩ H) = P(A) P(H)`. -/
+theorem P_A_inter_H (i l'' m L : ℕ) : P (Aset i l'' ∩ Hset i m L) = P (Aset i l'') * P (Hset i m L) := by
+  have hind := indep.indepFun_finset (range i) (Finset.Ico i (i + m + 1)) (by
+    rw [Finset.disjoint_left]; intro k hk hk'; simp at hk hk'; omega) (fun k => measurable_pi_apply k)
+  set fS : (ℕ → ℕ) → (range i → ℕ) := fun ω k => ω k
+  set fT : (ℕ → ℕ) → (Finset.Ico i (i + m + 1) → ℕ) := fun ω k => ω k
+  -- `A` and `H` as preimages
+  set A' : Set (range i → ℕ) := {x | (i = 0 ∨ (∃ h : i - 1 ∈ range i, x ⟨i - 1, h⟩ = 3)) ∧ ∑ k, x k = l''}
+  set H' : Set (Finset.Ico i (i + m + 1) → ℕ) :=
+    {x | (∑ t : Fin m, x ⟨i + t, by simp only [Finset.mem_Ico]; omega⟩ = L ∧ ∀ t : Fin m, x ⟨i + t, by simp only [Finset.mem_Ico]; omega⟩ ≠ 3) ∧
+      x ⟨i + m, by simp⟩ = 3}
+  have eA : Aset i l'' = fS ⁻¹' A' := by
+    ext ω
+    simp only [Aset, Set.mem_ofPred_eq, Set.mem_preimage, A', fS, B]
+    have hs : ∑ k : range i, ω k = ∑ k ∈ range i, ω k := Finset.sum_coe_sort (range i) ω
+    rw [hs]
+    constructor
+    · rintro ⟨h1 | h1, h2⟩
+      · refine ⟨Or.inl h1, h2⟩
+      · rcases Nat.eq_zero_or_pos i with h0 | h0
+        · refine ⟨Or.inl h0, h2⟩
+        · refine ⟨Or.inr ⟨by simp; omega, h1⟩, h2⟩
+    · rintro ⟨h1 | ⟨_, h1⟩, h2⟩
+      · refine ⟨Or.inl h1, h2⟩
+      · refine ⟨Or.inr h1, h2⟩
+  have eH : Hset i m L = fT ⁻¹' H' := by
+    ext ω
+    simp only [Hset, runSet, Rb, Set.mem_inter_iff, Set.mem_preimage, Set.mem_ofPred_eq, H', fT]
+  rw [eA, eH]
+  refine hind.measure_inter_preimage_eq_mul _ _ (Set.to_countable _ |>.measurableSet)
+    (Set.to_countable _ |>.measurableSet)
+
+/-- **Tao's Lemma 7.7, union bound**: the first renewal point above level `s` is at `(j,l)` only if the last renewal point (or
+the origin) before it is at some `(i, l'')` with `l'' ≤ s`, followed by a `Hold` block. Hence
+`P(FP) ≤ Σ_{i<j} Σ_{l''≤s} P(A(i,l'')) · hold(j − i, l − l'')`. -/
+theorem P_FP_le (s j l : ℕ) :
+    P (FP s j l) ≤ ∑ i ∈ range j, ∑ l'' ∈ range (s + 1),
+      P (Aset i l'') * ENNReal.ofReal (hold (j - 1 - i + 1) (l - l'' - 3 + 3)) := by
+  classical
+  have hsub : FP s j l ⊆ ⋃ i ∈ range j, ⋃ l'' ∈ range (s + 1),
+      (Aset i l'' ∩ Hset i (j - 1 - i) (l - l'' - 3)) := by
+    rintro ω ⟨hj, h3, hB, hsl, hfirst⟩
+    -- the last renewal index before `j` (or `0`)
+    obtain ⟨i, hij, hren, hnone⟩ : ∃ i < j, (i = 0 ∨ ω (i - 1) = 3) ∧
+        ∀ k, i < k → k < j → 1 ≤ k → ω (k - 1) ≠ 3 := by
+      let S := (Finset.range j).filter fun i => 1 ≤ i ∧ ω (i - 1) = 3
+      by_cases h : S.Nonempty
+      · have hm := Finset.mem_filter.mp (S.max'_mem h)
+        refine ⟨S.max' h, Finset.mem_range.mp hm.1, Or.inr hm.2.2, fun k hk1 hk2 hk3 hk => ?_⟩
+        have hkS : k ∈ S := Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hk2, hk3, hk⟩
+        have := S.le_max' k hkS
+        omega
+      · refine ⟨0, by omega, Or.inl rfl, fun k _ hk2 hk3 hk => h ⟨k, Finset.mem_filter.mpr
+          ⟨Finset.mem_range.mpr hk2, hk3, hk⟩⟩⟩
+    have hBi : B i ω ≤ s := by
+      rcases hren with h0 | h3'
+      · rw [h0]; simp [B]
+      · rcases Nat.eq_zero_or_pos i with h0 | hpos
+        · rw [h0]; simp [B]
+        · refine hfirst i hpos hij h3'
+    -- the block decomposition of `B j`
+    have hsplit : B j ω = B i ω + (∑ t : Fin (j - 1 - i), ω (i + t)) + ω (i + (j - 1 - i)) := by
+      have e1 : j = i + (j - 1 - i) + 1 := by omega
+      simp only [B]
+      conv_lhs => rw [e1]
+      rw [Finset.sum_range_succ, Finset.sum_range_add, ← Fin.sum_univ_eq_sum_range (fun t => ω (i + t))]
+    have hlast : ω (i + (j - 1 - i)) = 3 := by rw [show i + (j - 1 - i) = j - 1 by omega]; refine h3
+    simp only [Set.mem_iUnion, Finset.mem_range, exists_prop]
+    refine ⟨i, hij, B i ω, by omega, ⟨hren, rfl⟩, ?_, hlast⟩
+    simp only [Set.mem_preimage, runSet, Set.mem_ofPred_eq, Rb]
+    refine ⟨by omega, fun t ht => hnone (i + t + 1) (by omega) (by omega) (by omega) (by simpa using ht)⟩
+  calc P (FP s j l) ≤ P (⋃ i ∈ range j, ⋃ l'' ∈ range (s + 1), (Aset i l'' ∩ Hset i (j - 1 - i) (l - l'' - 3))) :=
+        measure_mono hsub
+    _ ≤ ∑ i ∈ range j, P (⋃ l'' ∈ range (s + 1), (Aset i l'' ∩ Hset i (j - 1 - i) (l - l'' - 3))) :=
+        measure_biUnion_finset_le _ _
+    _ ≤ ∑ i ∈ range j, ∑ l'' ∈ range (s + 1), P (Aset i l'' ∩ Hset i (j - 1 - i) (l - l'' - 3)) :=
+        Finset.sum_le_sum fun i _ => measure_biUnion_finset_le _ _
+    _ = _ := by
+        refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun l'' _ => ?_
+        rw [P_A_inter_H, Hset, P_holdBlock]
+
 end Riemann.Collatz.Tao.Walk

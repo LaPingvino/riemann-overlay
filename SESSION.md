@@ -22774,3 +22774,21 @@ uses a large-deviation lower tail for the walk.
 
 **Might-mean:** Tao's Case 2 moment estimate (above (7.47)) holds on the formal walk from elementary facts: pair sums are `≥ 2`, plus the overshoot
 tail.
+
+## 479 — late first passage
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `478` was pushed as `1267d32`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* **`P_FP_le` sharpened**: the union now runs over `l''` with `l'' + 3 ≤ l`, and the kernel is `hold (j − i) (l − l'')`, without the
+  `−3+3` truncation. `tsum_FP_le` simplified to match.
+* `sum_range_pc_le` (Chernoff on `Σ_{L≤x} pc m L`). `P_B_le_chernoff` now uses it.
+* `tsum_ofReal_hold_shift` (`hold m L = 0` for `L < 3`, so shifting `l` loses nothing) and `tsum_ofReal_hold_succ` (`Σ_L hold(m+1,L) = ¼(3/4)^m`).
+* **`tsum_FP_late_le`**: `Σ_{j≥J} Σ_l P(FP s j l) ≤ ρ^{i₀}/((1−ρ)y^s) + (s+1)(3/4)^{J−i₀}`. The proof splits at the last renewal point:
+  `i ≥ i₀` gives the Chernoff event `B_i ≤ s`, and `i < i₀` gives a long final `Hold` block.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 70 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** both first-passage estimates of Prop 7.8 (Case 2 moment and Case 3 tail) are now formal in parametric form.

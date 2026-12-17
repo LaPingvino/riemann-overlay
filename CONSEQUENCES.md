@@ -112,6 +112,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Overshoot of first passage on Tao's walk: Σ_j P(first renewal point above s is at (j,l)) ≤ 21·C·(20/21)^{l−s}; renewal density Σ_i P(B_i = L) ≤ 1 | `tsum_FP_le` (CollatzTaoWalk) |
 | Chernoff lower tail on Tao's walk: E y^{B_m} = (y²/(2−y)²)^m, so P(B_m ≤ x) ≤ (y²/(2−y)²)^m / y^x for 0 < y ≤ 1; e.g. P(B_m ≤ 3m) ≤ (27/32)^m | `P_B_le_chernoff` (CollatzTaoWalk) |
 | Exponential moment of Tao's first-passage time: first passage is unique (Σ P ≤ 1), B_j ≥ 2j a.s., so E e^{η j_FP} ≤ 1 + O(η (s+1) e^{ηs/2}) — the input of Prop 7.8 Case 2, without Gaussian localization | `tsum_FP_exp_le` (CollatzTaoWalk) |
+| Late first passage on Tao's walk: P(j_FP ≥ J) ≤ ρ^{i₀}/((1−ρ)y^s) + (s+1)(3/4)^{J−i₀}, ρ = y²/(2−y)² — Chernoff on B_{i₀} plus the Hold time tail (input of Prop 7.8 Case 3) | `tsum_FP_late_le` (CollatzTaoWalk) |
 
 ## Proven in the literature, not formalised here
 

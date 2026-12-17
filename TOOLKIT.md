@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| Late first passage `P(j_FP ≥ J) ≤ ρ^{i₀}/((1−ρ)y^s) + (s+1)(3/4)^{J−i₀}` | proved (`479`) | `tsum_FP_late_le`, `sum_range_pc_le` |
 | First passage is unique; exponential moment `E e^{η j_FP} ≤ 1 + O(η(s+1)e^{ηs/2})` | proved (`478`) | `FP_disjoint`, `tsum_FP_le_one`, `tsum_FP_exp_le` |
 | Chernoff lower tail of `B_m` from the Pascal generating function | proved (`477`) | `hasSum_pc_mul_pow`, `P_B_le_chernoff`, `P_B_le_three_mul` |
 | Renewal density `Σ_i P(B_i = L) ≤ 1`; first-passage overshoot `≤ 21 C (20/21)^{l−s}` | proved (`476`) | `tsum_P_B_le`, `tsum_hold_le`, `tsum_FP_le` |

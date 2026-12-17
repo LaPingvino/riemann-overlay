@@ -207,3 +207,6 @@ import Riemann
 -- 478: first passage uniqueness, exponential moment
 #print axioms Riemann.Collatz.Tao.Walk.tsum_FP_le_one
 #print axioms Riemann.Collatz.Tao.Walk.tsum_FP_exp_le
+-- 479: late first passage
+#print axioms Riemann.Collatz.Tao.Walk.P_FP_le
+#print axioms Riemann.Collatz.Tao.Walk.tsum_FP_late_le

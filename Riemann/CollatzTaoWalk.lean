@@ -22,6 +22,8 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `477`: **`P_B_le_chernoff`**: the lower tail of B_m from its generating function (`hasSum_pc_mul_pow`).
 * `478`: `FP_disjoint`, `tsum_FP_le_one`, and **`tsum_FP_exp_le`**: an exponential moment of the first-passage time. This is the input of Tao's
   Case 2 of Prop 7.8; it uses no Gaussian localization.
+* `479`: `P_FP_le` now carries `hold (j − i) (l − l'')`; the union runs over `l'' + 3 ≤ l`. **`tsum_FP_late_le`**:
+  `P(j_FP ≥ J) ≤ ρ^{i₀}/((1−ρ) y^s) + (s+1)(3/4)^{J−i₀}`, with `ρ = y²/(2−y)²`. This is the input of Tao's Case 3.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -490,9 +492,9 @@ the origin) before it is at some `(i, l'')` with `l'' ≤ s`, followed by a `Hol
 `P(FP) ≤ Σ_{i<j} Σ_{l''≤s} P(A(i,l'')) · hold(j − i, l − l'')`. -/
 theorem P_FP_le (s j l : ℕ) :
     P (FP s j l) ≤ ∑ i ∈ range j, ∑ l'' ∈ range (s + 1),
-      P (Aset i l'') * ENNReal.ofReal (hold (j - 1 - i + 1) (l - l'' - 3 + 3)) := by
+      P (Aset i l'') * ENNReal.ofReal (hold (j - i) (l - l'')) := by
   classical
-  have hsub : FP s j l ⊆ ⋃ i ∈ range j, ⋃ l'' ∈ range (s + 1),
+  have hsub : FP s j l ⊆ ⋃ i ∈ range j, ⋃ l'' ∈ (range (s + 1)).filter (· + 3 ≤ l),
       (Aset i l'' ∩ Hset i (j - 1 - i) (l - l'' - 3)) := by
     rintro ω ⟨hj, h3, hB, hsl, hfirst⟩
     -- the last renewal index before `j` (or `0`)
@@ -520,19 +522,27 @@ theorem P_FP_le (s j l : ℕ) :
       conv_lhs => rw [e1]
       rw [Finset.sum_range_succ, Finset.sum_range_add, ← Fin.sum_univ_eq_sum_range (fun t => ω (i + t))]
     have hlast : ω (i + (j - 1 - i)) = 3 := by rw [show i + (j - 1 - i) = j - 1 by omega]; refine h3
-    simp only [Set.mem_iUnion, Finset.mem_range, exists_prop]
-    refine ⟨i, hij, B i ω, by omega, ⟨hren, rfl⟩, ?_, hlast⟩
+    simp only [Set.mem_iUnion, Finset.mem_range, Finset.mem_filter, exists_prop]
+    refine ⟨i, hij, B i ω, ⟨by omega, by omega⟩, ⟨hren, rfl⟩, ?_, hlast⟩
     simp only [Set.mem_preimage, runSet, Set.mem_ofPred_eq, Rb]
     refine ⟨by omega, fun t ht => hnone (i + t + 1) (by omega) (by omega) (by omega) (by simpa using ht)⟩
-  calc P (FP s j l) ≤ P (⋃ i ∈ range j, ⋃ l'' ∈ range (s + 1), (Aset i l'' ∩ Hset i (j - 1 - i) (l - l'' - 3))) :=
+  calc P (FP s j l) ≤ P (⋃ i ∈ range j, ⋃ l'' ∈ (range (s + 1)).filter (· + 3 ≤ l),
+          (Aset i l'' ∩ Hset i (j - 1 - i) (l - l'' - 3))) :=
         measure_mono hsub
-    _ ≤ ∑ i ∈ range j, P (⋃ l'' ∈ range (s + 1), (Aset i l'' ∩ Hset i (j - 1 - i) (l - l'' - 3))) :=
+    _ ≤ ∑ i ∈ range j, P (⋃ l'' ∈ (range (s + 1)).filter (· + 3 ≤ l),
+          (Aset i l'' ∩ Hset i (j - 1 - i) (l - l'' - 3))) :=
         measure_biUnion_finset_le _ _
-    _ ≤ ∑ i ∈ range j, ∑ l'' ∈ range (s + 1), P (Aset i l'' ∩ Hset i (j - 1 - i) (l - l'' - 3)) :=
+    _ ≤ ∑ i ∈ range j, ∑ l'' ∈ (range (s + 1)).filter (· + 3 ≤ l),
+          P (Aset i l'' ∩ Hset i (j - 1 - i) (l - l'' - 3)) :=
         Finset.sum_le_sum fun i _ => measure_biUnion_finset_le _ _
-    _ = _ := by
-        refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun l'' _ => ?_
+    _ = ∑ i ∈ range j, ∑ l'' ∈ (range (s + 1)).filter (· + 3 ≤ l),
+          P (Aset i l'') * ENNReal.ofReal (hold (j - i) (l - l'')) := by
+        refine Finset.sum_congr rfl fun i hi => Finset.sum_congr rfl fun l'' hl'' => ?_
+        rw [Finset.mem_range] at hi
+        rw [Finset.mem_filter] at hl''
         rw [P_A_inter_H, Hset, P_holdBlock]
+        congr 3 <;> omega
+    _ ≤ _ := Finset.sum_le_sum fun i _ => Finset.sum_le_sum_of_subset (Finset.filter_subset _ _)
 
 /-! ## Renewal density and the overshoot of first passage (`SESSION 476`) -/
 
@@ -615,8 +625,8 @@ theorem tsum_hold_le (L : ℕ) :
 theorem tsum_FP_le (s l : ℕ) (hsl : s < l) :
     ∑' j, P (FP s j l) ≤ ENNReal.ofReal (21 * Chold * (20 / 21) ^ (l - s)) := by
   set a : ℕ → ℕ → ENNReal := fun i l'' => P (Aset i l'')
-  set H : ℕ → ℕ → ℕ → ENNReal := fun j i l'' => ENNReal.ofReal (hold (j - 1 - i + 1) (l - l'' - 3 + 3))
-  set T : ℕ → ENNReal := fun l'' => ∑' m, ENNReal.ofReal (hold (m + 1) (l - l'' - 3 + 3))
+  set H : ℕ → ℕ → ℕ → ENNReal := fun j i l'' => ENNReal.ofReal (hold (j - i) (l - l''))
+  set T : ℕ → ENNReal := fun l'' => ∑' m, ENNReal.ofReal (hold (m + 1) (l - l''))
   have ha : ∀ l'', ∑' i, a i l'' ≤ 1 := fun l'' =>
     (ENNReal.tsum_le_tsum fun i => measure_mono fun ω h => h.2).trans (tsum_P_B_le l'')
   -- the time shift
@@ -652,11 +662,7 @@ theorem tsum_FP_le (s l : ℕ) (hsl : s < l) :
         refine Finset.sum_le_sum fun l'' _ => ?_
         calc (∑' i, a i l'') * T l'' ≤ 1 * T l'' := by gcongr; refine ha l''
           _ = T l'' := one_mul _
-          _ ≤ ENNReal.ofReal (Chold * (20 / 21) ^ (l - l'' - 3 + 3)) := tsum_hold_le _
-          _ ≤ _ := by
-            refine ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left
-              (pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)) (tsum_nonneg fun p => ?_))
-            refine mul_nonneg (hold_nonneg _ _) (by positivity)
+          _ ≤ _ := tsum_hold_le _
     _ = ENNReal.ofReal (∑ l'' ∈ range (s + 1), Chold * (20 / 21) ^ (l - l'')) := by
         have hC : 0 ≤ Chold := tsum_nonneg fun p => mul_nonneg (hold_nonneg _ _) (by positivity)
         refine (ENNReal.ofReal_sum_of_nonneg fun l'' _ => mul_nonneg hC (by positivity)).symm
@@ -707,10 +713,20 @@ theorem hasSum_pc_mul_pow {y : ℝ} (hy0 : 0 ≤ y) (hy : y < 2) :
       rw [← hkl, pow_add]; ring
     rw [e] at h; refine h
 
+/-- `Σ_{L ≤ x} Pascal^{∗m}(L) ≤ (y²/(2−y)²)^m / y^x` for `0 < y ≤ 1`. -/
+theorem sum_range_pc_le {y : ℝ} (hy0 : 0 < y) (hy1 : y ≤ 1) (m x : ℕ) :
+    ∑ L ∈ range (x + 1), pc m L ≤ (y ^ 2 / (2 - y) ^ 2) ^ m / y ^ x := by
+  have hs := hasSum_pc_mul_pow hy0.le (by linarith) m
+  rw [le_div_iff₀ (pow_pos hy0 x), Finset.sum_mul]
+  calc ∑ L ∈ range (x + 1), pc m L * y ^ x ≤ ∑ L ∈ range (x + 1), pc m L * y ^ L := by
+        refine Finset.sum_le_sum fun L hL => ?_
+        rw [Finset.mem_range] at hL
+        refine mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hy0.le hy1 (by omega)) (pc_nonneg m L)
+    _ ≤ _ := hs.summable.sum_le_tsum _ (fun L _ => mul_nonneg (pc_nonneg m L) (pow_nonneg hy0.le L)) |>.trans_eq hs.tsum_eq
+
 /-- **Chernoff, lower tail of B_m**: for `0 < y ≤ 1`, `P(B_m ≤ x) ≤ (y²/(2−y)²)^m / y^x`. -/
 theorem P_B_le_chernoff {y : ℝ} (hy0 : 0 < y) (hy1 : y ≤ 1) (m x : ℕ) :
     P {ω | B m ω ≤ x} ≤ ENNReal.ofReal ((y ^ 2 / (2 - y) ^ 2) ^ m / y ^ x) := by
-  have hs := hasSum_pc_mul_pow hy0.le (by linarith) m
   have e : {ω | B m ω ≤ x} = ⋃ L ∈ range (x + 1), {ω | B m ω = L} := by
     ext ω; simp only [Set.mem_ofPred_eq, Set.mem_iUnion, Finset.mem_range, exists_prop]
     constructor
@@ -720,13 +736,7 @@ theorem P_B_le_chernoff {y : ℝ} (hy0 : 0 < y) (hy1 : y ≤ 1) (m x : ℕ) :
   refine (measure_biUnion_finset_le _ _).trans ?_
   simp only [law_B]
   rw [← ENNReal.ofReal_sum_of_nonneg fun L _ => pc_nonneg m L]
-  refine ENNReal.ofReal_le_ofReal ?_
-  rw [le_div_iff₀ (pow_pos hy0 x), Finset.sum_mul]
-  calc ∑ L ∈ range (x + 1), pc m L * y ^ x ≤ ∑ L ∈ range (x + 1), pc m L * y ^ L := by
-        refine Finset.sum_le_sum fun L hL => ?_
-        rw [Finset.mem_range] at hL
-        refine mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hy0.le hy1 (by omega)) (pc_nonneg m L)
-    _ ≤ _ := hs.summable.sum_le_tsum _ (fun L _ => mul_nonneg (pc_nonneg m L) (pow_nonneg hy0.le L)) |>.trans_eq hs.tsum_eq
+  refine ENNReal.ofReal_le_ofReal (sum_range_pc_le hy0 hy1 m x)
 
 /-- An instance: `P(B_m ≤ 3m) ≤ (27/32)^m` (`y = 2/3`). The mean of B_m is 4m. -/
 theorem P_B_le_three_mul (m : ℕ) : P {ω | B m ω ≤ 3 * m} ≤ ENNReal.ofReal ((27 / 32) ^ m) := by
@@ -876,5 +886,164 @@ theorem tsum_FP_exp_le (s : ℕ) {η : ℝ} (hη : 0 ≤ η) (hρ : Real.exp (η
           refine le_of_eq (tsum_congr fun l => ?_)
           simp only; refine ENNReal.tsum_mul_right
     _ ≤ _ := by gcongr
+
+/-! ## Late first passage (`SESSION 479`) -/
+
+/-- The `Hold` mass in the step count: `Σ_L hold(m, L)`. -/
+theorem tsum_ofReal_hold_shift (m l'' : ℕ) :
+    ∑' l, ENNReal.ofReal (hold m (l - l'')) = ∑' L, ENNReal.ofReal (hold m L) := by
+  have h0 : ∀ L, L < 3 → hold m L = 0 := by
+    intro L hL
+    rcases m with _ | m
+    · rfl
+    · rw [hold_succ_eq, if_neg (by omega)]
+  rw [← ENNReal.summable.sum_add_tsum_nat_add' (k := l'')]
+  have hz : ∑ l ∈ range l'', ENNReal.ofReal (hold m (l - l'')) = 0 :=
+    Finset.sum_eq_zero fun l hl => by
+      rw [Finset.mem_range] at hl; rw [show l - l'' = 0 by omega, h0 0 (by omega), ENNReal.ofReal_zero]
+  rw [hz, zero_add]; refine tsum_congr fun L => by rw [Nat.add_sub_cancel]
+
+theorem tsum_ofReal_hold_succ (m : ℕ) : ∑' L, ENNReal.ofReal (hold (m + 1) L) = ENNReal.ofReal (1 / 4 * (3 / 4) ^ m) := by
+  rw [← ENNReal.ofReal_tsum_of_nonneg (hold_nonneg _) (hasSum_hold m).summable, (hasSum_hold m).tsum_eq]
+
+/-- **Late first passage** (the input of Tao's Case 3 of Prop 7.8): for `i₀ ≤ J` and `0 < y ≤ 1` with `ρ = y²/(2−y)² < 1`,
+`P(j_FP ≥ J) ≤ ρ^{i₀}/((1−ρ) y^s) + (s+1)(3/4)^{J−i₀}`. Split at the last renewal point `i`. If `i ≥ i₀`, then `B_i ≤ s`, which is a
+Chernoff event. If `i < i₀`, then the last `Hold` block lasts `≥ J − i₀` steps. -/
+theorem tsum_FP_late_le (s J i0 : ℕ) (hi0 : i0 ≤ J) {y : ℝ} (hy0 : 0 < y) (hy1 : y ≤ 1)
+    (hρ : y ^ 2 / (2 - y) ^ 2 < 1) :
+    ∑' j, ∑' l, (if J ≤ j then P (FP s j l) else 0) ≤
+      ENNReal.ofReal ((y ^ 2 / (2 - y) ^ 2) ^ i0 / (1 - y ^ 2 / (2 - y) ^ 2) / y ^ s + (s + 1) * (3 / 4) ^ (J - i0)) := by
+  set ρ : ℝ := y ^ 2 / (2 - y) ^ 2 with hρdef
+  have hρ0 : 0 ≤ ρ := by positivity
+  set a : ℕ → ℕ → ENNReal := fun i l'' => P (Aset i l'')
+  set W : ℕ → ENNReal := fun m => ∑' L, ENNReal.ofReal (hold m L)
+  set c : ENNReal := ENNReal.ofReal ((3 / 4) ^ (J - i0))
+  -- the inner sum over `j ≥ J`, `j > i`
+  set D : ℕ → ENNReal := fun i => ∑' j, (if i < j ∧ J ≤ j then W (j - i) else 0)
+  have hD1 : ∀ i, D i ≤ 1 := by
+    intro i
+    simp only [D]
+    rw [← ENNReal.summable.sum_add_tsum_nat_add' (k := i + 1)]
+    have hz : ∑ j ∈ range (i + 1), (if i < j ∧ J ≤ j then W (j - i) else 0) = 0 :=
+      Finset.sum_eq_zero fun j hj => by rw [Finset.mem_range] at hj; rw [if_neg (by omega)]
+    rw [hz, zero_add]
+    calc ∑' m, (if i < m + (i + 1) ∧ J ≤ m + (i + 1) then W (m + (i + 1) - i) else 0)
+        ≤ ∑' m, ENNReal.ofReal (1 / 4 * (3 / 4) ^ m) := ENNReal.tsum_le_tsum fun m => by
+          split_ifs
+          · simp only [W]; rw [show m + (i + 1) - i = m + 1 by omega, tsum_ofReal_hold_succ]
+          · exact zero_le
+      _ = 1 := by
+          rw [← ENNReal.ofReal_tsum_of_nonneg (fun m => by positivity)
+            ((summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left _),
+            tsum_mul_left, tsum_geometric_of_lt_one (by norm_num) (by norm_num)]
+          norm_num
+  have hDc : ∀ i, i < i0 → D i ≤ c := by
+    intro i hi
+    simp only [D]
+    rw [← ENNReal.summable.sum_add_tsum_nat_add' (k := J - i0 + (i + 1))]
+    have hz : ∑ j ∈ range (J - i0 + (i + 1)), (if i < j ∧ J ≤ j then W (j - i) else 0) = 0 :=
+      Finset.sum_eq_zero fun j hj => by rw [Finset.mem_range] at hj; rw [if_neg (by omega)]
+    rw [hz, zero_add]
+    calc ∑' d, (if i < d + (J - i0 + (i + 1)) ∧ J ≤ d + (J - i0 + (i + 1)) then
+            W (d + (J - i0 + (i + 1)) - i) else 0)
+        ≤ ∑' d, ENNReal.ofReal (1 / 4 * (3 / 4) ^ (d + (J - i0))) := ENNReal.tsum_le_tsum fun d => by
+          split_ifs
+          · simp only [W]
+            rw [show d + (J - i0 + (i + 1)) - i = (d + (J - i0)) + 1 by omega, tsum_ofReal_hold_succ]
+          · exact zero_le
+      _ = c := by
+          have hs : HasSum (fun d : ℕ => 1 / 4 * (3 / 4 : ℝ) ^ (d + (J - i0))) ((3 / 4) ^ (J - i0)) := by
+            have h := ((hasSum_geometric_of_lt_one (r := (3 / 4 : ℝ)) (by norm_num) (by norm_num)).mul_left
+              (1 / 4 * (3 / 4) ^ (J - i0)))
+            have e1 : (fun d : ℕ => 1 / 4 * (3 / 4 : ℝ) ^ (d + (J - i0))) =
+                fun d => 1 / 4 * (3 / 4) ^ (J - i0) * (3 / 4) ^ d := by funext d; rw [pow_add]; ring
+            have e2 : (1 / 4 * (3 / 4 : ℝ) ^ (J - i0) * (1 - 3 / 4)⁻¹) = (3 / 4) ^ (J - i0) := by
+              rw [show (1 : ℝ) - 3 / 4 = 1 / 4 by norm_num]; ring
+            rw [e2] at h; rw [e1]; refine h
+          rw [← ENNReal.ofReal_tsum_of_nonneg (fun d => by positivity) hs.summable, hs.tsum_eq]
+  -- the main chain
+  have hFP : ∀ j l, (if J ≤ j then P (FP s j l) else 0) ≤
+      ∑' i, ∑ l'' ∈ range (s + 1), a i l'' * (if i < j ∧ J ≤ j then ENNReal.ofReal (hold (j - i) (l - l'')) else 0) := by
+    intro j l
+    split_ifs with hJ
+    · refine (P_FP_le s j l).trans ?_
+      calc ∑ i ∈ range j, ∑ l'' ∈ range (s + 1), a i l'' * ENNReal.ofReal (hold (j - i) (l - l''))
+          = ∑ i ∈ range j, ∑ l'' ∈ range (s + 1), a i l'' *
+              (if i < j ∧ J ≤ j then ENNReal.ofReal (hold (j - i) (l - l'')) else 0) :=
+            Finset.sum_congr rfl fun i hi => Finset.sum_congr rfl fun l'' _ => by
+              rw [Finset.mem_range] at hi; rw [if_pos ⟨hi, hJ⟩]
+        _ ≤ _ := ENNReal.sum_le_tsum _
+    · exact zero_le
+  have ha : ∀ l'', ∑' i, a i l'' ≤ 1 := fun l'' =>
+    (ENNReal.tsum_le_tsum fun i => measure_mono fun ω h => h.2).trans (tsum_P_B_le l'')
+  have hinner : ∀ i j, ∑' l, ∑ l'' ∈ range (s + 1), a i l'' *
+      (if i < j ∧ J ≤ j then ENNReal.ofReal (hold (j - i) (l - l'')) else 0) =
+      ∑ l'' ∈ range (s + 1), a i l'' * (if i < j ∧ J ≤ j then W (j - i) else 0) := by
+    intro i j
+    rw [Summable.tsum_finsetSum fun _ _ => ENNReal.summable]
+    refine Finset.sum_congr rfl fun l'' _ => ?_
+    rw [ENNReal.tsum_mul_left]
+    split_ifs
+    · rw [tsum_ofReal_hold_shift]
+    · simp
+  set V : ℕ → ENNReal := fun i => if i0 ≤ i then ENNReal.ofReal (ρ ^ i / y ^ s) else 0
+  have hpt : ∀ i, ∑ l'' ∈ range (s + 1), a i l'' * D i ≤ V i + ∑ l'' ∈ range (s + 1), a i l'' * c := by
+    intro i
+    by_cases hi : i0 ≤ i
+    · refine le_trans ?_ le_self_add
+      simp only [V, if_pos hi]
+      calc ∑ l'' ∈ range (s + 1), a i l'' * D i ≤ ∑ l'' ∈ range (s + 1), P {ω | B i ω = l''} :=
+            Finset.sum_le_sum fun l'' _ => by
+              calc a i l'' * D i ≤ a i l'' * 1 := by gcongr; refine hD1 i
+                _ = a i l'' := mul_one _
+                _ ≤ _ := measure_mono fun ω h => h.2
+        _ = ENNReal.ofReal (∑ l'' ∈ range (s + 1), pc i l'') := by
+            simp only [law_B]; rw [ENNReal.ofReal_sum_of_nonneg fun L _ => pc_nonneg i L]
+        _ ≤ _ := ENNReal.ofReal_le_ofReal (sum_range_pc_le hy0 hy1 i s)
+    · refine le_trans ?_ le_add_self
+      refine Finset.sum_le_sum fun l'' _ => ?_
+      gcongr; refine hDc i (by omega)
+  have hV : ∑' i, V i = ENNReal.ofReal (ρ ^ i0 / (1 - ρ) / y ^ s) := by
+    simp only [V]
+    rw [← ENNReal.summable.sum_add_tsum_nat_add' (k := i0)]
+    have hz : ∑ i ∈ range i0, (if i0 ≤ i then ENNReal.ofReal (ρ ^ i / y ^ s) else 0) = 0 :=
+      Finset.sum_eq_zero fun i hi => by rw [Finset.mem_range] at hi; rw [if_neg (by omega)]
+    rw [hz, zero_add]
+    have hs : HasSum (fun d : ℕ => ρ ^ (d + i0) / y ^ s) (ρ ^ i0 / (1 - ρ) / y ^ s) := by
+      have h := (hasSum_geometric_of_lt_one hρ0 hρ).mul_left (ρ ^ i0 / y ^ s)
+      have e1 : (fun d : ℕ => ρ ^ (d + i0) / y ^ s) = fun d => ρ ^ i0 / y ^ s * ρ ^ d := by
+        funext d; rw [pow_add]; ring
+      have e2 : ρ ^ i0 / y ^ s * (1 - ρ)⁻¹ = ρ ^ i0 / (1 - ρ) / y ^ s := by ring
+      rw [e2] at h; rw [e1]; refine h
+    rw [show (∑' d, if i0 ≤ d + i0 then ENNReal.ofReal (ρ ^ (d + i0) / y ^ s) else 0) =
+        ∑' d, ENNReal.ofReal (ρ ^ (d + i0) / y ^ s) from tsum_congr fun d => by rw [if_pos (by omega)]]
+    rw [← ENNReal.ofReal_tsum_of_nonneg (fun d => by positivity) hs.summable, hs.tsum_eq]
+  calc ∑' j, ∑' l, (if J ≤ j then P (FP s j l) else 0)
+      ≤ ∑' j, ∑' l, ∑' i, ∑ l'' ∈ range (s + 1), a i l'' *
+          (if i < j ∧ J ≤ j then ENNReal.ofReal (hold (j - i) (l - l'')) else 0) :=
+        ENNReal.tsum_le_tsum fun j => ENNReal.tsum_le_tsum fun l => hFP j l
+    _ = ∑' j, ∑' i, ∑' l, ∑ l'' ∈ range (s + 1), a i l'' *
+          (if i < j ∧ J ≤ j then ENNReal.ofReal (hold (j - i) (l - l'')) else 0) :=
+        tsum_congr fun j => ENNReal.tsum_comm
+    _ = ∑' i, ∑' j, ∑' l, ∑ l'' ∈ range (s + 1), a i l'' *
+          (if i < j ∧ J ≤ j then ENNReal.ofReal (hold (j - i) (l - l'')) else 0) := ENNReal.tsum_comm
+    _ = ∑' i, ∑ l'' ∈ range (s + 1), a i l'' * D i := by
+        refine tsum_congr fun i => ?_
+        simp only [hinner]
+        rw [Summable.tsum_finsetSum fun _ _ => ENNReal.summable]
+        refine Finset.sum_congr rfl fun l'' _ => ?_
+        rw [ENNReal.tsum_mul_left]
+    _ ≤ ∑' i, (V i + ∑ l'' ∈ range (s + 1), a i l'' * c) := ENNReal.tsum_le_tsum hpt
+    _ = ∑' i, V i + ∑ l'' ∈ range (s + 1), (∑' i, a i l'') * c := by
+        rw [ENNReal.tsum_add, Summable.tsum_finsetSum fun _ _ => ENNReal.summable]
+        congr 1
+        refine Finset.sum_congr rfl fun l'' _ => ENNReal.tsum_mul_right
+    _ ≤ ENNReal.ofReal (ρ ^ i0 / (1 - ρ) / y ^ s) + ∑ l'' ∈ range (s + 1), 1 * c := by
+        rw [hV]; gcongr with l'' _; refine ha l''
+    _ = _ := by
+        simp only [one_mul, Finset.sum_const, Finset.card_range, nsmul_eq_mul, c]
+        rw [ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_mul (by positivity)]
+        congr 2
+        rw [← ENNReal.ofReal_natCast]; push_cast; rfl
 
 end Riemann.Collatz.Tao.Walk

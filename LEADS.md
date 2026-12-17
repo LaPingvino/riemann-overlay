@@ -3267,3 +3267,9 @@ Case 3 needs `P(j ≥ 0.8m) ≪ e^{−cm}` for `s ≤ (log 9/log 2) m`. That is 
 Still open for Case 2 is (7.51): first passage lands at a white point with probability `≫ 1`. That needs `j_FP ≈ s/4 ± O(√s)` with positive
 probability, which is a second-moment statement. An alternative is to formalize the Prop 7.8 skeleton first, as an abstract downward induction
 on `m` with the three cases as hypotheses.
+
+## `479` — Case 3's tail placed; instantiating it at Tao's constants is arithmetic
+
+`tsum_FP_late_le` with `J = ⌈0.8m⌉`, `i₀ = J − ⌈δJ⌉`, `s ≤ (log 9/log 2) m`, and `y = 2(c−2)/c` for `c = s/i₀ < 4` gives
+`P(j_FP ≥ 0.8m) ≪ e^{−cm}`. This needs `δ < 0.0094`. [inferred] The rate is small but positive, and choosing a rational `y` is routine.
+Open items: (7.51) for Case 2, Case 3's `P` white points, and the Prop 7.8 induction itself.

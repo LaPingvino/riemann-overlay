@@ -22720,3 +22720,21 @@ sums. Stopping-time arguments can be stated next (`LEADS 472`).
 **Ledger.** Unchanged.
 
 **Might-mean:** the probabilistic content of Lemma 7.7 is now formal. What remains for (7.32) is analysis on explicit kernels.
+
+## 476 — renewal density and the overshoot of first passage
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `475` was pushed as `71a54da`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `G2`, `P_G2_compl`: pair sums are `≥ 2` almost surely (`pascal 0 = pascal 1 = 0`). `B_add_le`: on `G2`, `B_i + 2k ≤ B_{i+k}`.
+* **`tsum_P_B_le`**: `Σ_i P(B_i = L) ≤ 1`, by `measure_inter_conull` and then `measure_iUnion` on the disjoint events `{B_i = L} ∩ G2`.
+* `Chold`, `tsum_hold_le`: `Σ_m hold(m+1, L) ≤ Chold · (20/21)^L`, from `summable_hold_mul_exp` and `ENNReal.tsum_comp_le_tsum_of_injective`.
+* **`tsum_FP_le`** (for `s < l`): `Σ_j P(FP s j l) ≤ 21 · Chold · (20/21)^{l−s}`. The chain is `P_FP_le`, an indicator tsum, `ENNReal.tsum_comm`,
+  the time shift (`sum_add_tsum_nat_add'`), the renewal density, `tsum_hold_le`, and a geometric sum (`sum_range_reflect`,
+  `geom_sum_Ico_le_of_lt_one`).
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 67 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** half of Tao's (7.32), the overshoot, is formal. The time localization (`LEADS 476`) remains.

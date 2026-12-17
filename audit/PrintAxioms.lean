@@ -198,3 +198,6 @@ import Riemann
 -- 475: first-passage union bound
 #print axioms Riemann.Collatz.Tao.Walk.P_A_inter_H
 #print axioms Riemann.Collatz.Tao.Walk.P_FP_le
+-- 476: renewal density, overshoot
+#print axioms Riemann.Collatz.Tao.Walk.tsum_P_B_le
+#print axioms Riemann.Collatz.Tao.Walk.tsum_FP_le

@@ -3244,3 +3244,9 @@ lies at `(j, l)` only if there is a renewal point (or the origin) at some `(j'',
 `P_FP_le` reduces first passage to `P(A(i,l''))` times `hold`. For `i ≥ 1`, `P(A(i,l''))` is the Green's function (`green`, `green_le`).
 Next, sum this against the `hold` tail `summable_hold_mul_exp` (base `21/20`) to get Tao's (7.32): `P(FP s j l) ≪ s^{−1/2} G(j − s/4) e^{−c(l−s)}`.
 This is a calculus estimate on the bounds already in hand.
+
+## `476` — overshoot done; the time-localization half of (7.32) remains
+
+`tsum_FP_le` gives the exponential overshoot in `l − s`, summed over `j`. Tao's (7.32) also localizes `j` near `s/4` with Gaussian width
+`√s`. That needs `green_le` in place of `tsum_P_B_le` inside the same calculation, with the time shift `j − i` controlled by the
+`hold` exponential moment in `m`. After that comes Prop 7.8's induction, which iterates `QG` along the first-passage decomposition.

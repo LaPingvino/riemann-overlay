@@ -527,4 +527,149 @@ theorem P_FP_le (s j l : ℕ) :
         refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun l'' _ => ?_
         rw [P_A_inter_H, Hset, P_holdBlock]
 
+/-! ## Renewal density and the overshoot of first passage (`SESSION 476`) -/
+
+/-- Pair sums are `≥ 2`. -/
+def G2 : Set (ℕ → ℕ) := {ω | ∀ j, 2 ≤ ω j}
+
+theorem P_G2_compl : P G2ᶜ = 0 := by
+  have e : G2ᶜ = ⋃ j, ({ω : ℕ → ℕ | ω j = 0} ∪ {ω | ω j = 1}) := by
+    ext ω; simp only [G2, Set.mem_compl_iff, Set.mem_ofPred_eq, not_forall, Set.mem_iUnion, Set.mem_union]
+    constructor
+    · rintro ⟨j, hj⟩; refine ⟨j, by omega⟩
+    · rintro ⟨j, hj⟩; refine ⟨j, by omega⟩
+  rw [e]
+  refine measure_iUnion_null fun j => measure_union_null ?_ ?_
+  · rw [law_b]; norm_num [pascal]
+  · rw [law_b]; norm_num [pascal]
+
+theorem B_add_le {ω : ℕ → ℕ} (hω : ω ∈ G2) (i : ℕ) : ∀ k, B i ω + 2 * k ≤ B (i + k) ω
+  | 0 => by simp
+  | k + 1 => by
+    have h := B_add_le hω i k
+    have h2 := hω (i + k)
+    have e : B (i + (k + 1)) ω = B (i + k) ω + ω (i + k) := by
+      simp only [B, ← add_assoc, Finset.sum_range_succ]
+    omega
+
+/-- **Renewal density `≤ 1`**: `Σ_i P(B_i = L) ≤ 1`, since `B` increases strictly on `G2`. -/
+theorem tsum_P_B_le (L : ℕ) : ∑' i, P {ω | B i ω = L} ≤ 1 := by
+  have hG : MeasurableSet G2 := by
+    have e : G2 = ⋂ j, (fun ω : ℕ → ℕ => ω j) ⁻¹' Set.Ici 2 := by ext ω; simp [G2]
+    rw [e]; refine MeasurableSet.iInter fun j => (measurable_pi_apply j) measurableSet_Ici
+  have hmeas : ∀ i, MeasurableSet ({ω : ℕ → ℕ | B i ω = L} ∩ G2) := fun i =>
+    ((measurable_B i) (measurableSet_singleton L)).inter hG
+  have hdisj : Pairwise (Function.onFun Disjoint fun i => {ω : ℕ → ℕ | B i ω = L} ∩ G2) := by
+    intro i i' hii'
+    refine Set.disjoint_left.mpr fun ω h h' => ?_
+    obtain ⟨h1, hg⟩ := h
+    obtain ⟨h1', -⟩ := h'
+    simp only [Set.mem_ofPred_eq] at h1 h1'
+    rcases lt_or_gt_of_ne hii' with hlt | hlt
+    · have := B_add_le hg i (i' - i); rw [Nat.add_sub_cancel' hlt.le] at this; omega
+    · have := B_add_le hg i' (i - i'); rw [Nat.add_sub_cancel' hlt.le] at this; omega
+  calc ∑' i, P {ω | B i ω = L} = ∑' i, P ({ω | B i ω = L} ∩ G2) :=
+        tsum_congr fun i => (measure_inter_conull P_G2_compl).symm
+    _ = P (⋃ i, {ω | B i ω = L} ∩ G2) := (measure_iUnion hdisj hmeas).symm
+    _ ≤ 1 := prob_le_one
+
+/-- The `Hold` tail in the step count: `Σ_m hold(m+1, L) ≤ C (20/21)^L`. -/
+noncomputable def Chold : ℝ := ∑' p : ℕ × ℕ, hold p.1 p.2 * (21 / 20 : ℝ) ^ (p.1 + p.2)
+
+theorem tsum_hold_le (L : ℕ) :
+    ∑' m, ENNReal.ofReal (hold (m + 1) L) ≤ ENNReal.ofReal (Chold * (20 / 21) ^ L) := by
+  set g : ℕ × ℕ → ℝ := fun p => hold p.1 p.2 * (21 / 20 : ℝ) ^ (p.1 + p.2)
+  have hg0 : ∀ p, 0 ≤ g p := fun p => mul_nonneg (hold_nonneg _ _) (by positivity)
+  have hpt : ∀ m, hold (m + 1) L ≤ g (m + 1, L) * (20 / 21) ^ L := by
+    intro m
+    have e : g (m + 1, L) * (20 / 21 : ℝ) ^ L = hold (m + 1) L * (21 / 20 : ℝ) ^ (m + 1) := by
+      simp only [g]
+      rw [pow_add (21 / 20 : ℝ) (m + 1) L]
+      have : (21 / 20 : ℝ) ^ L * (20 / 21) ^ L = 1 := by rw [← mul_pow]; norm_num
+      calc _ = hold (m + 1) L * (21 / 20 : ℝ) ^ (m + 1) * ((21 / 20 : ℝ) ^ L * (20 / 21) ^ L) := by ring
+        _ = _ := by rw [this, mul_one]
+    rw [e]
+    refine le_mul_of_one_le_right (hold_nonneg _ _) (one_le_pow₀ (by norm_num))
+  have hinj : Function.Injective fun m : ℕ => ((m + 1, L) : ℕ × ℕ) := fun a b h => by
+    simpa using congrArg Prod.fst h
+  calc ∑' m, ENNReal.ofReal (hold (m + 1) L) ≤ ∑' m, ENNReal.ofReal (g (m + 1, L)) * ENNReal.ofReal ((20 / 21) ^ L) :=
+        ENNReal.tsum_le_tsum fun m => by
+          rw [← ENNReal.ofReal_mul (hg0 _)]; refine ENNReal.ofReal_le_ofReal (hpt m)
+    _ = (∑' m, ENNReal.ofReal (g (m + 1, L))) * ENNReal.ofReal ((20 / 21) ^ L) := ENNReal.tsum_mul_right
+    _ ≤ (∑' p, ENNReal.ofReal (g p)) * ENNReal.ofReal ((20 / 21) ^ L) := by
+        gcongr; refine ENNReal.tsum_comp_le_tsum_of_injective hinj _
+    _ = ENNReal.ofReal (Chold * (20 / 21) ^ L) := by
+        rw [← ENNReal.ofReal_tsum_of_nonneg hg0 summable_hold_mul_exp, ← ENNReal.ofReal_mul]
+        · rfl
+        · refine tsum_nonneg hg0
+
+/-- **Tao's Lemma 7.7, overshoot**: the first renewal point above level `s` lands at level `l` with probability
+`≤ 21 C (20/21)^{l−s}`, summed over all times `j`. -/
+theorem tsum_FP_le (s l : ℕ) (hsl : s < l) :
+    ∑' j, P (FP s j l) ≤ ENNReal.ofReal (21 * Chold * (20 / 21) ^ (l - s)) := by
+  set a : ℕ → ℕ → ENNReal := fun i l'' => P (Aset i l'')
+  set H : ℕ → ℕ → ℕ → ENNReal := fun j i l'' => ENNReal.ofReal (hold (j - 1 - i + 1) (l - l'' - 3 + 3))
+  set T : ℕ → ENNReal := fun l'' => ∑' m, ENNReal.ofReal (hold (m + 1) (l - l'' - 3 + 3))
+  have ha : ∀ l'', ∑' i, a i l'' ≤ 1 := fun l'' =>
+    (ENNReal.tsum_le_tsum fun i => measure_mono fun ω h => h.2).trans (tsum_P_B_le l'')
+  -- the time shift
+  have hshift : ∀ i l'', ∑' j, (if i < j then H j i l'' else 0) = T l'' := by
+    intro i l''
+    rw [← ENNReal.summable.sum_add_tsum_nat_add' (k := i + 1)]
+    have h0 : ∑ j ∈ range (i + 1), (if i < j then H j i l'' else 0) = 0 :=
+      Finset.sum_eq_zero fun j hj => by rw [Finset.mem_range] at hj; rw [if_neg (by omega)]
+    rw [h0, zero_add]
+    refine tsum_congr fun m => ?_
+    rw [if_pos (by omega)]; simp only [H]; congr 2; omega
+  calc ∑' j, P (FP s j l)
+      ≤ ∑' j, ∑ i ∈ range j, ∑ l'' ∈ range (s + 1), a i l'' * H j i l'' := ENNReal.tsum_le_tsum fun j => P_FP_le s j l
+    _ ≤ ∑' j, ∑' i, (if i < j then ∑ l'' ∈ range (s + 1), a i l'' * H j i l'' else 0) := by
+        refine ENNReal.tsum_le_tsum fun j => ?_
+        calc _ = ∑ i ∈ range j, (if i < j then ∑ l'' ∈ range (s + 1), a i l'' * H j i l'' else 0) :=
+              Finset.sum_congr rfl fun i hi => by rw [Finset.mem_range] at hi; rw [if_pos hi]
+          _ ≤ _ := ENNReal.sum_le_tsum _
+    _ = ∑' i, ∑' j, (if i < j then ∑ l'' ∈ range (s + 1), a i l'' * H j i l'' else 0) := ENNReal.tsum_comm
+    _ = ∑' i, ∑ l'' ∈ range (s + 1), a i l'' * T l'' := by
+        refine tsum_congr fun i => ?_
+        have e : ∀ j, (if i < j then ∑ l'' ∈ range (s + 1), a i l'' * H j i l'' else 0) =
+            ∑ l'' ∈ range (s + 1), a i l'' * (if i < j then H j i l'' else 0) := by
+          intro j; split_ifs <;> simp
+        simp only [e]
+        rw [Summable.tsum_finsetSum fun _ _ => ENNReal.summable]
+        refine Finset.sum_congr rfl fun l'' _ => ?_
+        rw [ENNReal.tsum_mul_left, hshift]
+    _ = ∑ l'' ∈ range (s + 1), (∑' i, a i l'') * T l'' := by
+        rw [Summable.tsum_finsetSum fun _ _ => ENNReal.summable]
+        refine Finset.sum_congr rfl fun l'' _ => ENNReal.tsum_mul_right
+    _ ≤ ∑ l'' ∈ range (s + 1), ENNReal.ofReal (Chold * (20 / 21) ^ (l - l'')) := by
+        refine Finset.sum_le_sum fun l'' _ => ?_
+        calc (∑' i, a i l'') * T l'' ≤ 1 * T l'' := by gcongr; refine ha l''
+          _ = T l'' := one_mul _
+          _ ≤ ENNReal.ofReal (Chold * (20 / 21) ^ (l - l'' - 3 + 3)) := tsum_hold_le _
+          _ ≤ _ := by
+            refine ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left
+              (pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)) (tsum_nonneg fun p => ?_))
+            refine mul_nonneg (hold_nonneg _ _) (by positivity)
+    _ = ENNReal.ofReal (∑ l'' ∈ range (s + 1), Chold * (20 / 21) ^ (l - l'')) := by
+        have hC : 0 ≤ Chold := tsum_nonneg fun p => mul_nonneg (hold_nonneg _ _) (by positivity)
+        refine (ENNReal.ofReal_sum_of_nonneg fun l'' _ => mul_nonneg hC (by positivity)).symm
+    _ ≤ _ := by
+        refine ENNReal.ofReal_le_ofReal ?_
+        have hC : 0 ≤ Chold := tsum_nonneg fun p => mul_nonneg (hold_nonneg _ _) (by positivity)
+        rw [← Finset.mul_sum]
+        have e : ∑ l'' ∈ range (s + 1), (20 / 21 : ℝ) ^ (l - l'') =
+            (20 / 21 : ℝ) ^ (l - s) * ∑ k ∈ range (s + 1), (20 / 21 : ℝ) ^ k := by
+          rw [Finset.mul_sum, ← Finset.sum_range_reflect]
+          refine Finset.sum_congr rfl fun k hk => ?_
+          rw [Finset.mem_range] at hk
+          rw [← pow_add]; congr 1; omega
+        have hg : ∑ k ∈ range (s + 1), (20 / 21 : ℝ) ^ k ≤ 21 := by
+          have := geom_sum_Ico_le_of_lt_one (x := (20 / 21 : ℝ)) (m := 0) (n := s + 1) (by norm_num) (by norm_num)
+          rw [← Finset.range_eq_Ico] at this
+          refine this.trans (by norm_num)
+        rw [e]
+        calc Chold * ((20 / 21 : ℝ) ^ (l - s) * ∑ k ∈ range (s + 1), (20 / 21 : ℝ) ^ k)
+            ≤ Chold * ((20 / 21 : ℝ) ^ (l - s) * 21) := by gcongr
+          _ = _ := by ring
+
 end Riemann.Collatz.Tao.Walk

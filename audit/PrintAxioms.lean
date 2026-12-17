@@ -241,3 +241,7 @@ import Riemann
 -- 493: late passage beats every power
 #print axioms Riemann.Collatz.Tao.Walk.P_no_FP_by_explicit
 #print axioms Riemann.Collatz.Tao.Walk.P_no_FP_by_small
+-- 494: large-m parameters
+#print axioms Riemann.Collatz.Tao.Walk.tendsto_log_pow_div_pred
+#print axioms Riemann.Collatz.Tao.Walk.case1_params
+#print axioms Riemann.Collatz.Tao.Walk.case2_params

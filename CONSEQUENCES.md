@@ -125,6 +125,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Tao Prop 7.8 Case 2 (conditional): Qt(N−m,l) ≤ m^{−A}·M, given window whiteness and largeness of m−j', window probability ≥ 1/2, η = A log m/(m−1) small against ε²/(s+1), and first passage by step m except on mass ≤ ε² m^{−A}/16 | `Qt_case2` (CollatzTaoWalk) |
 | No first passage by step m: P(⋂_{j'≤m} no FP over s at j') ≤ ρ^{i₀}/(1−ρ)/y^s + (s+1)(3/4)^{m+1−i₀}, ρ = y²/(2−y)² (the late-passage hypothesis of Case 2) | `P_no_FP_by_le` (CollatzTaoWalk) |
 | Late passage beats every power: ∀ A, c > 0, ∃ m₀, ∀ m ≥ m₀, ∀ s with 10s ≤ m, P(no FP over s by step m) ≤ c·m^{−A} (explicitly ≤ 121/40·0.83^m + (m+1)·0.87^m) | `P_no_FP_by_small` (CollatzTaoWalk) |
+| Large-m parameters: Case 1's thresholds (4A log m/(m−1) ≤ ε², 4(3/4)^m m^A ≤ ε²) hold for m ≥ m₁(A,ε); Case 2's 10s ≤ m, exp(η/2)·20/21 ≤ 41/42 and 882·21·C·η(s+1)e^{ηs/2} ≤ ε²/8 hold for m ≥ m₀(A,ε) uniformly in s ≤ log² m | `case2_params` (CollatzTaoWalk) |
 
 ## Proven in the literature, not formalised here
 

@@ -48,6 +48,8 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
   form `Qt_case2`'s late-passage hypothesis takes.
 * `493`: `P_no_FP_by_explicit` (`10s ≤ m` gives the bound `121/40·(83/100)^m + (m+1)(87/100)^m`) and **`P_no_FP_by_small`**: for `A` and
   `c > 0` there is `m₀` with that mass `≤ c m^{−A}` for `m ≥ m₀`, `10s ≤ m`. At `c = ε²/16` this discharges `Qt_case2`'s `hlate`.
+* `494`: `tendsto_log_pow_div_pred`, **`case1_params`** (Case 1's thresholds for `m ≥ m₁(A, ε)`), and **`case2_params`** (`10s ≤ m`, `hη`, `hK`
+  of `Qt_case2` for `m ≥ m₀(A, ε)`, uniformly in `s ≤ log² m`).
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -2171,5 +2173,99 @@ theorem P_no_FP_by_small (A : ℕ) {c : ℝ} (hc : 0 < c) :
     _ ≤ c * (1 / m) ^ A := mul_le_mul_of_nonneg_right hstep.le hxpos.le
 
 end LateSmall
+
+/-! ## Large-`m` parameters for Cases 1 and 2 (`SESSION 494`) -/
+
+section Params
+open Filter Topology
+
+/-- `log^n m / (m − 1) → 0` along the naturals. -/
+theorem tendsto_log_pow_div_pred (n : ℕ) :
+    Tendsto (fun m : ℕ => Real.log m ^ n / ((m : ℝ) - 1)) atTop (𝓝 0) := by
+  have h := (Real.tendsto_pow_log_div_mul_add_atTop 1 (-1) n one_ne_zero).comp tendsto_natCast_atTop_atTop
+  refine h.congr fun m => ?_
+  simp only [Function.comp, one_mul]; ring_nf
+
+/-- **Case 1's thresholds hold for large `m`**: `4A log m/(m−1) ≤ ε²` and `4(3/4)^m m^A ≤ ε²`. -/
+theorem case1_params (A : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ m1 : ℕ, ∀ m, m1 ≤ m → 2 ≤ m ∧ 4 * (A * Real.log m / (m - 1)) ≤ ε ^ 2 ∧
+      4 * (3 / 4 : ℝ) ^ m * (m : ℝ) ^ A ≤ ε ^ 2 := by
+  have hε2 : 0 < ε ^ 2 := by positivity
+  have t1 := ((tendsto_log_pow_div_pred 1).const_mul ((4 : ℝ) * A))
+  have t2 := (tendsto_pow_const_mul_const_pow_of_abs_lt_one A (r := 3 / 4) (by norm_num [abs_of_pos])).const_mul 4
+  rw [mul_zero] at t1 t2
+  obtain ⟨a, ha⟩ := eventually_atTop.mp (t1.eventually (gt_mem_nhds hε2))
+  obtain ⟨b, hb⟩ := eventually_atTop.mp (t2.eventually (gt_mem_nhds hε2))
+  refine ⟨a + b + 2, fun m hm => ⟨by omega, ?_, ?_⟩⟩
+  · have := ha m (by omega)
+    simp only [pow_one] at this
+    have e : 4 * (A * Real.log m / ((m : ℝ) - 1)) = 4 * A * (Real.log m / ((m : ℝ) - 1)) := by ring
+    rw [e]; refine this.le
+  · have := hb m (by omega)
+    have e : 4 * (3 / 4 : ℝ) ^ m * (m : ℝ) ^ A = 4 * ((m : ℝ) ^ A * (3 / 4) ^ m) := by ring
+    rw [e]; refine this.le
+
+/-- **Case 2's numeric hypotheses hold for large `m`, uniformly in `s ≤ log² m`**: `10s ≤ m`, the `hη` of `Qt_case2`, and its `hK`. -/
+theorem case2_params (A : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ m0 : ℕ, ∀ m, m0 ≤ m → ∀ s : ℕ, (s : ℝ) ≤ Real.log m ^ 2 →
+      10 * s ≤ m ∧ Real.exp (A * Real.log m / (m - 1) / 2) * (20 / 21) ≤ 41 / 42 ∧
+      882 * (21 * Chold) * (A * Real.log m / (m - 1)) * (s + 1) * Real.exp (A * Real.log m / (m - 1) * s / 2) ≤
+        ε ^ 2 / 8 := by
+  have hC : 0 ≤ Chold := tsum_nonneg fun p => mul_nonneg (hold_nonneg _ _) (by positivity)
+  set η : ℕ → ℝ := fun m => A * Real.log m / ((m : ℝ) - 1)
+  set u : ℕ → ℝ := fun m => A * (Real.log m ^ 3 / ((m : ℝ) - 1)) + A * (Real.log m ^ 1 / ((m : ℝ) - 1))
+  have tη : Tendsto η atTop (𝓝 0) := by
+    have := (tendsto_log_pow_div_pred 1).const_mul (A : ℝ)
+    rw [mul_zero] at this
+    refine this.congr fun m => ?_
+    simp only [η, pow_one]; ring
+  have tu : Tendsto u atTop (𝓝 0) := by
+    have := ((tendsto_log_pow_div_pred 3).const_mul (A : ℝ)).add ((tendsto_log_pow_div_pred 1).const_mul (A : ℝ))
+    rw [mul_zero, add_zero] at this; refine this
+  -- `10 log² m ≤ m` eventually
+  have tl : Tendsto (fun m : ℕ => Real.log m ^ 2 / ((m : ℝ) - 1)) atTop (𝓝 0) := tendsto_log_pow_div_pred 2
+  have tK : Tendsto (fun m => 882 * (21 * Chold) * u m * Real.exp (u m / 2)) atTop (𝓝 0) := by
+    have tu2 : Tendsto (fun m => u m / 2) atTop (𝓝 0) := by have := tu.div_const 2; rw [zero_div] at this; refine this
+    have := ((tu.const_mul (882 * (21 * Chold))).mul ((Real.continuous_exp.tendsto 0).comp tu2))
+    simp only [mul_zero, zero_mul] at this
+    refine this.congr fun m => ?_
+    simp only [Function.comp]
+  have tE : Tendsto (fun m => Real.exp (η m / 2) * (20 / 21)) atTop (𝓝 (20 / 21)) := by
+    have tη2 : Tendsto (fun m => η m / 2) atTop (𝓝 0) := by have := tη.div_const 2; rw [zero_div] at this; refine this
+    have := ((Real.continuous_exp.tendsto 0).comp tη2).mul_const (20 / 21 : ℝ)
+    simp only [Real.exp_zero, one_mul] at this
+    refine this
+  have hε8 : 0 < ε ^ 2 / 8 := by positivity
+  obtain ⟨a, ha⟩ := eventually_atTop.mp (tK.eventually (gt_mem_nhds hε8))
+  obtain ⟨b, hb⟩ := eventually_atTop.mp (tE.eventually (gt_mem_nhds (by norm_num : (20 / 21 : ℝ) < 41 / 42)))
+  obtain ⟨c, hc⟩ := eventually_atTop.mp (tl.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 20)))
+  refine ⟨a + b + c + 3, fun m hm s hs => ?_⟩
+  have hm3 : (3 : ℝ) ≤ m := by exact_mod_cast (by omega : 3 ≤ m)
+  have hm1 : (0 : ℝ) < (m : ℝ) - 1 := by linarith
+  have hlog : 0 ≤ Real.log (m : ℝ) := Real.log_nonneg (by linarith)
+  have hη0 : 0 ≤ η m := by simp only [η]; positivity
+  have hs0 : (0 : ℝ) ≤ s := Nat.cast_nonneg s
+  refine ⟨?_, (hb m (by omega)).le, ?_⟩
+  · have h := hc m (by omega)
+    rw [div_lt_iff₀ hm1] at h
+    have : (10 * s : ℝ) ≤ m := by nlinarith
+    exact_mod_cast this
+  · -- `η (s+1) ≤ u` and `η s / 2 ≤ u / 2`
+    have hu : η m * (s + 1) ≤ u m := by
+      have e : u m = η m * (Real.log m ^ 2 + 1) := by
+        simp only [u, η]; field_simp
+      rw [e]; refine mul_le_mul_of_nonneg_left (by linarith) hη0
+    have hu2 : η m * s / 2 ≤ u m / 2 := by
+      have : η m * s ≤ η m * (s + 1) := by nlinarith
+      linarith
+    have h := ha m (by omega)
+    have hC' : 0 ≤ 882 * (21 * Chold) := by positivity
+    calc 882 * (21 * Chold) * (A * Real.log m / (m - 1)) * (s + 1) * Real.exp (A * Real.log m / (m - 1) * s / 2)
+        = 882 * (21 * Chold) * (η m * (s + 1)) * Real.exp (η m * s / 2) := by simp only [η]; ring
+      _ ≤ 882 * (21 * Chold) * u m * Real.exp (u m / 2) := by
+          gcongr
+      _ ≤ ε ^ 2 / 8 := h.le
+
+end Params
 
 end Riemann.Collatz.Tao.Walk

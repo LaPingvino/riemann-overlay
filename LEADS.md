@@ -3367,3 +3367,10 @@ terms decay like `c^m` with `c < 1`, so they beat `ε² m^{−A}/16` for `m ≥ 
 
 `P_no_FP_by_small` at `c = ε²/16` gives `Qt_case2`'s `hlate` for `m ≥ m₀(A, ε)`. What remains of Case 2: `hK` (`η(s+1)e^{ηs/2}` small),
 `hη`, and the window's largeness and `m − j' ≥ 2` conditions. With `s ≤ log² m`, all of these are eventually-true statements in `m`.
+
+## `494` — Case 2's numeric hypotheses hold for large `m`
+
+`case1_params` and `case2_params` discharge Case 2's numeric hypotheses (`hη`, `hK`, `10s ≤ m`) for large `m`, and `P_no_FP_by_small`
+discharges `hlate`. Two inputs remain open. First, the window's `m − j'` must be large: `j' ≤ ⌊3s/10⌋ + R ≤ m/2` gives `m − j' ≥ m/2 ≥ m₁`.
+Second, coordinates: `tao_window_white` speaks of `taoθ n ξ`, and `Qt_case2` of `φ` at `(N−m+j'−1, l+l'−3)`. After that comes the
+unconditional Case 2 for `s ≤ log² m`, then Case 3 (`s > log² m`, Tao's (7.52)) and the induction on `m`.

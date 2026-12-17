@@ -23029,3 +23029,19 @@ induction.
 **Ledger.** Unchanged.
 
 **Might-mean:** `Qt_case2`'s `hlate` holds for large `m` (`LEADS 493`).
+
+## 494 — large-`m` parameters for Cases 1 and 2
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `493` was pushed as `e4b7a4d`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`** (section `Params`). Standard three axioms each.
+* `tendsto_log_pow_div_pred`: `log^n m/(m−1) → 0` along `ℕ` (from `Real.tendsto_pow_log_div_mul_add_atTop`).
+* **`case1_params`**: `∃ m₁, ∀ m ≥ m₁`, `2 ≤ m`, `4A log m/(m−1) ≤ ε²`, `4(3/4)^m m^A ≤ ε²`.
+* **`case2_params`**: `∃ m₀, ∀ m ≥ m₀, ∀ s` with `s ≤ log² m`, we get `10s ≤ m`, `exp(η/2)·20/21 ≤ 41/42`, and
+  `882·21·C·η(s+1)e^{ηs/2} ≤ ε²/8`. The proof bounds `η(s+1)` by `u = A(log³m + log m)/(m−1) → 0`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 83 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Case 2's numeric side conditions hold for large `m` (`LEADS 494`).

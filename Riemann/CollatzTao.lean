@@ -18,6 +18,13 @@ This file builds the first layer of his argument.
 weights sum to `1`); `norm_syracChar_le` and `syracChar_zero`. The statements were checked against the paper (v7, §1) by a
 delegated reader: `Syrac(ℤ/3^n) = Σ_m 3^{m-1} 2^{-a_{[1,m]}}` (1.29) is the reversal of our `2^{-|a|} F(a)`, and
 the i.i.d. law is invariant under reversal. Fourier decay is Prop. 1.17, and the main theorem is Thm 1.3.
+`462`, **the pairing trick** (Tao §7, (7.4)–(7.6) and Lemma 7.2's identity):
+* `eChar` (characters of `ℤ/3^n`), `twoInv`, `red`; `tval`, Tao's value peeled from the last coordinate, and `chiT`, its characteristic function.
+  `chiT_succ` is the one-step recursion `χ_{n+1}(ζ) = Σ_x 2^{-(x+1)} e(ζ 2^{-(x+1)}) χ_n(ζ 2^{-(x+1)} mod 3^n)`.
+* **`chiT_pair`**: `χ_{n+2}(ζ) = Σ_s 2^{-(s+2)} G_s(u_s) χ_n(u_s mod 3^n)`, with `u_s = ζ 2^{-(s+2)}` and
+  `G_s(u) = Σ_{c=1}^{s+1} e(u(2^c+3))`. `norm_chiT_pair_le` is the resulting inequality, and `norm_pairSum_le` gives `|G_s| ≤ s+1`.
+* **`norm_pairSum_one`**: at `b = 3`, `|G_1(u)| = |e(5u) + e(7u)| = 2|cos(π · val(2u)/3^m)|`.
+* **`syracChar_eq_chiT`**, via `syracValue_eq_tval`: all of this applies to the `syracChar` of `SyracFourierDecay`.
 A numerical check (`SESSION 460`) of `syracChar` for `n ≤ 6`: the total mass is `1`, and `max_ξ |·|` falls from 0.577 to 0.096.
 -/
 import Riemann.Collatz
@@ -29,6 +36,8 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Topology.Algebra.InfiniteSum.Basic
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Algebra.Order.Antidiag.Prod
+import Mathlib.Data.Finset.NatAntidiagonal
 
 namespace Riemann.Collatz.Tao
 open Riemann.Collatz Finset
@@ -384,5 +393,344 @@ theorem syracChar_zero (n : ℕ) : syracChar n 0 = 1 := by
   congr 1; funext a
   simp only [weight, Complex.ofReal_prod, Complex.ofReal_pow, ← prod_pow_eq_pow_sum]
   push_cast; rfl
+
+/-! ## The pairing trick (`SESSION 462`) -/
+
+section Pairing
+open Complex
+
+/-! ### Additive characters of `ℤ/3^n` -/
+
+/-- The additive character `z ↦ exp(−2πi · z/3^n)` of `ℤ/3^n`. -/
+noncomputable def eChar (n : ℕ) (z : ZMod (3 ^ n)) : ℂ :=
+  Complex.exp (-2 * Real.pi * Complex.I * (z.val : ℂ) / 3 ^ n)
+
+theorem exp_neg_two_pi_nat (q : ℕ) : Complex.exp (-2 * Real.pi * Complex.I * q) = 1 := by
+  have := Complex.exp_nat_mul_two_pi_mul_I q
+  rw [show -2 * (Real.pi : ℂ) * Complex.I * q = -(q * (2 * Real.pi * Complex.I)) by ring, Complex.exp_neg,
+    this, inv_one]
+
+/-- `eChar n` of a natural number `k` is `exp(−2πi k/3^n)`, whatever the size of `k`. -/
+theorem eChar_natCast (n k : ℕ) :
+    eChar n (k : ZMod (3 ^ n)) = Complex.exp (-2 * Real.pi * Complex.I * k / 3 ^ n) := by
+  unfold eChar
+  rw [ZMod.val_natCast]
+  have hk := Nat.div_add_mod k (3 ^ n)
+  have h3 : (3 : ℂ) ^ n ≠ 0 := pow_ne_zero _ (by norm_num)
+  conv_rhs => rw [← hk]
+  push_cast
+  rw [show -2 * (Real.pi : ℂ) * Complex.I * (3 ^ n * ((k / 3 ^ n : ℕ) : ℂ) + ((k % 3 ^ n : ℕ) : ℂ)) / 3 ^ n =
+      -2 * Real.pi * Complex.I * ((k / 3 ^ n : ℕ) : ℂ) + -2 * Real.pi * Complex.I * ((k % 3 ^ n : ℕ) : ℂ) / 3 ^ n by
+    field_simp; ring, Complex.exp_add, exp_neg_two_pi_nat, one_mul]
+
+theorem eChar_add (n : ℕ) (z w : ZMod (3 ^ n)) : eChar n (z + w) = eChar n z * eChar n w := by
+  have hz := ZMod.natCast_zmod_val z
+  have hw := ZMod.natCast_zmod_val w
+  conv_lhs => rw [← hz, ← hw, ← Nat.cast_add, eChar_natCast]
+  unfold eChar; rw [← Complex.exp_add]; congr 1; push_cast; ring
+
+theorem norm_eChar (n : ℕ) (z : ZMod (3 ^ n)) : ‖eChar n z‖ = 1 := by
+  unfold eChar
+  rw [show -2 * (Real.pi : ℂ) * Complex.I * (z.val : ℂ) / 3 ^ n =
+      ((-2 * Real.pi * z.val / 3 ^ n : ℝ) : ℂ) * Complex.I by push_cast; ring, Complex.norm_exp_ofReal_mul_I]
+
+/-- Reduction `ℤ/3^{n+1} → ℤ/3^n`. -/
+abbrev red (n : ℕ) : ZMod (3 ^ (n + 1)) →+* ZMod (3 ^ n) := ZMod.castHom (pow_dvd_pow 3 (Nat.le_succ n)) _
+
+/-- `e_{n+1}(3w) = e_n(w mod 3^n)`. -/
+theorem eChar_three_mul (n : ℕ) (w : ZMod (3 ^ (n + 1))) : eChar (n + 1) (3 * w) = eChar n (red n w) := by
+  have hw := ZMod.natCast_zmod_val w
+  rw [← hw, show (3 : ZMod (3 ^ (n + 1))) * (w.val : ZMod _) = ((3 * w.val : ℕ) : ZMod _) by push_cast; ring,
+    eChar_natCast, map_natCast, eChar_natCast]
+  congr 1; push_cast; field_simp; ring
+
+theorem red_natCast_val (n : ℕ) (z : ZMod (3 ^ n)) : red n (z.val : ZMod (3 ^ (n + 1))) = z := by
+  rw [map_natCast, ZMod.natCast_zmod_val]
+
+/-! ### `1/2` in `ℤ/3^n` -/
+
+theorem coprime_two_three_pow (n : ℕ) : Nat.Coprime 2 (3 ^ n) := Nat.Coprime.pow_right _ (by decide)
+
+/-- `2⁻¹` in `ℤ/3^n`. -/
+noncomputable def twoInv (n : ℕ) : ZMod (3 ^ n) := ((ZMod.unitOfCoprime 2 (coprime_two_three_pow n))⁻¹ : (ZMod (3 ^ n))ˣ)
+
+theorem two_mul_twoInv (n : ℕ) : 2 * twoInv n = 1 := by
+  have := (ZMod.unitOfCoprime 2 (coprime_two_three_pow n)).mul_inv
+  rw [ZMod.coe_unitOfCoprime] at this
+  simp [twoInv] at this ⊢
+
+theorem eq_twoInv {n : ℕ} {y : ZMod (3 ^ n)} (h : 2 * y = 1) : y = twoInv n := by
+  have := congrArg (twoInv n * ·) h
+  simp only [← mul_assoc, mul_comm (twoInv n) 2, two_mul_twoInv, one_mul, mul_one] at this
+  refine this
+
+theorem red_twoInv (n : ℕ) : red n (twoInv (n + 1)) = twoInv n := by
+  refine eq_twoInv ?_
+  have := congrArg (red n) (two_mul_twoInv (n + 1))
+  rw [map_mul, map_one, map_ofNat] at this
+  refine this
+
+/-! ### Tao's value, peeled from the last coordinate -/
+
+/-- `tval (n+1) a = 2^{-(a_n+1)} (3 · tval n (init a) + 1)`: Tao's recursion (1.24). -/
+noncomputable def tval : (n : ℕ) → (Fin n → ℕ) → ZMod (3 ^ n)
+  | 0, _ => 0
+  | n + 1, a => twoInv (n + 1) ^ (a (Fin.last n) + 1) *
+      (3 * ((tval n (Fin.init a)).val : ZMod (3 ^ (n + 1))) + 1)
+
+/-- The characteristic function of Tao's value, at a frequency `ζ ∈ ℤ/3^n`. -/
+noncomputable def chiT (n : ℕ) (ζ : ZMod (3 ^ n)) : ℂ := ∑' a : Fin n → ℕ, (weight n a : ℂ) * eChar n (ζ * tval n a)
+
+theorem weight_snoc (n k : ℕ) (a : Fin n → ℕ) :
+    weight (n + 1) (Fin.snoc a k) = ((1 : ℝ) / 2) ^ (k + 1) * weight n a := by
+  simp only [weight, Fin.prod_univ_castSucc, Fin.snoc_castSucc, Fin.snoc_last]; ring
+
+theorem norm_chiT_term_le (n : ℕ) (ζ : ZMod (3 ^ n)) (a : Fin n → ℕ) :
+    ‖(weight n a : ℂ) * eChar n (ζ * tval n a)‖ = weight n a := by
+  rw [norm_mul, norm_eChar, mul_one, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (weight_nonneg n a)]
+
+theorem summable_chiT (n : ℕ) (ζ : ZMod (3 ^ n)) :
+    Summable fun a : Fin n → ℕ => (weight n a : ℂ) * eChar n (ζ * tval n a) :=
+  Summable.of_norm (by simp only [norm_chiT_term_le]; refine (hasSum_weight n).summable)
+
+theorem norm_chiT_le (n : ℕ) (ζ : ZMod (3 ^ n)) : ‖chiT n ζ‖ ≤ 1 := by
+  calc ‖chiT n ζ‖ ≤ ∑' a, ‖(weight n a : ℂ) * eChar n (ζ * tval n a)‖ :=
+        norm_tsum_le_tsum_norm (by simp only [norm_chiT_term_le]; refine (hasSum_weight n).summable)
+    _ = 1 := by simp only [norm_chiT_term_le]; refine (hasSum_weight n).tsum_eq
+
+/-- **One step of Tao's recursion**: `χ_{n+1}(ζ) = Σ_x 2^{-(x+1)} e(ζ 2^{-(x+1)}) χ_n(ζ 2^{-(x+1)} mod 3^n)`. -/
+theorem chiT_succ (n : ℕ) (ζ : ZMod (3 ^ (n + 1))) :
+    chiT (n + 1) ζ = ∑' x : ℕ, ((1 / 2 : ℂ) ^ (x + 1)) * eChar (n + 1) (ζ * twoInv (n + 1) ^ (x + 1)) *
+      chiT n (red n (ζ * twoInv (n + 1) ^ (x + 1))) := by
+  set e := Fin.snocEquiv (fun _ : Fin (n + 1) => ℕ)
+  have he : ∀ p : ℕ × (Fin n → ℕ), e p = Fin.snoc p.2 p.1 := fun p => rfl
+  -- the term at `snoc a x`
+  have hterm : ∀ p : ℕ × (Fin n → ℕ),
+      (weight (n + 1) (e p) : ℂ) * eChar (n + 1) (ζ * tval (n + 1) (e p)) =
+        ((1 / 2 : ℂ) ^ (p.1 + 1)) * eChar (n + 1) (ζ * twoInv (n + 1) ^ (p.1 + 1)) *
+          ((weight n p.2 : ℂ) * eChar n (red n (ζ * twoInv (n + 1) ^ (p.1 + 1)) * tval n p.2)) := by
+    intro p
+    rw [he, weight_snoc]
+    simp only [tval, Fin.snoc_last, Fin.init_snoc]
+    rw [show ζ * (twoInv (n + 1) ^ (p.1 + 1) * (3 * ((tval n p.2).val : ZMod (3 ^ (n + 1))) + 1)) =
+        ζ * twoInv (n + 1) ^ (p.1 + 1) + 3 * (ζ * twoInv (n + 1) ^ (p.1 + 1) * ((tval n p.2).val : ZMod _)) by ring,
+      eChar_add, eChar_three_mul, map_mul, red_natCast_val]
+    push_cast; ring
+  have hsum : Summable fun p : ℕ × (Fin n → ℕ) =>
+      (weight (n + 1) (e p) : ℂ) * eChar (n + 1) (ζ * tval (n + 1) (e p)) :=
+    (e.summable_iff.2 (summable_chiT (n + 1) ζ))
+  unfold chiT
+  rw [← e.tsum_eq, hsum.tsum_prod]
+  refine tsum_congr fun x => ?_
+  simp only [hterm]
+  rw [tsum_mul_left]
+
+
+/-! ### The pairing trick (Tao §7, (7.4)–(7.6)) -/
+
+theorem tsum_eq_tsum_antidiagonal {F : ℕ × ℕ → ℂ} (hF : Summable F) :
+    ∑' p, F p = ∑' s, ∑ kl ∈ Finset.antidiagonal s, F kl := by
+  conv_rhs => congr; ext; rw [← Finset.sum_finset_coe, ← tsum_fintype (L := .unconditional _)]
+  rw [← Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd.tsum_eq F]
+  refine ((Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd.summable_iff.2 hF).tsum_sigma'
+    (fun n => (hasSum_fintype _).summable))
+
+/-- `G_s(u) = Σ_{c=1}^{s+1} e(u (2^c + 3))`: the pair `(a, b − a)` with `b = s + 2` contributes `e(u(2^{a_2} + 3))`. -/
+noncomputable def pairSum (m s : ℕ) (u : ZMod (3 ^ m)) : ℂ :=
+  ∑ kl ∈ Finset.antidiagonal s, eChar m (u * (2 ^ (kl.2 + 1) + 3))
+
+/-- **The pairing identity**: two steps of the recursion, regrouped by `b = a_1 + a_2 = s + 2`.
+`χ_{n+2}(ζ) = Σ_s 2^{-(s+2)} G_s(ζ 2^{-(s+2)}) χ_n(ζ 2^{-(s+2)} mod 3^n)`. -/
+theorem chiT_pair (n : ℕ) (ζ : ZMod (3 ^ (n + 2))) :
+    chiT (n + 2) ζ = ∑' s : ℕ, ((1 / 2 : ℂ) ^ (s + 2)) * pairSum (n + 2) s (ζ * twoInv (n + 2) ^ (s + 2)) *
+      chiT n (red n (red (n + 1) (ζ * twoInv (n + 2) ^ (s + 2)))) := by
+  set t := twoInv (n + 2)
+  have ht : red (n + 1) t = twoInv (n + 1) := red_twoInv (n + 1)
+  -- the summand over `(x, y)`
+  set F : ℕ × ℕ → ℂ := fun p => ((1 / 2 : ℂ) ^ (p.1 + 1 + p.2 + 1)) *
+      eChar (n + 2) (ζ * t ^ (p.1 + p.2 + 2) * (2 ^ (p.2 + 1) + 3)) *
+      chiT n (red n (red (n + 1) (ζ * t ^ (p.1 + p.2 + 2)))) with hFdef
+  have hnorm : ∀ p, ‖F p‖ ≤ ((1 : ℝ) / 2) ^ (p.1 + 1) * ((1 : ℝ) / 2) ^ (p.2 + 1) := by
+    intro p
+    simp only [hFdef, norm_mul, norm_pow, norm_eChar, mul_one]
+    calc ‖(1 / 2 : ℂ)‖ ^ (p.1 + 1 + p.2 + 1) * ‖chiT n _‖ ≤ ‖(1 / 2 : ℂ)‖ ^ (p.1 + 1 + p.2 + 1) * 1 :=
+          mul_le_mul_of_nonneg_left (norm_chiT_le _ _) (by positivity)
+      _ = _ := by
+          rw [mul_one, show p.1 + 1 + p.2 + 1 = (p.1 + 1) + (p.2 + 1) by ring, pow_add]; norm_num
+  have hgeom : Summable fun p : ℕ × ℕ => ((1 : ℝ) / 2) ^ (p.1 + 1) * ((1 : ℝ) / 2) ^ (p.2 + 1) :=
+    summable_mul_of_summable_norm (R := ℝ) (f := fun k : ℕ => ((1 : ℝ) / 2) ^ (k + 1))
+      (g := fun k : ℕ => ((1 : ℝ) / 2) ^ (k + 1))
+      (hasSum_geom_half.summable.congr fun k => by rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)])
+      (hasSum_geom_half.summable.congr fun k => by rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)])
+  have hF : Summable F := Summable.of_norm_bounded hgeom hnorm
+  -- unfold two steps
+  have step : chiT (n + 2) ζ = ∑' x, ∑' y, F (x, y) := by
+    rw [chiT_succ]
+    refine tsum_congr fun x => ?_
+    rw [chiT_succ, ← tsum_mul_left]
+    refine tsum_congr fun y => ?_
+    simp only [hFdef]
+    have e1 : red (n + 1) (ζ * t ^ (x + 1)) * twoInv (n + 1) ^ (y + 1) =
+        red (n + 1) (ζ * t ^ (x + y + 2)) := by
+      rw [← ht, ← map_pow, ← map_mul]; congr 1; ring
+    have e2 : ζ * t ^ (x + 1) = ζ * t ^ (x + y + 2) * 2 ^ (y + 1) := by
+      have h' : ζ * t ^ (x + y + 2) * 2 ^ (y + 1) = ζ * t ^ (x + 1) * (2 * t) ^ (y + 1) := by ring
+      rw [h', two_mul_twoInv, one_pow, mul_one]
+    rw [e1, ← eChar_three_mul, e2,
+      show ζ * t ^ (x + y + 2) * (2 ^ (y + 1) + 3) = ζ * t ^ (x + y + 2) * 2 ^ (y + 1) + 3 * (ζ * t ^ (x + y + 2))
+        by ring, eChar_add]
+    rw [show x + 1 + y + 1 = (x + 1) + (y + 1) by ring, pow_add]
+    ring
+  rw [step, ← hF.tsum_prod, tsum_eq_tsum_antidiagonal hF]
+  refine tsum_congr fun s => ?_
+  simp only [pairSum, Finset.mul_sum, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun kl hkl => ?_
+  rw [Finset.mem_antidiagonal] at hkl
+  simp only [hFdef]
+  rw [show kl.1 + kl.2 + 2 = s + 2 by omega, show kl.1 + 1 + kl.2 + 1 = s + 2 by omega]
+
+theorem norm_pairSum_le (m s : ℕ) (u : ZMod (3 ^ m)) : ‖pairSum m s u‖ ≤ s + 1 := by
+  unfold pairSum
+  refine (norm_sum_le _ _).trans ?_
+  simp only [norm_eChar, Finset.sum_const, Finset.Nat.card_antidiagonal, nsmul_eq_mul, mul_one]
+  push_cast; rfl
+
+/-- **The pairing inequality**: `|χ_{n+2}(ζ)| ≤ Σ_s 2^{-(s+2)} |G_s(u_s)| |χ_n(u_s mod 3^n)|`. -/
+theorem norm_chiT_pair_le (n : ℕ) (ζ : ZMod (3 ^ (n + 2))) :
+    ‖chiT (n + 2) ζ‖ ≤ ∑' s : ℕ, ((1 : ℝ) / 2) ^ (s + 2) * ‖pairSum (n + 2) s (ζ * twoInv (n + 2) ^ (s + 2))‖ *
+      ‖chiT n (red n (red (n + 1) (ζ * twoInv (n + 2) ^ (s + 2))))‖ := by
+  have hb : ∀ s : ℕ, ((1 : ℝ) / 2) ^ (s + 2) * ‖pairSum (n + 2) s (ζ * twoInv (n + 2) ^ (s + 2))‖ *
+      ‖chiT n (red n (red (n + 1) (ζ * twoInv (n + 2) ^ (s + 2))))‖ ≤ ((1 : ℝ) / 2) ^ (s + 2) * (s + 1) := by
+    intro s
+    calc _ ≤ ((1 : ℝ) / 2) ^ (s + 2) * (s + 1) * 1 := by
+          gcongr
+          · refine norm_pairSum_le _ _ _
+          · refine norm_chiT_le _ _
+      _ = _ := mul_one _
+  have hsum : Summable fun s : ℕ => ((1 : ℝ) / 2) ^ (s + 2) * (s + 1) := by
+    have := (summable_pow_mul_geometric_of_norm_lt_one 1 (by norm_num : ‖((1 : ℝ) / 2)‖ < 1))
+    have h2 := (summable_geometric_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num))
+    refine ((this.add h2).mul_left (1 / 4)).congr fun s => ?_
+    simp only [pow_one, pow_add]; ring
+  have hn : ∀ s : ℕ, ‖((1 / 2 : ℂ) ^ (s + 2)) * pairSum (n + 2) s (ζ * twoInv (n + 2) ^ (s + 2)) *
+      chiT n (red n (red (n + 1) (ζ * twoInv (n + 2) ^ (s + 2))))‖ =
+      ((1 : ℝ) / 2) ^ (s + 2) * ‖pairSum (n + 2) s (ζ * twoInv (n + 2) ^ (s + 2))‖ *
+      ‖chiT n (red n (red (n + 1) (ζ * twoInv (n + 2) ^ (s + 2))))‖ := by
+    intro s; rw [norm_mul, norm_mul, norm_pow]; norm_num
+  have hs2 : Summable fun s : ℕ => ((1 : ℝ) / 2) ^ (s + 2) * ‖pairSum (n + 2) s (ζ * twoInv (n + 2) ^ (s + 2))‖ *
+      ‖chiT n (red n (red (n + 1) (ζ * twoInv (n + 2) ^ (s + 2))))‖ :=
+    Summable.of_nonneg_of_le (fun s => by positivity) hb hsum
+  rw [chiT_pair]
+  refine (norm_tsum_le_tsum_norm ?_).trans (le_of_eq ?_)
+  · simp only [hn]; refine hs2
+  · simp only [hn]
+
+/-! ### Lemma 7.2's cancellation at `b = 3` -/
+
+theorem norm_one_add_exp (φ : ℝ) : ‖1 + Complex.exp (φ * Complex.I)‖ = 2 * |Real.cos (φ / 2)| := by
+  have h : 1 + Complex.exp (φ * Complex.I) =
+      Complex.exp ((φ / 2 : ℝ) * Complex.I) * (2 * (Real.cos (φ / 2) : ℂ)) := by
+    rw [Complex.ofReal_cos, Complex.cos]
+    push_cast
+    field_simp
+    rw [mul_add, ← Complex.exp_add, ← Complex.exp_add]
+    ring_nf
+    rw [Complex.exp_zero]; ring_nf
+  rw [h, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, norm_mul, Complex.norm_ofNat, Complex.norm_real,
+    Real.norm_eq_abs]
+
+/-- **The `b = 3` pair cancels**: `G_1(u) = e(7u) + e(5u)` and `|G_1(u)| = 2 |cos(π · val(2u)/3^m)|`.
+This is Tao's Lemma 7.2 identity `|f(x,3)| = |cos πθ|`. -/
+theorem norm_pairSum_one (m : ℕ) (u : ZMod (3 ^ m)) :
+    ‖pairSum m 1 u‖ = 2 * |Real.cos (Real.pi * (2 * u).val / 3 ^ m)| := by
+  have hanti : Finset.antidiagonal 1 = {(0, 1), (1, 0)} := by decide
+  rw [pairSum, hanti, Finset.sum_pair (by decide)]
+  simp only
+  rw [show u * (2 ^ (1 + 1) + 3) = u * (2 ^ (0 + 1) + 3) + 2 * u by ring, eChar_add,
+    show ∀ a b : ℂ, a * b + a = a * (1 + b) from fun a b => by ring, norm_mul, norm_eChar, one_mul]
+  unfold eChar
+  rw [show -2 * (Real.pi : ℂ) * Complex.I * ((2 * u).val : ℂ) / 3 ^ m =
+      ((-2 * Real.pi * (2 * u).val / 3 ^ m : ℝ) : ℂ) * Complex.I by push_cast; ring,
+    norm_one_add_exp]
+  congr 2
+  rw [show -2 * Real.pi * ((2 * u).val : ℝ) / 3 ^ m / 2 = -(Real.pi * (2 * u).val / 3 ^ m) by ring, Real.cos_neg]
+
+
+/-! ### The bridge: `tval = syracValue`, `chiT = syracChar` -/
+
+theorem F_append (l : List ℕ) (x : ℕ) : F (l ++ [x]) = 3 * F l + 2 ^ l.sum := by
+  induction l with
+  | nil => simp [F]
+  | cons a l ih =>
+    simp only [List.cons_append, F, List.length_append, List.length_cons, List.length_nil, List.sum_cons, ih]
+    ring
+
+theorem inv_two_pow (n s : ℕ) : ((2 : ZMod (3 ^ n)) ^ s)⁻¹ = twoInv n ^ s := by
+  have hu : IsUnit ((2 : ZMod (3 ^ n)) ^ s) := isUnit_two_pow_zmod_three_pow s n
+  have h1 : (2 : ZMod (3 ^ n)) ^ s * twoInv n ^ s = 1 := by rw [← mul_pow, two_mul_twoInv, one_pow]
+  calc ((2 : ZMod (3 ^ n)) ^ s)⁻¹ = ((2 : ZMod (3 ^ n)) ^ s)⁻¹ * ((2 : ZMod (3 ^ n)) ^ s * twoInv n ^ s) := by
+        rw [h1, mul_one]
+    _ = twoInv n ^ s := by rw [← mul_assoc, ZMod.inv_mul_of_unit _ hu, one_mul]
+
+theorem three_mul_lift_red (n : ℕ) (w : ZMod (3 ^ (n + 1))) :
+    3 * ((red n w).val : ZMod (3 ^ (n + 1))) = 3 * w := by
+  have hw := ZMod.natCast_zmod_val w
+  conv_rhs => rw [← hw]
+  have hr : red n w = ((w.val : ℕ) : ZMod (3 ^ n)) := by rw [← map_natCast (red n), hw]
+  have key : ∀ v : ℕ, 3 * (v % 3 ^ n) % 3 ^ (n + 1) = 3 * v % 3 ^ (n + 1) := by
+    intro v
+    rw [show 3 ^ (n + 1) = 3 * 3 ^ n by ring, Nat.mul_mod_mul_left, Nat.mul_mod_mul_left, Nat.mod_mod]
+  rw [hr, ZMod.val_natCast, ← Nat.cast_ofNat (R := ZMod (3 ^ (n + 1))) (n := 3), ← Nat.cast_mul, ← Nat.cast_mul,
+    ZMod.natCast_eq_natCast_iff']
+  refine key _
+
+theorem syracValue_eq_tval (n : ℕ) (a : Fin n → ℕ) : syracValue n a = tval n a := by
+  induction n with
+  | zero => simp [syracValue, tval, F]
+  | succ n ih =>
+    rw [tval, ← ih]
+    simp only [syracValue]
+    rw [List.ofFn_succ', List.concat_eq_append, F_append, List.sum_append, List.sum_singleton]
+    set l := List.ofFn fun i : Fin n => Fin.init a i + 1
+    have hl : List.ofFn (fun i : Fin n => a (Fin.castSucc i) + 1) = l := rfl
+    rw [hl, inv_two_pow, inv_two_pow, pow_add (twoInv (n + 1)) l.sum]
+    -- `3 · lift (F l · 2^{-s} mod 3^n) = 3 · F l · 2^{-s}` in `ℤ/3^{n+1}`
+    have hred : (F l : ZMod (3 ^ n)) * twoInv n ^ l.sum = red n ((F l : ZMod (3 ^ (n + 1))) * twoInv (n + 1) ^ l.sum) := by
+      rw [map_mul, map_pow, red_twoInv, map_natCast]
+    rw [hred, three_mul_lift_red]
+    push_cast
+    have h2 : (2 : ZMod (3 ^ (n + 1))) ^ l.sum * twoInv (n + 1) ^ l.sum = 1 := by
+      rw [← mul_pow, two_mul_twoInv, one_pow]
+    linear_combination (twoInv (n + 1) ^ (a (Fin.last n) + 1)) * h2
+
+theorem eChar_zero (n : ℕ) : eChar n 0 = 1 := by
+  have := eChar_natCast n 0; push_cast at this; rw [this]; simp
+
+theorem eChar_zsmul (n : ℕ) (k : ℤ) (z : ZMod (3 ^ n)) : eChar n (k • z) = eChar n z ^ k := by
+  have eChar_nsmul : ∀ k : ℕ, eChar n (k • z) = eChar n z ^ k := by
+    intro k
+    induction k with
+    | zero => simp [eChar_zero]
+    | succ k ih => rw [succ_nsmul, eChar_add, ih, pow_succ]
+  rcases Int.eq_nat_or_neg k with ⟨m, rfl | rfl⟩
+  · rw [natCast_zsmul, eChar_nsmul m, zpow_natCast]
+  · have h := eChar_add n (m • z) (-(m • z))
+    rw [add_neg_cancel, eChar_zero] at h
+    have hne : eChar n (m • z) ≠ 0 := by
+      intro h0; have := norm_eChar n (m • z); rw [h0, norm_zero] at this; norm_num at this
+    rw [neg_zsmul, natCast_zsmul, zpow_neg, zpow_natCast, ← eChar_nsmul m]
+    refine eq_inv_of_mul_eq_one_right h.symm
+
+/-- **`syracChar` is `chiT`**: the pairing applies to the characteristic function in `SyracFourierDecay`. -/
+theorem syracChar_eq_chiT (n : ℕ) (ξ : ℤ) : syracChar n ξ = chiT n (ξ : ZMod (3 ^ n)) := by
+  unfold syracChar chiT
+  refine tsum_congr fun a => ?_
+  rw [syracValue_eq_tval, ← zsmul_eq_mul, eChar_zsmul]
+  congr 1
+  · simp only [weight, Complex.ofReal_prod, Complex.ofReal_pow, ← prod_pow_eq_pow_sum]; push_cast; rfl
+  · unfold eChar
+    rw [← Complex.exp_int_mul]; congr 1; ring
+
+end Pairing
 
 end Riemann.Collatz.Tao

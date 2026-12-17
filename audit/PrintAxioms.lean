@@ -146,3 +146,9 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.hasSum_weight
 #print axioms Riemann.Collatz.Tao.norm_syracChar_le
 #print axioms Riemann.Collatz.Tao.syracChar_zero
+-- 462: the pairing trick
+#print axioms Riemann.Collatz.Tao.chiT_succ
+#print axioms Riemann.Collatz.Tao.chiT_pair
+#print axioms Riemann.Collatz.Tao.norm_chiT_pair_le
+#print axioms Riemann.Collatz.Tao.norm_pairSum_one
+#print axioms Riemann.Collatz.Tao.syracChar_eq_chiT

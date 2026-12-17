@@ -3128,7 +3128,7 @@ The chain is `SyracFourierDecay` + Lemma 2.1 + bridge ⇒ `TaoAlmostBounded` (`C
 ## `461` — Fourier decay: the route, as read
 
 The source is Tao arXiv v7, §7. A delegated reader covered §7.1–7.2 directly; §7.3 (holding time) and §7.4 (maximal expression) are **unread**.
-* **(a) Pairing and Lemma 7.2.** `b_j = a_{2j-1} + a_{2j}`. Conditioned on `b_j = 3`, the pair is `(1,2)` or `(2,1)`, each with probability
+* **(a) Pairing and Lemma 7.2.** *(2026-12-17, `462`: **identity done**, `chiT_pair`, `norm_pairSum_one`. Iterating it into Tao's (7.5), `|S_χ| ≤ E Π_j |f_j|`, is still open. In our recursive form that is an induction on `n` with a majorant `Ψ_n(ζ)`, and it is the next step.)* `b_j = a_{2j-1} + a_{2j}`. Conditioned on `b_j = 3`, the pair is `(1,2)` or `(2,1)`, each with probability
   `1/2`, so the factor is `½(χ(5x) + χ(7x))`, whose norm is `|cos πθ|`. Then `|S_χ(n)| ≤ E exp(−ε³ · #white points with b_j = 3)`.
   This is formalisable now. The cosine identity is elementary, and the conditioning is a finite reweighting.
 * **(b) The black set is a union of separated triangles** (Lemma 7.4). It rests on the identities `θ(j+1,l) ≡ 9θ(j,l)`,

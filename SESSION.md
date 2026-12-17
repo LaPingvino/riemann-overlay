@@ -22436,3 +22436,35 @@ not independent evidence. It is an abc-type output of that engine, in a special 
 **Might-mean (Joop): "a new world of obvious truths … it was just hard to get into that world".** `syr_mod_three` is
 an instance. Tao's paper verifies `Syrac(ℤ/3) = (0, 1/3, 2/3)` by hand. Here it falls out of two lemmas that existed for
 other reasons. Once the vocabulary exists, the checks it makes possible are cheap.
+
+## 462 — Tao's pairing trick
+
+**Piece (Joop, 2026-12-17).** "commit, push and continue with the pairing trick". `461` was pushed as `b471ddd`.
+
+**The design choice.** Tao conditions on paired sums `b_j = a_{2j-1} + a_{2j}` inside one expectation over `n`-tuples.
+Here the characteristic function is instead peeled one coordinate at a time, using Tao's own recursion (1.24),
+`X ↦ 2^{-a}(3X + 1)`. The pairing is then two peels regrouped along an antidiagonal. This avoids conditional expectations entirely:
+every step is a tsum identity over `ℕ` or `ℕ × ℕ`.
+
+**Placed in `Riemann/CollatzTao.lean`**, section `Pairing`. Standard three axioms each.
+* `eChar`, a character of `ℤ/3^n` (`eChar_natCast`, `eChar_add`, `norm_eChar`, `eChar_zsmul`). `eChar_three_mul`:
+  `e_{n+1}(3w) = e_n(w mod 3^n)`, which is what lets `ℤ/3^{n+1}` talk to `ℤ/3^n`.
+* `twoInv` (`2⁻¹` as a unit, with `red_twoInv`), `tval` (Tao's value, recursive), and `chiT`.
+  **`chiT_succ`**: one peel, through `Fin.snocEquiv` and `Summable.tsum_prod`.
+* **`chiT_pair`**: `χ_{n+2}(ζ) = Σ_s 2^{-(s+2)} G_s(u_s) χ_n(u_s mod 3^n)` with `G_s(u) = Σ_{c=1}^{s+1} e(u(2^c+3))`.
+  This is Tao's `(2^{a_2} + 3)`, which falls out of `ζ 2^{-(x+1)} = u · 2^{y+1}` and `e_{n+1}(red u) = e_{n+2}(3u)`.
+  `norm_chiT_pair_le` and `norm_pairSum_le` (`|G_s| ≤ s + 1`) follow.
+* **`norm_pairSum_one`**: `|G_1(u)| = |e(5u) + e(7u)| = 2|cos(π val(2u)/3^m)|`. This is Lemma 7.2's identity `|f(x,3)| = |cos πθ|`.
+* **`syracChar_eq_chiT`** (via `F_append`, `inv_two_pow`, `three_mul_lift_red`, `syracValue_eq_tval`): the object in
+  `SyracFourierDecay` is `chiT`. No index reversal was needed, because `syracValue`'s front recursion and Tao's recursion peel the same end.
+It compiled in eight rounds. The recurring obstacle was dependent `rw` motives: `pow_add`/`pow_succ` matched the
+`3^(n+1)` inside `ZMod (3^(n+1))`. The fixes were explicit arguments and `generalize`. Then `duplication_floor` flagged
+`eChar_nsmul` and `eChar_zsmul`; the first was folded into the second as a `have`.
+
+**Guards.** `lake build` exit 0. `statement_index` 5,630 rows. `consequences.json` 53 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the formalisation chose its own route. Peeling recursively instead of conditioning made the pairing a plain
+algebraic identity, and the `(2^{a_2}+3)` factor appeared by itself. What remains of Fourier decay is now combinatorial:
+the black/white colouring and the renewal estimate (`LEADS 461`(b)–(c)).

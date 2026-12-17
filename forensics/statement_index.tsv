@@ -195,6 +195,34 @@ ours	Riemann.CollatzTao	theorem	hasSum_weight	(n : ℕ) : HasSum (weight n) 1	-	
 ours	Riemann.CollatzTao	theorem	syracChar_term_norm	(n : ℕ) (ξ : ℤ) (a : Fin n → ℕ) : ‖((1 / 2 : ℂ) ^ (∑ i, (a i + 1))) * Complex.exp (-2 * Real.pi * Complex.I * ξ * (syracValue n a).val / 3 ^ n)‖ = weight n a	-	
 ours	Riemann.CollatzTao	theorem	norm_syracChar_le	(n : ℕ) (ξ : ℤ) : ‖syracChar n ξ‖ ≤ 1	-	**`‖syracChar n ξ‖ ≤ 1`**: a characteristic function of a probability law.
 ours	Riemann.CollatzTao	theorem	syracChar_zero	(n : ℕ) : syracChar n 0 = 1	-	At `ξ = 0` the characteristic function is `1`: the law has total mass `1`.
+ours	Riemann.CollatzTao	theorem	exp_neg_two_pi_nat	(q : ℕ) : Complex.exp (-2 * Real.pi * Complex.I * q) = 1	-	
+ours	Riemann.CollatzTao	theorem	eChar_natCast	(n k : ℕ) : eChar n (k : ZMod (3 ^ n)) = Complex.exp (-2 * Real.pi * Complex.I * k / 3 ^ n)	-	`eChar n` of a natural number `k` is `exp(−2πi k/3^n)`, whatever the size of `k`.
+ours	Riemann.CollatzTao	theorem	eChar_add	(n : ℕ) (z w : ZMod (3 ^ n)) : eChar n (z + w) = eChar n z * eChar n w	-	
+ours	Riemann.CollatzTao	theorem	norm_eChar	(n : ℕ) (z : ZMod (3 ^ n)) : ‖eChar n z‖ = 1	-	
+ours	Riemann.CollatzTao	theorem	eChar_three_mul	(n : ℕ) (w : ZMod (3 ^ (n + 1))) : eChar (n + 1) (3 * w) = eChar n (red n w)	-	`e_{n+1}(3w) = e_n(w mod 3^n)`.
+ours	Riemann.CollatzTao	theorem	red_natCast_val	(n : ℕ) (z : ZMod (3 ^ n)) : red n (z.val : ZMod (3 ^ (n + 1))) = z	-	
+ours	Riemann.CollatzTao	theorem	coprime_two_three_pow	(n : ℕ) : Nat.Coprime 2 (3 ^ n)	-	
+ours	Riemann.CollatzTao	theorem	two_mul_twoInv	(n : ℕ) : 2 * twoInv n = 1	-	
+ours	Riemann.CollatzTao	theorem	eq_twoInv	{n : ℕ} {y : ZMod (3 ^ n)} (h : 2 * y = 1) : y = twoInv n	-	
+ours	Riemann.CollatzTao	theorem	red_twoInv	(n : ℕ) : red n (twoInv (n + 1)) = twoInv n	-	
+ours	Riemann.CollatzTao	theorem	weight_snoc	(n k : ℕ) (a : Fin n → ℕ) : weight (n + 1) (Fin.snoc a k) = ((1 : ℝ) / 2) ^ (k + 1) * weight n a	-	
+ours	Riemann.CollatzTao	theorem	norm_chiT_term_le	(n : ℕ) (ζ : ZMod (3 ^ n)) (a : Fin n → ℕ) : ‖(weight n a : ℂ) * eChar n (ζ * tval n a)‖ = weight n a	-	
+ours	Riemann.CollatzTao	theorem	summable_chiT	(n : ℕ) (ζ : ZMod (3 ^ n)) : Summable fun a : Fin n → ℕ => (weight n a : ℂ) * eChar n (ζ * tval n a)	-	
+ours	Riemann.CollatzTao	theorem	norm_chiT_le	(n : ℕ) (ζ : ZMod (3 ^ n)) : ‖chiT n ζ‖ ≤ 1	-	
+ours	Riemann.CollatzTao	theorem	chiT_succ	(n : ℕ) (ζ : ZMod (3 ^ (n + 1))) : chiT (n + 1) ζ = ∑' x : ℕ, ((1 / 2 : ℂ) ^ (x + 1)) * eChar (n + 1) (ζ * twoInv (n + 1) ^ (x + 1)) * chiT n (red n (ζ * twoInv (n + 1) ^ (x + 1)))	-	**One step of Tao's recursion**: `χ_{n+1}(ζ) = Σ_x 2^{-(x+1)} e(ζ 2^{-(x+1)}) χ_n(ζ 2^{-(x+1)} mod 3^n)`.
+ours	Riemann.CollatzTao	theorem	tsum_eq_tsum_antidiagonal	{F : ℕ × ℕ → ℂ} (hF : Summable F) : ∑' p, F p = ∑' s, ∑ kl ∈ Finset.antidiagonal s, F kl	-	
+ours	Riemann.CollatzTao	theorem	chiT_pair	(n : ℕ) (ζ : ZMod (3 ^ (n + 2))) : chiT (n + 2) ζ = ∑' s : ℕ, ((1 / 2 : ℂ) ^ (s + 2)) * pairSum (n + 2) s (ζ * twoInv (n + 2) ^ (s + 2)) * chiT n (red n (red (n + 1) (ζ * twoInv (n + 2) ^ (s + 2))))	-	**The pairing identity**: two steps of the recursion, regrouped by `b = a_1 + a_2 = s + 2`. `χ_{n+2}(ζ) = Σ_s 2^{-(s+2)} G_s(ζ 2^{-(s+2)}) χ_n(ζ 2^{-(s+2)} mod 
+ours	Riemann.CollatzTao	theorem	norm_pairSum_le	(m s : ℕ) (u : ZMod (3 ^ m)) : ‖pairSum m s u‖ ≤ s + 1	-	
+ours	Riemann.CollatzTao	theorem	norm_chiT_pair_le	(n : ℕ) (ζ : ZMod (3 ^ (n + 2))) : ‖chiT (n + 2) ζ‖ ≤ ∑' s : ℕ, ((1 : ℝ) / 2) ^ (s + 2) * ‖pairSum (n + 2) s (ζ * twoInv (n + 2) ^ (s + 2))‖ * ‖chiT n (red n (red (n + 1) (ζ * twoInv (n + 2) ^ (s + 2))))‖	-	**The pairing inequality**: `|χ_{n+2}(ζ)| ≤ Σ_s 2^{-(s+2)} |G_s(u_s)| |χ_n(u_s mod 3^n)|`.
+ours	Riemann.CollatzTao	theorem	norm_one_add_exp	(φ : ℝ) : ‖1 + Complex.exp (φ * Complex.I)‖ = 2 * |Real.cos (φ / 2)|	-	
+ours	Riemann.CollatzTao	theorem	norm_pairSum_one	(m : ℕ) (u : ZMod (3 ^ m)) : ‖pairSum m 1 u‖ = 2 * |Real.cos (Real.pi * (2 * u).val / 3 ^ m)|	-	**The `b = 3` pair cancels**: `G_1(u) = e(7u) + e(5u)` and `|G_1(u)| = 2 |cos(π · val(2u)/3^m)|`. This is Tao's Lemma 7.2 identity `|f(x,3)| = |cos πθ|`.
+ours	Riemann.CollatzTao	theorem	F_append	(l : List ℕ) (x : ℕ) : F (l ++ [x]) = 3 * F l + 2 ^ l.sum	-	
+ours	Riemann.CollatzTao	theorem	inv_two_pow	(n s : ℕ) : ((2 : ZMod (3 ^ n)) ^ s)⁻¹ = twoInv n ^ s	-	
+ours	Riemann.CollatzTao	theorem	three_mul_lift_red	(n : ℕ) (w : ZMod (3 ^ (n + 1))) : 3 * ((red n w).val : ZMod (3 ^ (n + 1))) = 3 * w	-	
+ours	Riemann.CollatzTao	theorem	syracValue_eq_tval	(n : ℕ) (a : Fin n → ℕ) : syracValue n a = tval n a	-	
+ours	Riemann.CollatzTao	theorem	eChar_zero	(n : ℕ) : eChar n 0 = 1	-	
+ours	Riemann.CollatzTao	theorem	eChar_zsmul	(n : ℕ) (k : ℤ) (z : ZMod (3 ^ n)) : eChar n (k • z) = eChar n z ^ k	-	
+ours	Riemann.CollatzTao	theorem	syracChar_eq_chiT	(n : ℕ) (ξ : ℤ) : syracChar n ξ = chiT n (ξ : ZMod (3 ^ n))	-	**`syracChar` is `chiT`**: the pairing applies to the characteristic function in `SyracFourierDecay`.
 ours	Riemann.CollatzTheta	theorem	card_three_pow_ge_mul_rpow	(k : ℕ) (A s : ℝ) (hA : 0 < A) (hs : 0 ≤ s) : (((range (2 ^ k)).filter fun r => A ≤ 3 ^ oddCount k r).card : ℝ) * A ^ s ≤ (1 + (3 : ℝ) ^ s) ^ k	-	A tilted tail bound: residues with `A ≤ 3^{oddCount k r}` number at most `(1 + 3^s)^k / A^s`.
 ours	Riemann.CollatzTheta	theorem	goesBelowAt_of_small	{θ : ℝ} (hθ : 0 ≤ θ) {k r : ℕ} (hr : r < 2 ^ k) (hj : (3 : ℝ) ^ oddCount k r < ((2 : ℝ) ^ θ) ^ k) : GoesBelowAt θ (2 ^ k + r)	-	In the block `[2^k, 2^{k+1})`, `n = 2^k + r` goes below `3 n^θ` at step `k` if `3^j < (2^θ)^k`.
 ours	Riemann.CollatzTheta	theorem	card_block_le_at	{θ s : ℝ} (hθ : 0 ≤ θ) (hs : 0 ≤ s) (k : ℕ) : (((Ico (2 ^ k) (2 ^ (k + 1))).filter fun n => ¬ GoesBelowAt θ n).card : ℝ) ≤ ((1 + (3 : ℝ) ^ s) / (2 : ℝ) ^ (θ * s)) ^ k	-	Exceptions in one block: at most `((1 + 3^s)/2^{θ s})^k`.

@@ -95,6 +95,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Tao's Lemma 2.1: valuation vectors of the Syracuse map are i.i.d. geometric. One residue class mod 2^(\|a\|+1) per vector a; the congruence is 3^n N + F(a) ≡ 2^\|a\| | `card_matches` (CollatzTao) |
 | Syr^n(N) mod 3^n depends only on N's valuation vector: it equals 2^(−\|a\|) F(a), the Syracuse random variable's value | `syr_iterate_zmod` (CollatzTao) |
 | Syr n mod 3 is fixed by the parity of ν₂(3n+1): it is ≡ 1 if even and ≡ 2 if odd. So 3 ∤ Syr n, and Syrac(ℤ/3) = (0, 1/3, 2/3) | `syr_mod_three` (CollatzTao) |
+| Tao's pairing (§7, (7.4)–(7.6)): χ_{n+2}(ζ) = Σ_b 2^(−b) G_b(ζ2^(−b)) χ_n(ζ2^(−b) mod 3^n). At b = 3, \|G\| = 2\|cos(π·2u/3^m)\| (the Lemma 7.2 identity) | `chiT_pair` (CollatzTao) |
 
 ## Proven in the literature, not formalised here
 

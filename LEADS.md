@@ -3057,7 +3057,7 @@ All of these go in `Riemann/Trees.lean`, on this repository's pin, with nothing 
 
 ## `452` — after the low-hanging fruit
 
-* **(a) Landau, `ζ_K(s) ≠ 0` on `Re s = 1`, general `K`.** This closes T4 for every `K`. Alpöge's tree has the `3-4-1`
+* **(a) Landau, `ζ_K(s) ≠ 0` on `Re s = 1`, general `K`.** *(2026-12-17, `453`: **done**, as `Landau.continuation_ne_zero_of_re_eq_one` in `Riemann/TreesLandau.lean`. The kill condition did not fire: the trivial character needs no Tate's thesis, only `Cyclotomic.euler` and Mathlib's residue.)* This closes T4 for every `K`. Alpöge's tree has the `3-4-1`
   inequality for Hecke L (`GroundTheory.Global.HeckeCharacter.one_le_norm_dedekindZeta_pow_mul`,
   `TateThesis/NonvanishingPrimes.lean`), so a port should start there, not from scratch. A regex search of OpenAI's index
   found no such statement. **Kill condition:** its cone pulls in Tate's thesis beyond a session.

@@ -107,6 +107,7 @@ ALLOW = {
     "Nat.pair": "mathlib, kernel-checked 372 — ℕ → ℕ → ℕ",
     "Nat.unpair": "mathlib, kernel-checked 372 — ℕ → ℕ × ℕ",
     "DirichletCharacter.LFunction_changeLevel": "mathlib, kernel-checked 451 — used in Trees.LPrim_of_isPrimitive",
+    "re_log_comb_nonneg'": "mathlib PRIVATE lemma in NumberTheory/LSeries/Nonvanishing.lean (read 453), so it resolves to nothing outside its file; restated public as Landau.re_neg_log_comb_nonneg",
     "DirichletCharacter.LFunction_ne_zero_of_one_le_re": "mathlib, kernel-checked 452 — used in Cyclotomic.cyclotomic_continuation_ne_zero_of_one_le_re",
     # `301`: the dead name, quoted by the correction that replaced it.  Its
     # one appearance is inside that correction at `Zeta.lean:58`.  Allowing it

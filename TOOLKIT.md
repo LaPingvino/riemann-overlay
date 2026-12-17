@@ -49,7 +49,7 @@ Brauer induction (a 36k-line cone), so this is a second, much shorter route to t
 | T1 | GRH for **every** Dirichlet χ, not only primitive: Alpöge's `DirichletLNonvanishingRightOfHalf` and `DirichletLZerosOnLine` (`LEADS 450`(a)) | `L(χ) = L(χ*) · ∏_{p ∣ q} (1 − χ*(p) p^{−s})`, whose factors vanish only on `Re s = 0` | **done**: `Trees.dirichletLNonvanishingRightOfHalf_of_primitive`, `…dirichletLZerosOnLine_iff_primitive`; from OpenAI: `Cyclotomic.dirichletLNonvanishingRightOfHalf_of_criticalLine` (= Sernau's `New.grh` statement) |
 | T2 | no Siegel zeros: `L(σ, χ) ≠ 0` for real `σ > ½` | a corollary of T1 | **done**: `Trees.no_siegel_zero`; OpenAI's own form `OaiSiegelZeros` with `c = ½` (`oaiSiegelZeros_of_primitive`), and their 7/8 challenges (`oaiQuasiRH_of_primitive`, `oaiDirichletSevenEighths_of_primitive`) |
 | T3 | Hecke (finite order) and Artin statements restated verbatim (`LEADS 451`(b), Grand RH's covered corner) | copying OpenAI's definitions onto this pin | **done**: `Riemann/TreesHeckeArtin.lean`, `HeckeStatement`/`ArtinStatement`, elaborates unchanged |
-| T4 | ERH as nonvanishing: `ζ_K(s) ≠ 0` for `Re s > ½` | `Re s > 1` from the Euler product (absolute convergence); `Re s = 1` is not in `CriticalLine` | **done off `Re s = 1`**: `Cyclotomic.dedekindZeta_ne_zero_of_one_lt_re`, `…continuation_ne_zero(_of_criticalLine)`. **Done on the line for cyclotomic fields**, with no hypothesis: `cyclotomic_continuation_ne_zero_of_one_le_re`. General `K` on `Re s = 1` (Landau) is still open here |
+| T4 | ERH as nonvanishing: `ζ_K(s) ≠ 0` for `Re s > ½` | `Re s > 1` from the Euler product (absolute convergence); `Re s = 1` is not in `CriticalLine` | **done off `Re s = 1`**: `Cyclotomic.dedekindZeta_ne_zero_of_one_lt_re`, `…continuation_ne_zero(_of_criticalLine)`. **Done on the line for cyclotomic fields**, with no hypothesis: `cyclotomic_continuation_ne_zero_of_one_le_re`. *(2026-12-17, `453`: **done for every `K`**: Landau, unconditional, `Landau.continuation_ne_zero_of_one_le_re`; T4 in full under ERH as `Landau.dedekindZeta_continuation_ne_zero_of_erh` and `…_of_criticalLine`.)* |
 | T5 | Lindelöf from RH | Borel–Carathéodory and Hadamard three-circles on `log ζ`; a real formalisation | open, hard |
 | T6 | `ψ(x) = x + O(√x log² x)` and prime gaps `O(√p log p)` from RH | an explicit formula; absent from Mathlib | open, hard |
 | T7 | Robin, Nyman–Beurling, Li, Weil: hold, as equivalents of RH | one paper each, the RH ⇒ criterion direction | open, hard |
@@ -64,7 +64,7 @@ a formalisation might find a gap, an extra hypothesis, or a constant that does n
 
 | result | needs | source | could fall? |
 |---|---|---|---|
-| `ζ_K(s) ≠ 0` on `Re s = 1`, general `K` | nothing (unconditional) | Landau 1903 | unlikely: classical, the `3-4-1` argument for `ζ_K`. **Next fruit after T4**: OpenAI's tree may already prove it |
+| `ζ_K(s) ≠ 0` on `Re s = 1`, general `K` | nothing (unconditional) | Landau 1903 | unlikely: classical, the `3-4-1` argument for `ζ_K`. *(2026-12-17, `453`: **fell**, in Lean as `Landau.continuation_ne_zero_of_re_eq_one`, 229 lines, no surprise.)* |
 | Lindelöf `ζ(½+it) ≪ t^ε` | RH | Littlewood 1912 | unlikely; the work is the complex-analysis tooling |
 | `ψ(x) = x + O(√x log² x)` | RH | von Koch 1901 | unlikely for the `O`. The explicit constant (Schoenfeld 1976) is the fragile part: later work revised such constants ([RECALL]) |
 | prime gaps `p_{n+1} − p_n ≪ √p_n log p_n` | RH | Cramér 1920 | unlikely; needs the explicit formula |

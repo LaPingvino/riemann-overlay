@@ -84,3 +84,11 @@ import Riemann
 #print axioms Riemann.Trees.Cyclotomic.dedekindZeta_continuation_ne_zero
 #print axioms Riemann.Trees.Cyclotomic.dedekindZeta_continuation_ne_zero_of_criticalLine
 #print axioms Riemann.Trees.Cyclotomic.cyclotomic_continuation_ne_zero_of_one_le_re
+-- 453, T4 last part: Landau for every number field
+#print axioms Riemann.Trees.Landau.re_neg_log_comb_nonneg
+#print axioms Riemann.Trees.Landau.one_le_norm_euler_comb
+#print axioms Riemann.Trees.Landau.one_le_norm_dedekindZeta_comb
+#print axioms Riemann.Trees.Landau.continuation_ne_zero_of_re_eq_one
+#print axioms Riemann.Trees.Landau.continuation_ne_zero_of_one_le_re
+#print axioms Riemann.Trees.Landau.dedekindZeta_continuation_ne_zero_of_erh
+#print axioms Riemann.Trees.Landau.dedekindZeta_continuation_ne_zero_of_criticalLine

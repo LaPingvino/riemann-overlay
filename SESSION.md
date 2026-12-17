@@ -22105,3 +22105,36 @@ I reverted it and rewrote the three flagged sentences: an absence claim, an "onl
 registered at 0. `duplication_floor 33 → 35`, by design: `Z s ≠ 0` is the conclusion of three theorems with different hypotheses,
 and `DirichletLNonvanishingRightOfHalf` has two routes. `citation_check`: OpenAI's challenge names, and two Mathlib names used in
 proofs, are on `ALLOW` with reasons. `session_gate` 16/16 green, `warning_floor` 54, `statement_index` 5,490 rows. Ledger unchanged.
+
+## 453 — Landau for every number field: T4 closed
+
+**Piece (Joop, 2026-12-17).** "Sounds good, give it a try!", in reply to `LEADS 452`(a). `452` was pushed as `ac89f9a`.
+
+**Wildcard and kill condition, registered before running.** *"`ζ_K(1 + it) ≠ 0` falls in one session by the `3-4-1`
+argument on `ζ_K`'s own Euler product."* Kill condition (`LEADS 452`(a)): the cone of Alpöge's
+`one_le_norm_dedekindZeta_pow_mul` pulls in Tate's thesis beyond a session. **It did not fire, and the cone was not needed.** For the trivial
+character the argument uses `ζ_K` three times over (at `σ`, `σ + it`, `σ + 2it`), so no Hecke character and no continuation
+of `L(χ²)` enter. The continuation `Z` serves at `1 + 2it` itself, since `t ≠ 0`. The inputs were already on this pin:
+`Cyclotomic.euler` (`452`) and Mathlib's class number formula `tendsto_sub_one_mul_dedekindZeta_nhdsGT`.
+
+**Placed: `Riemann/TreesLandau.lean`** (229 lines), imported by `Riemann.lean`; every theorem has the standard three axioms,
+registered in `audit/PrintAxioms.lean`.
+* `continuation_ne_zero_of_re_eq_one`: Landau, for every number field, no hypothesis.
+* `continuation_ne_zero_of_one_le_re`: the same on `Re s ≥ 1`.
+* `dedekindZeta_continuation_ne_zero_of_erh`, `…_of_criticalLine`: **T4 in full**, so under ERH a continuation `Z` of `ζ_K`
+  satisfies `Z s ≠ 0` for `Re s > ½`, `s ≠ 1`.
+
+**Provenance.** The proof's structure follows Alpöge's `NonvanishingPrimes.lean` and `Nonvanishing.lean`. His release
+states no licence (`trees.json`), so the proofs were written for this file, specialised to the trivial character (no
+ramified case). The positivity lemma is Mathlib's *private* `re_log_comb_nonneg'` (Apache-2.0), restated public as
+`re_neg_log_comb_nonneg`. Being private, its name resolves to nothing outside its file, so it is on `citation_check`'s
+`ALLOW` with that reason.
+
+**Guards.** `lake build` exit 0 (8,867 jobs). Two docstring sentences were flagged as unwitnessed absence claims ("has no
+zero") and rewritten as `Z s ≠ 0` statements before any floor was touched; the new file is registered at 0, so the total stays 203.
+`statement_index` rewritten to 5,498 rows. `session_gate` 16/16 green.
+
+**Ledger.** `NscStd 67.25%`, `Nsc 50.88%`, unchanged; this is toolkit work outside the headline cone.
+
+**Might-mean:** the last T4 gap was smaller than `452` estimated. The Hecke machinery in Alpöge's version handles characters
+we do not need here. What is still open on `TOOLKIT.md` §1.5 (T5–T8) is past low-hanging fruit.

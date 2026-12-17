@@ -22879,3 +22879,22 @@ Prop 7.8 (`Q_m`, (7.38)–(7.41)) and Case 1.
 **Ledger.** Unchanged.
 
 **Might-mean:** Tao's "for `m` large enough" in Case 1 is now an explicit factor `1/(1−4t)`, `t = A log m/(m−1)`.
+
+## 485 — Tao's `Q` in our convention; Prop 7.8 Case 1 step
+
+**Piece (Joop, 2026-12-17).** The standing cycle continued. `484` was pushed as `abc8bd6`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* **`P_FP_zero`**: `P(first renewal at (j'+1, l')) = hold (j'+1) l'`. For `l' ≥ 3` the event is a `Hold` block from `0` (`P_holdBlock`);
+  otherwise it is empty.
+* **`Qt`**: `cw(j−1, l−3) · QG(N−j) j l`. [inferred] This is Tao's `Q(j,l)` in our convention, where step factors sit at the departure of each
+  `b = 3` step.
+* **`Qt_case1`**: assume `max(N−j',1)^A Qt(j',l') ≤ M` for `N−m < j' ≤ N` (Tao's `Q_{m−1}`). Then at `j = N−m`,
+  `Qt(j,l) ≤ cw(j−1,l−3) · (M m^{−A}/(1 − 4A log m/(m−1)) + (3/4)^m)`. The proof runs `QG_le_FP` at level `0`, then `P_FP_zero` with
+  `tsum_ofReal_hold_succ`, then `case1_average`. The no-renewal event is bounded by `P_no_three`, via `Nat.find` of the first `b = 3`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 75 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the first of Tao's three cases is formal, with explicit dependence on `m`, `A`, `ε` (`LEADS 485`).

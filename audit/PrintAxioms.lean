@@ -221,3 +221,5 @@ import Riemann
 -- 484: Tao (7.42), Case 1 average
 #print axioms Riemann.Collatz.Tao.Walk.inv_max_sub_le
 #print axioms Riemann.Collatz.Tao.Walk.case1_average
+-- 485: Prop 7.8 Case 1 step
+#print axioms Riemann.Collatz.Tao.Walk.Qt_case1

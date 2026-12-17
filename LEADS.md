@@ -3307,3 +3307,10 @@ it does needs Lemma 7.4's spacing, which is the next thing to read.
 point minus `(1,3)`. `QG_le_FP` at level `s = 0` (first renewal) is then Tao's (7.35) in this convention. With `case1_average`, Case 1
 (`Q(p) ≤ e^{−ε³/2} m^{−A} Q_{m−1}` at a white `p`, for large `m`) is a combination of existing theorems once `Q_m` (7.38) is defined
 over our grid. Defining `Q_m` and stating Prop 7.8 as a `Prop` is the next step.
+
+## `485` — Case 1 is a theorem; Cases 2–3 need the triangle family
+
+`Qt_case1` holds at every point, white or not. The factor `cw(N−m−1, l−3)` equals `1 − 2ε²` exactly when `(N−m, l)` is white in Tao's sense
+(our `ε < |φ(j−1, l−3)|`). Then `(1 − 2ε²)/(1 − 4t) ≤ 1` once `4t ≤ 2ε²`, and `(3/4)^m ≤ 2(3/4)^m M` because `M ≥ ½` (take `j' = N`). That gives
+`Qt ≤ m^{−A} M`, which is (7.41). Cases 2–3 need Tao's triangle family `T` from Lemma 7.4 (`tao_black_triangle`, `464`–`465`) in `Qt` coordinates,
+plus the white point near each triangle's top (Case 2, (7.51)) and the `P` white points inside (Case 3).

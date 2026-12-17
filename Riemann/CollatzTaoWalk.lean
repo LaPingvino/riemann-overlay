@@ -33,6 +33,8 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `483`: **`P_B_ge_chernoff`** (upper tail of B_m, `1 ≤ y < 2`) and **`tsum_FP_early_le`**: `P(j_FP ≤ J) ≤ (y²/(2−y)²)^J / y^{s+1}`.
 * `484`: **`inv_max_sub_le`** (Tao's (7.42), by concavity of `log`), `hasSum_geom_mgf`, `geom_mgf_le`, and **`case1_average`**:
   `Σ_r ¼(3/4)^r max(m−(r+1),1)^{−A} ≤ m^{−A}/(1 − 4A log m/(m−1))`. This is the averaging step of Case 1 of Prop 7.8.
+* `485`: `P_FP_zero` (first renewal at `(j'+1, l')` has probability `hold (j'+1) l'`), **`Qt`** (Tao's `Q`: `cw(j−1, l−3) · QG(N−j) j l`), and
+  **`Qt_case1`**: if `max(N−j',1)^A Qt(j',·) ≤ M` for `j' > N−m`, then `Qt(N−m, l) ≤ cw(N−m−1, l−3)(M m^{−A}/(1−4t) + (3/4)^m)`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -1474,5 +1476,148 @@ theorem case1_average {m : ℕ} (hm : 2 ≤ m) (A : ℕ) (ht : A * log m / (m - 
     _ = _ := by ring
 
 end Case1
+
+/-! ## Tao's `Q` in our convention, and Case 1 of Prop 7.8 (`SESSION 485`) -/
+
+/-- The first renewal (first passage over level `0`) is at `(j'+1, l')` with probability `hold (j'+1) l'`. -/
+theorem P_FP_zero (j' l' : ℕ) : P (FP 0 (j' + 1) l') = ENNReal.ofReal (hold (j' + 1) l') := by
+  by_cases hl : 3 ≤ l'
+  · have e : FP 0 (j' + 1) l' = Rb 0 j' ⁻¹' runSet j' (l' - 3) ∩ {ω | ω (0 + j') = 3} := by
+      ext ω
+      simp only [FP, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_preimage, runSet, Rb, zero_add,
+        Nat.add_sub_cancel]
+      constructor
+      · rintro ⟨-, h3, hB, -, hf⟩
+        have hno : ∀ t : Fin j', ω t ≠ 3 := fun t ht => by
+          have := hf (t + 1) (by omega) (by omega) (by simpa using ht)
+          have h2 : 3 ≤ B (t + 1) ω := by
+            simp only [B, Finset.sum_range_succ]; omega
+          omega
+        refine ⟨⟨?_, hno⟩, h3⟩
+        simp only [B, Finset.sum_range_succ, h3] at hB
+        rw [← Fin.sum_univ_eq_sum_range (fun t => ω t)] at hB; omega
+      · rintro ⟨⟨hsum, hno⟩, h3⟩
+        refine ⟨by omega, h3, ?_, by omega, fun i hi1 hi2 hi3 => ?_⟩
+        · simp only [B, Finset.sum_range_succ, h3]
+          rw [← Fin.sum_univ_eq_sum_range (fun t => ω t)]; omega
+        · exact absurd hi3 (hno ⟨i - 1, by omega⟩)
+    rw [e, P_holdBlock, Nat.sub_add_cancel hl]
+  · have e : FP 0 (j' + 1) l' = ∅ := by
+      ext ω; simp only [FP, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
+      rintro ⟨-, h3, hB, -, -⟩
+      simp only [Nat.add_sub_cancel] at h3
+      simp only [B, Finset.sum_range_succ, h3] at hB; omega
+    rw [e, measure_empty, hold_succ_eq, if_neg hl, ENNReal.ofReal_zero]
+
+/-- Tao's `Q`, in our convention: our step factors sit at the departure of each `b = 3` step, so Tao's renewal-point penalty
+at `(j, l)` is `cw (j−1) (l−3)`. -/
+noncomputable def Qt (ε : ℝ) (φ : ℤ → ℤ → ℝ) (N j : ℕ) (l : ℤ) : ℝ := cw ε φ ((j : ℤ) - 1) (l - 3) * QG ε φ (N - j) j l
+
+/-- **Tao's Prop 7.8, Case 1 step**, in our convention. Suppose `max(N − j', 1)^A Qt(j', l') ≤ M` for `N − m < j' ≤ N`
+(Tao's `Q_{m−1} ≤ M`). Then at `j = N − m`,
+`Qt(j, l) ≤ cw(j−1, l−3) · (M m^{−A}/(1 − 4A log m/(m−1)) + (3/4)^m)`.
+At a white point `cw = 1 − 2ε²`, which is Tao's gain `e^{−ε³}`. -/
+theorem Qt_case1 {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) {N m : ℕ} (hm : 2 ≤ m) (hmN : m ≤ N)
+    (A : ℕ) (ht : A * Real.log m / (m - 1) < 1 / 4) {M : ℝ} (hM0 : 0 ≤ M)
+    (hM : ∀ (j' : ℕ) (l' : ℤ), N - m < j' → j' ≤ N → (max ((N : ℝ) - j') 1) ^ A * Qt ε φ N j' l' ≤ M) (l : ℤ) :
+    Qt ε φ N (N - m) l ≤ cw ε φ (((N - m : ℕ) : ℤ) - 1) (l - 3) *
+      (M * (1 / m) ^ A / (1 - 4 * (A * Real.log m / (m - 1))) + (3 / 4) ^ m) := by
+  set j := N - m
+  have hK : N - j = m := by omega
+  have hc := cw_bounds hε hε1 φ (((N - m : ℕ) : ℤ) - 1) (l - 3)
+  unfold Qt
+  refine mul_le_mul_of_nonneg_left ?_ hc.1
+  rw [hK]
+  have hQ := QG_le_FP hε hε1 φ m (j : ℤ) l 0
+  -- the bound on each restarted term
+  have hterm : ∀ j' ∈ range (m + 1), ∑' l' : ℕ, P (FP 0 j' l') *
+      ENNReal.ofReal (cw ε φ ((j : ℤ) + j' - 1) (l + l' - 3) * QG ε φ (m - j') ((j : ℤ) + j') (l + l')) ≤
+      (if 1 ≤ j' then ENNReal.ofReal (1 / 4 * (3 / 4) ^ (j' - 1) * (M * (1 / max ((m : ℝ) - j') 1) ^ A)) else 0) := by
+    intro j' hj'
+    rw [Finset.mem_range] at hj'
+    split_ifs with h1
+    · obtain ⟨r, rfl⟩ : ∃ r, j' = r + 1 := ⟨j' - 1, by omega⟩
+      have e3 : ∀ l' : ℕ, cw ε φ ((j : ℤ) + (r + 1 : ℕ) - 1) (l + l' - 3) * QG ε φ (m - (r + 1)) ((j : ℤ) + (r + 1 : ℕ)) (l + l') =
+          Qt ε φ N (j + (r + 1)) (l + l') := by
+        intro l'
+        unfold Qt
+        rw [show N - (j + (r + 1)) = m - (r + 1) by omega]
+        push_cast; ring_nf
+      have hb : ∀ l' : ℕ, Qt ε φ N (j + (r + 1)) (l + l') ≤ M * (1 / max ((m : ℝ) - (r + 1 : ℕ)) 1) ^ A := by
+        intro l'
+        have h := hM (j + (r + 1)) (l + l') (by omega) (by omega)
+        have e1 : ((N : ℝ) - (j + (r + 1) : ℕ)) = (m : ℝ) - (r + 1 : ℕ) := by
+          simp only [j]; push_cast [Nat.cast_sub hmN]; ring
+        rw [e1] at h
+        have hmax : (0 : ℝ) < max ((m : ℝ) - (r + 1 : ℕ)) 1 := lt_of_lt_of_le one_pos (le_max_right _ _)
+        rw [one_div, inv_pow, ← div_eq_mul_inv, le_div_iff₀ (pow_pos hmax A), mul_comm]
+        refine h
+      calc ∑' l' : ℕ, P (FP 0 (r + 1) l') *
+            ENNReal.ofReal (cw ε φ ((j : ℤ) + (r + 1 : ℕ) - 1) (l + l' - 3) * QG ε φ (m - (r + 1)) ((j : ℤ) + (r + 1 : ℕ)) (l + l'))
+          ≤ ∑' l' : ℕ, P (FP 0 (r + 1) l') * ENNReal.ofReal (M * (1 / max ((m : ℝ) - (r + 1 : ℕ)) 1) ^ A) :=
+            ENNReal.tsum_le_tsum fun l' => by
+              rw [e3 l']; refine mul_le_mul_of_nonneg_left (ENNReal.ofReal_le_ofReal (hb l')) zero_le
+        _ = (∑' l' : ℕ, P (FP 0 (r + 1) l')) * ENNReal.ofReal (M * (1 / max ((m : ℝ) - (r + 1 : ℕ)) 1) ^ A) :=
+            ENNReal.tsum_mul_right
+        _ = _ := by
+            simp only [P_FP_zero]
+            rw [tsum_ofReal_hold_succ, ← ENNReal.ofReal_mul (by positivity), Nat.add_sub_cancel]
+    · have h0 : j' = 0 := by omega
+      subst h0
+      refine le_of_eq (ENNReal.tsum_eq_zero.mpr fun l' => ?_)
+      have : FP 0 0 l' = ∅ := by ext ω; simp only [FP, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]; omega
+      rw [this, measure_empty, zero_mul]
+  -- the no-renewal event
+  have hU : P (⋃ j' ∈ range (m + 1), ⋃ l' : ℕ, FP 0 j' l')ᶜ ≤ ENNReal.ofReal ((3 / 4) ^ m) := by
+    rw [← P_no_three 0 m]
+    refine measure_mono fun ω hω t ht h3 => hω ?_
+    classical
+    have hex : ∃ t, t < m ∧ ω t = 3 := ⟨t, ht, by simpa using h3⟩
+    obtain ⟨t0, hs, hmin⟩ : ∃ t0, (t0 < m ∧ ω t0 = 3) ∧ ∀ t' < t0, ¬ (t' < m ∧ ω t' = 3) :=
+      ⟨Nat.find hex, Nat.find_spec hex, fun t' h => Nat.find_min hex h⟩
+    simp only [Set.mem_iUnion, Finset.mem_range, exists_prop]
+    refine ⟨t0 + 1, by omega, B (t0 + 1) ω, by omega, by simpa using hs.2, rfl, ?_, fun i hi1 hi2 hi3 => ?_⟩
+    · simp only [B, Finset.sum_range_succ]; have := hs.2; omega
+    · exact absurd ⟨by omega, hi3⟩ (hmin (i - 1) (by omega))
+  have hsum : ∑ j' ∈ range (m + 1), (if 1 ≤ j' then ENNReal.ofReal (1 / 4 * (3 / 4) ^ (j' - 1) *
+      (M * (1 / max ((m : ℝ) - j') 1) ^ A)) else 0) ≤
+      ENNReal.ofReal (M * ((1 / m) ^ A / (1 - 4 * (A * Real.log m / (m - 1))))) := by
+    have hs := case1_average hm A ht
+    have hsumm : Summable fun r : ℕ => 1 / 4 * (3 / 4 : ℝ) ^ r * (1 / max ((m : ℝ) - (r + 1 : ℕ)) 1) ^ A :=
+      Summable.of_nonneg_of_le (fun r => by
+          have : (0 : ℝ) < max ((m : ℝ) - (r + 1 : ℕ)) 1 := lt_of_lt_of_le one_pos (le_max_right _ _)
+          positivity)
+        (fun r => by
+          have h0 : (0 : ℝ) < max ((m : ℝ) - (r + 1 : ℕ)) 1 := lt_of_lt_of_le one_pos (le_max_right _ _)
+          have h1 : (1 / max ((m : ℝ) - (r + 1 : ℕ)) 1) ^ A ≤ 1 :=
+            pow_le_one₀ (by positivity) (by rw [div_le_one h0]; refine le_max_right _ _)
+          calc _ ≤ 1 / 4 * (3 / 4 : ℝ) ^ r * 1 := by gcongr
+            _ = 1 / 4 * (3 / 4 : ℝ) ^ r := mul_one _)
+        ((summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left _)
+    rw [Finset.sum_range_succ', if_neg (by omega), add_zero]
+    simp only [show ∀ i : ℕ, 1 ≤ i + 1 from fun i => by omega, if_true, Nat.add_sub_cancel]
+    rw [← ENNReal.ofReal_sum_of_nonneg fun i _ => by
+      have : (0 : ℝ) < max ((m : ℝ) - (i + 1 : ℕ)) 1 := lt_of_lt_of_le one_pos (le_max_right _ _)
+      positivity]
+    refine ENNReal.ofReal_le_ofReal ?_
+    calc ∑ i ∈ range m, 1 / 4 * (3 / 4 : ℝ) ^ i * (M * (1 / max ((m : ℝ) - (i + 1 : ℕ)) 1) ^ A)
+        = M * ∑ i ∈ range m, 1 / 4 * (3 / 4 : ℝ) ^ i * (1 / max ((m : ℝ) - (i + 1 : ℕ)) 1) ^ A := by
+          rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ => by ring
+      _ ≤ M * ∑' r : ℕ, 1 / 4 * (3 / 4 : ℝ) ^ r * (1 / max ((m : ℝ) - (r + 1 : ℕ)) 1) ^ A := by
+          gcongr
+          refine hsumm.sum_le_tsum _ fun r _ => ?_
+          have : (0 : ℝ) < max ((m : ℝ) - (r + 1 : ℕ)) 1 := lt_of_lt_of_le one_pos (le_max_right _ _)
+          positivity
+      _ ≤ _ := by gcongr
+  have hden : 0 < 1 - 4 * (A * Real.log m / (m - 1)) := by linarith
+  have hfin : ENNReal.ofReal (QG ε φ m j l) ≤
+      ENNReal.ofReal (M * (1 / m) ^ A / (1 - 4 * (A * Real.log m / (m - 1))) + (3 / 4) ^ m) := by
+    refine hQ.trans ?_
+    rw [ENNReal.ofReal_add (by positivity) (by positivity)]
+    gcongr
+    · refine (Finset.sum_le_sum hterm).trans (hsum.trans_eq ?_)
+      congr 1; ring
+  have hQG0 := (QG_bounds hε hε1 φ m (j : ℤ) l).1
+  exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).mp hfin
 
 end Riemann.Collatz.Tao.Walk

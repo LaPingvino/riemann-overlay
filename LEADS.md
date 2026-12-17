@@ -3063,3 +3063,15 @@ All of these go in `Riemann/Trees.lean`, on this repository's pin, with nothing 
   found no such statement. **Kill condition:** its cone pulls in Tate's thesis beyond a session.
 * **(b) T5–T8 and the "proven, not formalised" table** (`TOOLKIT.md` §1.5) are past low-hanging. BHB13 (19/27) is the one
   with a ledger payoff and the one most likely to hide an error.
+
+## `454` — Beal
+
+* **(a) Build OpenAI's abc at their pin.** `Beal.beal_bounded_of_abc` is only as good as `OaiABC`. Slice
+  `OAI/NumberTheory/ABC/Main.lean` as `449` sliced ERH, and check its `#print axioms` and the comparator statement.
+  **Kill condition:** its cone reaches beyond `OAI/NumberTheory/{ABC,Vojta}` into most of the release, which would cost more than a session.
+* **(b) Per-signature finiteness.** Darmon–Granville (Faltings) is out of reach; the abc route above already
+  gives the uniform bound conditionally.
+* **(c) Build OpenAI's Beal at `d8a83e95`.** This one comes before (a). `OAI.NumberTheory.Beal.conjecture` is the headline, at Lean
+  `v4.34.1` with 655 files. Check its `#print axioms` and that the comparator statement is the one in `Beal.oaiBealConjecture`.
+  Then `fermatLastTheorem_of_beal ∘ bealConjecture_iff.1` gives a route to Fermat's Last Theorem that does not go through modularity, checked by the kernel but resting on their Lean.
+  **Kill condition:** the cone is most of the release, or the toolchain cannot be installed without root.

@@ -92,3 +92,19 @@ import Riemann
 #print axioms Riemann.Trees.Landau.continuation_ne_zero_of_one_le_re
 #print axioms Riemann.Trees.Landau.dedekindZeta_continuation_ne_zero_of_erh
 #print axioms Riemann.Trees.Landau.dedekindZeta_continuation_ne_zero_of_criticalLine
+-- 454: Beal's conjecture, the statement and what follows from Fermat
+#print axioms Riemann.Beal.bealFor_iff_coprime
+#print axioms Riemann.Beal.bealFor_iff_fermat
+#print axioms Riemann.Beal.fermatLastTheorem_of_beal
+#print axioms Riemann.Beal.bealFor_of_dvd
+#print axioms Riemann.Beal.polynomial_beal
+#print axioms Riemann.Beal.coprime_right_of_sum
+#print axioms Riemann.Beal.oaiRadical_le
+#print axioms Riemann.Beal.exponent_ineq
+#print axioms Riemann.Beal.prod_pow_twelve_lt
+#print axioms Riemann.Beal.le_pow_24_of_abc_at
+#print axioms Riemann.Beal.solution_le_of_bound
+#print axioms Riemann.Beal.beal_bounded_of_abc
+#print axioms Riemann.Beal.beal_bounded_of_explicit_abc
+#print axioms Riemann.Beal.one_lt_gcd_iff
+#print axioms Riemann.Beal.bealConjecture_iff

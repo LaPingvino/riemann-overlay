@@ -22138,3 +22138,44 @@ zero") and rewritten as `Z s ≠ 0` statements before any floor was touched; the
 
 **Might-mean:** the last T4 gap was smaller than `452` estimated. The Hecke machinery in Alpöge's version handles characters
 we do not need here. What is still open on `TOOLKIT.md` §1.5 (T5–T8) is past low-hanging fruit.
+
+## 454 — Beal's conjecture: what is provable now, and abc reducing it to a bounded search
+
+**Piece (Joop, 2026-12-17).** "Commit, push and give Beal's a look." `453` was pushed as `e52c77d`. Mid-turn Joop asked
+whether OpenAI had worked on this. They have not, under that name: a grep of `oai-full` (Lean, challenges, preprints) finds no
+Beal or Fermat–Catalan. Their release does claim the **abc conjecture**, explicit form included (`ClassicalABC.lean`,
+`EffectiveABC.lean`, preprint *The abc conjecture*, 2026-12-11), and that is the standard route to Beal.
+
+**Placed: `Riemann/Beal.lean`**, imported by `Riemann.lean`; every theorem has the standard three axioms (`audit/PrintAxioms.lean`).
+* Unconditional:
+  * `bealFor_iff_coprime`;
+  * `bealFor_iff_fermat` (Beal at `(n, n, n)` ⇔ FLT for `n`, via Mathlib's coprime reduction);
+  * `fermatLastTheorem_of_beal`;
+  * `bealFor_of_dvd` (`3 ∣ n` or `4 ∣ n`);
+  * `polynomial_beal`, a corollary of Mathlib's `Polynomial.flt_catalan`.
+* From OpenAI's abc, stated as verbatim `Prop`s (`OaiABC`, `Effective.OaiExplicitABC`, with their `radical` and `cutoff`):
+  * `beal_bounded_of_abc`: every coprime solution with `x, y, z ≥ 3` has `C^z ≤ N`.
+  * `beal_bounded_of_explicit_abc`: with `N = cutoff(1/22)^24`.
+
+  Route: `1/x + 1/y + 1/z ≤ 11/12` off `(3, 3, 3)` (`exponent_ineq`), so `(ABC)^12 < (C^z)^11`, and abc at `ε = 1/22`
+  gives `C^z ≤ K^24`. The case `(3, 3, 3)` is Mathlib's FLT 3.
+
+**Not done: OpenAI's abc is not built here.** It sits at their pin (332 files in `OAI/NumberTheory/ABC`, no `sorry` by grep,
+which is not a kernel check). `LEADS 454`(a) is to slice and build it as ERH was.
+
+**Guards.** `lake build` exit 0. `bealFor_of_three_dvd` and `…_four_dvd` shared a conclusion, so they were merged into
+`bealFor_of_dvd` and `duplication_floor` stays at 35. Three docstring sentences were flagged by `overclaim_floor` and reworded;
+the new file is registered at 0, so the total stays 203. Three OpenAI names are on `citation_check`'s `ALLOW`, each checked present in
+`oai-full`. `statement_index` 5,511 rows. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged; this is outside the headline cone.
+
+**Might-mean:** if OpenAI's abc stands, Beal becomes a finite problem in principle, but the bound is a tower of exponentials.
+Beal stays open in every practical sense.
+
+**Addendum, the same day: OpenAI claims Beal itself.** Joop pointed to a video and to an explainer
+(vibemathlab.com/guide/what-is-beals-conjecture, [secondhand]). My "not under that name" above held for `0a7d702b`
+only. `git fetch` brought `d8a83e95` (update of 2026-12-14). [read] `ComparatorChallenges/Beal.lean` is the Formal Conjectures
+statement with a `gcd`. `lean/docs/385.md` says the Lean route differs from the paper's, and derives Fermat. `Beal/Main.lean`'s
+`conjecture` has exactly our `BealConjecture`'s shape. Placed: `oaiBealConjecture` (verbatim), `one_lt_gcd_iff`,
+`bealConjecture_iff` (Fermat then follows by composing with `fermatLastTheorem_of_beal`; a named composite was dropped to keep `duplication_floor` at 35). Not built: their proof (`LEADS 454`(c)).

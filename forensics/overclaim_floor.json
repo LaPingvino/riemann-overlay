@@ -2,6 +2,7 @@
   "files": {
     "Riemann/Assumptions.lean": 1,
     "Riemann/Basic.lean": 9,
+    "Riemann/Beal.lean": 0,
     "Riemann/Blindness.lean": 5,
     "Riemann/Capacity.lean": 9,
     "Riemann/Fiber.lean": 107,

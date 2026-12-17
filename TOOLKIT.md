@@ -150,6 +150,30 @@ roots of unity.
 `NscStd` moves only through results like BHB13 that use RH as an *input*, never through the RH proofs themselves
 (`COMPARISON.md` §10.5).
 
+### 1.6 Beal's conjecture (`454`, `Riemann/Beal.lean`, standard three axioms each)
+
+Beal: `A^x + B^y = C^z` with `x, y, z > 2` forces a common prime factor. It is not implied by RH or GRH, and no
+tree in `trees.json` states it; OpenAI's release mentions neither Beal nor Fermat–Catalan [read: a grep of `oai-full`, 2026-12-17]. *(2026-12-17, later the same session: that grep was of `0a7d702b`. OpenAI's `d8a83e95` (update of 2026-12-14) **claims Beal in full in Lean**: comparator `ComparatorChallenges/Beal.lean`, proof `OAI.NumberTheory.Beal.conjecture`, 655 files at Lean `v4.34.1`, a route that does not use abc. Not built here. [secondhand] An outside build by one person is reported at vibemathlab.com, 2026-12-15, with no referee report yet.)*
+
+| Result | Status here | Declaration |
+|---|---|---|
+| Coprime form: Beal at `(x, y, z)` ⇔ no solution with `gcd(A, B) = 1` | proved | `bealFor_iff_coprime` |
+| At `(n, n, n)` Beal is Fermat for `n` | proved | `bealFor_iff_fermat` |
+| Beal ⇒ Fermat's Last Theorem | proved | `fermatLastTheorem_of_beal` |
+| `(n, n, n)` with `3 ∣ n` or `4 ∣ n` | proved outright (Mathlib's FLT 3, 4) | `bealFor_of_dvd` |
+| Polynomial Beal (exponents `≥ 3`, nonzero in `k`) | proved (Mathlib's `Polynomial.flt_catalan`) | `polynomial_beal` |
+| abc ⇒ every coprime solution has `C^z ≤ N` | proved from OpenAI's `abc` statement as a `Prop` | `beal_bounded_of_abc` |
+| Effective abc ⇒ `C^z ≤ cutoff(1/22)^24` | proved from OpenAI's explicit bound as a `Prop` | `beal_bounded_of_explicit_abc` |
+| OpenAI's abc itself | claimed in Lean at their pin (`OAI/NumberTheory/ABC`, 332 files, no `sorry` by grep); **not built here** | `OaiABC`, `Effective.OaiExplicitABC` |
+| OpenAI's Beal statement ⇔ ours | proved | `bealConjecture_iff` |
+| Fermat from OpenAI's Beal statement | proved, by composition | `fermatLastTheorem_of_beal ∘ bealConjecture_iff.1` |
+| Beal itself | **claimed by OpenAI in Lean** (`d8a83e95`), not built here; unrefereed | `BealConjecture`, `oaiBealConjecture` |
+
+So if OpenAI's abc holds, Beal reduces to a finite search, but the bound is a tower of exponentials and nobody can run
+that search. From the literature [RECALL, UNVERIFIED]: Darmon–Granville (finitely many primitive solutions per signature);
+Darmon–Merel and others for families of signatures; the ten known Fermat–Catalan solutions all have an exponent 2, so none of
+them is a Beal counterexample.
+
 ## Part 2 — the software catalog
 
 ### 2.1 Across the trees (`CROSSREF.md`)

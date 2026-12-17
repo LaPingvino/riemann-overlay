@@ -16,4 +16,5 @@ import Riemann.Trees
 import Riemann.TreesCyclotomic
 import Riemann.TreesHeckeArtin
 import Riemann.TreesLandau
+import Riemann.Beal
 import Zeta23.PairCeiling.CeilingLaw256

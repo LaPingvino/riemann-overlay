@@ -93,6 +93,8 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
   `r = ⌊√s⌋`: `J₀ = (s+1−4T(r+1))/4`, `i₀ = (s+4T(r+1)+3)/4`, `J₁ = i₀ + r`, and `u = T/(r+1)`.
 * `514`: `wcount` (white renewal steps along a path), `wprod_le_pow_wcount` (`wprod ≤ (1−2ε²)^{wcount}`), and **`QG_le_few_white`**:
   `QG K j l ≤ P(wcount ≤ K₀) + (1−2ε²)^{K₀+1}`. This is Tao's step from (7.55) to (7.56), with `cw`'s factor `1 − 2ε²`.
+* `515`: **`QG_le_mul_sup`** (`QG(K,j,l) ≤ QG(τ,j,l) · sup_{l''} QG(K−τ, j+τ, l'')`, by induction on `τ` through the grid recursion) and
+  **`QG_le_few_white_mul`** (`QG(K,j,l) ≤ (P(wcount_τ ≤ K₀) + (1−2ε²)^{K₀+1}) · Bnd`): P1 and P2 of `LEADS 514`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -3771,5 +3773,55 @@ theorem QG_le_few_white {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : 
     _ = (P E).toReal + (1 - 2 * ε ^ 2) ^ (K0 + 1) := by
         rw [integral_add hint1 (integrable_const _), integral_indicator_one hE, integral_const, smul_eq_mul,
           probReal_univ, one_mul, measureReal_def]
+
+/-! ## `QG` is submultiplicative in time (`SESSION 515`) -/
+
+/-- **`QG` is submultiplicative in time**: if `QG(K − τ, j + τ, ·) ≤ Bnd` everywhere, then `QG(K, j, l) ≤ QG(τ, j, l) · Bnd`. -/
+theorem QG_le_mul_sup {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) {Bnd : ℝ} :
+    ∀ (τ K : ℕ) (j l : ℤ), τ ≤ K → (∀ l'', QG ε φ (K - τ) (j + τ) l'' ≤ Bnd) → QG ε φ K j l ≤ QG ε φ τ j l * Bnd
+  | 0, K, j, l, _, hB => by
+    have := hB l
+    simp only [Nat.sub_zero, Nat.cast_zero, add_zero] at this
+    simp only [QG, one_mul]; refine this
+  | τ + 1, K, j, l, hτ, hB => by
+    obtain ⟨K', rfl⟩ : ∃ K', K = K' + 1 := ⟨K - 1, by omega⟩
+    have ih : ∀ l', QG ε φ K' (j + 1) l' ≤ QG ε φ τ (j + 1) l' * Bnd := fun l' =>
+      QG_le_mul_sup hε hε1 φ τ K' (j + 1) l' (by omega) fun l'' => by
+        have := hB l''
+        rw [show K' + 1 - (τ + 1) = K' - τ by omega, show j + ((τ + 1 : ℕ) : ℤ) = j + 1 + (τ : ℤ) by push_cast; ring]
+          at this
+        refine this
+    have hc : ∀ s : ℕ, 0 ≤ ((1 : ℝ) / 2) ^ (s + 2) * wG ε φ j l s := fun s =>
+      mul_nonneg (by positivity) (wG_nonneg hε hε1 _ _ _ _)
+    have hsum : ∀ (L : ℕ) (q : ℤ), Summable fun s : ℕ =>
+        ((1 : ℝ) / 2) ^ (s + 2) * wG ε φ j l s * QG ε φ L (j + 1) (q + (s + 2 : ℕ)) := by
+      intro L q
+      have h0 : ∀ s : ℕ, 0 ≤ ((1 : ℝ) / 2) ^ (s + 2) * wG ε φ j l s * QG ε φ L (j + 1) (q + (s + 2 : ℕ)) :=
+        fun s => mul_nonneg (hc s) (QG_bounds hε hε1 φ _ _ _).1
+      have hle : ∀ s : ℕ, ((1 : ℝ) / 2) ^ (s + 2) * wG ε φ j l s * QG ε φ L (j + 1) (q + (s + 2 : ℕ)) ≤
+          ((1 : ℝ) / 2) ^ (s + 2) * (s + 1) := by
+        intro s
+        calc _ ≤ ((1 : ℝ) / 2) ^ (s + 2) * (s + 1) * 1 := by
+              gcongr <;> first
+                | refine (QG_bounds hε hε1 φ _ _ _).1 | refine (QG_bounds hε hε1 φ _ _ _).2
+                | refine wG_nonneg hε hε1 _ _ _ _ | refine wG_le _ _ _ _
+          _ = _ := mul_one _
+      refine Summable.of_nonneg_of_le h0 hle summable_pascal
+    simp only [QG]
+    rw [← tsum_mul_right]
+    refine Summable.tsum_le_tsum (fun s => ?_) (hsum K' l) ((hsum τ l).mul_right Bnd)
+    calc ((1 : ℝ) / 2) ^ (s + 2) * wG ε φ j l s * QG ε φ K' (j + 1) (l + (s + 2 : ℕ))
+        ≤ ((1 : ℝ) / 2) ^ (s + 2) * wG ε φ j l s * (QG ε φ τ (j + 1) (l + (s + 2 : ℕ)) * Bnd) :=
+          mul_le_mul_of_nonneg_left (ih _) (hc s)
+      _ = _ := by ring
+
+/-- **P1 + P2 of `LEADS 514`**: if `QG(K − τ, j + τ, ·) ≤ Bnd`, then
+`QG(K, j, l) ≤ (P(#white renewal steps in the first τ ≤ K₀) + (1−2ε²)^{K₀+1}) · Bnd`. -/
+theorem QG_le_few_white_mul {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) {τ K : ℕ} (hτ : τ ≤ K) (j l : ℤ)
+    {Bnd : ℝ} (hB : ∀ l'', QG ε φ (K - τ) (j + τ) l'' ≤ Bnd) (K0 : ℕ) :
+    QG ε φ K j l ≤ ((P {ω | wcount ε φ τ j l (R τ ω) ≤ K0}).toReal + (1 - 2 * ε ^ 2) ^ (K0 + 1)) * Bnd := by
+  have hB0 : 0 ≤ Bnd := le_trans (QG_bounds hε hε1 φ _ _ _).1 (hB 0)
+  refine (QG_le_mul_sup hε hε1 φ τ K j l hτ hB).trans ?_
+  refine mul_le_mul_of_nonneg_right (QG_le_few_white hε hε1 φ τ j l K0) hB0
 
 end Riemann.Collatz.Tao.Walk

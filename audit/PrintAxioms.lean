@@ -327,3 +327,6 @@ import Riemann
 -- 514: QG is controlled by the chance of few white steps
 #print axioms Riemann.Collatz.Tao.Walk.wprod_le_pow_wcount
 #print axioms Riemann.Collatz.Tao.Walk.QG_le_few_white
+-- 515: QG is submultiplicative in time
+#print axioms Riemann.Collatz.Tao.Walk.QG_le_mul_sup
+#print axioms Riemann.Collatz.Tao.Walk.QG_le_few_white_mul

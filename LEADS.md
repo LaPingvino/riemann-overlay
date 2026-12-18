@@ -3562,3 +3562,12 @@ probability `≥ c`. That input is `tao_window_white` plus `window_half`.
 * **P5**: Case 3, `Qt ≤ m^{−A} M`, from P2–P4 and `late_08_small`.
 * **P6**: the induction on `m` that closes Prop 7.8.
 Next is P2.
+
+## `515` — P2 without a stopping time
+
+`LEADS 514`'s P2 planned a three-block split at `j_FP + τ`. A deterministic split is enough: `QG_le_mul_sup` splits at time `τ` itself.
+This works because the white-count event then runs over the first `τ` steps from `(j,l)`, which include first passage and the window after it.
+P4 must therefore bound `P(wcount_τ ≤ K₀)` for the walk from the black start `(j,l) ∈ Δ`, with `τ ≈ 0.8m + P'`, where `P' = O_{A,ε}(1)`
+covers the post-crossing renewals. Before first passage the walk is inside `Δ`, which is all black, so those steps contribute no whites. The
+whites come from the window after first passage, as in Tao. Next is P3: `Bnd` from `hM` via `QG_le_FP` at level `0` (the next renewal),
+uniform in `l''`.

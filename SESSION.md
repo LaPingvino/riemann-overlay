@@ -23404,3 +23404,19 @@ window form. The asymptotic parameter choice is next (`LEADS 512`).
 **Ledger.** Unchanged.
 
 **Might-mean:** Case 3 is now a statement about how likely few white renewal steps are. Plan P1–P6 is in `LEADS 514`.
+
+## 515 — `QG` is submultiplicative in time
+
+**Piece (Joop, 2026-12-18).** "Keep iterating." `514` was pushed as `8ba5b6b`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* **`QG_le_mul_sup`**: `QG(K,j,l) ≤ QG(τ,j,l)·Bnd` when `QG(K−τ, j+τ, ·) ≤ Bnd`. The proof inducts on `τ` and unfolds one grid step. The
+  weights `2^{−(s+2)} wG ≥ 0` multiply the inductive bound, with summability from `summable_pascal` (`QG ≤ 1`, `wG ≤ s+1`).
+* **`QG_le_few_white_mul`**: `QG(K,j,l) ≤ (P(wcount_τ ≤ K₀) + (1−2ε²)^{K₀+1})·Bnd`. This is `QG_le_mul_sup` plus `QG_le_few_white` at horizon
+  `τ`, with `Bnd ≥ 0` from `QG_bounds`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 103 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** P2 is done without stopping times (`LEADS 515`). P3 is next.

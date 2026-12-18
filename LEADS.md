@@ -3374,3 +3374,13 @@ terms decay like `c^m` with `c < 1`, so they beat `ε² m^{−A}/16` for `m ≥ 
 discharges `hlate`. Two inputs remain open. First, the window's `m − j'` must be large: `j' ≤ ⌊3s/10⌋ + R ≤ m/2` gives `m − j' ≥ m/2 ≥ m₁`.
 Second, coordinates: `tao_window_white` speaks of `taoθ n ξ`, and `Qt_case2` of `φ` at `(N−m+j'−1, l+l'−3)`. After that comes the
 unconditional Case 2 for `s ≤ log² m`, then Case 3 (`s > log² m`, Tao's (7.52)) and the induction on `m`.
+
+## `495` — Case 2 holds for large `m`; Case 3 is next
+
+`tao_Qt_case2` gives (7.41) at black points whose triangle top is within `log² m` rows. Smallness is now a hypothesis, not a choice:
+`R₀` from `window_half` is absolute, and `18^R ε ≤ 1/100` then forces `ε ≤ 18^{−R₀}/100`. Tao's proof also takes `ε` small.
+
+Case 3 (`ls − (l−3) > log² m`, Tao's (7.52)): the point is deep inside a triangle. First passage over the top takes
+`≳ log² m / log 9` steps, so `Qt` picks up the factor `(1 − 2ε²)` many times, once at each b=3 step inside the black region, and is beaten
+by `m^{−A}`. Inputs: the `InTri` interior (black, `tao_black_triangle`'s second part), `tsum_FP_early_le` (early passage is rare), and the
+per-step penalty `cw`.

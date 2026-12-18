@@ -50,6 +50,9 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
   `c > 0` there is `m₀` with that mass `≤ c m^{−A}` for `m ≥ m₀`, `10s ≤ m`. At `c = ε²/16` this discharges `Qt_case2`'s `hlate`.
 * `494`: `tendsto_log_pow_div_pred`, **`case1_params`** (Case 1's thresholds for `m ≥ m₁(A, ε)`), and **`case2_params`** (`10s ≤ m`, `hη`, `hK`
   of `Qt_case2` for `m ≥ m₀(A, ε)`, uniformly in `s ≤ log² m`).
+* `495`: **`Qt_case2_large`** (Case 2 with only the window's whiteness and `ls − (l−3) ≤ log² m` as hypotheses, for `m ≥ m₀`) and
+  **`tao_Qt_case2`** (for `taoθ n ξ`: a black `(N−m−1, l−3)` gets a triangle top `ls` from `tao_window_white`, and Case 2 applies when
+  `ls − (l−3) ≤ log² m`).
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -2267,5 +2270,52 @@ theorem case2_params (A : ℕ) {ε : ℝ} (hε : 0 < ε) :
       _ ≤ ε ^ 2 / 8 := h.le
 
 end Params
+
+/-! ## Case 2 for large `m`, and for Tao's phase (`SESSION 495`) -/
+
+/-- **Tao's Prop 7.8, Case 2, for large `m`** (any phase `φ`): there is `R₀` such that for `R ≥ R₀`, `A`, and `0 < ε ≤ 1/2` there is
+`m₀` with the following. If `m ≥ m₀`, the window above `(N−m−1, l−3)` up to the row `ls` is white, and `ls − (l−3) ≤ log² m`, then
+`Qt(N−m, l) ≤ m^{−A} M`. -/
+theorem Qt_case2_large : ∃ R0 : ℕ, ∀ R, R0 ≤ R → ∀ (A : ℕ) {ε : ℝ}, 0 < ε → ε ≤ 1 / 2 →
+    ∃ m0 : ℕ, ∀ m, m0 ≤ m → ∀ (φ : ℤ → ℤ → ℝ) (N : ℕ), m ≤ N → ∀ {M : ℝ},
+      (∀ (j' : ℕ) (l' : ℤ), N - m < j' → j' ≤ N → (max ((N : ℝ) - j') 1) ^ A * Qt ε φ N j' l' ≤ M) →
+      ∀ (l ls : ℤ), l - 3 ≤ ls → (((ls - (l - 3)).toNat : ℕ) : ℝ) ≤ Real.log m ^ 2 →
+      (∀ j' l' : ℕ, j' ≤ 3 * (ls - (l - 3)).toNat / 10 + R → ls < l - 3 + l' → l - 3 + l' ≤ ls + R →
+        ε < |φ (((N - m : ℕ) : ℤ) - 1 + j') (l - 3 + l')|) →
+      Qt ε φ N (N - m) l ≤ (1 / m) ^ A * M := by
+  obtain ⟨R0, hR0⟩ := window_half
+  refine ⟨R0, fun R hR A ε hε hε1 => ?_⟩
+  obtain ⟨m1, hm1⟩ := case1_params A hε
+  obtain ⟨m2, hm2⟩ := case2_params A hε
+  obtain ⟨m3, hm3⟩ := P_no_FP_by_small A (c := ε ^ 2 / 16) (by positivity)
+  refine ⟨m2 + m3 + 2 * m1 + 2 * R + 4, fun m hm φ N hmN M hM l ls hls hs hwhite => ?_⟩
+  set s := (ls - (l - 3)).toNat with hsdef
+  have hsl : ((s : ℕ) : ℤ) = ls - (l - 3) := Int.toNat_of_nonneg (by omega)
+  obtain ⟨h10, hη, hK⟩ := hm2 m (by omega) s hs
+  refine Qt_case2 hε.le hε1 φ (by omega) hmN A hM l s R ?_ (hR0 R hR s) hη hK (hm3 m (by omega) s h10)
+  intro j' l' hj1 hjw hsl' hl2
+  obtain ⟨h2, ht, h4⟩ := hm1 (m - j') (by omega)
+  refine ⟨h2, ht, h4, ?_⟩
+  have hw := hwhite j' l' (by omega) (by omega) (by omega)
+  have e1 : (((N - m + j' : ℕ) : ℤ) - 1) = ((N - m : ℕ) : ℤ) - 1 + j' := by push_cast; ring
+  have e2 : l + l' - 3 = l - 3 + l' := by ring
+  rw [e1, e2]; refine hw
+
+/-- **Case 2 for Tao's phase**: with `R₀ ≤ R`, `1 ≤ R`, `18^R ε ≤ 1/100`, and `m ≥ m₀`, a black point `(N−m−1, l−3)` of `taoθ n ξ` (with
+`1 ≤ N−m−1 ≤ J`, `2(J−1) < n`) lies below a triangle top `ls`. If `ls − (l−3) ≤ log² m`, then `Qt(N−m, l) ≤ m^{−A} M`. -/
+theorem tao_Qt_case2 : ∃ R0 : ℕ, ∀ R, R0 ≤ R → 1 ≤ R → ∀ (A : ℕ) {ε : ℝ}, 0 < ε → ε ≤ 1 / 2 → (18 : ℝ) ^ R * ε ≤ 1 / 100 →
+    ∃ m0 : ℕ, ∀ m, m0 ≤ m → ∀ {n : ℕ} {ξ : ZMod (3 ^ n)}, ¬ 3 ∣ ξ.val → ∀ {J : ℤ}, 2 * (J - 1) < n →
+      ∀ (N : ℕ), m ≤ N → ∀ {M : ℝ},
+      (∀ (j' : ℕ) (l' : ℤ), N - m < j' → j' ≤ N → (max ((N : ℝ) - j') 1) ^ A * Qt ε (taoθ n ξ) N j' l' ≤ M) →
+      ∀ l : ℤ, 1 ≤ ((N - m : ℕ) : ℤ) - 1 → ((N - m : ℕ) : ℤ) - 1 ≤ J →
+        |taoθ n ξ (((N - m : ℕ) : ℤ) - 1) (l - 3)| ≤ ε →
+        ∃ ls : ℤ, l - 3 ≤ ls ∧ ((((ls - (l - 3)).toNat : ℕ) : ℝ) ≤ Real.log m ^ 2 →
+          Qt ε (taoθ n ξ) N (N - m) l ≤ (1 / m) ^ A * M) := by
+  obtain ⟨R0, hR0⟩ := Qt_case2_large
+  refine ⟨R0, fun R hR hR1 A ε hε hε1 h18 => ?_⟩
+  obtain ⟨m0, hm0⟩ := hR0 R hR A hε hε1
+  refine ⟨m0, fun m hm n ξ hξ J hJ N hmN M hM l hj1 hjJ hb => ?_⟩
+  obtain ⟨ls, hls, hw⟩ := tao_window_white hξ hε h18 hR1 hJ hj1 hjJ hb
+  refine ⟨ls, hls, fun hs => hm0 m hm (taoθ n ξ) N hmN hM l ls hls hs hw⟩
 
 end Riemann.Collatz.Tao.Walk

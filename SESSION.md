@@ -23045,3 +23045,22 @@ induction.
 **Ledger.** Unchanged.
 
 **Might-mean:** Case 2's numeric side conditions hold for large `m` (`LEADS 494`).
+
+## 495 — Prop 7.8 Case 2 for large `m`, and for Tao's phase
+
+**Piece (Joop, 2026-12-18).** "Go for it!" The cycle resumed after the break. `494` had been pushed as `bd9dcae`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* **`Qt_case2_large`**: `∃ R₀, ∀ R ≥ R₀, ∀ A, 0 < ε ≤ ½, ∃ m₀, ∀ m ≥ m₀`, for any phase `φ`: if the window above `(N−m−1, l−3)` up to `ls`
+  is white and `ls − (l−3) ≤ log² m`, then `Qt(N−m, l) ≤ m^{−A} M`. It feeds `Qt_case2` from `window_half`, `case1_params` (at `m − j'`;
+  `10s ≤ m` keeps `m − j' ≥ m₁`), `case2_params`, and `P_no_FP_by_small` at `c = ε²/16`. The coordinate change is the index identity
+  `(N−m+j') − 1 = (N−m) − 1 + j'`.
+* **`tao_Qt_case2`**: for `taoθ n ξ`, with `1 ≤ R`, `18^R ε ≤ 1/100`, and a black `(N−m−1, l−3)` with `1 ≤ N−m−1 ≤ J`: `tao_window_white` gives
+  `ls`, and Case 2 applies when `ls − (l−3) ≤ log² m`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 84 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Case 2 of Prop 7.8 is unconditional for large `m`, given that `ε` is small against the absolute `R₀`. Case 3 and the induction
+remain (`LEADS 495`).

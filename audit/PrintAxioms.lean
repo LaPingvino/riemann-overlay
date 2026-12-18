@@ -245,3 +245,6 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.tendsto_log_pow_div_pred
 #print axioms Riemann.Collatz.Tao.Walk.case1_params
 #print axioms Riemann.Collatz.Tao.Walk.case2_params
+-- 495: Case 2 for large m, and for Tao's phase
+#print axioms Riemann.Collatz.Tao.Walk.Qt_case2_large
+#print axioms Riemann.Collatz.Tao.Walk.tao_Qt_case2

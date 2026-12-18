@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| Prop 7.8 Case 2 for large `m`, any phase (window white, `ls − (l−3) ≤ log² m`) and for `taoθ` | proved (`495`) | `Qt_case2_large`, `tao_Qt_case2` |
 | Large-`m` parameters: Case 1 thresholds, and Case 2's `10s ≤ m`, `hη`, `hK` uniformly in `s ≤ log² m` | proved (`494`) | `tendsto_log_pow_div_pred`, `case1_params`, `case2_params` |
 | Late passage `≤ c m^{−A}` for `m ≥ m₀`, `10s ≤ m` (explicit `121/40·0.83^m + (m+1)·0.87^m`) | proved (`493`) | `P_no_FP_by_explicit`, `P_no_FP_by_small` |
 | No first passage by step `m`: mass `≤` late tail at `J = m+1` | proved (`492`) | `P_no_FP_by_le` |

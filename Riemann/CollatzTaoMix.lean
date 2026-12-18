@@ -39,6 +39,9 @@ mixing of `Syrac(ℤ/3^n)`) from Proposition 1.17 (`syracFourierDecay`, `Collatz
 * `548`: `avgm_add`, `osc_add_le`, `osc_sum_le` (subadditivity), `sum_abs_avgm_le`, `osc_le_two_sum` (`Osc g ≤ 2Σ|g|`), `glaw_nonneg`,
   `sum_glaw` (total mass is `Pr`), `glaw_or`, `glaw_exists` (additivity over disjoint events), and **`osc_decomp`**:
   `Osc(law) ≤ Σ_i Osc(g_i) + 2·P(none of the Ev i)` for pairwise disjoint events.
+* `549`: `osc_nonneg` and **`piece_osc_le`**: `∀ A, ∃ C ≥ 0`. An event on the first `p + 1` coordinates with `S_p = l` and
+  `F_l < 3^n` (`n = p + 1 + q`, `n − m ≤ q`) has `Osc ≤ C·(q − (n−m) + 1)^{−A}·(3^n 2^{−l})^{1/2}`. This chains `osc_sq_le`,
+  `high_mass_le` and `chi_high_le`.
 -/
 
 open Finset
@@ -1202,5 +1205,43 @@ theorem osc_decomp {ι : Type*} (h : m ≤ n) (s : Finset ι) (Ev : ι → (Fin 
   refine (osc_add_le h _ _).trans (add_le_add (osc_sum_le h s _) ((osc_le_two_sum h _).trans ?_))
   rw [← sum_glaw]
   refine le_of_eq (congrArg _ (sum_congr rfl fun Y _ => abs_of_nonneg (glaw_nonneg n _ Y)))
+
+/-! ## One piece of the decomposition (`SESSION 549`) -/
+
+theorem osc_nonneg {m n : ℕ} (h : m ≤ n) (g : ZMod (3 ^ n) → ℝ) : 0 ≤ osc h g :=
+  sum_nonneg fun _ _ => abs_nonneg _
+
+/-- **One piece of Tao's decomposition**: an event on the first `p + 1` coordinates, pinned to `S_p = l` with `F_l < 3^n`, has
+`Osc ≤ C·(q − (n−m) + 1)^{−A}·(3^n 2^{−l})^{1/2}` where `n = p + 1 + q` and `n − m ≤ q`. -/
+theorem piece_osc_le (A : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ (n p q l m : ℕ) (hn : p + 1 + q = n) (hm : m ≤ n), n - m ≤ q →
+    ∀ Ev : (Fin (p + 1) → ℕ) → Prop,
+    (∀ u, Ev u → Ssum (ext u) p = l ∧ Fsum (p + 1) (ext u) l < 3 ^ n) →
+    osc hm (glaw n fun a => Ev fun i => a ⟨i, by omega⟩) ≤
+      C / ((q : ℝ) - (n - m : ℕ) + 1) ^ A * Real.sqrt (3 ^ n * (1 / 2 : ℝ) ^ l) := by
+  obtain ⟨C, hC⟩ := chi_high_le A
+  have hC0 : 0 ≤ C := by
+    have := hC 1 0 1 le_rfl 1 (by decide) (by omega) 0
+    refine le_trans (mul_nonneg (by positivity) (norm_nonneg _)) this
+  refine ⟨C, hC0, fun n p q l m hn hm hq Ev hEv => ?_⟩
+  subst hn
+  have hpos : (0 : ℝ) < (q : ℝ) - (p + 1 + q - m : ℕ) + 1 := by
+    have : ((p + 1 + q - m : ℕ) : ℝ) ≤ q := by exact_mod_cast hq
+    linarith
+  set B := C / ((q : ℝ) - (p + 1 + q - m : ℕ) + 1) ^ A with hBdef
+  have hB0 : 0 ≤ B := div_nonneg hC0 (pow_nonneg hpos.le A)
+  have hB : ∀ ξ : ZMod (3 ^ (p + 1 + q)), ξ * 3 ^ m ≠ 0 →
+      ‖chiT q (redm (Nat.le_add_left q (p + 1)) ξ * twoInv q ^ l)‖ ≤ B := by
+    intro ξ hξ
+    rw [hBdef, le_div_iff₀ (pow_pos hpos A), mul_comm]
+    refine hC (p + 1 + q) m q (Nat.le_add_left q (p + 1)) ξ hξ hq l
+  have hsq := (osc_sq_le hm _).trans (high_mass_le p q l m Ev hEv hB)
+  have e : (glaw (p + 1 + q) fun a => Ev fun i => a ⟨i, by omega⟩) =
+      glaw (p + 1 + q) fun a => Ev fun i => a (Fin.castAdd q i) := rfl
+  rw [e]
+  calc osc hm _ = Real.sqrt (osc hm (glaw (p + 1 + q) fun a => Ev fun i => a (Fin.castAdd q i)) ^ 2) :=
+        (Real.sqrt_sq (osc_nonneg hm _)).symm
+    _ ≤ Real.sqrt (B ^ 2 * (3 ^ (p + 1 + q) * (1 / 2 : ℝ) ^ l)) := Real.sqrt_le_sqrt hsq
+    _ = B * Real.sqrt (3 ^ (p + 1 + q) * (1 / 2 : ℝ) ^ l) := by
+        rw [Real.sqrt_mul (sq_nonneg B), Real.sqrt_sq hB0]
 
 end Riemann.Collatz.Tao.Mix

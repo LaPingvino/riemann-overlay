@@ -3929,3 +3929,15 @@ These are Tao's events with logarithms replaced by integer thresholds. Fix `c, K
   family must be indexed with `n = p + 1 + q`. Use a cast lemma, or define `G` on `Fin n` reading `i ≤ p`.
 * **The crossing event and its number facts.**
 * **Final constants.**
+
+## `549` — per-piece bound in final form
+
+`piece_osc_le` takes the event on `Fin (p+1)` and reads it through `a ⟨i, _⟩` on `Fin n`, so it plugs straight into `osc_decomp`
+(index set `(p, l) ∈ range P × range L`). Remaining for Prop 1.14 at `m ≥ 0.95n`:
+* **The events `G_{p,l}`** (crossing at `p`, `S_p = l`, E1 and E3 up to `p`). Pairwise disjoint, because `p` is the first crossing
+  and `l = S_p`.
+* **Number facts on `G_{p,l}`**: `Fsum (p+1) (ext u) l < 3^n` and `3^n 2^{−l} ≤ M`.
+* **The complement**: no `G_{p,l}` with `p < P`, `l < L` means E1 fails somewhere, E3 fails somewhere, no crossing by `P`, or
+  `l ≥ L` (impossible once `L` is large, since crossing forces `2^l ≤ 3^n`).
+* **Final arithmetic**: `Σ_{p,l} ≤ P·L·C·(0.05n)^{−A}·√M` with `P, L ≤ 2n` and `M = n^{c+2+2K}`. Choose `A` large relative to
+  `c + K`, and the bad probability `≤ n·n^{−c} + 3n·n^{−K} + 0.6^{n/50}`.

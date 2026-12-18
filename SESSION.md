@@ -24067,3 +24067,21 @@ attempt over a bare `S_j` citation; reworded). This session adds the oscillation
 the floor is raised with `--update`.
 
 **Might-mean:** the Prop 1.14 bound splits into per-piece oscillations and one bad-event probability.
+
+## 549 — one piece of the decomposition
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `548` was pushed as `674630a`. This session chains the
+Fourier-side estimates into a single bound per piece of `osc_decomp`.
+
+**Placed in `Riemann/CollatzTaoMix.lean`.** Standard three axioms each.
+* `osc_nonneg`.
+* **`piece_osc_le`**: `∀ A, ∃ C ≥ 0, ∀ n p q l m`, with `p + 1 + q = n`, `m ≤ n`, `n − m ≤ q`, and `Ev` on `Fin (p+1)` implying
+  `S_p = l ∧ F_l < 3^n`: `osc (glaw n (Ev ∘ first p+1 coords)) ≤ C/(q − (n−m) + 1)^A · √(3^n 2^{−l})`. Proof: `subst`, then
+  `osc_sq_le`, `high_mass_le` with `B = C/(q − (n−m) + 1)^A` from `chi_high_le`, then a square root. The restriction
+  `a ⟨i, _⟩` agrees with `a (Fin.castAdd q i)` by `rfl`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** what remains for Prop 1.14 is the crossing events, their number facts, and the final arithmetic.

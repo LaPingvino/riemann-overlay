@@ -457,3 +457,5 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Mix.osc_sum_le
 #print axioms Riemann.Collatz.Tao.Mix.osc_le_two_sum
 #print axioms Riemann.Collatz.Tao.Mix.osc_decomp
+-- 549: one piece of the decomposition
+#print axioms Riemann.Collatz.Tao.Mix.piece_osc_le

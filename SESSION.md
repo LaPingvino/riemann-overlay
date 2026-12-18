@@ -24455,3 +24455,20 @@ hypothesis and then clears it.
 **Ledger.** Unchanged.
 
 **Might-mean:** (1.19) holds for Tao's `α = 1.001`. `Prop111` still needs (1.20), as `LEADS 567` records.
+
+## 568 — (1.20) begun: Tao's Lemma 2.2
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `567` was pushed as `0a03ba2`, closing (1.19). Reading Prop 5.2,
+(5.18)–(5.23) and Lemma 5.3 shows that (1.20) first needs valuation sums concentrated at scale `log^{0.6} x`. That is Tao's
+Lemma 2.2. `LEADS 568` records the plan.
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* `inv_one_sub_sq_le_exp`: `(1−δ²)^{−1} ≤ 1 + 2δ² ≤ exp(2δ²)` for `0 ≤ δ ≤ 1/2`.
+* `Pr_Ssum_upper`, `Pr_Ssum_lower`: moments at `t = 1 ± δ` (`hasSum_pow_Ssum`), with `log(1+δ) ≥ δ/2` and `log(1−δ) ≤ −δ`.
+* **`Pr_Ssum_dev`**: `δ = λ/(8(j+1))` gives `P(|Ssum − 2(j+1)| ≥ λ) ≤ 2exp(−λ²/(32(j+1)))` for `0 ≤ λ ≤ 4(j+1)`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the concentration input of Prop 5.2 holds. `LEADS 568` gives the seven-step route to (1.20).

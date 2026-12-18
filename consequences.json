@@ -190,7 +190,8 @@
   "collatz.classSum": "Residue classes of a logarithmic block: for odd c < M (M even, M ≤ a, a+M ≤ b), |Σ_{N∈[a,b], N≡c mod M} 1/N − log(b/a)/M| ≤ 1/a",
   "collatz.deltaLe": "N_y mod 2^k is close to uniform: the TV error δ of Prop 1.9 under the logarithmic weight on [a,b] is ≤ 2^k/(a·W)",
   "collatz.plogSmall": "(1.19) probabilistic step: under Log(odd ∩ [a,b]), P(valuation sum over n steps < κ) ≤ ρ^n + 2·2^{3n}/(aW) + 2(8/9)^n for 10κ ≤ 17n",
-  "collatz.eq119": "Tao (1.19): for 1 < α with α³ ≤ 201/200, P(T_x(N_y) = ∞) ≤ C x^{−c} for y = x^α, x^{α²} (N_y logarithmic on odd [y, y^α])"
+  "collatz.eq119": "Tao (1.19): for 1 < α with α³ ≤ 201/200, P(T_x(N_y) = ∞) ≤ C x^{−c} for y = x^α, x^{α²} (N_y logarithmic on odd [y, y^α])",
+  "collatz.lemma22": "Tao Lemma 2.2 (two-sided): for Geom(2) partial sums, P(|S_j − 2(j+1)| ≥ λ) ≤ 2 exp(−λ²/(32(j+1))) for 0 ≤ λ ≤ 4(j+1)"
  },
  "edges": [
   {
@@ -1288,6 +1289,11 @@
    ],
    "to": "collatz.eq119",
    "lean": "Riemann.CollatzTaoPass:eq119"
+  },
+  {
+   "from": [],
+   "to": "collatz.lemma22",
+   "lean": "Riemann.CollatzTaoPass:Pr_Ssum_dev"
   }
  ]
 }

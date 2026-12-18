@@ -40,6 +40,9 @@ Props 1.9 and 1.14, comes later.
 * `567`: `rho17_le`, `eight_ninths_le`, `pow_le_P`, `three_pow_le_P`, `three_div_two_le_P`, `exists_n_119`, **`eq119_block`**
   (for `1 < α`, `α³ ≤ 201/200`, `x ≤ y ≤ x^{α²}`: `Plog y y^α (¬Reach x) ≤ 6x^{−1/1000}`) and **`eq119`** (Tao's (1.19), in the form
   of the first two clauses of `Prop111`).
+* `568` ((1.20) begun): `inv_one_sub_sq_le_exp`, `Pr_Ssum_upper`, `Pr_Ssum_lower` (`exp(2(j+1)δ² − λδ/2)` and
+  `exp(2(j+1)δ² − λδ)` tails), and **`Pr_Ssum_dev`** (Tao's Lemma 2.2: `P(|Ssum − 2(j+1)| ≥ λ) ≤ 2exp(−λ²/(32(j+1)))` for
+  `0 ≤ λ ≤ 4(j+1)`).
 -/
 
 open Finset
@@ -1545,5 +1548,129 @@ theorem eq119 {α : ℝ} (hα : 1 < α) (hα3 : α ^ 3 ≤ 201 / 200) : ∃ c : 
     rwa [e1] at this
   · have := h x hx0 (x ^ α ^ 2) (Real.self_le_rpow_of_one_le hx1 hα1) le_rfl
     rwa [e2] at this
+
+/-! ## (1.20) begun: Tao's Lemma 2.2, sub-linear deviations of valuation sums (`SESSION 568`) -/
+
+theorem inv_one_sub_sq_le_exp {δ : ℝ} (h0 : 0 ≤ δ) (h1 : δ ≤ 1 / 2) : (1 - δ ^ 2)⁻¹ ≤ Real.exp (2 * δ ^ 2) := by
+  have hu : δ ^ 2 ≤ 1 / 4 := by nlinarith
+  have hpos : 0 < 1 - δ ^ 2 := by linarith
+  calc (1 - δ ^ 2)⁻¹ ≤ 1 + 2 * δ ^ 2 := by
+        rw [inv_le_iff_one_le_mul₀ hpos]; nlinarith [sq_nonneg δ]
+    _ ≤ Real.exp (2 * δ ^ 2) := by have := Real.add_one_le_exp (2 * δ ^ 2); linarith
+
+/-- **Upper tail of a partial valuation sum** (a sub-linear Chernoff bound): for `0 < δ ≤ 1/2` and real `λ ≥ 0`,
+`P(Ssum ≥ 2(j+1) + λ) ≤ exp(2(j+1)δ² − λδ/2)`. -/
+theorem Pr_Ssum_upper {n j : ℕ} (hj : j < n) {δ lam : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1 / 2) (hlam : 0 ≤ lam) :
+    Pr n (fun a => 2 * ((j : ℝ) + 1) + lam ≤ Ssum (ext a) j) ≤ Real.exp (2 * ((j : ℝ) + 1) * δ ^ 2 - lam * δ / 2) := by
+  set t := 1 + δ with ht
+  have ht1 : 1 ≤ t := by linarith
+  have ht0 : 0 < t := by linarith
+  set T := 2 * ((j : ℝ) + 1) + lam with hT
+  have hE := (hasSum_pow_Ssum hj ht0.le (by linarith)).div_const (t ^ T)
+  have hmom := Pr_le_moment n (fun a => T ≤ Ssum (ext a) j) (f := fun a => t ^ Ssum (ext a) j / t ^ T)
+    (fun a => by positivity) (fun a ha => by
+      rw [le_div_iff₀ (by positivity), one_mul, ← Real.rpow_natCast]
+      refine Real.rpow_le_rpow_of_exponent_le ht1 ha) (hE.congr_fun fun a => by ring)
+  refine hmom.trans ?_
+  -- `(t/(2−t))^{j+1}/t^T = (1−δ²)^{−(j+1)} t^{−λ}`
+  have h2t : 2 - t = 1 - δ := by rw [ht]; ring
+  have hT' : t ^ T = (t ^ (2 : ℕ)) ^ (j + 1) * t ^ lam := by
+    rw [hT, Real.rpow_add ht0, ← Real.rpow_natCast, ← Real.rpow_natCast t 2, ← Real.rpow_mul ht0.le]; push_cast; ring_nf
+  have e : (t / (2 - t)) ^ (j + 1) / t ^ T = ((1 - δ ^ 2)⁻¹) ^ (j + 1) / t ^ lam := by
+    have hb : (1 + δ) / (1 - δ) / (1 + δ) ^ 2 = (1 - δ ^ 2)⁻¹ := by
+      have h1 : 1 - δ ≠ 0 := by linarith
+      have h2 : 1 - δ ^ 2 ≠ 0 := by nlinarith
+      have h3 : 1 + δ ≠ 0 := by linarith
+      field_simp; ring
+    rw [hT', h2t, ← hb, ht, div_pow, div_pow, div_pow]; field_simp
+  rw [e]
+  have h1 : ((1 - δ ^ 2)⁻¹) ^ (j + 1) ≤ Real.exp (2 * ((j : ℝ) + 1) * δ ^ 2) := by
+    calc ((1 - δ ^ 2)⁻¹) ^ (j + 1) ≤ (Real.exp (2 * δ ^ 2)) ^ (j + 1) :=
+          pow_le_pow_left₀ (by have : δ ^ 2 < 1 := by nlinarith
+                               positivity) (inv_one_sub_sq_le_exp hδ0.le hδ1) _
+      _ = Real.exp (2 * ((j : ℝ) + 1) * δ ^ 2) := by rw [← Real.exp_nat_mul]; push_cast; ring_nf
+  have h2 : Real.exp (lam * δ / 2) ≤ t ^ lam := by
+    rw [Real.rpow_def_of_pos ht0]
+    refine Real.exp_le_exp.mpr ?_
+    have hlog : δ / 2 ≤ Real.log t := by
+      have := Real.one_sub_inv_le_log_of_pos ht0
+      have e2 : 1 - t⁻¹ = δ / t := by rw [ht]; field_simp; ring
+      rw [e2] at this
+      have : δ / 2 ≤ δ / t := div_le_div_of_nonneg_left hδ0.le ht0 (by linarith)
+      linarith
+    nlinarith
+  rw [Real.exp_sub, div_le_div_iff₀ (by positivity) (Real.exp_pos _)]
+  calc ((1 - δ ^ 2)⁻¹) ^ (j + 1) * Real.exp (lam * δ / 2) ≤ Real.exp (2 * ((j : ℝ) + 1) * δ ^ 2) * t ^ lam :=
+        mul_le_mul h1 h2 (by positivity) (by positivity)
+
+/-- **Lower tail of a partial valuation sum**: for `0 < δ ≤ 1/2` and real `λ ≥ 0`,
+`P(Ssum ≤ 2(j+1) − λ) ≤ exp(2(j+1)δ² − λδ)`. -/
+theorem Pr_Ssum_lower {n j : ℕ} (hj : j < n) {δ lam : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1 / 2) (hlam : 0 ≤ lam) :
+    Pr n (fun a => (Ssum (ext a) j : ℝ) ≤ 2 * ((j : ℝ) + 1) - lam) ≤ Real.exp (2 * ((j : ℝ) + 1) * δ ^ 2 - lam * δ) := by
+  set t := 1 - δ with ht
+  have ht1 : t ≤ 1 := by linarith
+  have ht0 : 0 < t := by linarith
+  set T := 2 * ((j : ℝ) + 1) - lam with hT
+  have hE := (hasSum_pow_Ssum hj ht0.le (by linarith)).div_const (t ^ T)
+  have hmom := Pr_le_moment n (fun a => (Ssum (ext a) j : ℝ) ≤ T) (f := fun a => t ^ Ssum (ext a) j / t ^ T)
+    (fun a => by positivity) (fun a ha => by
+      rw [le_div_iff₀ (by positivity), one_mul, ← Real.rpow_natCast]
+      refine Real.rpow_le_rpow_of_exponent_ge ht0 ht1 ha) (hE.congr_fun fun a => by ring)
+  refine hmom.trans ?_
+  have h2t : 2 - t = 1 + δ := by rw [ht]; ring
+  have hT' : t ^ T = (t ^ (2 : ℕ)) ^ (j + 1) / t ^ lam := by
+    rw [hT, Real.rpow_sub ht0, ← Real.rpow_natCast, ← Real.rpow_natCast t 2, ← Real.rpow_mul ht0.le]; push_cast; ring_nf
+  have e : (t / (2 - t)) ^ (j + 1) / t ^ T = ((1 - δ ^ 2)⁻¹) ^ (j + 1) * t ^ lam := by
+    have hb : (1 - δ) / (1 + δ) / (1 - δ) ^ 2 = (1 - δ ^ 2)⁻¹ := by
+      have h1 : 1 - δ ≠ 0 := by linarith
+      have h2 : 1 - δ ^ 2 ≠ 0 := by nlinarith
+      have h3 : 1 + δ ≠ 0 := by linarith
+      field_simp; ring
+    rw [hT', h2t, ← hb, ht, div_pow, div_pow, div_pow]; field_simp
+  rw [e]
+  have h1 : ((1 - δ ^ 2)⁻¹) ^ (j + 1) ≤ Real.exp (2 * ((j : ℝ) + 1) * δ ^ 2) := by
+    calc ((1 - δ ^ 2)⁻¹) ^ (j + 1) ≤ (Real.exp (2 * δ ^ 2)) ^ (j + 1) :=
+          pow_le_pow_left₀ (by have : δ ^ 2 < 1 := by nlinarith
+                               positivity) (inv_one_sub_sq_le_exp hδ0.le hδ1) _
+      _ = Real.exp (2 * ((j : ℝ) + 1) * δ ^ 2) := by rw [← Real.exp_nat_mul]; push_cast; ring_nf
+  have h2 : t ^ lam ≤ Real.exp (-(lam * δ)) := by
+    rw [Real.rpow_def_of_pos ht0]
+    refine Real.exp_le_exp.mpr ?_
+    have hlog : Real.log t ≤ -δ := by
+      have := Real.log_le_sub_one_of_pos ht0; rw [ht] at this ⊢; linarith
+    nlinarith
+  rw [show 2 * ((j : ℝ) + 1) * δ ^ 2 - lam * δ = 2 * ((j : ℝ) + 1) * δ ^ 2 + -(lam * δ) by ring, Real.exp_add]
+  refine mul_le_mul h1 h2 (by positivity) (by positivity)
+
+/-- **Tao's Lemma 2.2, two-sided**: for `0 ≤ λ ≤ 4(j+1)`,
+`P(|Ssum − 2(j+1)| ≥ λ) ≤ 2 exp(−λ²/(32(j+1)))`. -/
+theorem Pr_Ssum_dev {n j : ℕ} (hj : j < n) {lam : ℝ} (hlam : 0 ≤ lam) (hlam4 : lam ≤ 4 * ((j : ℝ) + 1)) :
+    Pr n (fun a => 2 * ((j : ℝ) + 1) + lam ≤ Ssum (ext a) j ∨ (Ssum (ext a) j : ℝ) ≤ 2 * ((j : ℝ) + 1) - lam) ≤
+      2 * Real.exp (-(lam ^ 2 / (32 * ((j : ℝ) + 1)))) := by
+  set m : ℝ := (j : ℝ) + 1 with hm
+  have hm0 : 0 < m := by positivity
+  rcases hlam.eq_or_lt with h0 | hpos
+  · subst h0
+    have := Pr_le_one n (fun a => 2 * m + 0 ≤ Ssum (ext a) j ∨ (Ssum (ext a) j : ℝ) ≤ 2 * m - 0)
+    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_div, neg_zero, Real.exp_zero,
+      mul_one] at this ⊢
+    linarith
+  set δ := lam / (8 * m) with hδ
+  have hδ0 : 0 < δ := by positivity
+  have hδ1 : δ ≤ 1 / 2 := by rw [hδ, div_le_iff₀ (by positivity)]; linarith
+  have hu := Pr_Ssum_upper hj hδ0 hδ1 hlam
+  have hl := Pr_Ssum_lower hj hδ0 hδ1 hlam
+  have eu : 2 * m * δ ^ 2 - lam * δ / 2 = -(lam ^ 2 / (32 * m)) := by rw [hδ]; field_simp; ring
+  have el : 2 * m * δ ^ 2 - lam * δ ≤ -(lam ^ 2 / (32 * m)) := by
+    rw [hδ]
+    have : 2 * m * (lam / (8 * m)) ^ 2 - lam * (lam / (8 * m)) = -(3 * (lam ^ 2 / (32 * m))) := by field_simp; ring
+    rw [this]
+    have : 0 ≤ lam ^ 2 / (32 * m) := by positivity
+    linarith
+  rw [← hm, eu] at hu
+  rw [← hm] at hl
+  have hl' := hl.trans (Real.exp_le_exp.mpr el)
+  refine (Pr_or_le n _ _).trans ?_
+  linarith
 
 end Riemann.Collatz.Tao.First

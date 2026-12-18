@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| Tao's Lemma 2.2: `P(|S_j − 2(j+1)| ≥ λ) ≤ 2exp(−λ²/(32(j+1)))` (sub-linear Chernoff, both tails) | proved (`568`) | `Pr_Ssum_dev`, `Pr_Ssum_upper`, `Pr_Ssum_lower` |
 | **Tao's (1.19)**: `P(T_x(N_y) = ∞) ≤ C x^{−1/1000}` for `y = x^α, x^{α²}`, `α³ ≤ 201/200` | proved (`567`) | `eq119`, `eq119_block` |
 | (1.19) steps: large valuation sum ⇒ `Reach x`; `Plog(valuation sum < κ) ≤ ρ^n + 2·2^{3n}/(aW) + 2(8/9)^n` | proved (`566`) | `reach_of_vsum`, `plog_small_le` |
 | `N_y mod 2^k` near uniform: Prop 1.9's `δ ≤ 2^k/(a·W)` | proved (`565`) | `delta_le`, `card_odd_range_two_mul` |

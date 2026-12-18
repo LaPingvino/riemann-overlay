@@ -512,3 +512,5 @@ import Riemann
 -- 567: Tao's (1.19)
 #print axioms Riemann.Collatz.Tao.First.eq119_block
 #print axioms Riemann.Collatz.Tao.First.eq119
+-- 568: Tao's Lemma 2.2
+#print axioms Riemann.Collatz.Tao.First.Pr_Ssum_dev

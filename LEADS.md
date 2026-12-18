@@ -4134,3 +4134,18 @@ Condition `α³ − 1 < 0.0115·`(margin); `α = 1.001` has `α³ − 1 ≈ 0.00
 (1.20), the event-form `|P(Pass_x(N_{x^α}) ∈ E) − P(Pass_x(N_{x^{α²}}) ∈ E)| ≤ C log^{−c} x`. This is Prop 5.2, Lemma 5.3,
 (5.18)–(5.23) and `prop114`. Next session: read Prop 5.2's proof (tao.txt lines 1131–1350) and fix the formal statement of the
 approximate formula (5.8), including `I_y`, `E′` and `A^{(n′)}`.
+
+## `568` — (1.20) plan, after reading Prop 5.2, (5.18)–(5.23) and Lemma 5.3 in full
+
+Steps:
+1. **(5.12)**: `P(∃ n ≤ n₀, |a[1,n] − 2n| ≥ log^{0.6} x) ≪ log^{−10} x`. `Pr_Ssum_dev` (568) with `λ = log^{0.6} x`, then a union over
+   `n ≤ n₀`, then transfer to `N_y` by `prop19`/`plog` as in 566. For small `n` (`λ > 4n`) the event is empty, since
+   `S_j ≥ j + 1` and `S_j ≤ 2(j+1) + λ` is all that is needed. The upper tail needs a separate check there.
+2. **(5.13)–(5.15)**: on `A^{(n₀)}`, `Syr^n N = exp(O(log^{0.6} x))(3/4)^n N`. This uses the affine formula and `F_le`.
+3. **(5.16)**: `P(T_x ∈ I_y) = 1 − O(log^{−c})`, by the integral test near the ends of `[y, y^α]` (`class_sum_bounds`-type
+   estimates).
+4. **Event identity**: for `n ∈ I_y`, `{T_x = n, Pass ∈ E, A} = {Syr^{n−m₀} ∈ E′, A}` (deterministic).
+5. **(5.18)–(5.19)**: `P(Aff_a(N_y) = M)` in closed form. This is a single `N` determined by `(a, M)`, via `card_affine_mod_eq_one`.
+6. **Lemma 5.3**: `c_n(X) ≪ 1`. This needs (5.25), harmonic sums over residue classes with modulus `q ≤ M₀`, which is
+   `class_sum_bounds`-like.
+7. **(5.20)** via `prop114` and Lemma 5.3, then `#I_y` counting gives (5.7) and hence (1.20).

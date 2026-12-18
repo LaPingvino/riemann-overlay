@@ -23548,3 +23548,22 @@ with a finite horizon.
 
 **Might-mean:** the probabilistic half of Tao's Lemma 7.9 is closed. What remains for P4 is the deterministic link to `wcount` and the
 bound on unfinished chains (`LEADS 522`).
+
+## 523 — white landings are white renewal steps
+
+**Piece (Joop, 2026-12-18).** "continue". `522` was pushed as `bb48c3c`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `B_shift`: `B_{a+t} = B_a + B_t ∘ shiftω a`.
+* `cntW θ ε n x ω = Σ_{i<n} 1[b_i = 3 ∧ ε < |θ(x.1 + i + 1, x.2 + B_{i+1})|]`. `cntW_add` splits it at `a`, and `cntW_last` gives
+  `1 ≤ cntW τ` when step `τ − 1` is a white renewal.
+* **`chainS_le_cntW`**: `chainS R n x ω = some k → k ≤ cntW n x ω`, by induction on `R`. The trial landing time `t₁ + e ≥ 1` is a renewal
+  (`FP` has `b_{e−1} = 3`), and the remaining trials count inside the shifted window.
+* **`wcount_eq_cntW`**: for `φ a b = θ (a+1) (b+3)`, `wcount ε φ K j l (R K ω) = cntW θ ε K (j, l) ω`.
+* **`P_wcount_le_chain`**: under `hhalf`, `P(wcount_n ≤ K₀) ≤ P(chainS R n (j,l) = none) + 2^{K₀}·(3/4)^R` for `1 ≤ j`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 111 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** P4 reduces to bounding the chance that the trial chain fails to finish in time (`LEADS 523`).

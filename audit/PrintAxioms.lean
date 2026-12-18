@@ -358,3 +358,8 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.half_add_half_mul_half
 #print axioms Riemann.Collatz.Tao.Walk.hhalf_of_blackTris
 #print axioms Riemann.Collatz.Tao.Walk.P_chainS_few_white
+-- 523: chainS to wcount
+#print axioms Riemann.Collatz.Tao.Walk.cntW_add
+#print axioms Riemann.Collatz.Tao.Walk.chainS_le_cntW
+#print axioms Riemann.Collatz.Tao.Walk.wcount_eq_cntW
+#print axioms Riemann.Collatz.Tao.Walk.P_wcount_le_chain

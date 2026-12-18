@@ -115,6 +115,9 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
   `∫ gL λ (chainS θ ε tri R n x) ≤ (λ + (1−λ)/2)^R` for `1 ≤ x.1`. `lintegral_local_markov` now takes `[DecidableEq α]`.
 * `522`: `half_add_half_mul_half`, `hhalf_of_blackTris` (the `1/2` exit hypothesis from `BlackTris` membership, `R ≥ R₀`), and
   **`P_chainS_few_white`** (Lemma 7.9, tail form): `P(∃ k ≤ K₀, chainS θ ε tri R n x = some k) ≤ 2^{K₀}·(3/4)^R`.
+* `523`: `B_shift`, `cntW` (white renewal points of `θ` in `n` steps), `cntW_add`, `cntW_last`, `chainS_le_cntW` (a finished chain's count
+  is `≤ cntW`), `wcount_eq_cntW` (`wcount` with `φ(a,b) = θ(a+1,b+3)` equals `cntW`), and **`P_wcount_le_chain`**:
+  `P(wcount_n ≤ K₀) ≤ P(chainS R n (j,l) = none) + 2^{K₀}(3/4)^R`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -4557,5 +4560,115 @@ theorem P_chainS_few_white (θ : ℤ → ℤ → ℝ) (ε : ℝ) (tri : ℤ × �
         gcongr
         rw [← half_add_half_mul_half]
         refine lintegral_gL_chainS θ ε tri (by norm_num) hhalf R n x hx
+
+/-! ## White landings are white renewal steps (`SESSION 523`) -/
+
+theorem B_shift (a t : ℕ) (ω : ℕ → ℕ) : B (a + t) ω = B a ω + B t (shiftω a ω) := by
+  simp only [B, shiftω]; rw [Finset.sum_range_add]
+
+open Classical in
+/-- White renewal points of `θ` visited in the first `n` steps from `x`: steps `i < n` with `b_i = 3` landing on `(x.1 + i + 1, x.2 + B_{i+1})`
+with `ε < |θ|`. -/
+noncomputable def cntW (θ : ℤ → ℤ → ℝ) (ε : ℝ) (n : ℕ) (x : ℤ × ℤ) (ω : ℕ → ℕ) : ℕ :=
+  ∑ i ∈ range n, if ω i = 3 ∧ ε < |θ (x.1 + (i + 1 : ℕ)) (x.2 + B (i + 1) ω)| then 1 else 0
+
+theorem cntW_add (θ : ℤ → ℤ → ℝ) (ε : ℝ) (a n : ℕ) (x : ℤ × ℤ) (ω : ℕ → ℕ) :
+    cntW θ ε (a + n) x ω = cntW θ ε a x ω + cntW θ ε n (x.1 + a, x.2 + B a ω) (shiftω a ω) := by
+  unfold cntW
+  rw [Finset.sum_range_add]
+  congr 1
+  refine Finset.sum_congr rfl fun i _ => ?_
+  have hB : B (a + i + 1) ω = B a ω + B (i + 1) (shiftω a ω) := by rw [add_assoc, B_shift]
+  have hω : ω (a + i) = shiftω a ω i := rfl
+  rw [hω, show a + i + 1 = a + (i + 1) by ring, ← add_assoc, hB]
+  push_cast
+  ring_nf
+
+theorem cntW_last (θ : ℤ → ℤ → ℝ) (ε : ℝ) {τ : ℕ} (x : ℤ × ℤ) (ω : ℕ → ℕ) (hτ : 1 ≤ τ) (h3 : ω (τ - 1) = 3)
+    (hw : ε < |θ (x.1 + τ) (x.2 + B τ ω)|) : 1 ≤ cntW θ ε τ x ω := by
+  unfold cntW
+  have hmem : τ - 1 ∈ range τ := Finset.mem_range.mpr (by omega)
+  have hτ' : τ - 1 + 1 = τ := by omega
+  refine le_trans ?_ (Finset.single_le_sum (f := fun i => if ω i = 3 ∧ ε < |θ (x.1 + (i + 1 : ℕ)) (x.2 + B (i + 1) ω)|
+    then 1 else 0) (fun i _ => Nat.zero_le _) hmem)
+  simp only [hτ']
+  rw [if_pos ⟨h3, hw⟩]
+
+/-- **White landings are white renewal points.** A finished chain's count is at most `cntW` over its horizon. -/
+theorem chainS_le_cntW (θ : ℤ → ℤ → ℝ) (ε : ℝ) (tri : ℤ × ℤ → ℤ × ℤ × ℝ) :
+    ∀ (R n : ℕ) (x : ℤ × ℤ) (ω : ℕ → ℕ) (k : ℕ), chainS θ ε tri R n x ω = some k → k ≤ cntW θ ε n x ω
+  | 0, _, _, _, k, h => by simp only [chainS, Option.some.injEq] at h; omega
+  | R + 1, n, x, ω, k, h => by
+    classical
+    rcases hD : trialD θ ε tri n x ω with _ | ⟨⟨t1, b1⟩, ⟨e, b2⟩⟩
+    · have := gL_chainS_succ θ ε tri 1 R n x ω
+      rw [h] at this
+      simp only [gL, one_pow, hD, reduceCtorEq, if_false, tsum_zero] at this
+      refine absurd this one_ne_zero
+    · obtain ⟨h1, h2, h3, h4⟩ := trialD_eq_some.mp hD
+      have ht1 := (firstBlackT_eq_some_iff.mp h1).1
+      obtain ⟨he, hFP⟩ := fpT_eq_some_iff.mp h3
+      have he1 : 1 ≤ e := hFP.1
+      have he3 : shiftω t1 ω (e - 1) = 3 := hFP.2.1
+      simp only [chainS, h1] at h
+      simp only [show ((tri (x.1 + t1, x.2 + B t1 ω)).2.1 - (x.2 + B t1 ω)).toNat = trialS tri x t1 (B t1 ω) by rw [h2]; rfl,
+        h2 ▸ h3] at h
+      rcases hrest : chainS θ ε tri R (n - t1 - e) (x.1 + t1 + e, x.2 + B t1 ω + B e (shiftω t1 ω)) (shiftω (t1 + e) ω)
+        with _ | k'
+      · rw [hrest] at h; cases h
+      · rw [hrest] at h
+        simp only [Option.map_some, Option.some.injEq] at h
+        have ih := chainS_le_cntW θ ε tri R _ _ _ k' hrest
+        have hBτ : B (t1 + e) ω = B t1 ω + B e (shiftω t1 ω) := B_shift t1 e ω
+        have hsplit := cntW_add θ ε (t1 + e) (n - t1 - e) x ω
+        rw [show t1 + e + (n - t1 - e) = n by omega, hBτ] at hsplit
+        have hz : ((x.1 + ((t1 + e : ℕ) : ℤ), x.2 + ((B t1 ω + B e (shiftω t1 ω) : ℕ) : ℤ)) : ℤ × ℤ) =
+            (x.1 + t1 + e, x.2 + B t1 ω + B e (shiftω t1 ω)) := by push_cast; ring_nf
+        rw [hz] at hsplit
+        rw [← h, hsplit]
+        split_ifs with hb
+        · omega
+        · have hl := cntW_last θ ε x ω (τ := t1 + e) (by omega)
+            (by rw [show t1 + e - 1 = t1 + (e - 1) by omega]; refine he3)
+            (by rw [hBτ]; push_cast; push Not at hb; simpa only [add_assoc] using hb)
+          omega
+
+/-- `wcount` in θ-coordinates: with `φ(a, b) = θ(a + 1, b + 3)`, `wcount` counts the white renewal points `cntW`. -/
+theorem wcount_eq_cntW (θ φ : ℤ → ℤ → ℝ) (hφ : ∀ a b, φ a b = θ (a + 1) (b + 3)) (ε : ℝ) :
+    ∀ (K : ℕ) (j l : ℤ) (ω : ℕ → ℕ), wcount ε φ K j l (R K ω) = cntW θ ε K (j, l) ω
+  | 0, _, _, _ => by simp [wcount, cntW]
+  | K + 1, j, l, ω => by
+    have hR0 : R (K + 1) ω 0 = ω 0 := rfl
+    have hRt : Fin.tail (R (K + 1) ω) = R K (shiftω 1 ω) := by
+      funext t; simp [Fin.tail, R, shiftω, add_comm]
+    rw [wcount, hR0, hRt, wcount_eq_cntW θ φ hφ ε K,
+      show cntW θ ε (K + 1) (j, l) ω = cntW θ ε (1 + K) (j, l) ω by rw [add_comm], cntW_add θ ε 1 K]
+    congr 1
+    · simp only [cntW, Finset.sum_range_one, B, Finset.sum_range_one, zero_add, hφ]
+      by_cases h : ω 0 = 3
+      · simp only [h, true_and]; push_cast; ring_nf
+      · simp [h]
+
+/-- **Few white renewal steps force an unfinished chain or a rare event.** With `φ(a, b) = θ(a+1, b+3)` and `hhalf`,
+`P(wcount_n ≤ K₀) ≤ P(chainS R n (j,l) = none) + 2^{K₀}·(3/4)^R` for `1 ≤ j`. -/
+theorem P_wcount_le_chain (θ φ : ℤ → ℤ → ℝ) (hφ : ∀ a b, φ a b = θ (a + 1) (b + 3)) (ε : ℝ) (tri : ℤ × ℤ → ℤ × ℤ × ℝ)
+    (hhalf : ∀ y : ℤ × ℤ, 1 ≤ y.1 → |θ y.1 y.2| ≤ ε →
+      ∑' p : ℕ × ℕ, (if |θ (y.1 + p.1) (y.2 + p.2)| ≤ ε then P (FP ((tri y).2.1 - y.2).toNat p.1 p.2) else 0) ≤ 1 / 2)
+    (Rt n : ℕ) (j l : ℤ) (hj : 1 ≤ j) (K0 : ℕ) :
+    P {ω | wcount ε φ n j l (R n ω) ≤ K0} ≤
+      P {ω | chainS θ ε tri Rt n (j, l) ω = none} + 2 ^ K0 * ENNReal.ofReal (3 / 4) ^ Rt := by
+  have hsub : {ω | wcount ε φ n j l (R n ω) ≤ K0} ⊆
+      {ω | chainS θ ε tri Rt n (j, l) ω = none} ∪ {ω | ∃ k ≤ K0, chainS θ ε tri Rt n (j, l) ω = some k} := by
+    intro ω hω
+    simp only [Set.mem_ofPred_eq] at hω
+    rcases hc : chainS θ ε tri Rt n (j, l) ω with _ | k
+    · left; refine hc
+    · right; refine ⟨k, le_trans (chainS_le_cntW θ ε tri Rt n (j, l) ω k hc) (by rw [← wcount_eq_cntW θ φ hφ ε]; refine hω), hc⟩
+  calc P {ω | wcount ε φ n j l (R n ω) ≤ K0}
+      ≤ P ({ω | chainS θ ε tri Rt n (j, l) ω = none} ∪ {ω | ∃ k ≤ K0, chainS θ ε tri Rt n (j, l) ω = some k}) :=
+        measure_mono hsub
+    _ ≤ P {ω | chainS θ ε tri Rt n (j, l) ω = none} + P {ω | ∃ k ≤ K0, chainS θ ε tri Rt n (j, l) ω = some k} :=
+        measure_union_le _ _
+    _ ≤ _ := by gcongr; refine P_chainS_few_white θ ε tri hhalf Rt n (j, l) hj K0
 
 end Riemann.Collatz.Tao.Walk

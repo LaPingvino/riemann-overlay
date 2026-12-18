@@ -3638,3 +3638,11 @@ For P4 two links remain:
    `φ(a, b) = θ(a+1, b+3)`.
 2. **Unfinished chains ((7.68) + Lemma 7.10).** Bound `P(chainS … = none)`. Outside Lemma 7.10's events each trial's triangle has
    `s' ≤ s'_p`, so each trial ends within `O(s'_p)` renewals. `R` trials then fit in the time budget except with small probability.
+
+## `523` — from `chainS` to `wcount`
+
+`P_wcount_le_chain` reduces P4 to one remaining estimate: `P(chainS R n (j,l) = none)` is small for `R ≍ A`, `n = τ = m − ⌊m/10⌋`,
+starting at a black point of a large triangle. This is Tao's (7.68) together with Lemma 7.10. A chain fails to finish only if some trial's
+first black point or exit falls past the horizon. Outside Lemma 7.10's bad events, every triangle met has `s' ≤ s'_p`, so each exit
+takes at most `O(s'_p)` renewals. After that, finishing `R` trials needs only that renewals keep arriving (`P_N3_lt`, 508).
+[inferred] The gap: the `s'` bound must hold for every trial, not only the first. Tao handles this with the union over `p` in (7.68).

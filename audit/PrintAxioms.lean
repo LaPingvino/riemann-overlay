@@ -324,3 +324,6 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.near_asymp_bound
 #print axioms Riemann.Collatz.Tao.Walk.params710
 #print axioms Riemann.Collatz.Tao.Walk.lemma710_large
+-- 514: QG is controlled by the chance of few white steps
+#print axioms Riemann.Collatz.Tao.Walk.wprod_le_pow_wcount
+#print axioms Riemann.Collatz.Tao.Walk.QG_le_few_white

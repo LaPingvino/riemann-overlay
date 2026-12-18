@@ -3544,3 +3544,21 @@ and the `e^{−2T²} + δ` slack. In the endgame, `s > m/log² m → ∞`, so "l
 Next is Lemma 7.9 (many triangles usually implies many white points). Its formal shape needs the stopping times `t_i` on the walk's renewal
 points and the induction on `R`. Each step uses Case 2's input: from any point of a triangle, first passage over its top lands white with
 probability `≥ c`. That input is `tao_window_white` plus `window_half`.
+
+## `514` — plan for Case 3 of Prop 7.8 in this framework
+
+[inferred] Route, with `Qt = cw · QG` and the induction hypothesis `hM` as in `Qt_case2`:
+* **P1** (`514`, done): `QG ≤ P(few white renewal steps) + (1−2ε²)^{K₀+1}` (`QG_le_few_white`).
+* **P2**: split `QG(m, j, l)` at time `j_FP + τ`. On `FP s j' l'`, the steps before `j'` are dropped (`cwb ≤ 1`). The steps in `[j', j'+τ)` depend
+  on `Rb j' τ`, and the rest is `QG(m − j' − τ, ·)` from a point at time `j + j' + τ`. Independence (`indepFun_R_Rb`, three blocks) gives
+  `QG ≤ Σ_{j',l'} P(FP s j' l') · E_fresh[(1−2ε²)^{W_τ}] · Bnd(j + j' + τ) + P(no FP by m − τ)`.
+* **P3**: `Bnd(t)`, a bound on `QG(K', ·)` at time `t` that is uniform in `l`. It comes from `QG_le_FP` with `s = 0` (the next renewal) and
+  `hM`. When `t ≤ N − 0.1m` it is `≲ 10^A m^{−A} M`, and in all cases `≤ M`.
+* **P4**: Tao's (7.56) in window form: `Σ P(FP)·P_fresh(W_τ ≤ K₀) ≤ 10^{−A−2}`. Its pieces are:
+  1. Exit landings from a triangle are white with probability `≥ 1/2` (Case 2's `tao_window_white` and `window_half`, uniform over the family).
+  2. Lemma 7.9 via an exponential-moment induction over exits.
+  3. Lemma 7.10 (`lemma710_large`, done) with `s'_p = 4^A(1+p)³` and a union bound over `p`.
+  4. The deterministic count (7.68): `l` rises by `≥ 3` per renewal, so a triangle of size `< s'_p` is exited within `O(s'_p)` renewals.
+* **P5**: Case 3, `Qt ≤ m^{−A} M`, from P2–P4 and `late_08_small`.
+* **P6**: the induction on `m` that closes Prop 7.8.
+Next is P2.

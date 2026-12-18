@@ -91,6 +91,8 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `513`: `near_asymp_bound`, `params710`, and **`lemma710_large`**: for fixed `T ≥ 1`, `a, b, c, τ, h, x, y` and `δ > 0`, for all large `s`,
   the window probability is `≤ 2e^{−2T²} + δ + 441 C (20/21)^{b+1} + (y²/(2−y)²)^τ/y^c + 6(2T+1)(2D+1)C'/(x+1)`. The parameters come from
   `r = ⌊√s⌋`: `J₀ = (s+1−4T(r+1))/4`, `i₀ = (s+4T(r+1)+3)/4`, `J₁ = i₀ + r`, and `u = T/(r+1)`.
+* `514`: `wcount` (white renewal steps along a path), `wprod_le_pow_wcount` (`wprod ≤ (1−2ε²)^{wcount}`), and **`QG_le_few_white`**:
+  `QG K j l ≤ P(wcount ≤ K₀) + (1−2ε²)^{K₀+1}`. This is Tao's step from (7.55) to (7.56), with `cw`'s factor `1 − 2ε²`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -3715,5 +3717,59 @@ theorem lemma710_large (T : ℕ) (hT : 1 ≤ T) {a b c τ : ℕ} (hbc : b + c �
         rw [← ENNReal.ofReal_add he (by positivity), ← ENNReal.ofReal_add (by positivity) hO,
           ← ENNReal.ofReal_add (by positivity) hI, ← ENNReal.ofReal_add (by positivity) (by positivity)]
         congr 1; ring
+
+/-! ## `QG` is controlled by the chance of few white steps (`SESSION 514`) -/
+
+/-- The number of white renewal steps along a path: steps with `b = 3` taken from a point `(j', l')` with `ε < |φ(j', l')|`. -/
+noncomputable def wcount (ε : ℝ) (φ : ℤ → ℤ → ℝ) : (K : ℕ) → ℤ → ℤ → (Fin K → ℕ) → ℕ
+  | 0, _, _, _ => 0
+  | K + 1, j, l, v => (if v 0 = 3 ∧ ε < |φ j l| then 1 else 0) + wcount ε φ K (j + 1) (l + v 0) (Fin.tail v)
+
+/-- **The path weight is at most `(1 − 2ε²)^{#white renewal steps}`.** -/
+theorem wprod_le_pow_wcount {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) :
+    ∀ K j l v, wprod ε φ K j l v ≤ (1 - 2 * ε ^ 2) ^ wcount ε φ K j l v
+  | 0, _, _, _ => by simp [wprod, wcount]
+  | K + 1, j, l, v => by
+    have ih := wprod_le_pow_wcount hε hε1 φ K (j + 1) (l + v 0) (Fin.tail v)
+    have h0 : 0 ≤ 1 - 2 * ε ^ 2 := by nlinarith
+    have hw := (wprod_bounds hε hε1 φ K (j + 1) (l + v 0) (Fin.tail v)).1
+    simp only [wprod, wcount, pow_add]
+    have hc : cwb ε φ j l (v 0) ≤ (1 - 2 * ε ^ 2) ^ (if v 0 = 3 ∧ ε < |φ j l| then 1 else 0) := by
+      unfold cwb cw
+      split_ifs with h1 h2 h3 h3 <;> simp_all
+    calc cwb ε φ j l (v 0) * wprod ε φ K (j + 1) (l + v 0) (Fin.tail v)
+        ≤ (1 - 2 * ε ^ 2) ^ (if v 0 = 3 ∧ ε < |φ j l| then 1 else 0) * wprod ε φ K (j + 1) (l + v 0) (Fin.tail v) :=
+          mul_le_mul_of_nonneg_right hc hw
+      _ ≤ _ := mul_le_mul_of_nonneg_left ih (pow_nonneg h0 _)
+
+/-- **`QG` is controlled by the chance of few white renewal steps** (Tao's step from (7.55) to (7.56)):
+`QG K j l ≤ P(#white renewal steps ≤ K₀) + (1 − 2ε²)^{K₀+1}`. -/
+theorem QG_le_few_white {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) (K : ℕ) (j l : ℤ) (K0 : ℕ) :
+    QG ε φ K j l ≤ (P {ω | wcount ε φ K j l (R K ω) ≤ K0}).toReal + (1 - 2 * ε ^ 2) ^ (K0 + 1) := by
+  have h0 : 0 ≤ 1 - 2 * ε ^ 2 := by nlinarith
+  have h1 : 1 - 2 * ε ^ 2 ≤ 1 := by nlinarith
+  set E := {ω : ℕ → ℕ | wcount ε φ K j l (R K ω) ≤ K0}
+  have hE : MeasurableSet E := by
+    have : E = R K ⁻¹' {v | wcount ε φ K j l v ≤ K0} := rfl
+    rw [this]; refine (measurable_R K) (Set.to_countable _).measurableSet
+  rw [← integral_wprod hε hε1 φ K j l]
+  have hpt : ∀ ω, wprod ε φ K j l (R K ω) ≤ E.indicator 1 ω + (1 - 2 * ε ^ 2) ^ (K0 + 1) := by
+    intro ω
+    refine (wprod_le_pow_wcount hε hε1 φ K j l (R K ω)).trans ?_
+    by_cases hω : ω ∈ E
+    · rw [Set.indicator_of_mem hω, Pi.one_apply]
+      have := pow_le_one₀ h0 h1 (n := wcount ε φ K j l (R K ω))
+      have := pow_nonneg h0 (K0 + 1)
+      linarith
+    · rw [Set.indicator_of_notMem hω, zero_add]
+      simp only [E, Set.mem_ofPred_eq, not_le] at hω
+      refine pow_le_pow_of_le_one h0 h1 hω
+  have hint1 : Integrable (fun ω => E.indicator (1 : (ℕ → ℕ) → ℝ) ω) P := (integrable_const 1).indicator hE
+  calc ∫ ω, wprod ε φ K j l (R K ω) ∂P ≤ ∫ ω, (E.indicator 1 ω + (1 - 2 * ε ^ 2) ^ (K0 + 1)) ∂P := by
+        refine integral_mono_of_nonneg (Filter.Eventually.of_forall fun ω =>
+          (wprod_bounds hε hε1 φ K j l (R K ω)).1) (hint1.add (integrable_const _)) (Filter.Eventually.of_forall hpt)
+    _ = (P E).toReal + (1 - 2 * ε ^ 2) ^ (K0 + 1) := by
+        rw [integral_add hint1 (integrable_const _), integral_indicator_one hE, integral_const, smul_eq_mul,
+          probReal_univ, one_mul, measureReal_def]
 
 end Riemann.Collatz.Tao.Walk

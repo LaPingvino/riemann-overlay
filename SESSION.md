@@ -23388,3 +23388,19 @@ window form. The asymptotic parameter choice is next (`LEADS 512`).
 **Ledger.** Unchanged.
 
 **Might-mean:** Lemma 7.10 is in the shape the endgame consumes. Lemma 7.9 is next (`LEADS 513`).
+
+## 514 — `QG` is controlled by the chance of few white steps
+
+**Piece (Joop, 2026-12-18).** "Keep iterating." `513` was pushed as `bfac188`. With Lemma 7.10 done, `LEADS 514` lays out the route to Case 3.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `wcount ε φ K j l v`: the steps with `b = 3` taken from a point with `ε < |φ|`, by the recursion of `wprod`.
+* `wprod_le_pow_wcount`: `wprod ≤ (1−2ε²)^{wcount}`, by induction. `cwb` is `1 − 2ε²` at a white renewal step and `1` otherwise.
+* **`QG_le_few_white`**: `QG K j l ≤ P(wcount ≤ K₀) + (1−2ε²)^{K₀+1}`, from `integral_wprod` and the pointwise bound
+  `wprod ≤ 1_E + (1−2ε²)^{K₀+1}`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 102 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Case 3 is now a statement about how likely few white renewal steps are. Plan P1–P6 is in `LEADS 514`.

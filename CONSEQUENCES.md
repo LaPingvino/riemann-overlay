@@ -137,6 +137,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | First passage concentrates at scale √s: P(j_FP ≥ J) ≤ e^{−u(4i₀−s)+2su²} + i₀(3/4)^{J−i₀} and P(j_FP ≤ J) ≤ e^{−u(s+1−4J)+2(s+1)u²} (4J ≤ s+1), for 0 < u ≤ 1/2 (Chernoff at y = 1 ∓ u; log(1+x)−log(1−x) ≥ 2x) | `fp_conc_late` (CollatzTaoWalk) |
 | First passage near an s'-separated set S (radius D): P(j_FP within D of S) ≤ ((J₁+2D−J₀)/s'+1)(2D+1)·C'/√(J₀+2) + P(j_FP ≤ J₀) + P(j_FP ≥ J₁) (Lemma 7.10's counting step) | `sum_FP_near_sep` (CollatzTaoWalk) |
 | Lemma 7.10 geometry: a point of Δ' just above Δ's top row, reached ≈ s/4 steps after a point of Δ (9^{j₁−j₀} ≤ 2^{ls−l₀}), is within l₁ − ls of Δ''s corner time with Δ''s lower tip above ls; corner times of such triangles with tops reaching ls + h are x-separated when 9^x ≤ 2^{h−a} | `tri_land_corner` (CollatzTaoBlack) |
+| Fresh walk after first passage: P(FP s j l ∩ {b_{j+1..j+n} ∈ E}) = P(FP s j l)·P(b_{1..n} ∈ E) for any E (blocks are stationary; R_j ⟂ Rb_j); increment tail P(FP ∧ B_{j+n} − B_j ≥ x) ≤ P(FP)·(y²/(2−y)²)^n/y^x | `P_FP_inter_Rb` (CollatzTaoWalk) |
 
 ## Proven in the literature, not formalised here
 

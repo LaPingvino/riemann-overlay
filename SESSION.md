@@ -23264,3 +23264,21 @@ sup bound (`LEADS 504`).
 **Ledger.** Unchanged.
 
 **Might-mean:** Lemma 7.10's deterministic part is in place. What remains is its assembly with `sum_FP_near_sep` (`LEADS 506`).
+
+## 507 — fresh walk after first passage
+
+**Piece (Joop, 2026-12-18).** "Keep iterating." `506` was pushed as `0ea5da6`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `P_Rb_preimage`: `P(b_{i+1..i+m} ∈ E) = P(b_{1..m} ∈ E)`, via `lintegral_Rb` on the indicator of `E`.
+* **`P_FP_inter_Rb`**: `P(FP s j l ∩ {b_{j+1..j+n} ∈ E}) = P(FP s j l)·P(b_{1..n} ∈ E)`, via `FP_eq_preimage` and `indepFun_R_Rb`.
+* `B_add` (`B_{j+n} = B_j + Σ_t b_{j+t}`) and `B_eq_Rb`.
+* `P_FP_inc_ge`: `P(FP s j l ∧ B_{j+n} ≥ B_j + x) ≤ P(FP s j l)·(y²/(2−y)²)^n/y^x`.
+
+**Correction recorded.** `LEADS 507` withdraws `LEADS 506`'s remark that the upper tail of `B` is missing. `P_B_ge_chernoff` has existed since `483`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 95 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** events after first passage now factor, which Lemmas 7.9 and 7.10 both condition on (`LEADS 507`).

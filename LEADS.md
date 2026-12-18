@@ -3482,3 +3482,13 @@ The corner times `{js' : Δ' of size ≥ s', 2^{ls'−ls−a}t' ≤ ε}` form an
 `sum_FP_near_sep` with `D = a` then bounds the probability. One gap remains: the walk's `p` extra steps after first passage (`v[k+1,k+p]`)
 need an upper tail `P(B_p ≥ x) ≤ e^{−c x}` for `x ≥ C p`. `P_B_le_chernoff` is the lower tail, and `summable_hold_mul_exp` covers one renewal
 block. The upper tail for `B_p` is not yet in the repo, so it is the next piece. It follows from the Pascal mgf at `y > 1` (`E y^{ω} = y/(2−y)`).
+
+## `507` — correction to `LEADS 506`; fresh walk after first passage
+
+**Correction.** `LEADS 506` says the upper tail `P(B_p ≥ x)` "is not yet in the repo". That is wrong: `P_B_ge_chernoff` (session `483`) is
+the upper tail for `1 ≤ y < 2`, and `P_FP_inc_ge` (this session) uses it after first passage.
+
+`P_FP_inter_Rb` is the conditioning step Tao uses twice. Lemma 7.9 relies on "conditioning to this event, `(j',l') + v[1,k₁]` has the same
+distribution as a fresh walk". Lemma 7.10 relies on the `p` extra blocks after first passage. Tao's `p` counts renewal blocks. On the walk,
+`p` blocks after first passage end at the `p`-th later time with `ω = 3`. Their duration `T_p` exceeds `τ` only if fewer than `p` of the
+`τ` steps are `3`. Next: that binomial lower tail (`P(#3 in τ steps < p) ≤ e^{−cτ}` for `τ ≥ 8p`), and then Lemma 7.10 assembled.

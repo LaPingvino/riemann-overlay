@@ -298,3 +298,9 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Black.tip_low
 #print axioms Riemann.Collatz.Tao.Black.tip_height
 #print axioms Riemann.Collatz.Tao.Black.tri_corner_sep
+-- 507: fresh walk after first passage
+#print axioms Riemann.Collatz.Tao.Walk.P_Rb_preimage
+#print axioms Riemann.Collatz.Tao.Walk.P_FP_inter_Rb
+#print axioms Riemann.Collatz.Tao.Walk.B_add
+#print axioms Riemann.Collatz.Tao.Walk.B_eq_Rb
+#print axioms Riemann.Collatz.Tao.Walk.P_FP_inc_ge

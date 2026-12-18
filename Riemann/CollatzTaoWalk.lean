@@ -74,6 +74,8 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `505`: `card_sep_le` (an `s'`-separated set has `≤ L/s' + 1` points in `[a, a+L]`), `card_near_sep` (`≤ ((J₁+2D−J₀)/s' + 1)(2D+1)` times
   in `(J₀, J₁)` lie within `D` of it), `sum_FP_on_le` (`P(j_FP ∈ T)` splits into early tail, window count times the sup bound, and late tail),
   and **`sum_FP_near_sep`**, the counting step of Tao's Lemma 7.10.
+* `507`: `P_Rb_preimage` (blocks are stationary), **`P_FP_inter_Rb`** (`P(FP s j l ∩ {b_{j+1..j+n} ∈ E}) = P(FP s j l)·P(b_{1..n} ∈ E)`: after
+  first passage the walk is fresh), `B_add`, `B_eq_Rb`, and `P_FP_inc_ge` (the increment tail after first passage, via `P_B_ge_chernoff`).
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -3221,5 +3223,43 @@ theorem sum_FP_near_sep (s J0 J1 D : ℕ) (S : Finset ℕ) {s' : ℕ} (hs' : 0 <
   refine (Finset.card_le_card fun j hj => ?_).trans (card_near_sep S hs' hsep J0 J1 D)
   simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Ioo] at hj ⊢
   refine ⟨⟨hj.2.1, hj.2.2⟩, hj.1.2⟩
+
+/-! ## Fresh walk after first passage (`SESSION 507`) -/
+
+/-- **Blocks are stationary**: the law of `b_{i+1..i+m}` does not depend on the offset `i`. -/
+theorem P_Rb_preimage (i m : ℕ) (E : Set (Fin m → ℕ)) : P (Rb i m ⁻¹' E) = P (Rb 0 m ⁻¹' E) := by
+  have hE : MeasurableSet E := (Set.to_countable E).measurableSet
+  have key : ∀ k, P (Rb k m ⁻¹' E) = ∫⁻ ω, E.indicator 1 (Rb k m ω) ∂P := fun k => by
+    rw [← lintegral_indicator_one ((measurable_Rb k m) hE)]
+    refine lintegral_congr fun ω => ?_
+    simp only [Set.indicator, Set.mem_preimage, Pi.one_apply]
+    rfl
+  rw [key, key, lintegral_Rb, lintegral_Rb]
+
+/-- **Fresh walk after first passage** (strong Markov in event form): `P(FP s j l ∩ {b_{j+1..j+n} ∈ E}) = P(FP s j l) · P(b_{1..n} ∈ E)`. -/
+theorem P_FP_inter_Rb (s j l n : ℕ) (E : Set (Fin n → ℕ)) :
+    P (FP s j l ∩ Rb j n ⁻¹' E) = P (FP s j l) * P (Rb 0 n ⁻¹' E) := by
+  rw [← P_Rb_preimage j n E, FP_eq_preimage]
+  refine (indepFun_R_Rb j n).measure_inter_preimage_eq_mul _ _ (Set.to_countable _).measurableSet
+    (Set.to_countable _).measurableSet
+
+theorem B_add (j n : ℕ) (ω : ℕ → ℕ) : B (j + n) ω = B j ω + ∑ t, Rb j n ω t := by
+  simp only [B, Rb]
+  rw [Finset.sum_range_add, Fin.sum_univ_eq_sum_range (fun t => ω (j + t)) n]
+
+theorem B_eq_Rb (n : ℕ) (ω : ℕ → ℕ) : B n ω = ∑ t, Rb 0 n ω t := by
+  have := B_add 0 n ω; simpa [B] using this
+
+/-- **Increment tail after first passage**: `P(FP s j l ∧ B_{j+n} − B_j ≥ x) ≤ P(FP s j l) · (y²/(2−y)²)^n / y^x` for `1 ≤ y < 2`. -/
+theorem P_FP_inc_ge (s j l n x : ℕ) {y : ℝ} (hy1 : 1 ≤ y) (hy2 : y < 2) :
+    P (FP s j l ∩ {ω | B j ω + x ≤ B (j + n) ω}) ≤ P (FP s j l) * ENNReal.ofReal ((y ^ 2 / (2 - y) ^ 2) ^ n / y ^ x) := by
+  have e : FP s j l ∩ {ω | B j ω + x ≤ B (j + n) ω} = FP s j l ∩ Rb j n ⁻¹' {v | x ≤ ∑ t, v t} := by
+    ext ω; simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_preimage, B_add]
+    constructor <;> rintro ⟨h1, h2⟩ <;> refine ⟨h1, by omega⟩
+  rw [e, P_FP_inter_Rb]
+  gcongr
+  have e2 : Rb 0 n ⁻¹' {v | x ≤ ∑ t, v t} = {ω | x ≤ B n ω} := by
+    ext ω; simp only [Set.mem_preimage, Set.mem_ofPred_eq, B_eq_Rb]
+  rw [e2]; refine P_B_ge_chernoff hy1 hy2 n x
 
 end Riemann.Collatz.Tao.Walk

@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| Fresh walk after first passage: `P(FP ∩ {b_{j+1..j+n} ∈ E}) = P(FP)·P(b_{1..n} ∈ E)`; increment tail | proved (`507`) | `P_Rb_preimage`, `P_FP_inter_Rb`, `B_add`, `B_eq_Rb`, `P_FP_inc_ge` |
 | First passage near a separated set: `≤ ((J₁+2D−J₀)/s'+1)(2D+1)·C'/√(J₀+2)` + early + late tails | proved (`505`) | `card_sep_le`, `card_near_sep`, `sum_FP_on_le`, `sum_FP_near_sep` |
 | First passage concentrates at scale `√s`: both tails `e^{−u·dev + 2su²}` (Chernoff at `y = 1 ∓ u`) | proved (`504`) | `two_mul_le_log_sub_log`, `log_one_add_ge`, `neg_log_one_sub_le`, `chernoff_low`, `chernoff_high`, `fp_conc_late`, `fp_conc_early` |
 | Late first passage, sharp: `P(j_FP ≥ J) ≤ P(B_{i₀} ≤ s) + i₀(3/4)^{J−i₀}` | proved (`503`) | `B_mono`, `tsum_FP_late_sharp` |

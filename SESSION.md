@@ -24628,3 +24628,23 @@ Tao's `c_n` sum.
 
 **Might-mean:** the upper half of (5.20) holds (`First.plog_window_le`). `LEADS 576` gives the lower half, Lemma 5.3 and the
 orientation check.
+
+## 577 — (1.20): the lower half of (5.20), and the orientation to `glaw`
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `576` was pushed as `02cc2df`. This session adds the matching lower
+bound and connects the `c`-sum to the `glaw` law that `prop114` controls.
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* **`plog_window_ge`**: if congruent pairs `(v ∉ Dev, M ∈ E')` have their preimages in the block, then
+  `W^{−1} Σ_{v∉Dev} weight(v)·c(syracValue k v) ≤ P(Syr^k ∈ E' ∧ ¬Dev_k)`. This uses `plog_point_eq` and the left half of
+  `inv_affine_bounds`.
+* `glaw_true`: `glaw k (fun _ => True) X` as a plain weighted indicator sum. It bridges the decidability instances.
+* **`tsum_weight_syrac`**: `Σ'_v weight(v)·g(syracValue k v) = Σ_X g(X)·glaw k X`, by reindexing with `Fin.revPerm`
+  (`weight_comp_rev`, `xsN_eq_tval`, `syracValue_eq_tval`).
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** both halves of (5.20) hold (`First.plog_window_le`, `First.plog_window_ge`), and the orientation question in
+`LEADS 575` is settled by `First.tsum_weight_syrac`. `LEADS 577` puts Lemma 5.3 next.

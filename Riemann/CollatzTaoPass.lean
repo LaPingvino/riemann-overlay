@@ -68,6 +68,8 @@ Props 1.9 and 1.14, comes later.
 * `576`: `weight_eq_vlist`, **`inv_affine_bounds`** (`3^k2^{−s}/M ≤ 3^k/(2^sM − F) ≤ (1 + 2·3^k/M)3^k2^{−s}/M`),
   `sum_filter_product`, `cfun` (Tao's `c_n` over the finite range of `E'`), and **`plog_window_le`**
   (`P(Syr^k ∈ E' ∧ ¬Dev_k) ≤ (1 + 2·3^k/M₋)W^{−1} Σ_{v∉Dev} weight(v)·c(syracValue k v)`).
+* `577`: **`plog_window_ge`** (lower half of (5.20), for congruent pairs whose preimage lies in the block), `glaw_true`, and
+  **`tsum_weight_syrac`** (`E g(syracValue k v) = Σ_X g(X)·glaw k X`, which aligns the orientation for `prop114`).
 -/
 
 open Finset
@@ -2410,5 +2412,83 @@ theorem plog_window_le {a b x Λ lam Mlo : ℝ} (hb : 0 ≤ b) {k m0 : ℕ} {E :
       _ ≤ (1 + 2 * 3 ^ k / Mlo) * (1 / (2 : ℝ) ^ (vlist v).sum * (3 ^ k / M)) * W⁻¹ := by gcongr
       _ = (1 + 2 * 3 ^ k / Mlo) * W⁻¹ * (1 / 2 ^ (vlist v).sum * (3 ^ k / M)) := by ring
   · rw [zero_div, mul_zero, mul_zero]
+
+/-! ## (1.20): the lower half of (5.20), and the orientation to `glaw` (`SESSION 577`) -/
+
+open Classical in
+/-- **Tao's (5.20) bound, lower half**: if `E'` lies above `M₋ ≥ 2·3^k` and every congruent pair `(v, M)` with `v ∉ Dev`,
+`M ∈ E'` has its affine preimage in the block, then `W^{−1} Σ_{v∉Dev} weight(v)·c(syracValue k v) ≤ P(Syr^k ∈ E' ∧ ¬Dev_k)`. -/
+theorem plog_window_ge {a b x Λ lam Mlo : ℝ} (hb : 0 ≤ b) {k m0 : ℕ} {E : Set ℕ}
+    (hMlo : 2 * 3 ^ k ≤ Mlo) (hE : ∀ M, InE' x m0 Λ E M → Mlo ≤ M)
+    (hwin : ∀ v : Fin k → ℕ, ¬DevEv lam v → ∀ M, InE' x m0 Λ E M → (M : ZMod (3 ^ k)) = syracValue k v →
+      (3 : ℝ) ^ k * a ≤ (2 : ℝ) ^ (vlist v).sum * M - F (vlist v) ∧
+        (2 : ℝ) ^ (vlist v).sum * M - F (vlist v) ≤ (3 : ℝ) ^ k * b) :
+    (∑ N ∈ oddSet a b, 1 / (N : ℝ))⁻¹ *
+        ∑ v ∈ (Fintype.piFinset fun _ : Fin k => range (⌈2 * (k : ℝ) + lam⌉₊ + 1)).filter (fun v => ¬DevEv lam v),
+          weight k v * cfun x m0 Λ E k (syracValue k v) ≤
+      Plog a b (fun N => InE' x m0 Λ E (syr^[k] N) ∧ ¬DevEv lam (vvec k N)) := by
+  set W := ∑ N ∈ oddSet a b, 1 / (N : ℝ) with hW
+  have hW0 : 0 ≤ W := sum_nonneg fun N _ => by positivity
+  have hs := sum_filter_product (Fintype.piFinset fun _ : Fin k => range (⌈2 * (k : ℝ) + lam⌉₊ + 1))
+    (range (⌊Λ * ((4 / 3 : ℝ) ^ m0 * x)⌋₊ + 1)) (fun v => ¬DevEv lam v) (InE' x m0 Λ E)
+    (fun p => Plog a b (fun N => vvec k N = p.1 ∧ syr^[k] N = p.2))
+  beta_reduce at hs
+  rw [plog_split_aM, hs, mul_sum]
+  refine sum_le_sum fun v hv => ?_
+  rw [mem_filter] at hv
+  rw [cfun, mul_sum, mul_sum]
+  refine sum_le_sum fun M hM => ?_
+  rw [mem_filter] at hM
+  have hMR : 2 * (3 : ℝ) ^ k ≤ M := hMlo.trans (hE M hM.2)
+  have hFle : (F (vlist v) : ℝ) ≤ 3 ^ k * 2 ^ (vlist v).sum := by
+    have := F_le (vlist v); rw [vlist_length] at this; exact_mod_cast this
+  have hFlt : F (vlist v) < 2 ^ (vlist v).sum * M := by
+    have h3 : (0 : ℝ) < 3 ^ k := by positivity
+    have : (F (vlist v) : ℝ) < 2 ^ (vlist v).sum * M := by
+      calc (F (vlist v) : ℝ) ≤ 3 ^ k * 2 ^ (vlist v).sum := hFle
+        _ < M * 2 ^ (vlist v).sum := by gcongr; linarith
+        _ = 2 ^ (vlist v).sum * M := by ring
+    exact_mod_cast this
+  rw [weight_eq_vlist]
+  split_ifs with hc
+  · obtain ⟨hlo, hhi⟩ := hwin v hv.2 M hM.2 hc
+    rw [plog_point_eq hb v hM.2.1 hc hFlt hlo hhi]
+    obtain ⟨hlow, -⟩ := inv_affine_bounds (k := k) (s := (vlist v).sum) (Nat.cast_nonneg (F (vlist v))) hFle hMR
+    rw [div_eq_mul_inv _ W]
+    have hWi : 0 ≤ W⁻¹ := inv_nonneg.mpr hW0
+    calc W⁻¹ * (1 / (2 : ℝ) ^ (vlist v).sum * ((3 : ℝ) ^ k / M))
+        = 1 / (2 : ℝ) ^ (vlist v).sum * ((3 : ℝ) ^ k / M) * W⁻¹ := by ring
+      _ ≤ (3 : ℝ) ^ k / ((2 : ℝ) ^ (vlist v).sum * M - F (vlist v)) * W⁻¹ := by gcongr
+  · rw [mul_zero, mul_zero]
+    refine Plog_nonneg _ _ _
+
+theorem glaw_true (k : ℕ) (X : ZMod (3 ^ k)) :
+    glaw k (fun _ => True) X = ∑' a : Fin k → ℕ, weight k a * if xsN k k (ext a) = X then 1 else 0 := by
+  unfold glaw
+  refine tsum_congr fun a => ?_
+  congr 1
+  split_ifs <;> simp_all
+
+/-- **Orientation for Prop 1.14**: averaging `g(syracValue k v)` over `Geom(2)^k` is `Σ_X g(X)·glaw k X`; `glaw` reads the
+tuple reversed (`xsN_eq_tval`), and `weight` is invariant under reversal (`weight_comp_rev`). -/
+theorem tsum_weight_syrac (k : ℕ) (g : ZMod (3 ^ k) → ℝ) :
+    ∑' v : Fin k → ℕ, weight k v * g (syracValue k v) = ∑ X, g X * glaw k (fun _ => True) X := by
+  let e : (Fin k → ℕ) ≃ (Fin k → ℕ) := Equiv.arrowCongr Fin.revPerm (Equiv.refl ℕ)
+  have he : ∀ a, e a = a ∘ Fin.rev := fun a => by funext i; simp [e, Equiv.arrowCongr, Fin.revPerm]
+  rw [← e.tsum_eq]
+  have hl : ∀ a, weight k (e a) * g (syracValue k (e a)) = weight k a * g (xsN k k (ext a)) := fun a => by
+    rw [he, weight_comp_rev, syracValue_eq_tval, xsN_eq_tval]
+  rw [tsum_congr hl]
+  simp only [glaw_true]
+  have hsum : ∀ X : ZMod (3 ^ k), Summable fun a : Fin k → ℕ =>
+      g X * (weight k a * if xsN k k (ext a) = X then (1 : ℝ) else 0) :=
+    fun X => (summable_weight_ite (fun a => xsN k k (ext a) = X)).mul_left (g X)
+  simp_rw [← tsum_mul_left]
+  rw [← Summable.tsum_finsetSum fun X _ => hsum X]
+  refine tsum_congr fun a => ?_
+  simp only [mul_ite, mul_one, mul_zero]
+  rw [sum_ite_eq univ (xsN k k (ext a)) (fun X => g X * weight k a)]
+  simp only [mem_univ, if_true]
+  ring
 
 end Riemann.Collatz.Tao.First

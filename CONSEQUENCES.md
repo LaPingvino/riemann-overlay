@@ -204,6 +204,8 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Tao (5.19): for odd M, P(vvec k N = v ∧ Syr^k N = M) = 3^k/(2^{\|v\|}M − F(v)) / W when the block holds the affine preimage, else 0; P(Syr^k ∈ E' ∧ ¬Dev_k) is the finite sum of these | `plog_point` (CollatzTaoPass) |
 | Tao (5.18): an affine preimage N with 3^k N + F(v) = 2^{\|v\|} M exists iff M ≡ syracValue k v (mod 3^k) and F(v) ≤ 2^{\|v\|}M; the point mass is ≤ [M ≡ syracValue] 3^k/(2^{\|v\|}M − F)/W, with equality when the preimage lies in the block | `preimage_iff` (CollatzTaoPass) |
 | Upper half of Tao (5.20): P(Syr^k ∈ E' ∧ ¬Dev_k) ≤ (1 + 2·3^k/M₋) W^{−1} Σ_{v ∉ Dev} weight(v) c(syracValue k v), c(X) = Σ_{M∈E', M≡X (3^k)} 3^k/M | `plog_window_le` (CollatzTaoPass) |
+| Lower half of Tao (5.20): if every congruent pair (v ∉ Dev, M ∈ E') has its preimage in the block, W^{−1} Σ_{v∉Dev} weight(v) c(syracValue k v) ≤ P(Syr^k ∈ E' ∧ ¬Dev_k) | `plog_window_ge` (CollatzTaoPass) |
+| Orientation: Σ_v weight(v) g(syracValue k v) = Σ_X g(X) glaw_k(X) (glaw reads the tuple reversed; weight is reversal-invariant) | `tsum_weight_syrac` (CollatzTaoPass) |
 | Tao's Fourier decay: \|E e(ξ·Syrac(ℤ/3^n)/3^n)\| ≪_A n^(−A) for 3 ∤ ξ (Prop. SyracFourierDecay) | `syracFourierDecay` (CollatzTaoWalk) |
 | High-frequency bound in Tao §6: ξ·3^m ≠ 0 and n−m ≤ q ≤ n give (q−(n−m)+1)^A·\|χ_q((ξ mod 3^q)·2^{−l})\| ≤ C_A, via χ_{r+j}(3^j y) = χ_r(y mod 3^r) and Prop 1.17 | `chi_high_le` (CollatzTaoMix) |
 | Tao §6 per-piece bound: an event on a_0..a_p pinned to S_p = l with F_l < 3^n has Osc_{m,n} ≤ C_A·(q−(n−m)+1)^{−A}·(3^n 2^{−l})^{1/2}, n = p+1+q | `piece_osc_le` (CollatzTaoMix) |

@@ -541,3 +541,6 @@ import Riemann
 -- 576: the 1/M approximation and the upper half of (5.20)
 #print axioms Riemann.Collatz.Tao.First.inv_affine_bounds
 #print axioms Riemann.Collatz.Tao.First.plog_window_le
+-- 577: lower half of (5.20) and orientation
+#print axioms Riemann.Collatz.Tao.First.plog_window_ge
+#print axioms Riemann.Collatz.Tao.First.tsum_weight_syrac

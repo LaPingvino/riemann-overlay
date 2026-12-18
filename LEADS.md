@@ -4217,3 +4217,12 @@ Off `Dev`, tracking forces `T_x ∈ [m₀, n₀]` for the whole block, given `2^
 2. **Dropping `¬Dev`**: `|Σ_{v∉Dev} − Σ_v| ≤ sup c · Pr(Dev_k)`, which needs Lemma 5.3 (`c ≪ 1`).
 3. **Orientation**: `Σ_v weight(v) c(syracValue k v) = Σ_X c(X) P(Syrac = X)`. `glaw` uses `xsN k k (ext a)` =
    `tval k (a ∘ rev)` = `syracValue k (a ∘ rev)`, and `weight` is invariant under `rev`.
+
+## `577` — both halves of (5.20) in place; Lemma 5.3 is next
+
+`Σ_{v∉Dev} weight(v) c(sv v)` sits between `Σ_v weight(v) c(sv v) − sup c · Pr(Dev_k)` and `Σ_v weight(v) c(sv v)`, and the
+full sum is `Σ_X c(X) glaw_k(X)` (`tsum_weight_syrac`). Next:
+1. **Lemma 5.3**, `sup_X c(X) ≪ 1`. Tao's proof splits `E'` by the first `m₀` valuations of `M`, combines two congruences
+   with CRT, and uses the harmonic sum bound (5.25) over an arithmetic progression.
+2. **`prop114`**: `Σ_X c(X)(glaw_k(X) − 3^{m₀−k} glaw_{m₀}(X mod 3^{m₀}))` is at most `sup c · osc`, and the averaged term
+   is Tao's `Z` (5.21). Check `osc`/`avgm` against this form before relying on it.

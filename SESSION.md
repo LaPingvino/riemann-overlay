@@ -23244,3 +23244,23 @@ sup bound (`LEADS 504`).
 **Ledger.** Unchanged.
 
 **Might-mean:** with `504`'s tails, first passage rarely lands near a sparse set of times. The geometry that produces such a set is next (`LEADS 505`).
+
+## 506 — Lemma 7.10's geometry: landing near a corner, separated corners
+
+**Piece (Joop, 2026-12-18).** "Keep iterating." `505` was pushed as `7f99025`.
+
+**Placed in `Riemann/CollatzTaoBlack.lean`.** Standard three axioms each.
+* `two_zpow_le_nine_zpow`, and `row_top_mem` (a triangle's top row extends forward from any of its points by `j₁ − j₀` when `9^{j₁−j₀} ≤ 2^{ls−l₀}`).
+* **`tri_land_corner`**: take `Δ ∋ (j₀,l₀)` and `Δ' ∋ (j₁,l₁)` with `ls < l₁`, `js ≤ j₁ − (l₁ − ls)` and `9^{j₁−j₀} ≤ 2^{ls−l₀}`, under `huniq`.
+  Then `j₁ − js' < l₁ − ls` and `ε < 2^{ls'−ls} t'`. Otherwise `(j₁ − (l₁−ls), ls)`, or `(js', ls)`, would lie in both triangles, forcing
+  `ls' = ls < l₁ ≤ ls'`. This is Tao's "`(j', l_Δ) ∈ Δ ∩ Δ'`" step.
+* `tip_low` (`2^{ls'−ls−a} t' ≤ ε` from a point at height `≤ ls + a`) and `tip_height` (size `2^{s₀} t' ≤ ε` and a tip above `ls` give
+  `ls' − ls > s₀`).
+* **`tri_corner_sep`**: two triangles with tips `≥ ls − a` whose tops reach `ls + h`, distinct corners, `js₁ ≤ js₂`, and `9^x ≤ 2^{h−a}` have
+  `js₁ + x < js₂`. Otherwise `(js₂, ls + h)` lies in both.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 94 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Lemma 7.10's deterministic part is in place. What remains is its assembly with `sum_FP_near_sep` (`LEADS 506`).

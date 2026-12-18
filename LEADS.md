@@ -3471,3 +3471,14 @@ taking `T = √(log s')`.
 `P(j_FP within D of S) ≲ (2D+1)(T/s' + 1/√s)·C' + 2e^{−2T²} + run tail`. Next is the geometric side of Lemma 7.10: when the walk lands
 in a large triangle `Δ'`, the first-passage time is within `D` of its corner time `j_{Δ'}`. The corner times of distinct large triangles
 form a separated set: by `tri_unique`, distinct triangles do not share points, and `tao_tri_depth` bounds their size from below.
+
+## `506` — Lemma 7.10's geometry, stated over abstract triangles
+
+`tri_land_corner` and `tri_corner_sep` take uniqueness as a hypothesis (`huniq`). For Tao's black triangles, `tri_unique` supplies it, given
+`1 ≤ js`, all-black interiors and white near-outsides from `tao_black_triangle`. Lemma 7.10 is assembled from:
+the landing point `(j + j_FP + p', l + l_FP + l_p)`, which on the complement of `E'` satisfies `l_Δ < l₁ ≤ l_Δ + a` and `|j₁ − j − s/4| ≤ 2s^{0.6}`.
+Then `9^{j₁−j₀} ≤ 2^{s}` holds because `317(s/4 + 2s^{0.6}) ≤ 100 s` for large `s`.
+The corner times `{js' : Δ' of size ≥ s', 2^{ls'−ls−a}t' ≤ ε}` form an `x`-separated set with `x ≈ 0.158 s' − 0.32 a` (`h = ⌊s'/2⌋`).
+`sum_FP_near_sep` with `D = a` then bounds the probability. One gap remains: the walk's `p` extra steps after first passage (`v[k+1,k+p]`)
+need an upper tail `P(B_p ≥ x) ≤ e^{−c x}` for `x ≥ C p`. `P_B_le_chernoff` is the lower tail, and `summable_hold_mul_exp` covers one renewal
+block. The upper tail for `B_p` is not yet in the repo, so it is the next piece. It follows from the Pascal mgf at `y > 1` (`E y^{ω} = y/(2−y)`).

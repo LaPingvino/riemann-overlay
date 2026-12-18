@@ -200,6 +200,7 @@ them is a Beal counterexample.
 | First passage concentrates at scale `√s`: both tails `e^{−u·dev + 2su²}` (Chernoff at `y = 1 ∓ u`) | proved (`504`) | `two_mul_le_log_sub_log`, `log_one_add_ge`, `neg_log_one_sub_le`, `chernoff_low`, `chernoff_high`, `fp_conc_late`, `fp_conc_early` |
 | Late first passage, sharp: `P(j_FP ≥ J) ≤ P(B_{i₀} ≤ s) + i₀(3/4)^{J−i₀}` | proved (`503`) | `B_mono`, `tsum_FP_late_sharp` |
 | (7.48) with its Gaussian: `Σ_l P(FP s j l) ≤ C' G(s+3−4j, j+1)/√(j+1)` | proved (`502`) | `gaussT`, `P_Aset_gauss`, `sum_succ_mul_pow_le'`, `tsum_FP_time_gauss` |
+| Lemma 7.10 geometry: landing near `Δ'`'s corner; corner times `x`-separated | proved (`506`) | `two_zpow_le_nine_zpow`, `row_top_mem`, `tri_land_corner`, `tip_low`, `tip_height`, `tri_corner_sep` |
 | Lemma 7.4 uniqueness: triangles that share a point have the same corner | proved (`501`) | `InTri_mono`, `seg_propagate`, `tri_subset`, `InTri_corner`, `tri_unique` |
 | First passage local in time: `P(A(i,·)) ≤ √2/√(i+1)`, `Σ_l P(FP s j l) ≤ 185220√2 C/√(j+1)` | proved (`500`) | `P_Aset_le`, `hold_le_Chold`, `sum_succ_mul_pow_le`, `tsum_FP_time_le` |
 | Tao (7.53): `QG ≤ Vit ss`, first passage iterated over a list of levels, penalties kept | proved (`498`) | `Vit`, `Vit_mono`, `QG_le_Vit` |

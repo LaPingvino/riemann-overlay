@@ -35,6 +35,10 @@ a point `(j,l)` in a triangle with top row `ls` has `100 (ls − l) ≤ 317 (⌈
 `501`: `InTri_mono`, `seg_propagate`, **`tri_subset`**, `InTri_corner`, and **`tri_unique`**: two all-black triangles with white points just
 outside them (`R ≥ 1`), corners at `j ≥ 1`, that share a point have the same corner. This is Tao's "`Δ` and `Δ'` intersect forces `Δ = Δ'`".
 It applies to `tao_black_triangle`'s output.
+`506`: `two_zpow_le_nine_zpow`, `row_top_mem`, **`tri_land_corner`** (a point of `Δ'` just above `Δ`'s top, reached `≈ s/4` steps after a
+point of `Δ`, is within `l₁ − ls` of `Δ'`'s corner time, and `Δ'`'s lower tip lies above `ls`), `tip_low`, `tip_height`, and **`tri_corner_sep`**
+(corner times of such triangles are `x`-separated, where `9^x ≤ 2^{h−a}`). These are the deterministic steps of Tao's Lemma 7.10, stated
+over any family of triangles with the same-corner property of `tri_unique`.
 -/
 
 namespace Riemann.Collatz.Tao.Black
@@ -1080,5 +1084,98 @@ theorem tri_unique {θ : ℤ → ℤ → ℝ} {ε : ℝ} {R : ℕ} (hR : 1 ≤ R
   obtain ⟨h3, h4, -⟩ := s12 _ (InTri_corner (abs_nonneg _) hp₁)
   simp only at h1 h2 h3 h4
   refine ⟨by omega, by omega⟩
+
+/-! ## Lemma 7.10's geometry: landing near a corner, separated corners (`SESSION 506`) -/
+theorem two_zpow_le_nine_zpow {d : ℤ} (hd : 0 ≤ d) : (2 : ℝ) ^ d ≤ (9 : ℝ) ^ d := by
+  lift d to ℕ using hd
+  simp only [zpow_natCast]; refine pow_le_pow_left₀ (by norm_num) (by norm_num) d
+
+/-- The top row of a triangle, from a point `(j₀, l₀)` of it, extends forward to every `j' ≤ j₁` with `9^{j₁−j₀} ≤ 2^{ls−l₀}`. -/
+theorem row_top_mem {js ls : ℤ} {t ε : ℝ} (ht : 0 ≤ t) {j0 l0 j1 j' : ℤ} (h0 : InTri js ls t ε (j0, l0))
+    (hj : (9 : ℝ) ^ (j1 - j0) ≤ (2 : ℝ) ^ (ls - l0)) (h1 : js ≤ j') (h2 : j' ≤ j1) : InTri js ls t ε (j', ls) := by
+  obtain ⟨hj0, -, hb⟩ := h0
+  refine ⟨h1, le_rfl, le_trans ?_ hb⟩
+  simp only [sub_self, zpow_zero, mul_one]
+  have e : (9 : ℝ) ^ (j1 - js) = 9 ^ (j1 - j0) * 9 ^ (j0 - js) := by
+    rw [← zpow_add₀ (by norm_num)]; ring_nf
+  calc (9 : ℝ) ^ (j' - js) * t ≤ 9 ^ (j1 - js) * t := mul_le_mul_of_nonneg_right (zpow9_mono (by omega)) ht
+    _ = 9 ^ (j1 - j0) * 9 ^ (j0 - js) * t := by rw [e]
+    _ ≤ 2 ^ (ls - l0) * 9 ^ (j0 - js) * t := by gcongr
+    _ = 9 ^ (j0 - js) * 2 ^ (ls - l0) * t := by ring
+
+/-- **Landing next to a triangle's top** (the geometric core of Tao's Lemma 7.10). Let `Δ = (js, ls)` contain `(j₀, l₀)`, and let `Δ' = (js', ls')`
+contain `(j₁, l₁)` with `ls < l₁`. Assume `js ≤ j₁ − (l₁ − ls)` and `9^{j₁−j₀} ≤ 2^{ls−l₀}`. If the two triangles have the same corner whenever
+they share a point, then `j₁ − js' < l₁ − ls` and `ε < 2^{ls'−ls} t'`: the landing time is near `Δ'`'s corner time and `Δ'`'s lower tip lies
+above `ls`. -/
+theorem tri_land_corner {js ls js' ls' : ℤ} {t t' ε : ℝ} (ht : 0 ≤ t) (ht' : 0 ≤ t')
+    (huniq : ∀ q, InTri js ls t ε q → InTri js' ls' t' ε q → js = js' ∧ ls = ls')
+    {j0 l0 j1 l1 : ℤ} (h0 : InTri js ls t ε (j0, l0)) (h1 : InTri js' ls' t' ε (j1, l1)) (hl : ls < l1)
+    (hd : js ≤ j1 - (l1 - ls)) (hj : (9 : ℝ) ^ (j1 - j0) ≤ (2 : ℝ) ^ (ls - l0)) :
+    j1 - js' < l1 - ls ∧ ε < (2 : ℝ) ^ (ls' - ls) * t' := by
+  obtain ⟨h1j, h1l, h1b⟩ := h1
+  have hcontra : ∀ j', js ≤ j' → j' ≤ j1 → InTri js' ls' t' ε (j', ls) → False := by
+    intro j' hj1 hj2 hq'
+    obtain ⟨-, hls⟩ := huniq _ (row_top_mem ht h0 hj hj1 hj2) hq'
+    omega
+  have hA : j1 - js' < l1 - ls := by
+    by_contra hA
+    refine hcontra (j1 - (l1 - ls)) hd (by omega) ⟨by omega, by omega, le_trans ?_ h1b⟩
+    simp only
+    have e9 : (9 : ℝ) ^ (j1 - js') = 9 ^ (j1 - (l1 - ls) - js') * 9 ^ (l1 - ls) := by
+      rw [← zpow_add₀ (by norm_num)]; ring_nf
+    have e2 : (2 : ℝ) ^ (ls' - ls) = 2 ^ (ls' - l1) * 2 ^ (l1 - ls) := by
+      rw [← zpow_add₀ (by norm_num)]; ring_nf
+    rw [e9, e2]
+    have h29 := two_zpow_le_nine_zpow (show 0 ≤ l1 - ls by omega)
+    calc (9 : ℝ) ^ (j1 - (l1 - ls) - js') * (2 ^ (ls' - l1) * 2 ^ (l1 - ls)) * t'
+        = 9 ^ (j1 - (l1 - ls) - js') * 2 ^ (ls' - l1) * t' * 2 ^ (l1 - ls) := by ring
+      _ ≤ 9 ^ (j1 - (l1 - ls) - js') * 2 ^ (ls' - l1) * t' * 9 ^ (l1 - ls) := by gcongr
+      _ = _ := by ring
+  refine ⟨hA, ?_⟩
+  by_contra hB
+  push Not at hB
+  refine hcontra js' (by omega) h1j ⟨le_rfl, by omega, ?_⟩
+  simp only [sub_self, zpow_zero, one_mul]; refine hB
+
+/-- A point of `Δ'` at height `≤ ls + a` puts `Δ'`'s lower tip at most `a` below `ls`: `2^{ls'−ls−a} t' ≤ ε`. -/
+theorem tip_low {js' ls' : ℤ} {t' ε : ℝ} (ht' : 0 ≤ t') {j1 l1 ls a : ℤ} (h1 : InTri js' ls' t' ε (j1, l1)) (hl : l1 ≤ ls + a) :
+    (2 : ℝ) ^ (ls' - ls - a) * t' ≤ ε := by
+  obtain ⟨h1j, -, h1b⟩ := h1
+  refine le_trans ?_ h1b
+  have h9 : (1 : ℝ) ≤ 9 ^ (j1 - js') := one_le_zpow₀ (by norm_num) (by omega)
+  calc (2 : ℝ) ^ (ls' - ls - a) * t' ≤ 2 ^ (ls' - l1) * t' := mul_le_mul_of_nonneg_right (zpow2_mono (by omega)) ht'
+    _ ≤ 9 ^ (j1 - js') * 2 ^ (ls' - l1) * t' := by
+        rw [mul_assoc]; refine le_mul_of_one_le_left (by positivity) h9
+
+/-- A triangle of size `≥ s₀` (`2^{s₀} t' ≤ ε`) whose lower tip lies above `ls` (`ε < 2^{ls'−ls} t'`) has `ls' − ls > s₀`. -/
+theorem tip_height {ls ls' s0 : ℤ} {t' ε : ℝ} (ht' : 0 ≤ t') (hs : (2 : ℝ) ^ s0 * t' ≤ ε)
+    (htip : ε < (2 : ℝ) ^ (ls' - ls) * t') : s0 < ls' - ls := by
+  have hlt : (2 : ℝ) ^ s0 * t' < 2 ^ (ls' - ls) * t' := lt_of_le_of_lt hs htip
+  have := lt_of_mul_lt_mul_right hlt ht'
+  refine (zpow_lt_zpow_iff_right₀ (by norm_num)).mp this
+
+/-- **Corner times are separated** (Tao's separation step in Lemma 7.10). Take two triangles whose lower tips are at most `a` below `ls`
+(`2^{lsᵢ−ls−a} tᵢ ≤ ε`), whose tops reach row `ls + h`, with `a ≤ h` and `9^x ≤ 2^{h−a}`. If they have the same corner whenever
+they share a point, have distinct corners, and `js₁ ≤ js₂`, then `js₁ + x < js₂`. -/
+theorem tri_corner_sep {js1 ls1 js2 ls2 : ℤ} {t1 t2 ε : ℝ} (ht1 : 0 ≤ t1) (ht2 : 0 ≤ t2)
+    (huniq : ∀ q, InTri js1 ls1 t1 ε q → InTri js2 ls2 t2 ε q → js1 = js2 ∧ ls1 = ls2)
+    (hne : ¬(js1 = js2 ∧ ls1 = ls2)) {ls a h x : ℤ} (hah : a ≤ h)
+    (hx : (9 : ℝ) ^ x ≤ (2 : ℝ) ^ (h - a))
+    (hlow1 : (2 : ℝ) ^ (ls1 - ls - a) * t1 ≤ ε) (hlow2 : (2 : ℝ) ^ (ls2 - ls - a) * t2 ≤ ε)
+    (hh1 : ls + h ≤ ls1) (hh2 : ls + h ≤ ls2) (hord : js1 ≤ js2) : js1 + x < js2 := by
+  by_contra hc
+  push Not at hc
+  refine hne (huniq (js2, ls + h) ⟨hord, hh1, ?_⟩ ⟨le_rfl, hh2, ?_⟩)
+  · simp only
+    have e : (2 : ℝ) ^ (ls1 - ls - a) = 2 ^ (h - a) * 2 ^ (ls1 - (ls + h)) := by
+      rw [← zpow_add₀ (by norm_num)]; ring_nf
+    calc (9 : ℝ) ^ (js2 - js1) * 2 ^ (ls1 - (ls + h)) * t1 ≤ 9 ^ x * 2 ^ (ls1 - (ls + h)) * t1 :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (zpow9_mono (by omega)) (by positivity)) ht1
+      _ ≤ 2 ^ (h - a) * 2 ^ (ls1 - (ls + h)) * t1 := by gcongr
+      _ = 2 ^ (ls1 - ls - a) * t1 := by rw [e]
+      _ ≤ ε := hlow1
+  · simp only [sub_self, zpow_zero, one_mul]
+    refine le_trans ?_ hlow2
+    refine mul_le_mul_of_nonneg_right (zpow2_mono (by omega)) ht2
 
 end Riemann.Collatz.Tao.Black

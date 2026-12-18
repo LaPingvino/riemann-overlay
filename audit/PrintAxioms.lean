@@ -291,3 +291,10 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.card_near_sep
 #print axioms Riemann.Collatz.Tao.Walk.sum_FP_on_le
 #print axioms Riemann.Collatz.Tao.Walk.sum_FP_near_sep
+-- 506: Lemma 7.10 geometry
+#print axioms Riemann.Collatz.Tao.Black.two_zpow_le_nine_zpow
+#print axioms Riemann.Collatz.Tao.Black.row_top_mem
+#print axioms Riemann.Collatz.Tao.Black.tri_land_corner
+#print axioms Riemann.Collatz.Tao.Black.tip_low
+#print axioms Riemann.Collatz.Tao.Black.tip_height
+#print axioms Riemann.Collatz.Tao.Black.tri_corner_sep

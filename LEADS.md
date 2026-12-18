@@ -4226,3 +4226,17 @@ full sum is `Σ_X c(X) glaw_k(X)` (`tsum_weight_syrac`). Next:
    with CRT, and uses the harmonic sum bound (5.25) over an arithmetic progression.
 2. **`prop114`**: `Σ_X c(X)(glaw_k(X) − 3^{m₀−k} glaw_{m₀}(X mod 3^{m₀}))` is at most `sup c · osc`, and the averaged term
    is Tao's `Z` (5.21). Check `osc`/`avgm` against this form before relying on it.
+
+## `578` — Lemma 5.3 is replaced by a polylog sup bound
+
+The two places Tao uses `c_n ≪ 1` multiply `sup c` by `P(Dev_k) ≤ 2k e^{−λ²/(32k)} + ...` and by `osc ≤ K m₀^{−A}`. Both are
+`O(log^{−B} x)` for any `B`, so `sup c ≤ 3^kΛ/((4/3)^{m₀}x) + 2 log Λ = O(log^{0.6} x)` (`cfun_le`, with `Λ = (4/3)2^{2λ+2}`)
+suffices. This drops the first-passage condition from the bound, and with it the 2-adic splitting and CRT step of Tao's proof.
+
+Reading note on Tao's printed proof of Lemma 5.3. The final display sums `2^{−a[1,m₀]/2}` over `(a_1, …, a_{m₀})`, and taken
+literally that sum is `(√2 − 1)^{−m₀}`, which grows with `x`. The per-case bounds just before it, `2^{−a[1,m₀]} a_{m₀}` and
+`3^n 2^{−a[1,m₀]}` (on `2^{a[1,m₀]} > x^{0.5}`), do sum to `O(1)` and `o(1)`. So the lemma stands, and only the last line
+compresses too far. The route here does not depend on it.
+
+Next: Tao's `Z` (5.21) via `prop114`. Write `Σ_X c(X) glaw_k(X) = Σ_X c(X) avg_{m₀}(glaw_k)(X) + O(sup c · osc)`, then identify
+the averaged term with `Σ_{M∈E'} 3^{m₀} P(Syrac_{m₀} ≡ M)/M`. `avgm` from `CollatzTaoMix` is the averaging operator.

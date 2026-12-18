@@ -24648,3 +24648,22 @@ bound and connects the `c`-sum to the `glaw` law that `prop114` controls.
 
 **Might-mean:** both halves of (5.20) hold (`First.plog_window_le`, `First.plog_window_ge`), and the orientation question in
 `LEADS 575` is settled by `First.tsum_weight_syrac`. `LEADS 577` puts Lemma 5.3 next.
+
+## 578 — (1.20): Tao's (5.25), and a sup bound on `cfun` that replaces Lemma 5.3
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `577` was pushed as `8473f90`. Checking how Lemma 5.3 is used showed
+that a polylogarithmic sup bound on `c` suffices (`LEADS 578`). That bound follows from Tao's own (5.25) alone.
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* `div_le_log_div_sub`: `q/a ≤ log(a/(a−q))` for `0 < q < a`.
+* **`harmonic_ap_le`**: Tao's (5.25). For naturals in one class mod `q ≥ 1` inside `[M₀, M₁]` with `0 < M₀ ≤ M₁`,
+  `q Σ 1/M ≤ q/M₀ + log(M₁/M₀)`. The proof inducts on the maximum (`Finset.induction_on_max`). The gap to the previous element
+  is at least `q`, and `q/a ≤ log(a/(a−q))`.
+* **`cfun_le`**: `c(X) ≤ 3^kΛ/((4/3)^{m₀}x) + 2 log Λ`, for `x > 0` and `Λ ≥ 1`. It uses only the window `M ∈ [ux/Λ, Λux]` of `E'`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the `c`-bound that the two error terms need is in place (`First.cfun_le`). `LEADS 578` records a reading note on
+the last line of Tao's printed proof of Lemma 5.3, and that the route here does not depend on it.

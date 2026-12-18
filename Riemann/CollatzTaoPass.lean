@@ -70,6 +70,8 @@ Props 1.9 and 1.14, comes later.
   (`P(Syr^k ∈ E' ∧ ¬Dev_k) ≤ (1 + 2·3^k/M₋)W^{−1} Σ_{v∉Dev} weight(v)·c(syracValue k v)`).
 * `577`: **`plog_window_ge`** (lower half of (5.20), for congruent pairs whose preimage lies in the block), `glaw_true`, and
   **`tsum_weight_syrac`** (`E g(syracValue k v) = Σ_X g(X)·glaw k X`, which aligns the orientation for `prop114`).
+* `578`: `div_le_log_div_sub`, **`harmonic_ap_le`** (Tao's (5.25): `q Σ_{M≡r (q), M∈[M₀,M₁]} 1/M ≤ q/M₀ + log(M₁/M₀)`), and
+  **`cfun_le`** (`c(X) ≤ 3^kΛ/((4/3)^{m₀}x) + 2 log Λ`, which stands in for Lemma 5.3).
 -/
 
 open Finset
@@ -2490,5 +2492,112 @@ theorem tsum_weight_syrac (k : ℕ) (g : ZMod (3 ^ k) → ℝ) :
   rw [sum_ite_eq univ (xsN k k (ext a)) (fun X => g X * weight k a)]
   simp only [mem_univ, if_true]
   ring
+
+/-! ## (1.20): Tao's (5.25), and a sup bound on `cfun` that replaces Lemma 5.3 (`SESSION 578`) -/
+
+/-- `q/a ≤ log(a/(a − q))` for `0 < q < a`. -/
+theorem div_le_log_div_sub {a q : ℝ} (hq : 0 < q) (hqa : q < a) : q / a ≤ Real.log (a / (a - q)) := by
+  have ha : 0 < a := hq.trans hqa
+  have h1 := Real.log_le_sub_one_of_pos (show 0 < (a - q) / a by apply div_pos <;> linarith)
+  have e : Real.log (a / (a - q)) = -Real.log ((a - q) / a) := by
+    rw [← Real.log_inv, inv_div]
+  have e2 : (a - q) / a - 1 = -(q / a) := by field_simp; ring
+  rw [e]; linarith
+
+/-- **Tao's (5.25)**: for a finite set of naturals in one residue class mod `q ≥ 1`, inside `[M₀, M₁]` with `0 < M₀ ≤ M₁`,
+`q Σ 1/M ≤ q/M₀ + log(M₁/M₀)`. -/
+theorem harmonic_ap_le {q r : ℕ} (hq : 1 ≤ q) {M0 : ℝ} (hM0 : 0 < M0) (S : Finset ℕ) (hS : ∀ M ∈ S, M % q = r) :
+    ∀ M1 : ℝ, M0 ≤ M1 → (∀ M ∈ S, M0 ≤ M ∧ (M : ℝ) ≤ M1) →
+      (q : ℝ) * ∑ M ∈ S, 1 / (M : ℝ) ≤ q / M0 + Real.log (M1 / M0) := by
+  have hq0 : (0 : ℝ) < q := by exact_mod_cast hq
+  induction S using Finset.induction_on_max with
+  | empty =>
+    intro M1 h01 _
+    simp only [sum_empty, mul_zero]
+    have : 0 ≤ Real.log (M1 / M0) := Real.log_nonneg (by rw [le_div_iff₀ hM0]; linarith)
+    positivity
+  | insert a T hlt ih =>
+    intro M1 h01 hmem
+    have haT : a ∉ T := fun h => lt_irrefl a (hlt a h)
+    rw [sum_insert haT, mul_add]
+    obtain ⟨haM0, haM1⟩ := hmem a (mem_insert_self a T)
+    have ha0 : (0 : ℝ) < a := hM0.trans_le haM0
+    have hlog01 : Real.log (a / M0) ≤ Real.log (M1 / M0) :=
+      Real.log_le_log (div_pos ha0 hM0) (div_le_div_of_nonneg_right haM1 hM0.le)
+    have hsep : ∀ t ∈ T, (t : ℝ) ≤ a - q := by
+      intro t ht
+      have h1 : t < a := hlt t ht
+      have h2 : (a - t) % q = 0 :=
+        Nat.sub_mod_eq_zero_of_mod_eq ((hS a (mem_insert_self a T)).trans (hS t (mem_insert_of_mem ht)).symm)
+      have h3 : q ≤ a - t := Nat.le_of_dvd (by omega) (Nat.dvd_of_mod_eq_zero h2)
+      have : t + q ≤ a := by omega
+      have : ((t + q : ℕ) : ℝ) ≤ a := by exact_mod_cast this
+      push_cast at this; linarith
+    rcases T.eq_empty_or_nonempty with rfl | ⟨t, ht⟩
+    · simp only [sum_empty, mul_zero, add_zero]
+      have : (q : ℝ) * (1 / a) ≤ q / M0 := by
+        rw [mul_one_div]; refine div_le_div_of_nonneg_left hq0.le hM0 haM0
+      have : 0 ≤ Real.log (M1 / M0) := Real.log_nonneg (by rw [le_div_iff₀ hM0]; linarith)
+      linarith
+    · have htM0 : M0 ≤ (t : ℝ) := (hmem t (mem_insert_of_mem ht)).1
+      have hM0aq : M0 ≤ (a : ℝ) - q := htM0.trans (hsep t ht)
+      have hih := ih (fun M hM => hS M (mem_insert_of_mem hM)) ((a : ℝ) - q) hM0aq
+        (fun M hM => ⟨(hmem M (mem_insert_of_mem hM)).1, hsep M hM⟩)
+      have hqa : (q : ℝ) < a := by linarith
+      have hkey := div_le_log_div_sub hq0 hqa
+      have hsplit : Real.log (a / M0) = Real.log (a / (a - q)) + Real.log ((a - q) / M0) := by
+        have hpos : (0 : ℝ) < a - q := by linarith
+        rw [← Real.log_mul (by positivity) (by positivity)]
+        congr 1; field_simp [show (a : ℝ) - q ≠ 0 by linarith]
+      have : (q : ℝ) * (1 / a) = q / a := by ring
+      linarith
+
+/-- **A sup bound on Tao's c_n, replacing Lemma 5.3**: for `x > 0` and `Λ ≥ 1`,
+`c(X) ≤ 3^k Λ/((4/3)^{m₀}x) + 2 log Λ` for every residue `X`. The first-passage condition in `E'` is not used. -/
+theorem cfun_le {x Λ : ℝ} (hx : 0 < x) (hΛ : 1 ≤ Λ) {m0 k : ℕ} {E : Set ℕ} (X : ZMod (3 ^ k)) :
+    cfun x m0 Λ E k X ≤ 3 ^ k * Λ / ((4 / 3 : ℝ) ^ m0 * x) + 2 * Real.log Λ := by
+  classical
+  set u : ℝ := (4 / 3 : ℝ) ^ m0 with hu
+  have hu0 : 0 < u := by positivity
+  have hΛ0 : 0 < Λ := by linarith
+  set L := u * x / Λ with hL
+  set U := Λ * (u * x) with hU
+  have hL0 : 0 < L := by positivity
+  have hLU : L ≤ U := by
+    rw [hL, hU, div_le_iff₀ hΛ0]
+    have h0 : 0 < u * x := by positivity
+    have h2 : 1 ≤ Λ * Λ := by nlinarith
+    calc u * x = 1 * (u * x) := by ring
+      _ ≤ (Λ * Λ) * (u * x) := mul_le_mul_of_nonneg_right h2 h0.le
+      _ = Λ * (u * x) * Λ := by ring
+  set S := ((range (⌊Λ * ((4 / 3 : ℝ) ^ m0 * x)⌋₊ + 1)).filter (InE' x m0 Λ E)).filter
+    (fun M : ℕ => ((M : ℕ) : ZMod (3 ^ k)) = X) with hS
+  have hc : cfun x m0 Λ E k X = (3 : ℝ) ^ k * ∑ M ∈ S, 1 / (M : ℝ) := by
+    unfold cfun
+    rw [hS, sum_filter (s := (range (⌊Λ * ((4 / 3 : ℝ) ^ m0 * x)⌋₊ + 1)).filter (InE' x m0 Λ E))
+      (p := fun M : ℕ => ((M : ℕ) : ZMod (3 ^ k)) = X), mul_sum]
+    refine sum_congr rfl fun M _ => ?_
+    split_ifs <;> ring
+  rw [hc]
+  have hmem : ∀ M ∈ S, L ≤ M ∧ (M : ℝ) ≤ U := by
+    intro M hM
+    rw [hS, mem_filter, mem_filter] at hM
+    obtain ⟨⟨-, hin⟩, -⟩ := hM
+    obtain ⟨-, -, -, hlo, hhi⟩ := hin
+    refine ⟨?_, hhi⟩
+    rw [hL, div_le_iff₀ hΛ0]
+    have h1 : u * x ≤ Λ * M := hlo
+    linarith [mul_comm Λ (M : ℝ)]
+  have hres : ∀ M ∈ S, M % 3 ^ k = X.val := by
+    intro M hM
+    rw [hS, mem_filter] at hM
+    rw [← hM.2, ZMod.val_natCast]
+  have h := harmonic_ap_le (q := 3 ^ k) (Nat.one_le_pow _ _ (by norm_num)) hL0 S hres U hLU hmem
+  push_cast at h
+  have e1 : (3 : ℝ) ^ k / L = 3 ^ k * Λ / (u * x) := by rw [hL]; field_simp
+  have e2 : Real.log (U / L) = 2 * Real.log Λ := by
+    rw [hU, hL, show Λ * (u * x) / (u * x / Λ) = Λ ^ 2 by field_simp, Real.log_pow]; push_cast; ring
+  rw [e1, e2] at h
+  refine h
 
 end Riemann.Collatz.Tao.First

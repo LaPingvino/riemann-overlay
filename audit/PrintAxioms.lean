@@ -544,3 +544,6 @@ import Riemann
 -- 577: lower half of (5.20) and orientation
 #print axioms Riemann.Collatz.Tao.First.plog_window_ge
 #print axioms Riemann.Collatz.Tao.First.tsum_weight_syrac
+-- 578: Tao's (5.25) and the sup bound on cfun
+#print axioms Riemann.Collatz.Tao.First.harmonic_ap_le
+#print axioms Riemann.Collatz.Tao.First.cfun_le

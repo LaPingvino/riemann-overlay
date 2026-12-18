@@ -204,7 +204,9 @@
   "collatz.eq518": "Tao (5.18): an affine preimage N with 3^k N + F(v) = 2^{|v|} M exists iff M ≡ syracValue k v (mod 3^k) and F(v) ≤ 2^{|v|}M; the point mass is ≤ [M ≡ syracValue] 3^k/(2^{|v|}M − F)/W, with equality when the preimage lies in the block",
   "collatz.eq520upper": "Upper half of Tao (5.20): P(Syr^k ∈ E' ∧ ¬Dev_k) ≤ (1 + 2·3^k/M₋) W^{−1} Σ_{v ∉ Dev} weight(v) c(syracValue k v), c(X) = Σ_{M∈E', M≡X (3^k)} 3^k/M",
   "collatz.eq520lower": "Lower half of Tao (5.20): if every congruent pair (v ∉ Dev, M ∈ E') has its preimage in the block, W^{−1} Σ_{v∉Dev} weight(v) c(syracValue k v) ≤ P(Syr^k ∈ E' ∧ ¬Dev_k)",
-  "collatz.syracGlaw": "Orientation: Σ_v weight(v) g(syracValue k v) = Σ_X g(X) glaw_k(X) (glaw reads the tuple reversed; weight is reversal-invariant)"
+  "collatz.syracGlaw": "Orientation: Σ_v weight(v) g(syracValue k v) = Σ_X g(X) glaw_k(X) (glaw reads the tuple reversed; weight is reversal-invariant)",
+  "collatz.eq525": "Tao (5.25): for naturals in one class mod q inside [M0, M1], q Σ 1/M ≤ q/M0 + log(M1/M0)",
+  "collatz.cfunLe": "Sup bound on Tao's c_n (stands in for Lemma 5.3): c(X) ≤ 3^k Λ/((4/3)^{m0} x) + 2 log Λ for x > 0, Λ ≥ 1"
  },
  "edges": [
   {
@@ -1394,6 +1396,18 @@
    "from": [],
    "to": "collatz.syracGlaw",
    "lean": "Riemann.CollatzTaoPass:tsum_weight_syrac"
+  },
+  {
+   "from": [],
+   "to": "collatz.eq525",
+   "lean": "Riemann.CollatzTaoPass:harmonic_ap_le"
+  },
+  {
+   "from": [
+    "collatz.eq525"
+   ],
+   "to": "collatz.cfunLe",
+   "lean": "Riemann.CollatzTaoPass:cfun_le"
   }
  ]
 }

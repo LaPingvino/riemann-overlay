@@ -23475,3 +23475,21 @@ with a finite horizon.
 **Ledger.** Unchanged.
 
 **Might-mean:** Lemma 7.9's random structure exists as a function on finite paths. Its exponential moment is next (`LEADS 518`).
+
+## 519 — strong Markov for locally determined data
+
+**Piece (Joop, 2026-12-18).** "continue". `518` was pushed as `e2454bc`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `eq_preimage_of_local`, `measurableSet_of_local`: a set determined by the first `k` steps is an `R k` cylinder.
+* `extP` (zero-extension of a finite block) and `extP_Rb`.
+* `lintegral_indicator_mul_Rb`: `∫ 1_{R k⁻¹' S}·G(Rb k n) = P(R k⁻¹' S)·∫ G(Rb 0 n)`, from `indepFun_R_Rb` and `lintegral_Rb`.
+* `fpT_eq_some_iff` (via `FP_disjoint`) and `firstBlackT_eq_some_iff` (via `Nat.find`).
+* **`lintegral_local_markov`**: for countable data `D` with `{D = some d}` determined by the first `τ d` steps and `G d` by the first
+  `m d` steps, `∫ Σ_d 1[D = some d]·F d·G d(shiftω (τ d) ω) = Σ_d F d·P(D = some d)·∫ G d`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 107 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** each step of `chainS`'s exponential moment can be handled by two applications of one identity (`LEADS 519`).

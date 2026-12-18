@@ -104,6 +104,9 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `518`: `shiftω`, `FP_congr`, `firstBlackT` (the first black renewal time), `fpT` (the first-passage time), **`chainS`** (Lemma 7.9's trial
   chain: the number of white landings among `R` trials, each a first black renewal point followed by a first passage over its triangle's top),
   and the locality lemmas `firstBlackT_congr`, `fpT_congr`, `chainS_congr` (each depends only on the first `n` steps).
+* `519`: `eq_preimage_of_local`, `measurableSet_of_local`, `extP`, `extP_Rb`, `lintegral_indicator_mul_Rb` (cylinder past and block future
+  factor), `fpT_eq_some_iff`, `firstBlackT_eq_some_iff`, and **`lintegral_local_markov`**: for data `D` with `{D = some d}` determined by
+  the first `τ d` steps and `G d` by the first `m d` steps, `∫ Σ_d 1[D = some d]·F d·G d(shiftω (τ d) ω) = Σ_d F d·P(D = some d)·∫ G d`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -4105,5 +4108,111 @@ theorem chainS_congr (θ : ℤ → ℤ → ℝ) (ε : ℝ) (tri : ℤ × ℤ →
         have hBe : B e (shiftω t1 ω) = B e (shiftω t1 ω') := B_congr fun k hk => hsh k (by omega)
         simp only
         rw [hBe, chainS_congr θ ε tri R (n - t1 - e) _ (ω := shiftω (t1 + e) ω) (ω' := shiftω (t1 + e) ω') fun k hk => h (t1 + e + k) (by omega)]
+
+/-! ## Strong Markov for locally determined data (`SESSION 519`) -/
+
+/-- A set that depends only on the first `k` steps is a cylinder over `R k`. -/
+theorem eq_preimage_of_local {k : ℕ} {E : Set (ℕ → ℕ)} (h : ∀ ω ω', (∀ t < k, ω t = ω' t) → ω ∈ E → ω' ∈ E) :
+    E = R k ⁻¹' (R k '' E) := by
+  refine (Set.subset_preimage_image _ _).antisymm ?_
+  rintro ω ⟨ω', hω', hR⟩
+  refine h ω' ω (fun t ht => congrFun hR ⟨t, ht⟩) hω'
+
+theorem measurableSet_of_local {k : ℕ} {E : Set (ℕ → ℕ)} (h : ∀ ω ω', (∀ t < k, ω t = ω' t) → ω ∈ E → ω' ∈ E) :
+    MeasurableSet E := by
+  rw [eq_preimage_of_local h]; refine (measurable_R k) (Set.to_countable _).measurableSet
+
+/-- Extend a finite path by zeros. -/
+def extP {n : ℕ} (v : Fin n → ℕ) : ℕ → ℕ := fun t => if h : t < n then v ⟨t, h⟩ else 0
+
+theorem extP_Rb (i n : ℕ) (ω : ℕ → ℕ) : ∀ k < n, extP (Rb i n ω) k = shiftω i ω k := by
+  intro k hk; simp [extP, hk, Rb, shiftω]
+
+/-- **Past and future factor**: for a cylinder `E = R k ⁻¹' S` and `G ≥ 0`,
+`∫ 1_E · G(b_{k+1..k+n}) = P(E) · ∫ G(b_{1..n})`. -/
+theorem lintegral_indicator_mul_Rb (k n : ℕ) (S : Set (Fin k → ℕ)) (G : (Fin n → ℕ) → ENNReal) :
+    ∫⁻ ω, (R k ⁻¹' S).indicator 1 ω * G (Rb k n ω) ∂P = P (R k ⁻¹' S) * ∫⁻ ω, G (Rb 0 n ω) ∂P := by
+  have hS : MeasurableSet (R k ⁻¹' S) := (measurable_R k) (Set.to_countable _).measurableSet
+  have hf : (fun ω => (R k ⁻¹' S).indicator (1 : (ℕ → ℕ) → ENNReal) ω) = (S.indicator 1) ∘ R k := by
+    funext ω; rfl
+  have hind : IndepFun (fun ω => (R k ⁻¹' S).indicator (1 : (ℕ → ℕ) → ENNReal) ω) (fun ω => G (Rb k n ω)) P := by
+    rw [hf]; refine (indepFun_R_Rb k n).comp (measurable_of_countable _) (measurable_of_countable _)
+  rw [lintegral_mul_eq_lintegral_mul_lintegral_of_indepFun'' (measurable_one.indicator hS).aemeasurable
+    (g := fun ω => G (Rb k n ω)) ((measurable_of_countable G).comp (measurable_Rb k n)).aemeasurable hind,
+    lintegral_indicator_one hS]
+  rw [lintegral_Rb k n G, lintegral_Rb 0 n G]
+
+theorem fpT_eq_some_iff {s n e : ℕ} {ω : ℕ → ℕ} : fpT s n ω = some e ↔ e < n ∧ ω ∈ FP s e (B e ω) := by
+  classical
+  unfold fpT
+  constructor
+  · intro h
+    split_ifs at h with hh
+    simp only [Option.some.injEq] at h
+    rw [← h]; refine Nat.find_spec hh
+  · intro ⟨he, hF⟩
+    have hh : ∃ t, t < n ∧ ω ∈ FP s t (B t ω) := ⟨e, he, hF⟩
+    rw [dif_pos hh]
+    congr 1
+    have hspec := Nat.find_spec hh
+    by_contra hne
+    have := FP_disjoint s (show ((Nat.find hh, B (Nat.find hh) ω) : ℕ × ℕ) ≠ (e, B e ω) by
+      intro heq; refine hne (Prod.mk.inj heq).1)
+    refine Set.disjoint_left.mp this hspec.2 hF
+
+theorem firstBlackT_eq_some_iff {θ : ℤ → ℤ → ℝ} {ε : ℝ} {n t1 : ℕ} {x : ℤ × ℤ} {ω : ℕ → ℕ} :
+    firstBlackT θ ε n x ω = some t1 ↔ t1 < n ∧ ((t1 = 0 ∨ ω (t1 - 1) = 3) ∧ |θ (x.1 + t1) (x.2 + B t1 ω)| ≤ ε) ∧
+      ∀ t < t1, ¬ ((t = 0 ∨ ω (t - 1) = 3) ∧ |θ (x.1 + t) (x.2 + B t ω)| ≤ ε) := by
+  classical
+  unfold firstBlackT
+  constructor
+  · intro h
+    split_ifs at h with hh
+    simp only [Option.some.injEq] at h
+    rw [← h]
+    refine ⟨(Nat.find_spec hh).1, (Nat.find_spec hh).2, fun t ht hp => ?_⟩
+    refine Nat.find_min hh ht ⟨by have := (Nat.find_spec hh).1; omega, hp⟩
+  · intro ⟨h1, h2, h3⟩
+    have hh : ∃ t, t < n ∧ (t = 0 ∨ ω (t - 1) = 3) ∧ |θ (x.1 + t) (x.2 + B t ω)| ≤ ε := ⟨t1, h1, h2⟩
+    rw [dif_pos hh]
+    congr 1
+    refine le_antisymm (Nat.find_min' hh ⟨h1, h2⟩) ?_
+    by_contra hlt
+    push Not at hlt
+    refine h3 _ hlt (Nat.find_spec hh).2
+
+open Classical in
+/-- **Strong Markov for locally determined data.** Let `D` take values in a countable type, with `{D = some d}` determined by the first `τ d`
+steps, and let `G d` depend only on the first `m d` steps. Then the walk after `τ d` on `{D = some d}` contributes
+`P(D = some d) · ∫ G d`. -/
+theorem lintegral_local_markov {α : Type*} [Countable α] (D : (ℕ → ℕ) → Option α) (τ m : α → ℕ) (F : α → ENNReal)
+    (G : α → (ℕ → ℕ) → ENNReal) (hD : ∀ d ω ω', (∀ t < τ d, ω t = ω' t) → D ω = some d → D ω' = some d)
+    (hG : ∀ d ω ω', (∀ t < m d, ω t = ω' t) → G d ω = G d ω') :
+    ∫⁻ ω, (∑' d, if D ω = some d then F d * G d (shiftω (τ d) ω) else 0) ∂P =
+      ∑' d, F d * P {ω | D ω = some d} * ∫⁻ ω, G d ω ∂P := by
+  have hE : ∀ d, {ω | D ω = some d} = R (τ d) ⁻¹' (R (τ d) '' {ω | D ω = some d}) := fun d =>
+    eq_preimage_of_local fun ω ω' h hω => hD d ω ω' h hω
+  have hterm : ∀ d, (fun ω => if D ω = some d then F d * G d (shiftω (τ d) ω) else 0) =
+      fun ω => F d * ((R (τ d) ⁻¹' (R (τ d) '' {ω | D ω = some d})).indicator 1 ω *
+        (fun v => G d (extP v)) (Rb (τ d) (m d) ω)) := by
+    intro d; funext ω
+    have hg : G d (shiftω (τ d) ω) = G d (extP (Rb (τ d) (m d) ω)) :=
+      hG d _ _ fun t ht => (extP_Rb (τ d) (m d) ω t ht).symm
+    rw [← hE d]
+    by_cases h : D ω = some d
+    · rw [if_pos h, Set.indicator_of_mem (show ω ∈ {ω | D ω = some d} from h), hg]; simp
+    · rw [if_neg h, Set.indicator_of_notMem (show ω ∉ {ω | D ω = some d} from h)]; simp
+  have hmeas : ∀ d, Measurable fun ω => (R (τ d) ⁻¹' (R (τ d) '' {ω | D ω = some d})).indicator (1 : (ℕ → ℕ) → ENNReal) ω *
+      (fun v => G d (extP v)) (Rb (τ d) (m d) ω) :=
+    fun d => (measurable_one.indicator ((measurable_R _) (Set.to_countable _).measurableSet)).mul
+      ((measurable_of_countable (fun v : Fin (m d) → ℕ => G d (extP v))).comp (measurable_Rb _ _))
+  rw [lintegral_tsum fun d => by rw [hterm d]; refine ((hmeas d).const_mul _).aemeasurable]
+  refine tsum_congr fun d => ?_
+  rw [hterm d, lintegral_const_mul _ (hmeas d), lintegral_indicator_mul_Rb (τ d) (m d) _ (fun v => G d (extP v)),
+    ← hE d, mul_assoc]
+  congr 2
+  refine lintegral_congr fun ω => ?_
+  refine hG d _ _ fun t ht => ?_
+  rw [extP_Rb 0 (m d) ω t ht]; simp [shiftω]
 
 end Riemann.Collatz.Tao.Walk

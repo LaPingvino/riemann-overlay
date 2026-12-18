@@ -341,3 +341,8 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.firstBlackT_congr
 #print axioms Riemann.Collatz.Tao.Walk.fpT_congr
 #print axioms Riemann.Collatz.Tao.Walk.chainS_congr
+-- 519: strong Markov for local data
+#print axioms Riemann.Collatz.Tao.Walk.lintegral_indicator_mul_Rb
+#print axioms Riemann.Collatz.Tao.Walk.fpT_eq_some_iff
+#print axioms Riemann.Collatz.Tao.Walk.firstBlackT_eq_some_iff
+#print axioms Riemann.Collatz.Tao.Walk.lintegral_local_markov

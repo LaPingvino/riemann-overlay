@@ -3603,3 +3603,12 @@ Next is the trial structure on `ω`.
 `∫ λ^{chainS}·1(finished) ≤ ((1+λ)/2)^R`, by induction on `R`. Each step decomposes over the first trial's data (`indepFun_R_Rb`,
 `P_Rb_preimage`/`lintegral_Rb`) and uses `exit_black_le_half` for the first passage from the black point `y`. Its hypothesis on `tri` is
 `tri y ∈ BlackTris θ ε R`, `y ∈ tri y`, and `1 ≤ y.1` for every black `y` reached.
+
+## `519` — strong Markov for local data
+
+`lintegral_local_markov` is the tool for `chainS`'s exponential moment. With `gλ(none) = 0` and `gλ(some k) = λ^k`, the induction step
+applies it twice:
+1. With `D = (t₁, B_{t₁}, e, B_e∘shift)`, `τ = t₁ + e`, `F = λ^{1[z white]}`, `G = gλ ∘ chainS R (n−t₁−e) z`. Locality comes from
+   `chainS_congr`. The IH bounds `∫ G ≤ ((1+λ)/2)^R`.
+2. With `D = (t₁, B_{t₁})`, `τ = t₁`, `G = Σ_{e,b} 1[fpT … = some e, B_e = b]·λ^{1[z white]}`. Here `∫ G ≤ λ·1 + (1−λ)·(1/2)` by
+   `fpT_eq_some_iff`, `tsum_FP_eq_one` and `exit_black_le_half`.

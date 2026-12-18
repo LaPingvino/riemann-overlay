@@ -453,3 +453,7 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Mix.Pr_Ssum_le
 #print axioms Riemann.Collatz.Tao.Mix.Pr_E1_fail
 #print axioms Riemann.Collatz.Tao.Mix.Pr_gap_large
+-- 548: oscillation algebra
+#print axioms Riemann.Collatz.Tao.Mix.osc_sum_le
+#print axioms Riemann.Collatz.Tao.Mix.osc_le_two_sum
+#print axioms Riemann.Collatz.Tao.Mix.osc_decomp

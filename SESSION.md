@@ -24046,3 +24046,24 @@ tail bounds of `LEADS 546`.
 **Ledger.** Unchanged.
 
 **Might-mean:** the bad events of `LEADS 546` have explicit probability bounds; the crossing decomposition comes next.
+
+## 548 — oscillation algebra and the decomposition bound
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `547` was pushed as `c5b314c` (the gate refused the first
+attempt over a bare `S_j` citation; reworded). This session adds the oscillation algebra from `LEADS 547`.
+
+**Placed in `Riemann/CollatzTaoMix.lean`.** Standard three axioms each.
+* `avgm_add`, `avgm_zero`, `osc_add_le`, `osc_sum_le`.
+* `sum_abs_avgm_le`: `Σ|avg g| ≤ Σ|g|`, via `fiber_count` and `kap_mul`. Hence `osc_le_two_sum`.
+* `glaw_nonneg`, `sum_glaw` (`Σ_Y glaw n Ev Y = Pr n Ev`), `glaw_or`, `glaw_exists`.
+* **`osc_decomp`**: for pairwise disjoint `Ev i` over a `Finset`, `osc(glaw n True) ≤ Σ_i osc(glaw n (Ev i)) + 2·Pr n (¬∃ i, Ev i)`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Duplication floor 36 → 37.** `duplication_floor` pairs `sum_abs_avgm_le` with `osc_le_two_sum` because both statements end in
+`∑ Y : ZMod (3 ^ n), |g Y|`. The left-hand sides differ (`Σ|avg g|` against `osc g`, with factor `2`), so these are two facts and
+the floor is raised with `--update`.
+
+**Might-mean:** the Prop 1.14 bound splits into per-piece oscillations and one bad-event probability.

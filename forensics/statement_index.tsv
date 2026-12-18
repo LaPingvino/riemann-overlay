@@ -415,6 +415,17 @@ ours	Riemann.CollatzTaoMix	theorem	hasSum_pow_Ssum	{n j : ℕ} (hj : j < n) {u :
 ours	Riemann.CollatzTaoMix	theorem	Pr_Ssum_le	{n j : ℕ} (hj : j < n) (L : ℕ) {u : ℝ} (h0 : 0 < u) (h1 : u ≤ 1) : Pr n (fun a => Ssum (ext a) j ≤ L) ≤ (u / (2 - u)) ^ (j + 1) / u ^ L	-	**Lower tail of `Ssum (ext a) j`** (Chernoff): `P(S_j ≤ L) ≤ (u/(2−u))^{j+1}/u^L` for `0 < u ≤ 1`.
 ours	Riemann.CollatzTaoMix	theorem	Pr_E1_fail	{n j : ℕ} (hj : j < n) {M : ℝ} (hM : 0 < M) : Pr n (fun a => M * 2 ^ Ssum (ext a) j < 3 ^ (j + 1)) ≤ 1 / M	-	**Tao's event E fails rarely, lower side**: `P(M·2^{S_j} < 3^{j+1}) ≤ 1/M`.
 ours	Riemann.CollatzTaoMix	theorem	Pr_gap_large	{n : ℕ} (i : Fin n) {M : ℝ} (hM : 0 < M) : Pr n (fun a => M < (3 / 2 : ℝ) ^ (a i + 1)) ≤ 3 / M	-	**Large single gaps are rare**: `P(M < (3/2)^{a_i+1}) ≤ 3/M`.
+ours	Riemann.CollatzTaoMix	theorem	avgm_add	(h : m ≤ n) (g g' : ZMod (3 ^ n) → ℝ) (Y : ZMod (3 ^ n)) : avgm h (g + g') Y = avgm h g Y + avgm h g' Y	-	
+ours	Riemann.CollatzTaoMix	theorem	avgm_zero	(h : m ≤ n) (Y : ZMod (3 ^ n)) : avgm h 0 Y = 0	-	
+ours	Riemann.CollatzTaoMix	theorem	osc_add_le	(h : m ≤ n) (g g' : ZMod (3 ^ n) → ℝ) : osc h (g + g') ≤ osc h g + osc h g'	-	The oscillation is subadditive.
+ours	Riemann.CollatzTaoMix	theorem	osc_sum_le	{ι : Type*} (h : m ≤ n) (s : Finset ι) (g : ι → ZMod (3 ^ n) → ℝ) : osc h (∑ i ∈ s, g i) ≤ ∑ i ∈ s, osc h (g i)	-	
+ours	Riemann.CollatzTaoMix	theorem	sum_abs_avgm_le	(h : m ≤ n) (g : ZMod (3 ^ n) → ℝ) : ∑ Y : ZMod (3 ^ n), |avgm h g Y| ≤ ∑ Y : ZMod (3 ^ n), |g Y|	-	The coset average does not increase the `ℓ¹` mass.
+ours	Riemann.CollatzTaoMix	theorem	osc_le_two_sum	(h : m ≤ n) (g : ZMod (3 ^ n) → ℝ) : osc h g ≤ 2 * ∑ Y : ZMod (3 ^ n), |g Y|	-	`Osc(g) ≤ 2·Σ|g|`.
+ours	Riemann.CollatzTaoMix	theorem	glaw_nonneg	(n : ℕ) (Ev : (Fin n → ℕ) → Prop) (Y : ZMod (3 ^ n)) : 0 ≤ glaw n Ev Y	-	
+ours	Riemann.CollatzTaoMix	theorem	sum_glaw	(n : ℕ) (Ev : (Fin n → ℕ) → Prop) : ∑ Y : ZMod (3 ^ n), glaw n Ev Y = Pr n Ev	-	The total mass of a restricted law is the probability of the event.
+ours	Riemann.CollatzTaoMix	theorem	glaw_or	(n : ℕ) (Ev Ev' : (Fin n → ℕ) → Prop) (hd : ∀ a, Ev a → ¬Ev' a) : glaw n (fun a => Ev a ∨ Ev' a) = glaw n Ev + glaw n Ev'	-	Restricted laws add over disjoint events.
+ours	Riemann.CollatzTaoMix	theorem	glaw_exists	{ι : Type*} (n : ℕ) (s : Finset ι) (Ev : ι → (Fin n → ℕ) → Prop) (hd : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → ∀ a, Ev i a → ¬Ev j a) : glaw n (fun a => ∃ i ∈ s, Ev i a) = ∑ i ∈ s, glaw n (Ev i)	-	Restricted laws add over a finite family of pairwise disjoint events.
+ours	Riemann.CollatzTaoMix	theorem	osc_decomp	{ι : Type*} (h : m ≤ n) (s : Finset ι) (Ev : ι → (Fin n → ℕ) → Prop) (hd : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → ∀ a, Ev i a → ¬Ev j a) : osc h (glaw n fun _ => True) ≤ ∑ i ∈ s, osc h (glaw n (Ev i)) + 2 * Pr n (fun a => ¬∃ i ∈ s, Ev i a)	-	**The decomposition bound**: for pairwise disjoint events `Ev i` covering all but `Bad`, `Osc(law) ≤ Σ_i Osc(g_i) + 2·P(Bad)`.
 ours	Riemann.CollatzTaoWalk	theorem	indep	: iIndepFun (fun j (ω : ℕ → ℕ) => ω j) P	-	
 ours	Riemann.CollatzTaoWalk	theorem	law_b	(j s : ℕ) : P {ω | ω j = s} = ENNReal.ofReal (pascal s)	-	
 ours	Riemann.CollatzTaoWalk	theorem	measurable_B	(m : ℕ) : Measurable (B m)	-	

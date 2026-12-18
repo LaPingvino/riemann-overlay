@@ -36,6 +36,9 @@ mixing of `Syrac(ℤ/3^n)`) from Proposition 1.17 (`syracFourierDecay`, `Collatz
 * `547`: `prod_fin_ite_le`, `pow_Ssum_eq_prod`, **`hasSum_pow_Ssum`** (`E u^{S_j} = (u/(2−u))^{j+1}`), `Pr_Ssum_le` (Chernoff lower tail
   `P(S_j ≤ L) ≤ (u/(2−u))^{j+1}/u^L`), **`Pr_E1_fail`** (`P(M·2^{S_j} < 3^{j+1}) ≤ 1/M`), and **`Pr_gap_large`**
   (`P(M < (3/2)^{a_i+1}) ≤ 3/M`).
+* `548`: `avgm_add`, `osc_add_le`, `osc_sum_le` (subadditivity), `sum_abs_avgm_le`, `osc_le_two_sum` (`Osc g ≤ 2Σ|g|`), `glaw_nonneg`,
+  `sum_glaw` (total mass is `Pr`), `glaw_or`, `glaw_exists` (additivity over disjoint events), and **`osc_decomp`**:
+  `Osc(law) ≤ Σ_i Osc(g_i) + 2·P(none of the Ev i)` for pairwise disjoint events.
 -/
 
 open Finset
@@ -1067,5 +1070,137 @@ theorem Pr_gap_large {n : ℕ} (i : Fin n) {M : ℝ} (hM : 0 < M) :
   refine Pr_le_moment n _ (f := fun a => (3 / 2 : ℝ) ^ (a i + 1) / M) (fun a => by positivity) (fun a ha => ?_)
     (hE.congr_fun fun a => by rw [e2]; ring)
   rw [le_div_iff₀ hM, one_mul]; linarith
+
+/-! ## Oscillation algebra and the decomposition bound (`SESSION 548`) -/
+
+
+theorem avgm_add (h : m ≤ n) (g g' : ZMod (3 ^ n) → ℝ) (Y : ZMod (3 ^ n)) :
+    avgm h (g + g') Y = avgm h g Y + avgm h g' Y := by
+  unfold avgm
+  rw [← mul_add, ← sum_add_distrib]
+  congr 1
+  refine sum_congr rfl fun Y' _ => ?_
+  split_ifs <;> simp
+
+theorem avgm_zero (h : m ≤ n) (Y : ZMod (3 ^ n)) : avgm h 0 Y = 0 := by
+  unfold avgm; simp
+
+/-- The oscillation is subadditive. -/
+theorem osc_add_le (h : m ≤ n) (g g' : ZMod (3 ^ n) → ℝ) : osc h (g + g') ≤ osc h g + osc h g' := by
+  unfold osc
+  rw [← sum_add_distrib]
+  refine sum_le_sum fun Y _ => ?_
+  rw [avgm_add, Pi.add_apply]
+  calc |g Y + g' Y - (avgm h g Y + avgm h g' Y)| = |(g Y - avgm h g Y) + (g' Y - avgm h g' Y)| := by ring_nf
+    _ ≤ _ := abs_add_le _ _
+
+theorem osc_sum_le {ι : Type*} (h : m ≤ n) (s : Finset ι) (g : ι → ZMod (3 ^ n) → ℝ) :
+    osc h (∑ i ∈ s, g i) ≤ ∑ i ∈ s, osc h (g i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [osc, avgm_zero]
+  | insert x s hx ih =>
+    rw [sum_insert hx, sum_insert hx]
+    refine (osc_add_le h _ _).trans (by linarith)
+
+/-- The coset average does not increase the `ℓ¹` mass. -/
+theorem sum_abs_avgm_le (h : m ≤ n) (g : ZMod (3 ^ n) → ℝ) :
+    ∑ Y : ZMod (3 ^ n), |avgm h g Y| ≤ ∑ Y : ZMod (3 ^ n), |g Y| := by
+  have h3 : (0 : ℝ) < 3 ^ m / 3 ^ n := by positivity
+  calc ∑ Y : ZMod (3 ^ n), |avgm h g Y|
+      ≤ ∑ Y : ZMod (3 ^ n), (3 : ℝ) ^ m / 3 ^ n * ∑ Y' : ZMod (3 ^ n), if redm h Y' = redm h Y then |g Y'| else 0 := by
+        refine sum_le_sum fun Y _ => ?_
+        unfold avgm
+        rw [abs_mul, abs_of_pos h3]
+        refine mul_le_mul_of_nonneg_left ((abs_sum_le_sum_abs _ _).trans (sum_le_sum fun Y' _ => ?_)) h3.le
+        split_ifs <;> simp
+    _ = (3 : ℝ) ^ m / 3 ^ n * ∑ Y' : ZMod (3 ^ n), |g Y'| * kap h := by
+        rw [← mul_sum, sum_comm]
+        congr 1
+        refine sum_congr rfl fun Y' _ => ?_
+        rw [← fiber_count h (redm h Y'), mul_sum]
+        refine sum_congr rfl fun Y _ => ?_
+        by_cases hY : redm h Y' = redm h Y
+        · rw [if_pos hY, if_pos hY.symm, mul_one]
+        · rw [if_neg hY, if_neg (Ne.symm hY), mul_zero]
+    _ = ∑ Y : ZMod (3 ^ n), |g Y| := by
+        rw [← sum_mul, mul_comm]
+        have hk := kap_mul h
+        have h3n : (3 : ℝ) ^ n ≠ 0 := by positivity
+        field_simp
+        rw [← hk]; ring
+
+/-- `Osc(g) ≤ 2·Σ|g|`. -/
+theorem osc_le_two_sum (h : m ≤ n) (g : ZMod (3 ^ n) → ℝ) : osc h g ≤ 2 * ∑ Y : ZMod (3 ^ n), |g Y| := by
+  unfold osc
+  calc ∑ Y : ZMod (3 ^ n), |g Y - avgm h g Y| ≤ ∑ Y : ZMod (3 ^ n), (|g Y| + |avgm h g Y|) :=
+        sum_le_sum fun Y _ => abs_sub _ _
+    _ ≤ 2 * ∑ Y : ZMod (3 ^ n), |g Y| := by
+        rw [sum_add_distrib]; linarith [sum_abs_avgm_le h g]
+
+theorem glaw_nonneg (n : ℕ) (Ev : (Fin n → ℕ) → Prop) (Y : ZMod (3 ^ n)) : 0 ≤ glaw n Ev Y := by
+  classical
+  refine tsum_nonneg fun a => mul_nonneg (weight_nonneg n a) (by split_ifs <;> norm_num)
+
+open Classical in
+/-- The total mass of a restricted law is the probability of the event. -/
+theorem sum_glaw (n : ℕ) (Ev : (Fin n → ℕ) → Prop) : ∑ Y : ZMod (3 ^ n), glaw n Ev Y = Pr n Ev := by
+  unfold glaw Pr
+  rw [← Summable.tsum_finsetSum fun Y _ => summable_weight_ite _]
+  refine tsum_congr fun a => ?_
+  rw [← mul_sum]
+  congr 1
+  by_cases hE : Ev a
+  · rw [if_pos hE, sum_eq_single (xsN n n (ext a)) (fun Y _ hY => if_neg fun h => hY h.1.symm) (by simp)]
+    simp [hE]
+  · rw [if_neg hE]; simp [hE]
+
+open Classical in
+/-- Restricted laws add over disjoint events. -/
+theorem glaw_or (n : ℕ) (Ev Ev' : (Fin n → ℕ) → Prop) (hd : ∀ a, Ev a → ¬Ev' a) :
+    glaw n (fun a => Ev a ∨ Ev' a) = glaw n Ev + glaw n Ev' := by
+  funext Y
+  unfold glaw
+  rw [Pi.add_apply, ← Summable.tsum_add (summable_weight_ite _) (summable_weight_ite _)]
+  refine tsum_congr fun a => ?_
+  rw [← mul_add]
+  congr 1
+  by_cases h1 : Ev a
+  · have h2 := hd a h1; by_cases hY : xsN n n (ext a) = Y <;> simp [h1, h2, hY]
+  · by_cases hY : xsN n n (ext a) = Y <;> simp [h1, hY]
+
+open Classical in
+/-- Restricted laws add over a finite family of pairwise disjoint events. -/
+theorem glaw_exists {ι : Type*} (n : ℕ) (s : Finset ι) (Ev : ι → (Fin n → ℕ) → Prop)
+    (hd : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → ∀ a, Ev i a → ¬Ev j a) :
+    glaw n (fun a => ∃ i ∈ s, Ev i a) = ∑ i ∈ s, glaw n (Ev i) := by
+  induction s using Finset.induction_on with
+  | empty => funext Y; simp [glaw]
+  | insert x s hx ih =>
+    rw [sum_insert hx, ← ih fun i hi j hj hij => hd i (mem_insert_of_mem hi) j (mem_insert_of_mem hj) hij,
+      ← glaw_or n _ _ fun a h1 ⟨j, hj, h2⟩ => hd x (mem_insert_self x s) j (mem_insert_of_mem hj)
+        (fun e => hx (e ▸ hj)) a h1 h2]
+    congr 1
+    funext a
+    refine propext ⟨fun ⟨i, hi, h⟩ => ?_, fun h => ?_⟩
+    · rcases mem_insert.mp hi with rfl | hi'
+      · refine Or.inl h
+      · refine Or.inr ⟨i, hi', h⟩
+    · rcases h with h | ⟨i, hi, h⟩
+      · refine ⟨x, mem_insert_self x s, h⟩
+      · refine ⟨i, mem_insert_of_mem hi, h⟩
+
+open Classical in
+/-- **The decomposition bound**: for pairwise disjoint events `Ev i` covering all but `Bad`,
+`Osc(law) ≤ Σ_i Osc(g_i) + 2·P(Bad)`. -/
+theorem osc_decomp {ι : Type*} (h : m ≤ n) (s : Finset ι) (Ev : ι → (Fin n → ℕ) → Prop)     (hd : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → ∀ a, Ev i a → ¬Ev j a) :
+    osc h (glaw n fun _ => True) ≤ ∑ i ∈ s, osc h (glaw n (Ev i)) + 2 * Pr n (fun a => ¬∃ i ∈ s, Ev i a) := by
+  have hsplit : glaw n (fun _ => True) = glaw n (fun a => ∃ i ∈ s, Ev i a) + glaw n (fun a => ¬∃ i ∈ s, Ev i a) := by
+    rw [← glaw_or n _ _ fun a h1 h2 => h2 h1]
+    congr 1; funext a; simp only [_root_.em]
+  rw [hsplit, glaw_exists n s Ev hd]
+  refine (osc_add_le h _ _).trans (add_le_add (osc_sum_le h s _) ((osc_le_two_sum h _).trans ?_))
+  rw [← sum_glaw]
+  refine le_of_eq (congrArg _ (sum_congr rfl fun Y _ => abs_of_nonneg (glaw_nonneg n _ Y)))
 
 end Riemann.Collatz.Tao.Mix

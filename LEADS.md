@@ -3920,3 +3920,12 @@ These are Tao's events with logarithms replaced by integer thresholds. Fix `c, K
   `G_{p,l}` reads only `a_0..a_p`, so `Pr_castAdd`/`fhat_glaw_split` apply with `p + 1 + q = n`.
 * **Osc algebra.** `osc (Σ g_i) ≤ Σ osc g_i` and `osc g ≤ 2 Σ |g|`. Then assemble `osc(law) ≤ Σ_{p,l} osc(g_{p,l}) + 2·P(bad)`.
 * **Number facts on `G_{p,l}`**: `Fsum < 3^n` and `3^n 2^{−l} ≤ M`.
+
+## `548` — decomposition in place
+
+`osc_decomp` reduces Prop 1.14 (at `m ≥ 0.95n`) to choosing the family `G_{p,l}` and then bounding (i) each `osc(g_{p,l})` via
+`osc_sq_le`, `high_mass_le` and `chi_high_le`, and (ii) `P(no G_{p,l})` via the 547 tails plus a union bound. Remaining:
+* **Glue `glaw n` to `glaw (p+1+q)` with a `castAdd` event.** `high_mass_le` is stated for `glaw (p+1+q) (Ev ∘ castAdd)`, so the
+  family must be indexed with `n = p + 1 + q`. Use a cast lemma, or define `G` on `Fin n` reading `i ≤ p`.
+* **The crossing event and its number facts.**
+* **Final constants.**

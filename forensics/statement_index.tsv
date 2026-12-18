@@ -375,6 +375,18 @@ ours	Riemann.CollatzTaoMix	theorem	ext_append_left	{p q : ℕ} (u : Fin p → �
 ours	Riemann.CollatzTaoMix	theorem	ext_append_right	{p q : ℕ} (u : Fin p → ℕ) (v : Fin q → ℕ) {i : ℕ} (hi : i < q) : ext (Fin.append u v) (p + i) = ext v i	-	
 ours	Riemann.CollatzTaoMix	theorem	sum_ext	(p : ℕ) (u : Fin p → ℕ) : ∑ i ∈ range p, (ext u i + 1) = ∑ i : Fin p, (u i + 1)	-	
 ours	Riemann.CollatzTaoMix	theorem	fhat_glaw_split	(p q l : ℕ) (Ev : (Fin p → ℕ) → Prop) (hl : ∀ u, Ev u → ∑ i : Fin p, (u i + 1) = l) (ξ : ZMod (3 ^ (p + q))) : fhat (p + q) (glaw (p + q) fun a => Ev fun i => a (Fin.castAdd q i)) ξ = (∑' u : Fin p → ℕ, (weight p u : ℂ) * if Ev u then eChar (p + q) (ξ * xsN (p + q) p (ext u)) else 0) * chiT q (redm (Nat.le_add_left q p) ξ * twoInv q ^ l)	-	**Tao's factorization** (§6): if the event only reads the first `p` coordinates and fixes `a_{[1,p]} = l`, the transform of the restricted law of `X_{p+q}` is a
+ours	Riemann.CollatzTaoMix	theorem	Ssum_succ	(a : ℕ → ℕ) (j : ℕ) : Ssum a (j + 1) = Ssum a j + (a (j + 1) + 1)	-	
+ours	Riemann.CollatzTaoMix	theorem	Ssum_shift	(a : ℕ → ℕ) (j : ℕ) : Ssum a (j + 1) = (a 0 + 1) + Ssum (fun i => a (i + 1)) j	-	
+ours	Riemann.CollatzTaoMix	theorem	Ssum_mono	(a : ℕ → ℕ) {i j : ℕ} (h : i < j) : Ssum a i + 1 ≤ Ssum a j	-	
+ours	Riemann.CollatzTaoMix	theorem	xsN_eq_sum	(N : ℕ) : ∀ (p : ℕ) (a : ℕ → ℕ), xsN N p a = ∑ j ∈ range p, 3 ^ j * twoInv N ^ Ssum a j | 0, _ => by simp [xsN] | p + 1, a => by rw [xsN, xsN_eq_sum N p, sum_range_succ'] have h0 : Ssum a 0 = a 0 + 1	-	Closed form: `X_p(a) = Σ_{j<p} 3^j 2^{−S_j(a)}`.
+ours	Riemann.CollatzTaoMix	theorem	two_pow_mul_twoInv_pow	(N : ℕ) {s l : ℕ} (h : s ≤ l) : (2 : ZMod (3 ^ N)) ^ l * twoInv N ^ s = 2 ^ (l - s)	-	
+ours	Riemann.CollatzTaoMix	theorem	two_pow_mul_xsN	(N p : ℕ) (a : ℕ → ℕ) (l : ℕ) (hl : ∀ j < p, Ssum a j ≤ l) : (2 : ZMod (3 ^ N)) ^ l * xsN N p a = (Fsum p a l : ZMod (3 ^ N))	-	`2^l X_p(a) = F_l(a)` in `ℤ/3^N` when `S_{p−1}(a) ≤ l`.
+ours	Riemann.CollatzTaoMix	theorem	Fsum_congr	(p : ℕ) {a b : ℕ → ℕ} (h : ∀ i < p, a i = b i) (l : ℕ) : Fsum p a l = Fsum p b l	-	
+ours	Riemann.CollatzTaoMix	theorem	Fsum_factor	(p : ℕ) (a : ℕ → ℕ) {l : ℕ} (hl : Ssum a p ≤ l) : Fsum (p + 1) a l = 2 ^ (l - Ssum a p) * Fsum (p + 1) a (Ssum a p)	-	Pulling out the last gap: `F_l(a) = 2^{l − S_{p−1}} F_{S_{p−1}}(a)` on `p` terms.
+ours	Riemann.CollatzTaoMix	theorem	Fsum_odd	(p : ℕ) (a : ℕ → ℕ) : Fsum (p + 1) a (Ssum a p) % 2 = 1	-	
+ours	Riemann.CollatzTaoMix	theorem	two_pow_mul_odd_inj	: ∀ {s t x y : ℕ}, x % 2 = 1 → y % 2 = 1 → 2 ^ s * x = 2 ^ t * y → s = t ∧ x = y | 0, 0, x, y, _, _, h => by simpa using h | s + 1, 0, x, y, _, hy, h => by exfalso; have	-	
+ours	Riemann.CollatzTaoMix	theorem	Fsum_inj	: ∀ (p : ℕ) {a b : ℕ → ℕ} {l : ℕ}, Ssum a p = l → Ssum b p = l → Fsum (p + 1) a l = Fsum (p + 1) b l → ∀ i ≤ p, a i = b i | 0, a, b, l, ha, hb, _ => by intro i hi have : i = 0	-	**Tao's Lemma 6.2** (injectivity of offsets), in integer form: two tuples with `S_p = l` and the same `Fsum p a l` agree on `i ≤ p`.
+ours	Riemann.CollatzTaoMix	theorem	xsN_inj	(N p : ℕ) {a b : ℕ → ℕ} {l : ℕ} (ha : Ssum a p = l) (hb : Ssum b p = l) (hFa : Fsum (p + 1) a l < 3 ^ N) (hFb : Fsum (p + 1) b l < 3 ^ N) (h : xsN N (p + 1) a = xsN N (p + 1) b) : ∀ i ≤ p, a i = b i	-	**Tao's Corollary 6.3**, abstract form: if `S_p(a) = S_p(b) = l` and both `F_l < 3^N`, then `X_{p+1}(a) = X_{p+1}(b)` in `ℤ/3^N` forces `a_i = b_i` for `i ≤ p`.
 ours	Riemann.CollatzTaoWalk	theorem	indep	: iIndepFun (fun j (ω : ℕ → ℕ) => ω j) P	-	
 ours	Riemann.CollatzTaoWalk	theorem	law_b	(j s : ℕ) : P {ω | ω j = s} = ENNReal.ofReal (pascal s)	-	
 ours	Riemann.CollatzTaoWalk	theorem	measurable_B	(m : ℕ) : Measurable (B m)	-	

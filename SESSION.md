@@ -23935,7 +23935,8 @@ forward indexing. `tval` (`462`) peels from the last coordinate, which suits the
 **Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `541` was pushed as `acfe73c`. This is M3's second half.
 
 **Placed in `Riemann/CollatzTaoMix.lean`.** Standard three axioms each.
-* `glaw n Ev Y = Σ'_a w(a)·[X_n(ext a) = Y ∧ Ev a]`. `summable_weight_mul`, `norm_eChar`.
+* `glaw n Ev Y = Σ'_a w(a)·[X_n(ext a) = Y ∧ Ev a]`. `summable_weight_mul`. (`543`: a local `norm_eChar` was dropped at
+  the gate's duplication check; the proof uses `CollatzTao.lean`'s `norm_eChar`.)
 * **`fhat_glaw`**: `ĝ(ξ) = Σ'_a w(a)·(if Ev a then e(ξ X_n) else 0)`. The finite `Σ_Y` and `Σ'_a` swap via `Summable.tsum_finsetSum`.
 * `eChar_pow_mul`: `e_{p+q}(3^p w) = e_q(redm w)`.
 * `weight_append`, `ext_append_left`, `ext_append_right`, `sum_ext`.
@@ -23949,3 +23950,23 @@ forward indexing. `tval` (`462`) peels from the last coordinate, which suits the
 
 **Might-mean:** Tao's decoupling of `X_n` into an `a_1..a_{k+1}` part and an independent `χ_{n−k−1}` factor holds in Lean.
 `LEADS 542` covers the high-frequency reduction and the collision bound.
+
+## 543 — injectivity of offsets: Tao's Lemma 6.2 and Corollary 6.3
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `542` was pushed as `3d91996`. This is M5 of `LEADS 539`.
+
+**Placed in `Riemann/CollatzTaoMix.lean`.** Standard three axioms each.
+* `Ssum a j = Σ_{i ≤ j}(a_i + 1)`, with `Ssum_succ`, `Ssum_shift`, `Ssum_mono` (strict).
+* `xsN_eq_sum`: `X_p(a) = Σ_{j<p} 3^j·2^{−S_j(a)}`.
+* `Fsum p a l = Σ_{j<p} 3^j·2^{l − S_j(a)}`. `two_pow_mul_xsN`: `2^l·X_p = F_l` in `ℤ/3^N` when `S_j ≤ l`. `Fsum_congr`.
+* `Fsum_factor`: `F_l = 2^{l − S_p}·F_{S_p}` on `p + 1` terms. `Fsum_odd`: `F_{S_p}` is odd. `two_pow_mul_odd_inj`.
+* **`Fsum_inj`** (Lemma 6.2): `S_p(a) = S_p(b) = l` and `F_l(a) = F_l(b)` give `a_i = b_i` for `i ≤ p`. Strip the last term `3^p`, then read
+  `a_p + 1` off the 2-adic valuation, and induct.
+* **`xsN_inj`** (Corollary 6.3, abstract): add `F_l(a), F_l(b) < 3^N`. Then `X_{p+1}(a) = X_{p+1}(b)` in `ℤ/3^N` gives `a_i = b_i` for `i ≤ p`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Tao's number-theoretic input to §6 holds in Lean, with the size condition `F_l < 3^N` as an explicit hypothesis
+(`LEADS 543`).

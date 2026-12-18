@@ -18,6 +18,10 @@ mixing of `Syrac(ℤ/3^n)`) from Proposition 1.17 (`syracFourierDecay`, `Collatz
 * `542`: `glaw n Ev` (`Y ↦ P(X_n = Y ∧ Ev)`), **`fhat_glaw`** (`ĝ(ξ) = E[1_{Ev} e(ξX_n)]`), `eChar_pow_mul` (`e(3^p w) = e(w mod 3^q)`),
   `weight_append`, `ext_append_left/right`, `sum_ext`, and **`fhat_glaw_split`**: for an event reading only `a_1..a_p` and fixing
   `a_{[1,p]} = l`, `ĝ(ξ) = (Σ_u w(u) 1_{Ev}(u) e(ξX_p(u))) · χ_q((ξ mod 3^q)·2^{−l})`.
+* `543`: `Ssum` (partial sums `S_j`), `xsN_eq_sum` (`X_p = Σ_{j<p} 3^j 2^{−S_j}`), `Fsum` (`F_l = Σ_{j<p} 3^j 2^{l−S_j} ∈ ℕ`),
+  `two_pow_mul_xsN` (`2^l X_p = F_l` in `ℤ/3^N`), `Fsum_factor`, `Fsum_odd`, `two_pow_mul_odd_inj`, **`Fsum_inj`** (Tao's Lemma 6.2:
+  `S_p(a) = S_p(b) = l` and `F_l(a) = F_l(b)` give `a_i = b_i` for `i ≤ p`, by peeling the last gap through its 2-adic valuation), and
+  **`xsN_inj`** (Corollary 6.3, abstract: with `F_l < 3^N` on both sides, equal residues of `X_{p+1}` mod `3^N` give equal tuples).
 -/
 
 open Finset
@@ -481,5 +485,136 @@ theorem fhat_glaw_split (p q l : ℕ) (Ev : (Fin p → ℕ) → Prop) (hl : ∀ 
       3 ^ p * (ξ * twoInv (p + q) ^ l * xsN (p + q) q (ext v)) by ring, eChar_pow_mul, hred]
     push_cast; ring
   · simp [hE]
+
+/-! ## Injectivity of offsets: Tao's Lemma 6.2 and Corollary 6.3 (`SESSION 543`) -/
+
+/-- Partial sums `S_j(a) = Σ_{i ≤ j} (a_i + 1)`. -/
+def Ssum (a : ℕ → ℕ) (j : ℕ) : ℕ := ∑ i ∈ range (j + 1), (a i + 1)
+
+theorem Ssum_succ (a : ℕ → ℕ) (j : ℕ) : Ssum a (j + 1) = Ssum a j + (a (j + 1) + 1) := by
+  unfold Ssum; rw [sum_range_succ]
+
+theorem Ssum_shift (a : ℕ → ℕ) (j : ℕ) : Ssum a (j + 1) = (a 0 + 1) + Ssum (fun i => a (i + 1)) j := by
+  unfold Ssum; rw [sum_range_succ']; ring
+
+theorem Ssum_mono (a : ℕ → ℕ) {i j : ℕ} (h : i < j) : Ssum a i + 1 ≤ Ssum a j := by
+  induction j with
+  | zero => omega
+  | succ j ih =>
+    rw [Ssum_succ]
+    rcases Nat.lt_succ_iff_lt_or_eq.mp h with h' | h'
+    · have := ih h'; omega
+    · subst h'; omega
+
+/-- Closed form: `X_p(a) = Σ_{j<p} 3^j 2^{−S_j(a)}`. -/
+theorem xsN_eq_sum (N : ℕ) : ∀ (p : ℕ) (a : ℕ → ℕ), xsN N p a = ∑ j ∈ range p, 3 ^ j * twoInv N ^ Ssum a j
+  | 0, _ => by simp [xsN]
+  | p + 1, a => by
+    rw [xsN, xsN_eq_sum N p, sum_range_succ']
+    have h0 : Ssum a 0 = a 0 + 1 := by simp [Ssum]
+    simp only [Ssum_shift, h0, pow_zero, one_mul]
+    rw [mul_add, mul_one, mul_sum, mul_sum, add_comm]
+    congr 1
+    refine sum_congr rfl fun j _ => by ring
+
+/-- Tao's offset as a natural number: `F_l(a) = Σ_{j<p} 3^j 2^{l − S_j(a)}`. -/
+def Fsum (p : ℕ) (a : ℕ → ℕ) (l : ℕ) : ℕ := ∑ j ∈ range p, 3 ^ j * 2 ^ (l - Ssum a j)
+
+theorem two_pow_mul_twoInv_pow (N : ℕ) {s l : ℕ} (h : s ≤ l) :
+    (2 : ZMod (3 ^ N)) ^ l * twoInv N ^ s = 2 ^ (l - s) := by
+  conv_lhs => rw [show l = (l - s) + s by omega, pow_add, mul_assoc, ← mul_pow, two_mul_twoInv, one_pow, mul_one]
+
+/-- `2^l X_p(a) = F_l(a)` in `ℤ/3^N` when `S_{p−1}(a) ≤ l`. -/
+theorem two_pow_mul_xsN (N p : ℕ) (a : ℕ → ℕ) (l : ℕ) (hl : ∀ j < p, Ssum a j ≤ l) :
+    (2 : ZMod (3 ^ N)) ^ l * xsN N p a = (Fsum p a l : ZMod (3 ^ N)) := by
+  rw [xsN_eq_sum, Fsum, mul_sum]; push_cast
+  refine sum_congr rfl fun j hj => ?_
+  rw [mul_left_comm, two_pow_mul_twoInv_pow N (hl j (mem_range.mp hj))]
+
+theorem Fsum_congr (p : ℕ) {a b : ℕ → ℕ} (h : ∀ i < p, a i = b i) (l : ℕ) : Fsum p a l = Fsum p b l := by
+  unfold Fsum
+  refine sum_congr rfl fun j hj => ?_
+  have : Ssum a j = Ssum b j := by
+    unfold Ssum; refine sum_congr rfl fun i hi => ?_
+    simp only [mem_range] at hi hj
+    rw [h i (by omega)]
+  rw [this]
+
+/-- Pulling out the last gap: `F_l(a) = 2^{l − S_{p−1}} F_{S_{p−1}}(a)` on `p` terms. -/
+theorem Fsum_factor (p : ℕ) (a : ℕ → ℕ) {l : ℕ} (hl : Ssum a p ≤ l) :
+    Fsum (p + 1) a l = 2 ^ (l - Ssum a p) * Fsum (p + 1) a (Ssum a p) := by
+  unfold Fsum; rw [mul_sum]
+  refine sum_congr rfl fun j hj => ?_
+  have hj' : j ≤ p := Nat.lt_succ_iff.mp (mem_range.mp hj)
+  have hm : Ssum a j ≤ Ssum a p := by
+    rcases Nat.lt_or_ge j p with h | h
+    · have := Ssum_mono a h; omega
+    · rw [show j = p by omega]
+  rw [mul_left_comm, ← pow_add]; congr 2; omega
+
+theorem Fsum_odd (p : ℕ) (a : ℕ → ℕ) : Fsum (p + 1) a (Ssum a p) % 2 = 1 := by
+  unfold Fsum
+  rw [sum_range_succ, Nat.sub_self, pow_zero, mul_one, Nat.add_mod]
+  have hev : (∑ j ∈ range p, 3 ^ j * 2 ^ (Ssum a p - Ssum a j)) % 2 = 0 := by
+    have hterm : ∀ j ∈ range p, (3 ^ j * 2 ^ (Ssum a p - Ssum a j)) % 2 = 0 := by
+      intro j hj
+      have := Ssum_mono a (mem_range.mp hj)
+      rw [show Ssum a p - Ssum a j = (Ssum a p - Ssum a j - 1) + 1 by omega, pow_succ]
+      simp [Nat.mul_mod, Nat.pow_mod]
+    rw [Finset.sum_nat_mod, Finset.sum_eq_zero hterm, Nat.zero_mod]
+  rw [hev, Nat.pow_mod]; norm_num
+
+theorem two_pow_mul_odd_inj : ∀ {s t x y : ℕ}, x % 2 = 1 → y % 2 = 1 → 2 ^ s * x = 2 ^ t * y → s = t ∧ x = y
+  | 0, 0, x, y, _, _, h => by simpa using h
+  | s + 1, 0, x, y, _, hy, h => by
+    exfalso; have := congrArg (· % 2) h; simp [pow_succ, Nat.mul_mod, hy] at this
+  | 0, t + 1, x, y, hx, _, h => by
+    exfalso; have := congrArg (· % 2) h; simp [pow_succ, Nat.mul_mod, hx] at this
+  | s + 1, t + 1, x, y, hx, hy, h => by
+    have h' : 2 ^ s * x = 2 ^ t * y := by
+      rw [pow_succ, pow_succ] at h
+      have : 2 * (2 ^ s * x) = 2 * (2 ^ t * y) := by linarith
+      omega
+    obtain ⟨h1, h2⟩ := two_pow_mul_odd_inj hx hy h'
+    refine ⟨by omega, h2⟩
+
+/-- **Tao's Lemma 6.2** (injectivity of offsets), in integer form: two tuples with `S_p = l` and the same `Fsum p a l` agree on `i ≤ p`. -/
+theorem Fsum_inj : ∀ (p : ℕ) {a b : ℕ → ℕ} {l : ℕ}, Ssum a p = l → Ssum b p = l →
+    Fsum (p + 1) a l = Fsum (p + 1) b l → ∀ i ≤ p, a i = b i
+  | 0, a, b, l, ha, hb, _ => by
+    intro i hi
+    have : i = 0 := by omega
+    subst this
+    simp only [Ssum, zero_add, sum_range_one] at ha hb; omega
+  | p + 1, a, b, l, ha, hb, hF => by
+    rw [Ssum_succ] at ha hb
+    have hFa : Fsum (p + 1 + 1) a l = Fsum (p + 1) a l + 3 ^ (p + 1) := by
+      unfold Fsum; rw [sum_range_succ, show l - Ssum a (p + 1) = 0 by rw [Ssum_succ]; omega, pow_zero, mul_one]
+    have hFb : Fsum (p + 1 + 1) b l = Fsum (p + 1) b l + 3 ^ (p + 1) := by
+      unfold Fsum; rw [sum_range_succ, show l - Ssum b (p + 1) = 0 by rw [Ssum_succ]; omega, pow_zero, mul_one]
+    have h1 : Fsum (p + 1) a l = Fsum (p + 1) b l := by omega
+    rw [Fsum_factor p a (by omega), Fsum_factor p b (by omega)] at h1
+    obtain ⟨hs, hx⟩ := two_pow_mul_odd_inj (Fsum_odd p a) (Fsum_odd p b) h1
+    have hS : Ssum a p = Ssum b p := by omega
+    have ih := Fsum_inj p rfl hS.symm (by rw [hS] at hx ⊢; refine hx)
+    intro i hi
+    rcases Nat.lt_succ_iff_lt_or_eq.mp (Nat.lt_succ_iff.mpr hi) with h | h
+    · refine ih i (by omega)
+    · subst h; omega
+
+/-- **Tao's Corollary 6.3**, abstract form: if `S_p(a) = S_p(b) = l` and both `F_l < 3^N`, then `X_{p+1}(a) = X_{p+1}(b)` in `ℤ/3^N`
+forces `a_i = b_i` for `i ≤ p`. -/
+theorem xsN_inj (N p : ℕ) {a b : ℕ → ℕ} {l : ℕ} (ha : Ssum a p = l) (hb : Ssum b p = l)
+    (hFa : Fsum (p + 1) a l < 3 ^ N) (hFb : Fsum (p + 1) b l < 3 ^ N) (h : xsN N (p + 1) a = xsN N (p + 1) b) :
+    ∀ i ≤ p, a i = b i := by
+  have hle : ∀ (c : ℕ → ℕ), Ssum c p = l → ∀ j < p + 1, Ssum c j ≤ l := by
+    intro c hc j hj
+    rcases Nat.lt_or_ge j p with h' | h'
+    · have := Ssum_mono c h'; omega
+    · rw [show j = p by omega, hc]
+  have e := congrArg ((2 : ZMod (3 ^ N)) ^ l * ·) h
+  rw [two_pow_mul_xsN N (p + 1) a l (hle a ha), two_pow_mul_xsN N (p + 1) b l (hle b hb),
+    ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt hFa, Nat.mod_eq_of_lt hFb] at e
+  refine Fsum_inj p ha hb e
 
 end Riemann.Collatz.Tao.Mix

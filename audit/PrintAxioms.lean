@@ -432,3 +432,7 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Mix.fhat_glaw
 #print axioms Riemann.Collatz.Tao.Mix.eChar_pow_mul
 #print axioms Riemann.Collatz.Tao.Mix.fhat_glaw_split
+-- 543: Lemma 6.2 and Corollary 6.3
+#print axioms Riemann.Collatz.Tao.Mix.xsN_eq_sum
+#print axioms Riemann.Collatz.Tao.Mix.Fsum_inj
+#print axioms Riemann.Collatz.Tao.Mix.xsN_inj

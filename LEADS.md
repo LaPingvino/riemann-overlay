@@ -3867,3 +3867,10 @@ law of `X_n` jointly with an event on `a_1..a_{k+1}`.
   `k ≈ n log 3/(2 log 2) ≈ 0.79n`. This is why `0.9 > 0.7925`.
 * **Collision bound (M5):** `Σ_ξ |Σ_u w(u) 1_{Ev}(u) e(ξX_p(u))|² = 3^n Σ_Y (Σ_{u: X_p(u)=Y, Ev} w(u))²` (`plancherel` applied to
   `Y ↦ P(X_p(u) = Y ∧ Ev)` on `ℤ/3^n`), and injectivity on `Ev` (Cor 6.3) makes each inner sum a single term `2^{−l}`.
+
+## `543` — M5 done (abstract form)
+
+`xsN_inj` takes `F_l < 3^N` as a hypothesis. Tao derives it from (6.12) and (6.8): `F_l ≪ n^{−c C_A²} 3^n`. That numeric bound
+belongs with M4 (Chernoff), where the event `E_k` is defined. With `xsN_inj`, the collision sum
+`Σ_Y P(X_{k+1} = Y ∧ Ev)² ≤ 2^{−l}·P(Ev)` on `Ev ⊆ {S_k = l, F_l < 3^n}` follows: each `Y` has at most one tuple, of weight `2^{−l}`.
+Next: that collision bound (Plancherel on `u ↦ X_{k+1}(u)` restricted to `Ev`), then the high-frequency `χ_q` bound from `chiT_decay`.

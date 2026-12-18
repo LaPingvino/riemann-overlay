@@ -24273,3 +24273,24 @@ steps.
 **Ledger.** Unchanged.
 
 **Might-mean:** the telescoping of §3 holds under the Prop 1.11 hypothesis. `LEADS 558` lists the start, end, and choice of `k`.
+
+## 559 — Tao's Theorem 3.1, first part, from Prop 1.11
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `558` was pushed as `2cd287d`. This session chooses the
+chain length and closes the per-block bound.
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* `oddSet_nonempty` (`0 ≤ a`, `a + 2 ≤ b`), `Plog_add_compl`, `Plog_eq_zero`, `low_of_pass` (the passage point is on the orbit),
+  `pass_le`, `log_rpow_neg_le`.
+* **`thm31_block`**: from `Prop111 α` and `α > 1`, `∃ c > 0, C ≥ 0` with `Plog x (x^α) (¬Low N₀) ≤ C log^{−c} N₀` for all `N₀ ≥ 2`
+  and `x ≥ 2`. Proof: small `N₀` is absorbed into `C`. If `x^α ≤ N₀` the event is empty. Otherwise take the least `k` with
+  `log x ≤ α^{k−2} log N₀`, put `z = x^{α^{−k}}`, start from (1.19) at `z` (`Pass_z ≤ z ≤ N₀`), and run `B_chain` for `k − 1`
+  steps to `x^{1/α}`. `log z ≥ log N₀/α³` turns `log^{−c} z` into `α^{3c} log^{−c} N₀`.
+
+**Duplication.** `low_of_pass` shares its conclusion `Low N0 N` with `low_of_le` (`557`). They are two routes: `low_of_le` from `N ≤ N₀`, `low_of_pass` from a low first-passage point. The floor is raised 37→38 with `--update`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Thm 3.1 per block holds under the Prop 1.11 hypothesis. `LEADS 559` lists the covering and Thm 1.6 steps.

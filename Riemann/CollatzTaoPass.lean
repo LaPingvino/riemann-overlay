@@ -16,6 +16,9 @@ Props 1.9 and 1.14, comes later.
   `B(x) = P(Reach_x(N_{x^α}) ∧ Syr_min(Pass_x(N_{x^α})) ≤ N₀)`.
 * `558`: `tele_seq`, `rpow_neg_le_log_rpow_neg`, `chain_err_le` (`Σ_j ((z^{α^j})^{−c} + log^{−c} z^{α^j}) ≤ 2/(1−α^{−c})·log^{−c} z`),
   `Bf`, and **`B_chain`**: under `Prop111 α` with `α > 1`, `B(z^{α^k}) ≥ B(z) − C·log^{−c} z` for all `k` and `N₀`, once `z` is large.
+* `559`: `oddSet_nonempty`, `Plog_add_compl`, `Plog_eq_zero`, `low_of_pass`, `pass_le`, `log_rpow_neg_le`, and **`thm31_block`**:
+  under `Prop111 α` with `α > 1`, `P(Syr_min(N) > N₀) ≤ C·log^{−c} N₀` for `N ~ Log(2ℕ+1 ∩ [x, x^α])`, uniformly in `x ≥ 2`
+  and `N₀ ≥ 2` (Tao's Theorem 3.1, first part).
 -/
 
 open Finset
@@ -219,5 +222,224 @@ theorem B_chain {α : ℝ} (hα : 1 < α) (h : Prop111 α) : ∃ c : ℝ, 0 < c 
       _ ≤ max C 0 * (2 / (1 - α ^ (-c)) * Real.log z ^ (-c)) :=
           mul_le_mul_of_nonneg_left herr (le_max_right _ _)
   linarith
+
+/-! ## Theorem 3.1, first part, from Prop 1.11 (`SESSION 559`) -/
+
+theorem oddSet_nonempty {a b : ℝ} (ha : 0 ≤ a) (hab : a + 2 ≤ b) : (oddSet a b).Nonempty := by
+  set m := ⌈a⌉₊ with hm
+  have hm1 : a ≤ m := Nat.le_ceil a
+  have hm2 : (m : ℝ) < a + 1 := Nat.ceil_lt_add_one ha
+  have hb0 : 0 ≤ b := by linarith
+  rcases Nat.mod_two_eq_zero_or_one m with h0 | h1
+  · refine ⟨m + 1, (mem_oddSet hb0).mpr ⟨by omega, by push_cast; linarith, by push_cast; linarith⟩⟩
+  · refine ⟨m, (mem_oddSet hb0).mpr ⟨h1, hm1, by linarith⟩⟩
+
+open Classical in
+theorem Plog_add_compl (a b : ℝ) (P : ℕ → Prop) (hne : (oddSet a b).Nonempty) :
+    Plog a b P + Plog a b (fun N => ¬P N) = 1 := by
+  unfold Plog
+  have hS : 0 < ∑ N ∈ oddSet a b, 1 / (N : ℝ) := by
+    obtain ⟨N0, hN0⟩ := hne
+    have hpos : ∀ N ∈ oddSet a b, 0 < 1 / (N : ℝ) := by
+      intro N hN
+      have : N % 2 = 1 := (mem_filter.mp hN).2.1
+      have : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
+      positivity
+    refine sum_pos hpos ⟨N0, hN0⟩
+  rw [← add_div, ← sum_add_distrib, div_eq_one_iff_eq hS.ne']
+  refine sum_congr rfl fun N _ => by by_cases h : P N <;> simp [h]
+
+theorem Plog_eq_zero {a b : ℝ} {P : ℕ → Prop} (h : ∀ N ∈ oddSet a b, ¬P N) : Plog a b P = 0 := by
+  classical
+  unfold Plog
+  rw [sum_eq_zero fun N hN => if_neg (h N hN), zero_div]
+
+/-- The first passage point lies on the orbit. -/
+theorem low_of_pass {x : ℝ} {N0 N : ℕ} (hr : Reach x N) (hl : Low N0 (Pass x N)) : Low N0 N := by
+  classical
+  unfold Pass at hl
+  rw [dif_pos hr] at hl
+  obtain ⟨m, hm⟩ := hl
+  refine ⟨m + Nat.find hr, ?_⟩
+  rw [Function.iterate_add_apply]; refine hm
+
+theorem pass_le {x : ℝ} {N : ℕ} (hr : Reach x N) : (Pass x N : ℝ) ≤ x := by
+  classical
+  unfold Pass; rw [dif_pos hr]; refine Nat.find_spec hr
+
+theorem log_rpow_neg_le {L L0 c a : ℝ} (hL0 : 0 < L0) (ha : 0 < a) (hL : L0 / a ≤ L) (hc : 0 ≤ c) :
+    L ^ (-c) ≤ a ^ c * L0 ^ (-c) := by
+  have hLp : 0 < L0 / a := by positivity
+  calc L ^ (-c) ≤ (L0 / a) ^ (-c) := Real.rpow_le_rpow_of_nonpos hLp hL (by linarith)
+    _ = a ^ c * L0 ^ (-c) := by
+        rw [Real.div_rpow hL0.le ha.le, Real.rpow_neg ha.le, div_inv_eq_mul, mul_comm]
+
+set_option maxHeartbeats 1000000 in
+/-- **Tao's Theorem 3.1, first part** (from Prop 1.11): `P(Syr_min(N_x) > N₀) ≪ log^{−c} N₀`, `N_x ≡ Log(2ℕ+1 ∩ [x, x^α])`. -/
+theorem thm31_block {α : ℝ} (hα : 1 < α) (h : Prop111 α) : ∃ c : ℝ, 0 < c ∧ ∃ C : ℝ, 0 ≤ C ∧
+    ∀ N0 : ℕ, 2 ≤ N0 → ∀ x : ℝ, 2 ≤ x → Plog x (x ^ α) (fun N => ¬Low N0 N) ≤ C * Real.log N0 ^ (-c) := by
+  obtain ⟨c1, hc1, C1, x1, hC1, hchain⟩ := B_chain hα h
+  obtain ⟨c2, hc2, C2, x2, hx2⟩ := h
+  set cm := min c1 c2 with hcm
+  have hcm0 : 0 < cm := lt_min hc1 hc2
+  have hα0 : 0 < α := by linarith
+  set X := max (max x1 x2) (max (Real.exp 1) ((2 : ℝ) ^ (1 / (α - 1)) + 2)) with hX
+  have hXe : Real.exp 1 ≤ X := le_trans (le_max_left _ _) (le_max_right _ _)
+  have hX1 : 1 < X := lt_of_lt_of_le (by have := Real.add_one_le_exp 1; linarith) hXe
+  have hX3 : 1 < X ^ α ^ 3 := Real.one_lt_rpow hX1 (by positivity)
+  set K := Real.log (X ^ α ^ 3) with hK
+  have hK0 : 0 < K := Real.log_pos hX3
+  set C := max ((C1 + max C2 0) * α ^ (3 * cm)) (K ^ cm) with hC
+  have hC0 : 0 ≤ C := le_trans (by positivity) (le_max_right _ _)
+  refine ⟨cm, hcm0, C, hC0, fun N0 hN0 x hx => ?_⟩
+  have hN0R : (2 : ℝ) ≤ N0 := by exact_mod_cast hN0
+  have hL0 : 0 < Real.log N0 := Real.log_pos (by linarith)
+  have hRHS : 0 ≤ C * Real.log N0 ^ (-cm) := mul_nonneg hC0 (Real.rpow_nonneg hL0.le _)
+  -- small `N₀`
+  by_cases hsmall : (N0 : ℝ) < X ^ α ^ 3
+  · refine le_trans (Plog_le_one _ _ _) ?_
+    have hlog : Real.log N0 ≤ K := Real.log_le_log (by linarith) hsmall.le
+    have h1 : K ^ (-cm) ≤ Real.log N0 ^ (-cm) := Real.rpow_le_rpow_of_nonpos hL0 hlog (by linarith)
+    have h2 : K ^ cm * K ^ (-cm) = 1 := by rw [← Real.rpow_add hK0]; simp
+    calc (1 : ℝ) = K ^ cm * K ^ (-cm) := h2.symm
+      _ ≤ C * Real.log N0 ^ (-cm) :=
+          mul_le_mul (le_max_right _ _) h1 (Real.rpow_nonneg hK0.le _) hC0
+  push Not at hsmall
+  have hx0 : 0 < x := by linarith
+  -- trivial case `x^α ≤ N₀`
+  by_cases htriv : x ^ α ≤ N0
+  · rw [Plog_eq_zero fun N hN => ?_]; refine hRHS
+    have := ((mem_oddSet (by positivity)).mp hN).2.2
+    push Not; refine low_of_le (by exact_mod_cast this.trans htriv)
+  push Not at htriv
+  -- the choice of `k`
+  set ℓ := Real.log x with hℓ
+  set Lam := Real.log N0 with hLam
+  have hℓ0 : 0 < ℓ := Real.log_pos (by linarith)
+  have hαℓ : Lam < α * ℓ := by
+    have := Real.log_lt_log (by positivity) htriv
+    rwa [Real.log_rpow hx0] at this
+  have hex : ∃ k : ℕ, ℓ ≤ α ^ k * (Lam / α ^ 2) := by
+    obtain ⟨k, hk⟩ := pow_unbounded_of_one_lt (ℓ / (Lam / α ^ 2)) hα
+    refine ⟨k, ?_⟩
+    rw [div_lt_iff₀ (by positivity)] at hk; linarith
+  classical
+  set k := Nat.find hex with hkdef
+  have hkP : ℓ ≤ α ^ k * (Lam / α ^ 2) := Nat.find_spec hex
+  have hk1 : 1 ≤ k := by
+    by_contra h0; push Not at h0
+    have hk0 : k = 0 := by omega
+    rw [hk0, pow_zero, one_mul] at hkP
+    have : α * ℓ ≤ α * (Lam / α ^ 2) := mul_le_mul_of_nonneg_left hkP hα0.le
+    have e : α * (Lam / α ^ 2) = Lam / α := by field_simp
+    rw [e] at this
+    have : Lam / α < Lam := div_lt_self hL0 hα
+    linarith
+  have hkm : ¬ℓ ≤ α ^ (k - 1) * (Lam / α ^ 2) := Nat.find_min hex (by omega)
+  push Not at hkm
+  set z := x ^ (α ^ k)⁻¹ with hz
+  have hαk : 0 < α ^ k := by positivity
+  have hlogz : Real.log z = ℓ / α ^ k := by rw [hz, Real.log_rpow hx0]; ring
+  have hz0 : 0 < z := by positivity
+  -- `log z ≥ λ₀/α³` and `α² log z ≤ λ₀`
+  have hlz_lo : Lam / α ^ 3 ≤ Real.log z := by
+    rw [hlogz, le_div_iff₀ hαk]
+    have e : α ^ k = α ^ (k - 1) * α := by rw [← pow_succ]; congr 1; omega
+    rw [e]
+    have : α ^ (k - 1) * (Lam / α ^ 2) = Lam / α ^ 3 * (α ^ (k - 1) * α) := by field_simp
+    linarith
+  have hlz_hi : α ^ 2 * Real.log z ≤ Lam := by
+    rw [hlogz]
+    have : ℓ / α ^ k ≤ Lam / α ^ 2 := by rw [div_le_iff₀ hαk]; linarith
+    have := mul_le_mul_of_nonneg_left this (by positivity : (0 : ℝ) ≤ α ^ 2)
+    rwa [mul_div_cancel₀ _ (by positivity)] at this
+  have hzX : X ≤ z := by
+    have hlX : Real.log X ≤ Real.log z := by
+      have h3 : Real.log (X ^ α ^ 3) ≤ Lam := Real.log_le_log (by positivity) hsmall
+      rw [Real.log_rpow (by linarith)] at h3
+      have : Real.log X ≤ Lam / α ^ 3 := by rw [le_div_iff₀ (by positivity)]; linarith
+      linarith
+    refine (Real.log_le_log_iff (by linarith) hz0).mp hlX
+  have hz1 : x1 ≤ z := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hzX
+  have hz2 : x2 ≤ z := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hzX
+  have hze : Real.exp 1 ≤ z := hXe.trans hzX
+  have hzg : (2 : ℝ) ^ (1 / (α - 1)) + 2 ≤ z := le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hzX
+  have hlz1 : 1 ≤ Real.log z := by rw [← Real.log_exp 1]; refine Real.log_le_log (Real.exp_pos 1) hze
+  have hzN0 : z ^ α ^ 2 ≤ N0 := by
+    have : Real.log (z ^ α ^ 2) ≤ Real.log N0 := by rw [Real.log_rpow hz0]; linarith
+    refine (Real.log_le_log_iff (by positivity) (by linarith)).mp this
+  -- start: `B(z) ≥ 1 − C₂ z^{−c₂}`
+  have hz1' : 1 < z := lt_of_lt_of_le hX1 hzX
+  have hzle : z ≤ z ^ α ^ 2 := Real.self_le_rpow_of_one_le hz1'.le (one_le_pow₀ hα.le)
+  have hne : (oddSet (z ^ α) (z ^ α ^ 2)).Nonempty := by
+    refine oddSet_nonempty (by positivity) ?_
+    set y := z ^ α with hy
+    have hyz : z ≤ y := Real.self_le_rpow_of_one_le hz1'.le hα.le
+    have hy2 : (2 : ℝ) ^ (1 / (α - 1)) ≤ y := by linarith
+    have hyα : y ^ α = y * y ^ (α - 1) := by
+      rw [← Real.rpow_one_add' (by linarith) (by linarith)]; ring_nf
+    have hpow : (2 : ℝ) ≤ y ^ (α - 1) := by
+      calc (2 : ℝ) = ((2 : ℝ) ^ (1 / (α - 1))) ^ (α - 1) := by
+            rw [← Real.rpow_mul (by norm_num), one_div_mul_cancel (by linarith), Real.rpow_one]
+        _ ≤ y ^ (α - 1) := Real.rpow_le_rpow (by positivity) hy2 (by linarith)
+    have e : z ^ α ^ 2 = y ^ α := by rw [hy, ← Real.rpow_mul hz0.le]; ring_nf
+    have hy2' : 2 ≤ y := by
+      have := Real.rpow_nonneg (by norm_num : (0 : ℝ) ≤ 2) (1 / (α - 1)); linarith
+    rw [e, hyα]; nlinarith [mul_le_mul_of_nonneg_left hpow (by linarith : (0 : ℝ) ≤ y)]
+  have hstart : 1 - C2 * z ^ (-c2) ≤ Bf α N0 z := by
+    have hR := Plog_add_compl (z ^ α) (z ^ α ^ 2) (Reach z) hne
+    have h119 := (hx2 z hz2).1
+    have hmono : Plog (z ^ α) (z ^ α ^ 2) (Reach z) ≤ Bf α N0 z :=
+      Plog_mono _ _ fun N hN => ⟨hN, low_of_le (by
+        have := (pass_le hN).trans (hzle.trans hzN0); exact_mod_cast this)⟩
+    linarith
+  -- end: `z^{α^{k−1}} = x^{1/α}`
+  have hend : z ^ α ^ (k - 1) = x ^ α⁻¹ := by
+    rw [hz, ← Real.rpow_mul hx0.le]
+    congr 1
+    have e : α ^ k = α ^ (k - 1) * α := by rw [← pow_succ]; congr 1; omega
+    rw [e]; field_simp
+  have hchain' := hchain z hz1 hze N0 (k - 1)
+  rw [hend] at hchain'
+  have hBend : Bf α N0 (x ^ α⁻¹) = Plog x (x ^ α) (fun N => Reach (x ^ α⁻¹) N ∧ Low N0 (Pass (x ^ α⁻¹) N)) := by
+    unfold Bf
+    have e1 : (x ^ α⁻¹) ^ α = x := by rw [← Real.rpow_mul hx0.le, inv_mul_cancel₀ hα0.ne', Real.rpow_one]
+    have e2 : (x ^ α⁻¹) ^ α ^ 2 = x ^ α := by rw [← Real.rpow_mul hx0.le]; congr 1; field_simp
+    rw [e1, e2]
+  rw [hBend] at hchain'
+  -- conclude
+  have hfin : Plog x (x ^ α) (fun N => ¬Low N0 N) ≤ C2 * z ^ (-c2) + C1 * Real.log z ^ (-c1) := by
+    by_cases hne' : (oddSet x (x ^ α)).Nonempty
+    · have hc := Plog_add_compl x (x ^ α) (fun N => Reach (x ^ α⁻¹) N ∧ Low N0 (Pass (x ^ α⁻¹) N)) hne'
+      have hm : Plog x (x ^ α) (fun N => ¬Low N0 N) ≤
+          Plog x (x ^ α) (fun N => ¬(Reach (x ^ α⁻¹) N ∧ Low N0 (Pass (x ^ α⁻¹) N))) :=
+        Plog_mono _ _ fun N hN h' => hN (low_of_pass h'.1 h'.2)
+      linarith
+    · rw [not_nonempty_iff_eq_empty] at hne'
+      rw [Plog_eq_zero (by rw [hne']; simp)]
+      have h1 : 0 ≤ C2 * z ^ (-c2) := le_trans (Plog_nonneg _ _ _) (hx2 z hz2).1
+      have h2 : 0 ≤ C1 * Real.log z ^ (-c1) := mul_nonneg hC1 (Real.rpow_nonneg (by linarith) _)
+      linarith
+  have hlz0 : 0 < Real.log z := by linarith
+  have e1 : z ^ (-c2) ≤ Real.log z ^ (-cm) :=
+    (rpow_neg_le_log_rpow_neg hz1' hc2).trans
+      (Real.rpow_le_rpow_of_exponent_le hlz1 (by linarith [min_le_right c1 c2]))
+  have e2 : Real.log z ^ (-c1) ≤ Real.log z ^ (-cm) :=
+    Real.rpow_le_rpow_of_exponent_le hlz1 (by linarith [min_le_left c1 c2])
+  have e3 := log_rpow_neg_le hL0 (by positivity : (0 : ℝ) < α ^ 3) hlz_lo hcm0.le
+  rw [← Real.rpow_natCast, ← Real.rpow_mul hα0.le] at e3
+  have hC2z : C2 * z ^ (-c2) ≤ max C2 0 * Real.log z ^ (-cm) := by
+    rcases le_or_gt 0 C2 with hC2 | hC2
+    · rw [max_eq_left hC2]; refine mul_le_mul_of_nonneg_left e1 hC2
+    · rw [max_eq_right hC2.le, zero_mul]; nlinarith [Real.rpow_nonneg hz0.le (-c2)]
+  calc Plog x (x ^ α) (fun N => ¬Low N0 N) ≤ C2 * z ^ (-c2) + C1 * Real.log z ^ (-c1) := hfin
+    _ ≤ (C1 + max C2 0) * Real.log z ^ (-cm) := by
+        nlinarith [mul_le_mul_of_nonneg_left e2 hC1]
+    _ ≤ (C1 + max C2 0) * (α ^ ((3 : ℕ) * cm) * Real.log N0 ^ (-cm)) :=
+        mul_le_mul_of_nonneg_left (by push_cast at e3 ⊢; refine e3) (by positivity)
+    _ ≤ C * Real.log N0 ^ (-cm) := by
+        rw [← mul_assoc]
+        refine mul_le_mul_of_nonneg_right ?_ (Real.rpow_nonneg hL0.le _)
+        push_cast; refine le_max_left _ _
 
 end Riemann.Collatz.Tao.First

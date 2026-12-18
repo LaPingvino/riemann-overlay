@@ -489,3 +489,5 @@ import Riemann
 -- 558: the §3 chain
 #print axioms Riemann.Collatz.Tao.First.chain_err_le
 #print axioms Riemann.Collatz.Tao.First.B_chain
+-- 559: Tao Thm 3.1 per block
+#print axioms Riemann.Collatz.Tao.First.thm31_block

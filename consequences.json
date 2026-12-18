@@ -181,7 +181,8 @@
   "collatz.valL1": "Tao §4 main step, ℓ¹ form: Σ over valuation vectors l (common length, Σl+1 ≤ k) of |P(vec(N)=l) − 2^{−Σl}| ≤ total-variation error of N mod 2^k against uniform odd residues",
   "collatz.prop19": "Tao Prop 1.9 (finite TV form): Σ_b |P(vec_n(N)=b) − 2^{−|b|}| ≤ 2δ + 2·3^n(2/3)^k, δ the TV error of N mod 2^k against uniform odd residues",
   "collatz.Bstep": "Tao §3 one-step inequality: under Prop 1.11, P(orbit of N_{x^{α²}} reaches x^α then N₀) ≥ P(orbit of N_{x^α} reaches x then N₀) − C(x^{−c} + log^{−c} x)",
-  "collatz.Bchain": "Tao §3 chain: under Prop 1.11, B(z^{α^k}) ≥ B(z) − C log^{−c} z uniformly in k (geometric error sum)"
+  "collatz.Bchain": "Tao §3 chain: under Prop 1.11, B(z^{α^k}) ≥ B(z) − C log^{−c} z uniformly in k (geometric error sum)",
+  "collatz.thm31block": "Tao Thm 3.1 (first part), from Prop 1.11: P(Syr_min(N_x) > N₀) ≪ log^{−c} N₀ for N_x logarithmic on odd [x, x^α], uniformly in x"
  },
  "edges": [
   {
@@ -1220,6 +1221,13 @@
    ],
    "to": "collatz.Bchain",
    "lean": "Riemann.CollatzTaoPass:B_chain"
+  },
+  {
+   "from": [
+    "collatz.Bchain"
+   ],
+   "to": "collatz.thm31block",
+   "lean": "Riemann.CollatzTaoPass:thm31_block"
   }
  ]
 }

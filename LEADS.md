@@ -4050,3 +4050,13 @@ Remaining for Thm 3.1, first part (`P(Syr_min(N_x) > N₀) ≪ log^{−c} N₀`,
 * **End**: `z^{α^{k−1}} = x^{1/α}`, and `B(x^{1/α})` is a statement about `N_x`. `Reach ∧ Low(Pass)` implies `Low N₀ N`.
 * **Errors**: `log z ≥ α^{−3} log N₀`, so `C log^{−c} z ≪ log^{−c} N₀`, and `z^{−c} ≤ log^{−c} z`.
 * Small `N₀` (where `z < x₀`) is trivial with a large constant.
+
+## `559` — Thm 3.1 per block done (from `Prop111`); next is the covering and Thm 1.6
+
+* **Covering (Thm 3.1, second part):** cover odd `N ≤ x` by blocks `[y, y^α]`, `y = 2^{α^j}`. Then
+  `Σ_{N≤x odd, Syr_min(N)>N₀} 1/N ≤ Σ_j (mass of block j)·C log^{−c} N₀`. Each block's mass is `Σ_{odd N∈[y,y^α]} 1/N ≤ 1 + (α−1) log y`,
+  which needs a harmonic upper bound `Σ_{N∈[a,b]} 1/N ≤ 1/a + log(b/a)`. The number of blocks up to `x` is `≪ log log x`, and the
+  masses sum to `≪ log x`.
+* **Thm 1.6 ⇒ Thm 1.3**: needs a check of `TaoAlmostBounded`'s exact form at `CollatzTao.lean:297` (Collatz versus Syracuse, even
+  `N`, log density). Read it before planning.
+* §5 (`Prop111`) still to do.

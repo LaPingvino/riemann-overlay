@@ -474,6 +474,13 @@ ours	Riemann.CollatzTaoPass	theorem	tele_seq	{B e : ℕ → ℝ} (h : ∀ j, B j
 ours	Riemann.CollatzTaoPass	theorem	rpow_neg_le_log_rpow_neg	{t c : ℝ} (ht : 1 < t) (hc : 0 < c) : t ^ (-c) ≤ Real.log t ^ (-c)	-	
 ours	Riemann.CollatzTaoPass	theorem	chain_err_le	{α c z : ℝ} (hα : 1 < α) (hc : 0 < c) (hz : Real.exp 1 ≤ z) (k : ℕ) : ∑ j ∈ range k, ((z ^ α ^ j) ^ (-c) + Real.log (z ^ α ^ j) ^ (-c)) ≤ 2 / (1 - α ^ (-c)) * Real.log z ^ (-c)	-	**The error sum along the chain** `z, z^α, z^{α²}, …` is `≪ log^{−c} z`.
 ours	Riemann.CollatzTaoPass	theorem	B_chain	{α : ℝ} (hα : 1 < α) (h : Prop111 α) : ∃ c : ℝ, 0 < c ∧ ∃ C x0 : ℝ, 0 ≤ C ∧ ∀ z ≥ x0, Real.exp 1 ≤ z → ∀ (N0 k : ℕ), Bf α N0 z - C * Real.log z ^ (-c) ≤ Bf α N0 (z ^ α ^ k)	-	**The chain of §3**: under Prop 1.11, `B(z^{α^k}) ≥ B(z) − C·log^{−c} z` for every `k`, once `z` is large.
+ours	Riemann.CollatzTaoPass	theorem	oddSet_nonempty	{a b : ℝ} (ha : 0 ≤ a) (hab : a + 2 ≤ b) : (oddSet a b).Nonempty	-	
+ours	Riemann.CollatzTaoPass	theorem	Plog_add_compl	(a b : ℝ) (P : ℕ → Prop) (hne : (oddSet a b).Nonempty) : Plog a b P + Plog a b (fun N => ¬P N) = 1	-	
+ours	Riemann.CollatzTaoPass	theorem	Plog_eq_zero	{a b : ℝ} {P : ℕ → Prop} (h : ∀ N ∈ oddSet a b, ¬P N) : Plog a b P = 0	-	
+ours	Riemann.CollatzTaoPass	theorem	low_of_pass	{x : ℝ} {N0 N : ℕ} (hr : Reach x N) (hl : Low N0 (Pass x N)) : Low N0 N	-	The first passage point lies on the orbit.
+ours	Riemann.CollatzTaoPass	theorem	pass_le	{x : ℝ} {N : ℕ} (hr : Reach x N) : (Pass x N : ℝ) ≤ x	-	
+ours	Riemann.CollatzTaoPass	theorem	log_rpow_neg_le	{L L0 c a : ℝ} (hL0 : 0 < L0) (ha : 0 < a) (hL : L0 / a ≤ L) (hc : 0 ≤ c) : L ^ (-c) ≤ a ^ c * L0 ^ (-c)	-	
+ours	Riemann.CollatzTaoPass	theorem	thm31_block	{α : ℝ} (hα : 1 < α) (h : Prop111 α) : ∃ c : ℝ, 0 < c ∧ ∃ C : ℝ, 0 ≤ C ∧ ∀ N0 : ℕ, 2 ≤ N0 → ∀ x : ℝ, 2 ≤ x → Plog x (x ^ α) (fun N => ¬Low N0 N) ≤ C * Real.log N0 ^ (-c)	-	**Tao's Theorem 3.1, first part** (from Prop 1.11): `P(Syr_min(N_x) > N₀) ≪ log^{−c} N₀`, `N_x ≡ Log(2ℕ+1 ∩ [x, x^α])`.
 ours	Riemann.CollatzTaoVal	theorem	card_filter_range_mul	{P : ℕ → Prop} [DecidablePred P] {M : ℕ} (hP : ∀ c, P c ↔ P (c % M)) (Q : ℕ) : ((range (M * Q)).filter P).card = Q * ((range M).filter P).card	-	Counting in blocks: a predicate depending on `c mod M` holds on `Q` times as many `c < M·Q` as `c < M`.
 ours	Riemann.CollatzTaoVal	theorem	card_matches_pow	(l : List ℕ) (hl : ∀ a ∈ l, 1 ≤ a) {k : ℕ} (hk : l.sum + 1 ≤ k) : ((range (2 ^ k)).filter fun c => Matches l c).card = 2 ^ (k - (l.sum + 1))	-	**Lemma 2.1 at a finer modulus**: for `s + 1 ≤ k`, `2^{k−s−1}` residues `c < 2^k` have valuation vector `l`.
 ours	Riemann.CollatzTaoVal	theorem	matches_odd	{l : List ℕ} (hl : ∀ a ∈ l, 1 ≤ a) {N : ℕ} (h : Matches l N) : N % 2 = 1	-	

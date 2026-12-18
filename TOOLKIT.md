@@ -199,8 +199,8 @@ them is a Beal counterexample.
 | Tao (7.53): `QG ≤ Vit ss`, first passage iterated over a list of levels, penalties kept | proved (`498`) | `Vit`, `Vit_mono`, `QG_le_Vit` |
 | Case 3 late tail: `Σ_{j ≥ ⌊4m/5⌋} P(FP s j ·) ≤ c m^{−A}` for `100s ≤ 317(m+1)`, `m ≥ m₀` | proved (`497`) | `chernoff_3989`, `chernoff_ratio_le`, `late_08_small` |
 | Tao (7.52): `|θ(j,l)| ≥ 9^{j−1}/3^n`; triangle depth `100(ls−l) ≤ 317(⌈n/2⌉+1−j)` | proved (`496`) | `taoθ_ge_pow`, `depth_of_pow_le`, `tao_tri_depth` |
-| Prop 7.8 Case 2 for large `m`, any phase (window white, `ls − (l−3) ≤ log² m`) and for `taoθ` | proved (`495`) | `Qt_case2_large`, `tao_Qt_case2` |
-| Large-`m` parameters: Case 1 thresholds, and Case 2's `10s ≤ m`, `hη`, `hK` uniformly in `s ≤ log² m` | proved (`494`) | `tendsto_log_pow_div_pred`, `case1_params`, `case2_params` |
+| Prop 7.8 Case 2 for large `m`, any phase (window white, `ls − (l−3) ≤ m/log² m`) and for `taoθ` | proved (`495`, range `499`) | `Qt_case2_large`, `tao_Qt_case2` |
+| Large-`m` parameters: Case 1 thresholds, and Case 2's `10s ≤ m`, `hη`, `hK` uniformly in `s ≤ m/log² m` | proved (`494`, range `499`) | `tendsto_log_pow_div_pred`, `case1_params`, `case2_params` |
 | Late passage `≤ c m^{−A}` for `m ≥ m₀`, `10s ≤ m` (explicit `121/40·0.83^m + (m+1)·0.87^m`) | proved (`493`) | `P_no_FP_by_explicit`, `P_no_FP_by_small` |
 | No first passage by step `m`: mass `≤` late tail at `J = m+1` | proved (`492`) | `P_no_FP_by_le` |
 | Prop 7.8 Case 2 as a conditional bound `Qt(N−m,l) ≤ m^{−A} M` (hypotheses explicit) | proved (`491`) | `half_le_of_hM`, `Qt_case2_point`, `Qt_case2` |

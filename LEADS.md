@@ -3409,3 +3409,17 @@ Chernoff exponent per step is about `(2−c)log y − 2 log(2−y)`, which is ne
 `M·max(N−j',1)^{−A}`, which is Tao's step to (7.54). Next: in `Vit`, bound each `cw` by `1 − 2ε²·1_W` and drop the white set at
 non-white points, then split the terminal on `j ≥ 0.9m` (from `late_08_small` plus a `P`-gap tail at level `0`). The (7.56) counting
 (Lemmas 7.9 and 7.10) is the remaining large piece.
+
+## `499` — Tao's case threshold is `m/log² m`, not `log² m`
+
+[read] `taopdf/tao.txt` 2446–2462 and 2481–2497. The extracted text prints "logm2 m". From (7.49)
+(`E exp(O(A log m/m · m/log² m)) = 1 + O(A/log m)`) and from Lemma 7.10 (`exp(−c s^{0.2}) ≪ m^{−0.4}` needs `s ≳ m^{c}`), it is the fraction
+`m/log² m`. `LEADS 491`, `494`, and `495` (and SESSION `494`–`495`) read it as `log² m`. Those statements were true but covered less than
+Tao's Case 2, and Tao's Case 3 would not have covered the gap. Session 499 widened them.
+
+Case 3 (`s > m/log² m`) after reading 2675–2925 needs:
+* Lemma 7.10's local first-passage bound in time. `green_le` gives the `s^{−1/2}` Gaussian for `P(A(i, l''))`; with `P_FP_le` and the joint decay
+  of `hold` (`L ≥ 2m`, `(21/20)^L` moment), this gives Tao's (7.48) in time. It still needs to be written.
+* uniqueness of the triangle through a black point (Tao's "Δ and Δ' intersect forces Δ = Δ'"). `black_triangle` builds a canonical corner,
+  but sameness of triangles that meet is not proved.
+* Lemma 7.9's induction (`Vit`-style recursion over triangle exits, `(7.51)` at each exit), and the deterministic counting (7.68).

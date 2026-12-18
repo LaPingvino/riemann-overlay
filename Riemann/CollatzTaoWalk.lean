@@ -49,15 +49,17 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `493`: `P_no_FP_by_explicit` (`10s ≤ m` gives the bound `121/40·(83/100)^m + (m+1)(87/100)^m`) and **`P_no_FP_by_small`**: for `A` and
   `c > 0` there is `m₀` with that mass `≤ c m^{−A}` for `m ≥ m₀`, `10s ≤ m`. At `c = ε²/16` this discharges `Qt_case2`'s `hlate`.
 * `494`: `tendsto_log_pow_div_pred`, **`case1_params`** (Case 1's thresholds for `m ≥ m₁(A, ε)`), and **`case2_params`** (`10s ≤ m`, `hη`, `hK`
-  of `Qt_case2` for `m ≥ m₀(A, ε)`, uniformly in `s ≤ log² m`).
-* `495`: **`Qt_case2_large`** (Case 2 with only the window's whiteness and `ls − (l−3) ≤ log² m` as hypotheses, for `m ≥ m₀`) and
+  of `Qt_case2` for `m ≥ m₀(A, ε)`, uniformly in `s ≤ m/log² m` since `499`).
+* `495`: **`Qt_case2_large`** (Case 2 with only the window's whiteness and `ls − (l−3) ≤ m/log² m` as hypotheses, for `m ≥ m₀`) and
   **`tao_Qt_case2`** (for `taoθ n ξ`: a black `(N−m−1, l−3)` gets a triangle top `ls` from `tao_window_white`, and Case 2 applies when
-  `ls − (l−3) ≤ log² m`).
+  `ls − (l−3) ≤ m/log² m`).
 * `497`: `chernoff_3989` (`ρ^{1000} < y^{3989}` at `y = 997/1000`, kernel-checked), `chernoff_ratio_le`, and **`late_08_small`**: for `m ≥ m₀(A, c)`
   and `100s ≤ 317(m+1)` (the depth bound `tao_tri_depth`), first passage over `s` at a step `≥ ⌊4m/5⌋` has mass `≤ c m^{−A}`. This is Tao's
   `P(j[1,k] ≥ 0.8m) ≪ e^{−cm}` in Case 3.
 * `498`: `Vit` (first passage iterated over a list of levels, with the penalty kept at each landing point and a terminal function `F`),
   `Vit_mono`, and **`QG_le_Vit`**: `QG ≤ Vit` with terminal `QG`. At levels `s :: List.replicate P 0` this is Tao's (7.53).
+* `499`: Case 2's range widened to Tao's `s ≤ m/log² m` (it was `s ≤ log² m`, from misreading the extracted text). `case2_params`,
+  `Qt_case2_large`, and `tao_Qt_case2` now take `ls − (l−3) ≤ m/log² m`, using `η(s+1) ≤ A m/((m−1) log m) + A log m/(m−1) → 0`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -2213,25 +2215,41 @@ theorem case1_params (A : ℕ) {ε : ℝ} (hε : 0 < ε) :
     have e : 4 * (3 / 4 : ℝ) ^ m * (m : ℝ) ^ A = 4 * ((m : ℝ) ^ A * (3 / 4) ^ m) := by ring
     rw [e]; refine this.le
 
-/-- **Case 2's numeric hypotheses hold for large `m`, uniformly in `s ≤ log² m`**: `10s ≤ m`, the `hη` of `Qt_case2`, and its `hK`. -/
+/-- **Case 2's numeric hypotheses hold for large `m`, uniformly in `s ≤ m/log² m`** (Tao's Case 2 range): `10s ≤ m`, the `hη` of
+`Qt_case2`, and its `hK`. -/
 theorem case2_params (A : ℕ) {ε : ℝ} (hε : 0 < ε) :
-    ∃ m0 : ℕ, ∀ m, m0 ≤ m → ∀ s : ℕ, (s : ℝ) ≤ Real.log m ^ 2 →
+    ∃ m0 : ℕ, ∀ m, m0 ≤ m → ∀ s : ℕ, (s : ℝ) ≤ m / Real.log m ^ 2 →
       10 * s ≤ m ∧ Real.exp (A * Real.log m / (m - 1) / 2) * (20 / 21) ≤ 41 / 42 ∧
       882 * (21 * Chold) * (A * Real.log m / (m - 1)) * (s + 1) * Real.exp (A * Real.log m / (m - 1) * s / 2) ≤
         ε ^ 2 / 8 := by
   have hC : 0 ≤ Chold := tsum_nonneg fun p => mul_nonneg (hold_nonneg _ _) (by positivity)
   set η : ℕ → ℝ := fun m => A * Real.log m / ((m : ℝ) - 1)
-  set u : ℕ → ℝ := fun m => A * (Real.log m ^ 3 / ((m : ℝ) - 1)) + A * (Real.log m ^ 1 / ((m : ℝ) - 1))
+  set u : ℕ → ℝ := fun m => A * ((m : ℝ) / (((m : ℝ) - 1) * Real.log m)) + A * (Real.log m ^ 1 / ((m : ℝ) - 1))
+  have tL : Tendsto (fun m : ℕ => Real.log m) atTop atTop := Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
   have tη : Tendsto η atTop (𝓝 0) := by
     have := (tendsto_log_pow_div_pred 1).const_mul (A : ℝ)
     rw [mul_zero] at this
     refine this.congr fun m => ?_
     simp only [η, pow_one]; ring
+  have ta : Tendsto (fun m : ℕ => (m : ℝ) / (((m : ℝ) - 1) * Real.log m)) atTop (𝓝 0) := by
+    have tinv := (tL.inv_tendsto_atTop).const_mul 2
+    rw [mul_zero] at tinv
+    refine squeeze_zero' ?_ ?_ tinv
+    · filter_upwards [eventually_ge_atTop 3, tL.eventually_ge_atTop 1] with m hm hL
+      have : (3 : ℝ) ≤ m := by exact_mod_cast hm
+      have : (0 : ℝ) < (m : ℝ) - 1 := by linarith
+      positivity
+    · filter_upwards [eventually_ge_atTop 3, tL.eventually_ge_atTop 1] with m hm hL
+      have h3 : (3 : ℝ) ≤ m := by exact_mod_cast hm
+      have hm1 : (0 : ℝ) < (m : ℝ) - 1 := by linarith
+      have hL0 : (0 : ℝ) < Real.log m := by linarith
+      show (m : ℝ) / (((m : ℝ) - 1) * Real.log m) ≤ 2 * (Real.log m)⁻¹
+      rw [div_le_iff₀ (by positivity)]
+      have e : 2 * (Real.log m)⁻¹ * (((m : ℝ) - 1) * Real.log m) = 2 * ((m : ℝ) - 1) := by field_simp
+      rw [e]; linarith
   have tu : Tendsto u atTop (𝓝 0) := by
-    have := ((tendsto_log_pow_div_pred 3).const_mul (A : ℝ)).add ((tendsto_log_pow_div_pred 1).const_mul (A : ℝ))
+    have := (ta.const_mul (A : ℝ)).add ((tendsto_log_pow_div_pred 1).const_mul (A : ℝ))
     rw [mul_zero, add_zero] at this; refine this
-  -- `10 log² m ≤ m` eventually
-  have tl : Tendsto (fun m : ℕ => Real.log m ^ 2 / ((m : ℝ) - 1)) atTop (𝓝 0) := tendsto_log_pow_div_pred 2
   have tK : Tendsto (fun m => 882 * (21 * Chold) * u m * Real.exp (u m / 2)) atTop (𝓝 0) := by
     have tu2 : Tendsto (fun m => u m / 2) atTop (𝓝 0) := by have := tu.div_const 2; rw [zero_div] at this; refine this
     have := ((tu.const_mul (882 * (21 * Chold))).mul ((Real.continuous_exp.tendsto 0).comp tu2))
@@ -2246,21 +2264,24 @@ theorem case2_params (A : ℕ) {ε : ℝ} (hε : 0 < ε) :
   have hε8 : 0 < ε ^ 2 / 8 := by positivity
   obtain ⟨a, ha⟩ := eventually_atTop.mp (tK.eventually (gt_mem_nhds hε8))
   obtain ⟨b, hb⟩ := eventually_atTop.mp (tE.eventually (gt_mem_nhds (by norm_num : (20 / 21 : ℝ) < 41 / 42)))
-  obtain ⟨c, hc⟩ := eventually_atTop.mp (tl.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 20)))
+  obtain ⟨c, hc⟩ := eventually_atTop.mp (tL.eventually_ge_atTop 4)
   refine ⟨a + b + c + 3, fun m hm s hs => ?_⟩
   have hm3 : (3 : ℝ) ≤ m := by exact_mod_cast (by omega : 3 ≤ m)
   have hm1 : (0 : ℝ) < (m : ℝ) - 1 := by linarith
-  have hlog : 0 ≤ Real.log (m : ℝ) := Real.log_nonneg (by linarith)
+  have hL4 : (4 : ℝ) ≤ Real.log m := hc m (by omega)
+  have hL0 : (0 : ℝ) < Real.log m := by linarith
   have hη0 : 0 ≤ η m := by simp only [η]; positivity
   have hs0 : (0 : ℝ) ≤ s := Nat.cast_nonneg s
   refine ⟨?_, (hb m (by omega)).le, ?_⟩
-  · have h := hc m (by omega)
-    rw [div_lt_iff₀ hm1] at h
-    have : (10 * s : ℝ) ≤ m := by nlinarith
+  · have h16 : (16 : ℝ) ≤ Real.log m ^ 2 := by nlinarith
+    have : (10 * s : ℝ) ≤ m := by
+      have h1 : (s : ℝ) * Real.log m ^ 2 ≤ m := by rw [le_div_iff₀ (by positivity)] at hs; refine hs
+      have h0 : (0 : ℝ) ≤ m := by linarith
+      nlinarith
     exact_mod_cast this
   · -- `η (s+1) ≤ u` and `η s / 2 ≤ u / 2`
     have hu : η m * (s + 1) ≤ u m := by
-      have e : u m = η m * (Real.log m ^ 2 + 1) := by
+      have e : u m = η m * (m / Real.log m ^ 2 + 1) := by
         simp only [u, η]; field_simp
       rw [e]; refine mul_le_mul_of_nonneg_left (by linarith) hη0
     have hu2 : η m * s / 2 ≤ u m / 2 := by
@@ -2279,12 +2300,12 @@ end Params
 /-! ## Case 2 for large `m`, and for Tao's phase (`SESSION 495`) -/
 
 /-- **Tao's Prop 7.8, Case 2, for large `m`** (any phase `φ`): there is `R₀` such that for `R ≥ R₀`, `A`, and `0 < ε ≤ 1/2` there is
-`m₀` with the following. If `m ≥ m₀`, the window above `(N−m−1, l−3)` up to the row `ls` is white, and `ls − (l−3) ≤ log² m`, then
+`m₀` with the following. If `m ≥ m₀`, the window above `(N−m−1, l−3)` up to the row `ls` is white, and `ls − (l−3) ≤ m/log² m`, then
 `Qt(N−m, l) ≤ m^{−A} M`. -/
 theorem Qt_case2_large : ∃ R0 : ℕ, ∀ R, R0 ≤ R → ∀ (A : ℕ) {ε : ℝ}, 0 < ε → ε ≤ 1 / 2 →
     ∃ m0 : ℕ, ∀ m, m0 ≤ m → ∀ (φ : ℤ → ℤ → ℝ) (N : ℕ), m ≤ N → ∀ {M : ℝ},
       (∀ (j' : ℕ) (l' : ℤ), N - m < j' → j' ≤ N → (max ((N : ℝ) - j') 1) ^ A * Qt ε φ N j' l' ≤ M) →
-      ∀ (l ls : ℤ), l - 3 ≤ ls → (((ls - (l - 3)).toNat : ℕ) : ℝ) ≤ Real.log m ^ 2 →
+      ∀ (l ls : ℤ), l - 3 ≤ ls → (((ls - (l - 3)).toNat : ℕ) : ℝ) ≤ m / Real.log m ^ 2 →
       (∀ j' l' : ℕ, j' ≤ 3 * (ls - (l - 3)).toNat / 10 + R → ls < l - 3 + l' → l - 3 + l' ≤ ls + R →
         ε < |φ (((N - m : ℕ) : ℤ) - 1 + j') (l - 3 + l')|) →
       Qt ε φ N (N - m) l ≤ (1 / m) ^ A * M := by
@@ -2307,14 +2328,14 @@ theorem Qt_case2_large : ∃ R0 : ℕ, ∀ R, R0 ≤ R → ∀ (A : ℕ) {ε : �
   rw [e1, e2]; refine hw
 
 /-- **Case 2 for Tao's phase**: with `R₀ ≤ R`, `1 ≤ R`, `18^R ε ≤ 1/100`, and `m ≥ m₀`, a black point `(N−m−1, l−3)` of `taoθ n ξ` (with
-`1 ≤ N−m−1 ≤ J`, `2(J−1) < n`) lies below a triangle top `ls`. If `ls − (l−3) ≤ log² m`, then `Qt(N−m, l) ≤ m^{−A} M`. -/
+`1 ≤ N−m−1 ≤ J`, `2(J−1) < n`) lies below a triangle top `ls`. If `ls − (l−3) ≤ m/log² m`, then `Qt(N−m, l) ≤ m^{−A} M`. -/
 theorem tao_Qt_case2 : ∃ R0 : ℕ, ∀ R, R0 ≤ R → 1 ≤ R → ∀ (A : ℕ) {ε : ℝ}, 0 < ε → ε ≤ 1 / 2 → (18 : ℝ) ^ R * ε ≤ 1 / 100 →
     ∃ m0 : ℕ, ∀ m, m0 ≤ m → ∀ {n : ℕ} {ξ : ZMod (3 ^ n)}, ¬ 3 ∣ ξ.val → ∀ {J : ℤ}, 2 * (J - 1) < n →
       ∀ (N : ℕ), m ≤ N → ∀ {M : ℝ},
       (∀ (j' : ℕ) (l' : ℤ), N - m < j' → j' ≤ N → (max ((N : ℝ) - j') 1) ^ A * Qt ε (taoθ n ξ) N j' l' ≤ M) →
       ∀ l : ℤ, 1 ≤ ((N - m : ℕ) : ℤ) - 1 → ((N - m : ℕ) : ℤ) - 1 ≤ J →
         |taoθ n ξ (((N - m : ℕ) : ℤ) - 1) (l - 3)| ≤ ε →
-        ∃ ls : ℤ, l - 3 ≤ ls ∧ ((((ls - (l - 3)).toNat : ℕ) : ℝ) ≤ Real.log m ^ 2 →
+        ∃ ls : ℤ, l - 3 ≤ ls ∧ ((((ls - (l - 3)).toNat : ℕ) : ℝ) ≤ m / Real.log m ^ 2 →
           Qt ε (taoθ n ξ) N (N - m) l ≤ (1 / m) ^ A * M) := by
   obtain ⟨R0, hR0⟩ := Qt_case2_large
   refine ⟨R0, fun R hR hR1 A ε hε hε1 h18 => ?_⟩

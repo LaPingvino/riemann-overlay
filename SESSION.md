@@ -23119,3 +23119,20 @@ fetched again from arXiv and re-extracted. Case 3 was read again (`LEADS 496`).
 **Ledger.** Unchanged.
 
 **Might-mean:** Case 3's main inequality has its recursive skeleton (`LEADS 498`).
+
+## 499 — Case 2 widened to Tao's range `s ≤ m/log² m` (a correction)
+
+**Piece (Joop, 2026-12-18).** The cycle continued. `498` was pushed as `66c6b7b`. Reading Lemma 7.10 showed that Tao's case threshold, printed
+"logm2 m" in the extracted text, is `m/log² m`. Sessions `491`, `494`, and `495` had read it as `log² m` (`LEADS 499` has the evidence).
+
+**Changed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms.
+* **`case2_params`** now takes `s ≤ m/log² m`. The new bound is `η(s+1) ≤ u = A m/((m−1) log m) + A log m/(m−1)`. Here `u → 0` via `squeeze_zero'`
+  with `m/((m−1) log m) ≤ 2/log m`, and `10s ≤ m` follows from `log m ≥ 4`.
+* **`Qt_case2_large`** and **`tao_Qt_case2`** take `ls − (l−3) ≤ m/log² m`. Their proofs are unchanged.
+* The old `log² m` statements are implied by the new ones for large `m`, so they were replaced and not kept beside them.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` node texts updated, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Case 2 now covers Tao's full range. Case 3's open inputs are listed in `LEADS 499`.

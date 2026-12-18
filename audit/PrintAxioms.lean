@@ -448,3 +448,8 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Mix.Pr_le_moment
 #print axioms Riemann.Collatz.Tao.Mix.Pr_exists_le
 #print axioms Riemann.Collatz.Tao.Mix.Pr_castAdd
+-- 547: tail bounds
+#print axioms Riemann.Collatz.Tao.Mix.hasSum_pow_Ssum
+#print axioms Riemann.Collatz.Tao.Mix.Pr_Ssum_le
+#print axioms Riemann.Collatz.Tao.Mix.Pr_E1_fail
+#print axioms Riemann.Collatz.Tao.Mix.Pr_gap_large

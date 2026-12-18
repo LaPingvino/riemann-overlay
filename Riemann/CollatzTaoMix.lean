@@ -33,6 +33,9 @@ mixing of `Syrac(ℤ/3^n)`) from Proposition 1.17 (`syracFourierDecay`, `Collatz
 * `546`: `Pr n Ev` (probability on `n` i.i.d. `Geom(2)` coordinates), `Pr_nonneg`, `Pr_mono`, `Pr_le_one`, `Pr_or_le`, `Pr_exists_le`
   (union bound), **`hasSum_weight_mul_prod`** (`E Π_i t_i^{a_i+1} = Π_i t_i/(2 − t_i)`), `Pr_le_moment` (Markov), and `Pr_castAdd`
   (an event on the first `p` coordinates has the same probability on `p + q`).
+* `547`: `prod_fin_ite_le`, `pow_Ssum_eq_prod`, **`hasSum_pow_Ssum`** (`E u^{S_j} = (u/(2−u))^{j+1}`), `Pr_Ssum_le` (Chernoff lower tail
+  `P(S_j ≤ L) ≤ (u/(2−u))^{j+1}/u^L`), **`Pr_E1_fail`** (`P(M·2^{S_j} < 3^{j+1}) ≤ 1/M`), and **`Pr_gap_large`**
+  (`P(M < (3/2)^{a_i+1}) ≤ 3/M`).
 -/
 
 open Finset
@@ -997,5 +1000,72 @@ theorem Pr_castAdd (p q : ℕ) (Ev : (Fin p → ℕ) → Prop) :
         (tsum_mul_tsum_of_summable_norm hf hg).symm
     _ = ∑' u : Fin p → ℕ, weight p u * if Ev u then (1 : ℝ) else 0 := by
         rw [(hasSum_weight q).tsum_eq, mul_one]
+
+/-! ## Tail bounds for partial sums and single gaps (`SESSION 547`) -/
+
+theorem prod_fin_ite_le {M : Type*} [CommMonoid M] {n j : ℕ} (hj : j < n) (g : ℕ → M) :
+    ∏ i : Fin n, (if (i : ℕ) ≤ j then g i else 1) = ∏ i ∈ range (j + 1), g i := by
+  rw [Finset.prod_range (fun i => if i ≤ j then g i else 1) |>.symm, prod_ite, prod_const_one, mul_one]
+  congr 1
+  ext i; simp only [mem_filter, mem_range]; omega
+
+theorem pow_Ssum_eq_prod {n j : ℕ} (hj : j < n) (u : ℝ) (a : Fin n → ℕ) :
+    u ^ Ssum (ext a) j = ∏ i : Fin n, (if (i : ℕ) ≤ j then u else 1) ^ (a i + 1) := by
+  have : ∀ i : Fin n, (if (i : ℕ) ≤ j then u else 1) ^ (a i + 1) = if (i : ℕ) ≤ j then u ^ (ext a i + 1) else 1 := by
+    intro i; split_ifs <;> simp [ext, i.isLt]
+  rw [prod_congr rfl fun i _ => this i, prod_fin_ite_le hj (fun i => u ^ (ext a i + 1)), Ssum, prod_pow_eq_pow_sum]
+
+/-- `E[u^{S_j}] = (u/(2−u))^{j+1}`. -/
+theorem hasSum_pow_Ssum {n j : ℕ} (hj : j < n) {u : ℝ} (h0 : 0 ≤ u) (h2 : u < 2) :
+    HasSum (fun a : Fin n → ℕ => weight n a * u ^ Ssum (ext a) j) ((u / (2 - u)) ^ (j + 1)) := by
+  have h := hasSum_weight_mul_prod n (fun i => if (i : ℕ) ≤ j then u else 1)
+    (fun i => by split_ifs <;> linarith) (fun i => by split_ifs <;> linarith)
+  have e : ∏ i : Fin n, (if (i : ℕ) ≤ j then u else 1) / (2 - if (i : ℕ) ≤ j then u else 1) = (u / (2 - u)) ^ (j + 1) := by
+    have : ∀ i : Fin n, (if (i : ℕ) ≤ j then u else 1) / (2 - if (i : ℕ) ≤ j then u else 1) =
+        if (i : ℕ) ≤ j then u / (2 - u) else 1 := by intro i; split_ifs <;> norm_num
+    rw [prod_congr rfl fun i _ => this i, prod_fin_ite_le hj (fun _ => u / (2 - u)), prod_const, card_range]
+  rw [e] at h
+  refine h.congr_fun fun a => by rw [pow_Ssum_eq_prod hj]
+
+/-- **Lower tail of `Ssum (ext a) j`** (Chernoff): `P(S_j ≤ L) ≤ (u/(2−u))^{j+1}/u^L` for `0 < u ≤ 1`. -/
+theorem Pr_Ssum_le {n j : ℕ} (hj : j < n) (L : ℕ) {u : ℝ} (h0 : 0 < u) (h1 : u ≤ 1) :
+    Pr n (fun a => Ssum (ext a) j ≤ L) ≤ (u / (2 - u)) ^ (j + 1) / u ^ L := by
+  have hE := (hasSum_pow_Ssum hj h0.le (by linarith)).div_const (u ^ L)
+  refine Pr_le_moment n _ (f := fun a => u ^ Ssum (ext a) j / u ^ L) (fun a => by positivity) (fun a ha => ?_)
+    (hE.congr_fun fun a => by ring)
+  rw [le_div_iff₀ (by positivity), one_mul]
+  refine pow_le_pow_of_le_one h0.le h1 ha
+
+/-- **Tao's event E fails rarely, lower side**: `P(M·2^{S_j} < 3^{j+1}) ≤ 1/M`. -/
+theorem Pr_E1_fail {n j : ℕ} (hj : j < n) {M : ℝ} (hM : 0 < M) :
+    Pr n (fun a => M * 2 ^ Ssum (ext a) j < 3 ^ (j + 1)) ≤ 1 / M := by
+  have hE := ((hasSum_pow_Ssum hj (u := 1 / 2) (by norm_num) (by norm_num)).mul_left (3 ^ (j + 1))).div_const M
+  have e : (3 : ℝ) ^ (j + 1) * ((1 / 2) / (2 - 1 / 2)) ^ (j + 1) / M = 1 / M := by
+    rw [← mul_pow]; norm_num
+  rw [e] at hE
+  refine Pr_le_moment n _ (f := fun a => 3 ^ (j + 1) * (1 / 2 : ℝ) ^ Ssum (ext a) j / M)
+    (fun a => by positivity) (fun a ha => ?_) (hE.congr_fun fun a => by ring)
+  rw [le_div_iff₀ hM, one_mul, one_div_pow, mul_one_div, le_div_iff₀ (by positivity)]
+  linarith
+
+/-- **Large single gaps are rare**: `P(M < (3/2)^{a_i+1}) ≤ 3/M`. -/
+theorem Pr_gap_large {n : ℕ} (i : Fin n) {M : ℝ} (hM : 0 < M) :
+    Pr n (fun a => M < (3 / 2 : ℝ) ^ (a i + 1)) ≤ 3 / M := by
+  have h := hasSum_weight_mul_prod n (fun k => if k = i then 3 / 2 else 1)
+    (fun k => by split_ifs <;> norm_num) (fun k => by split_ifs <;> norm_num)
+  have e1 : ∏ k : Fin n, (if k = i then (3 / 2 : ℝ) else 1) / (2 - if k = i then 3 / 2 else 1) = 3 := by
+    have : ∀ k : Fin n, (if k = i then (3 / 2 : ℝ) else 1) / (2 - if k = i then 3 / 2 else 1) = if k = i then 3 else 1 := by
+      intro k; split_ifs <;> norm_num
+    rw [prod_congr rfl fun k _ => this k, prod_ite_eq']; simp
+  have e2 : ∀ a : Fin n → ℕ, ∏ k : Fin n, (if k = i then (3 / 2 : ℝ) else 1) ^ (a k + 1) = (3 / 2) ^ (a i + 1) := by
+    intro a
+    have : ∀ k : Fin n, (if k = i then (3 / 2 : ℝ) else 1) ^ (a k + 1) = if k = i then (3 / 2) ^ (a i + 1) else 1 := by
+      intro k; split_ifs with hk <;> simp [hk]
+    rw [prod_congr rfl fun k _ => this k, prod_ite_eq']; simp
+  rw [e1] at h
+  have hE := h.div_const M
+  refine Pr_le_moment n _ (f := fun a => (3 / 2 : ℝ) ^ (a i + 1) / M) (fun a => by positivity) (fun a ha => ?_)
+    (hE.congr_fun fun a => by rw [e2]; ring)
+  rw [le_div_iff₀ hM, one_mul]; linarith
 
 end Riemann.Collatz.Tao.Mix

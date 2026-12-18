@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| Tails of `Geom(2)` partial sums: `E u^{S_j}`, Chernoff lower tail, `P(M·2^{S_j} < 3^{j+1}) ≤ 1/M`, single-gap tail | proved (`547`) | `hasSum_pow_Ssum`, `Pr_Ssum_le`, `Pr_E1_fail`, `Pr_gap_large` |
 | `Geom(2)` tuples: product moment `E Π t_i^{a_i+1} = Π t_i/(2−t_i)`, Markov, union bound, marginals | proved (`546`) | `hasSum_weight_mul_prod`, `Pr_le_moment`, `Pr_exists_le`, `Pr_castAdd` |
 | `χ_{r+j}(3^j y) = χ_r(y mod 3^r)` and the high-frequency bound on `χ_q` | proved (`545`) | `chiT_three_pow_mul`, `chi_high_le`, `xsN_mod` |
 | Collision bound and Tao's (6.11) high-frequency mass `≤ B²·3^n·2^{−l}` | proved (`544`) | `high_mass_le`, `glawP_le`, `sum_norm_fhat_glawP_le` |

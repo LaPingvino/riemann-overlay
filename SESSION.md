@@ -24028,3 +24028,21 @@ bookkeeping needs tail bounds for the event algebra. `LEADS 546` records a plan 
 **Ledger.** Unchanged.
 
 **Might-mean:** the tail bounds of `LEADS 546` reduce to `hasSum_weight_mul_prod` and `Pr_le_moment`.
+
+## 547 — tail bounds for partial sums and single gaps
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `546` was pushed as `85fadc9`. This session adds the three
+tail bounds of `LEADS 546`.
+
+**Placed in `Riemann/CollatzTaoMix.lean`.** Standard three axioms each.
+* `prod_fin_ite_le`, `pow_Ssum_eq_prod`: `u^{S_j}` as a product over `Fin n` of masked factors.
+* **`hasSum_pow_Ssum`**: `E u^{S_j} = (u/(2−u))^{j+1}` for `j < n`, `0 ≤ u < 2`, from `hasSum_weight_mul_prod`.
+* `Pr_Ssum_le`: `P(S_j ≤ L) ≤ (u/(2−u))^{j+1}/u^L` for `0 < u ≤ 1`.
+* **`Pr_E1_fail`**: `P(M·2^{S_j} < 3^{j+1}) ≤ 1/M` (moment at `u = 1/2`).
+* **`Pr_gap_large`**: `P(M < (3/2)^{a_i+1}) ≤ 3/M` (moment at `t_i = 3/2`, other factors `1`).
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the bad events of `LEADS 546` have explicit probability bounds; the crossing decomposition comes next.

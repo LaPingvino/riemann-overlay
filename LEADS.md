@@ -3911,3 +3911,12 @@ These are Tao's events with logarithms replaced by integer thresholds. Fix `c, K
   Markov with `t = 5/6` (`t/(2−t) = 5/7`) gives `P^{50} ≤ ((6/5)^{80}(5/7)^{45})^n ≤ 0.6^n`.
 * **Assembly.** `osc(L) ≤ Σ_{p ≤ p₀, l} osc(g_{p,l}) + 2·P(bad)`. There are `≤ n·2n` pairs, and each
   `osc(g_{p,l}) ≤ C (0.05n)^{−A'} M^{1/2}` (by `osc_sq_le`, `high_mass_le`, `chi_high_le`).
+
+## `547` — the three tail bounds are in
+
+`Pr_E1_fail` (E1 per index, `t = 1/2`), `Pr_gap_large` (E3 per index, `t = 3/2`) and `Pr_Ssum_le` (no-crossing, any `0 < u ≤ 1`;
+`u = 5/6` gives the `0.6^{n/50}`-type bound once `L = ⌊8n/5⌋` and `j + 1 = ⌈0.9n⌉` are fixed). Next:
+* **Crossing decomposition.** For a tuple of length `n` and threshold `T`, take the first `p` with `T ≤ M·2^{S_p}`. The event
+  `G_{p,l}` reads only `a_0..a_p`, so `Pr_castAdd`/`fhat_glaw_split` apply with `p + 1 + q = n`.
+* **Osc algebra.** `osc (Σ g_i) ≤ Σ osc g_i` and `osc g ≤ 2 Σ |g|`. Then assemble `osc(law) ≤ Σ_{p,l} osc(g_{p,l}) + 2·P(bad)`.
+* **Number facts on `G_{p,l}`**: `Fsum < 3^n` and `3^n 2^{−l} ≤ M`.

@@ -3983,3 +3983,14 @@ parameters as natural numbers.
   Needed lemmas: (a) the pushforward of `glaw n True` under `redm` is `glaw n' True` (law consistency, a marginal statement on
   `xsN`), and (b) `Osc_{m,n}(g) ≤ Osc_{m,n'}(push g) + Osc_{n',n}(g)`.
 * Then §5 (Prop 1.11) and §§3–4.
+
+## `553` — telescoping inputs done
+
+`osc_chain` and `push_glaw` give `Φ(m,n) ≤ Φ(n',n) + Φ(m,n')` for `Φ(m,n) := Osc_{m,n}(law of X_n)`. Plan for Prop 1.14 at all
+`1 ≤ m ≤ n`:
+* Take `n' = n − ⌊n/100⌋`, so `99n ≤ 100n'` and `prop114_high` bounds `Φ(n', n) ≤ C n^{−A}`.
+* Strong induction on `n` for the claim `Φ(m,n) ≤ K m^{−A} − K' n^{−A}` (with `K = C + K'` for the base case `99n ≤ 100m`).
+  For `n ≥ 200`, `n' ≤ (199/200)n`, so `K'(n'^{−A} − n^{−A}) ≥ K'((200/199)^A − 1) n^{−A} ≥ C n^{−A}` once
+  `K' ≥ 199C` (`A ≥ 1`).
+* For `n < 200`, use `Φ ≤ 2` directly.
+State it as `m^A Φ(m,n) ≤ C'` to avoid negative exponents.

@@ -53,6 +53,9 @@ mixing of `Syrac(ℤ/3^n)`) from Proposition 1.17 (`syracFourierDecay`, `Collatz
   `osc_law_le_two`, `le_max_one_of_pow_le`, and **`prop114_high`**: `∀ A, ∃ C, ∀ n m, m ≤ n → 99n ≤ 100m →
   n^A·Osc_{m,n}(law of X_n) ≤ C`. This is Tao's (1.28) for `0.99n ≤ m ≤ n`, with parameters `P = m − ⌊n/100⌋`, `D = K = n^{A+2}`,
   `M = (P+1)DK²`, `L = 2n+1`, `L₀ = ⌊log₂ 3^n⌋`, `u = √2/2`.
+* `553`: `push` (fiber sums), `avgm_eq_push`, `sum_comp_redm`, `redm_trans`, `push_push`, **`osc_chain`**
+  (`Osc_{m,n}(g) ≤ Osc_{n',n}(g) + Osc_{m,n'}(push g)` for `m ≤ n' ≤ n`), and **`push_glaw`** (Tao's consistency (1.23): the law of
+  `X_n` pushed to `ℤ/3^{n'}` is the law of `X_{n'}`).
 -/
 
 open Finset
@@ -1717,5 +1720,110 @@ theorem prop114_high (A : ℕ) : ∃ C : ℝ, ∀ (n m : ℕ) (hm : m ≤ n), 99
     refine mul_le_mul_of_nonneg_left (hosc.trans (add_le_add le_rfl ?_)) (by positivity)
     linarith
   linarith
+
+/-! ## Pushforwards, the chain inequality, and consistency of the laws (`SESSION 553`) -/
+
+/-- Pushforward of a function on `ℤ/3^n` to `ℤ/3^m` (fiber sums). -/
+noncomputable def push {m n : ℕ} (h : m ≤ n) (g : ZMod (3 ^ n) → ℝ) (c : ZMod (3 ^ m)) : ℝ :=
+  ∑ Y : ZMod (3 ^ n), if redm h Y = c then g Y else 0
+
+theorem avgm_eq_push {m n : ℕ} (h : m ≤ n) (g : ZMod (3 ^ n) → ℝ) (Y : ZMod (3 ^ n)) :
+    avgm h g Y = (3 : ℝ) ^ m / 3 ^ n * push h g (redm h Y) := rfl
+
+theorem sum_comp_redm {m n : ℕ} (h : m ≤ n) (F : ZMod (3 ^ m) → ℝ) :
+    ∑ Y : ZMod (3 ^ n), F (redm h Y) = kap h * ∑ c : ZMod (3 ^ m), F c := by
+  rw [mul_sum]
+  calc ∑ Y : ZMod (3 ^ n), F (redm h Y) = ∑ Y : ZMod (3 ^ n), ∑ c : ZMod (3 ^ m), if redm h Y = c then F c else 0 := by
+        refine sum_congr rfl fun Y _ => ?_
+        rw [sum_ite_eq]; simp
+    _ = ∑ c : ZMod (3 ^ m), ∑ Y : ZMod (3 ^ n), if redm h Y = c then F c else 0 := sum_comm
+    _ = ∑ c : ZMod (3 ^ m), kap h * F c := by
+        refine sum_congr rfl fun c _ => ?_
+        rw [← fiber_count h c, sum_mul]
+        refine sum_congr rfl fun Y _ => by split_ifs <;> simp
+
+theorem redm_trans {k m n : ℕ} (h1 : k ≤ m) (h2 : m ≤ n) (Y : ZMod (3 ^ n)) :
+    redm (h1.trans h2) Y = redm h1 (redm h2 Y) := by
+  have : redm (h1.trans h2) = (redm h1).comp (redm h2) := Subsingleton.elim _ _
+  rw [this, RingHom.comp_apply]
+
+theorem push_push {k m n : ℕ} (h1 : k ≤ m) (h2 : m ≤ n) (g : ZMod (3 ^ n) → ℝ) :
+    push h1 (push h2 g) = push (h1.trans h2) g := by
+  funext c
+  unfold push
+  simp_rw [ite_sum_zero (redm h1 _ = c)] at *
+  rw [sum_comm]
+  refine sum_congr rfl fun Y _ => ?_
+  rw [redm_trans h1 h2, sum_eq_single (redm h2 Y)]
+  · simp
+  · intro b _ hb; rw [if_neg (Ne.symm hb)]; simp
+  · simp
+
+/-- **The chain inequality for oscillations**: `Osc_{m,n}(g) ≤ Osc_{n',n}(g) + Osc_{m,n'}(push g)` for `m ≤ n' ≤ n`. -/
+theorem osc_chain {m n' n : ℕ} (h1 : m ≤ n') (h2 : n' ≤ n) (g : ZMod (3 ^ n) → ℝ) :
+    osc (h1.trans h2) g ≤ osc h2 g + osc h1 (push h2 g) := by
+  have key : ∀ Y : ZMod (3 ^ n), avgm (h1.trans h2) g Y =
+      (3 : ℝ) ^ n' / 3 ^ n * avgm h1 (push h2 g) (redm h2 Y) := by
+    intro Y
+    rw [avgm_eq_push, avgm_eq_push, push_push, ← redm_trans]
+    have : (3 : ℝ) ^ n' ≠ 0 := by positivity
+    field_simp
+  have hF : ∑ Y : ZMod (3 ^ n), (3 : ℝ) ^ n' / 3 ^ n * |push h2 g (redm h2 Y) - avgm h1 (push h2 g) (redm h2 Y)| =
+      osc h1 (push h2 g) := by
+    rw [← mul_sum, sum_comp_redm h2 (fun c => |push h2 g c - avgm h1 (push h2 g) c|), ← mul_assoc]
+    have hk := kap_mul h2
+    have : (3 : ℝ) ^ n' / 3 ^ n * kap h2 = 1 := by
+      rw [div_mul_eq_mul_div, hk, div_self (by positivity)]
+    rw [this, one_mul]; rfl
+  rw [← hF]
+  unfold osc
+  rw [← sum_add_distrib]
+  refine sum_le_sum fun Y _ => ?_
+  rw [key]
+  have e : avgm h2 g Y = (3 : ℝ) ^ n' / 3 ^ n * push h2 g (redm h2 Y) := avgm_eq_push h2 g Y
+  have h3 : (0 : ℝ) ≤ (3 : ℝ) ^ n' / 3 ^ n := by positivity
+  calc |g Y - (3 : ℝ) ^ n' / 3 ^ n * avgm h1 (push h2 g) (redm h2 Y)|
+      = |(g Y - avgm h2 g Y) + (3 : ℝ) ^ n' / 3 ^ n * (push h2 g (redm h2 Y) - avgm h1 (push h2 g) (redm h2 Y))| := by
+        rw [e]; ring_nf
+    _ ≤ |g Y - avgm h2 g Y| + |(3 : ℝ) ^ n' / 3 ^ n * (push h2 g (redm h2 Y) - avgm h1 (push h2 g) (redm h2 Y))| :=
+        abs_add_le _ _
+    _ = _ := by rw [abs_mul, abs_of_nonneg h3]
+
+/-- **Consistency of the laws** (Tao's (1.23)): pushing the law of `xsN n n` down to `ℤ/3^{n'}` gives the law of `xsN n' n'`. -/
+theorem push_glaw {n' n : ℕ} (h : n' ≤ n) : push h (glaw n fun _ => True) = glaw n' fun _ => True := by
+  classical
+  obtain ⟨j, rfl⟩ : ∃ j, n = n' + j := ⟨n - n', by omega⟩
+  funext c
+  unfold push glaw
+  simp only [and_true]
+  have hin : ∀ Y : ZMod (3 ^ (n' + j)), (if redm h Y = c then ∑' a : Fin (n' + j) → ℕ,
+      weight (n' + j) a * (if xsN (n' + j) (n' + j) (ext a) = Y then (1 : ℝ) else 0) else 0) =
+      ∑' a : Fin (n' + j) → ℕ, if redm h Y = c then
+        weight (n' + j) a * (if xsN (n' + j) (n' + j) (ext a) = Y then (1 : ℝ) else 0) else 0 := by
+    intro Y; split_ifs <;> simp
+  rw [sum_congr rfl fun Y _ => hin Y]
+  rw [← Summable.tsum_finsetSum fun Y _ => ?_]
+  swap
+  · refine Summable.of_nonneg_of_le (fun a => ?_) (fun a => ?_) (hasSum_weight (n' + j)).summable
+    · have := weight_nonneg (n' + j) a; split_ifs <;> simp [this]
+    · have := weight_nonneg (n' + j) a; split_ifs <;> simp [this]
+  have hred : ∀ a : Fin (n' + j) → ℕ, redm h (xsN (n' + j) (n' + j) (ext a)) =
+      xsN n' n' (ext fun i : Fin n' => a (Fin.castAdd j i)) := by
+    intro a
+    rw [redm_xsN h, xsN_mod]
+    refine xsN_congr n' n' fun i hi => ?_
+    simp [ext, hi, show i < n' + j by omega]
+  have hl : ∀ a : Fin (n' + j) → ℕ, (∑ Y : ZMod (3 ^ (n' + j)), if redm h Y = c then
+      weight (n' + j) a * (if xsN (n' + j) (n' + j) (ext a) = Y then 1 else 0) else 0) =
+      weight (n' + j) a * if xsN n' n' (ext fun i : Fin n' => a (Fin.castAdd j i)) = c then 1 else 0 := by
+    intro a
+    rw [sum_eq_single (xsN (n' + j) (n' + j) (ext a))]
+    · rw [hred]; split_ifs <;> simp_all
+    · intro Y _ hY; split_ifs with h1 h2 <;> simp_all
+    · simp
+  rw [tsum_congr hl]
+  have := Pr_castAdd n' j (fun u => xsN n' n' (ext u) = c)
+  unfold Pr at this
+  convert this using 1 <;> refine tsum_congr fun u => ?_ <;> congr 1 <;> split_ifs <;> simp_all
 
 end Riemann.Collatz.Tao.Mix

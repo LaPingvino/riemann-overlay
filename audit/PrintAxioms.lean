@@ -471,3 +471,6 @@ import Riemann
 -- 552: Prop 1.14 near the top
 #print axioms Riemann.Collatz.Tao.Mix.chern_pow_le
 #print axioms Riemann.Collatz.Tao.Mix.prop114_high
+-- 553: chain inequality and law consistency
+#print axioms Riemann.Collatz.Tao.Mix.osc_chain
+#print axioms Riemann.Collatz.Tao.Mix.push_glaw

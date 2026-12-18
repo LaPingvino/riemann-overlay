@@ -452,6 +452,12 @@ ours	Riemann.CollatzTaoMix	theorem	poly_mul_geom_bdd	(k : ℕ) {c : ℝ} (h0 : 0
 ours	Riemann.CollatzTaoMix	theorem	osc_law_le_two	{m n : ℕ} (hm : m ≤ n) : osc hm (glaw n fun _ => True) ≤ 2	-	
 ours	Riemann.CollatzTaoMix	theorem	le_max_one_of_pow_le	{x Y : ℝ} (h : x ^ 100 ≤ Y) : x ≤ max 1 Y	-	
 ours	Riemann.CollatzTaoMix	theorem	prop114_high	(A : ℕ) : ∃ C : ℝ, ∀ (n m : ℕ) (hm : m ≤ n), 99 * n ≤ 100 * m → (n : ℝ) ^ A * osc hm (glaw n fun _ => True) ≤ C	-	**Tao's Proposition 1.14 near the top** (his (1.28) for `0.99n ≤ m ≤ n`): `Osc_{m,n}(Syrac(ℤ/3^n)) ≪_A n^{−A}`.
+ours	Riemann.CollatzTaoMix	theorem	avgm_eq_push	{m n : ℕ} (h : m ≤ n) (g : ZMod (3 ^ n) → ℝ) (Y : ZMod (3 ^ n)) : avgm h g Y = (3 : ℝ) ^ m / 3 ^ n * push h g (redm h Y)	-	
+ours	Riemann.CollatzTaoMix	theorem	sum_comp_redm	{m n : ℕ} (h : m ≤ n) (F : ZMod (3 ^ m) → ℝ) : ∑ Y : ZMod (3 ^ n), F (redm h Y) = kap h * ∑ c : ZMod (3 ^ m), F c	-	
+ours	Riemann.CollatzTaoMix	theorem	redm_trans	{k m n : ℕ} (h1 : k ≤ m) (h2 : m ≤ n) (Y : ZMod (3 ^ n)) : redm (h1.trans h2) Y = redm h1 (redm h2 Y)	-	
+ours	Riemann.CollatzTaoMix	theorem	push_push	{k m n : ℕ} (h1 : k ≤ m) (h2 : m ≤ n) (g : ZMod (3 ^ n) → ℝ) : push h1 (push h2 g) = push (h1.trans h2) g	-	
+ours	Riemann.CollatzTaoMix	theorem	osc_chain	{m n' n : ℕ} (h1 : m ≤ n') (h2 : n' ≤ n) (g : ZMod (3 ^ n) → ℝ) : osc (h1.trans h2) g ≤ osc h2 g + osc h1 (push h2 g)	-	**The chain inequality for oscillations**: `Osc_{m,n}(g) ≤ Osc_{n',n}(g) + Osc_{m,n'}(push g)` for `m ≤ n' ≤ n`.
+ours	Riemann.CollatzTaoMix	theorem	push_glaw	{n' n : ℕ} (h : n' ≤ n) : push h (glaw n fun _ => True) = glaw n' fun _ => True	-	**Consistency of the laws** (Tao's (1.23)): pushing the law of `xsN n n` down to `ℤ/3^{n'}` gives the law of `xsN n' n'`.
 ours	Riemann.CollatzTaoWalk	theorem	indep	: iIndepFun (fun j (ω : ℕ → ℕ) => ω j) P	-	
 ours	Riemann.CollatzTaoWalk	theorem	law_b	(j s : ℕ) : P {ω | ω j = s} = ENNReal.ofReal (pascal s)	-	
 ours	Riemann.CollatzTaoWalk	theorem	measurable_B	(m : ℕ) : Measurable (B m)	-	

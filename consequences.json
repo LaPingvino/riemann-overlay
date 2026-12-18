@@ -175,7 +175,8 @@
   "collatz.pieceOsc": "Tao §6 per-piece bound: an event on a_0..a_p pinned to S_p = l with F_l < 3^n has Osc_{m,n} ≤ C_A·(q−(n−m)+1)^{−A}·(3^n 2^{−l})^{1/2}, n = p+1+q",
   "collatz.crossing": "Tao §6 crossing events G_{p,l}: pairwise disjoint; on each, F_l < 3^N and 3^N 2^{−l} ≤ M; outside all of them a regularity event fails or there is no crossing",
   "collatz.oscLaw": "Tao §6 assembled (parametric): Osc_{m,n}(law of X_n) ≤ P·L·C_A·√M/(m−P+1)^A + 2·(P/D + 3P/K + (u/(2−u))^P/u^{L₀}) under explicit parameter constraints",
-  "collatz.prop114high": "Tao Prop 1.14 near the top ((1.28) for 0.99n ≤ m ≤ n): Osc_{m,n}(Syrac(ℤ/3^n)) ≪_A n^{−A}"
+  "collatz.prop114high": "Tao Prop 1.14 near the top ((1.28) for 0.99n ≤ m ≤ n): Osc_{m,n}(Syrac(ℤ/3^n)) ≪_A n^{−A}",
+  "collatz.oscChain": "Oscillation chain inequality Osc_{m,n}(g) ≤ Osc_{n',n}(g) + Osc_{m,n'}(push g), and Tao's consistency (1.23): law of X_n mod 3^{n'} is the law of X_{n'}"
  },
  "edges": [
   {
@@ -1174,6 +1175,13 @@
    ],
    "to": "collatz.prop114high",
    "lean": "Riemann.CollatzTaoMix:prop114_high"
+  },
+  {
+   "from": [
+    "collatz.geomMoment"
+   ],
+   "to": "collatz.oscChain",
+   "lean": "Riemann.CollatzTaoMix:push_glaw"
   }
  ]
 }

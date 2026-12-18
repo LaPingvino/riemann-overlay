@@ -24147,3 +24147,22 @@ parameters and does the asymptotics.
 **Ledger.** Unchanged.
 
 **Might-mean:** Tao's (1.28) holds in the `0.99n ≤ m ≤ n` range. Telescoping to all `m` is next (`LEADS 552`).
+
+## 553 — pushforwards, the chain inequality, and consistency of the laws
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `552` was pushed as `8e64ef0` (the first build failed on
+a misplaced `open Filter in`; qualified names fixed it). This session adds the inputs to telescoping.
+
+**Placed in `Riemann/CollatzTaoMix.lean`.** Standard three axioms each.
+* `push h g c = Σ_{redm Y = c} g Y`, `avgm_eq_push` (by `rfl`), `sum_comp_redm` (`Σ_Y F(redm Y) = κ·Σ_c F c`), `redm_trans` (via
+  `Subsingleton` of ring homs out of `ZMod`), `push_push`.
+* **`osc_chain`**: for `m ≤ n' ≤ n`, `osc (h1.trans h2) g ≤ osc h2 g + osc h1 (push h2 g)`. The `m`-average of `g` is the
+  `n'`-average followed by the `m`-average of the pushforward. Summing the second term over fibers gives a factor
+  `3^{n'}κ/3^n = 1`.
+* **`push_glaw`**: `push h (glaw n True) = glaw n' True` for `n' ≤ n`, from `redm_xsN`, `xsN_mod`, `xsN_congr` and `Pr_castAdd`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** `LEADS 553` gives the induction for Prop 1.14 at all `m`.

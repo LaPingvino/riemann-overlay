@@ -23790,3 +23790,23 @@ remainder is next (`LEADS 532`).
 **Ledger.** Unchanged.
 
 **Might-mean:** Cases 1–3 share one phase convention, so the induction can combine them (`LEADS 534`).
+
+## 535 — the step of Proposition 7.8
+
+**Piece (Joop, 2026-12-18).** "continue". `534` was pushed as `fdcceea`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `blackTris_window_white`: for `Δ ∈ BlackTris θ ε R` containing `(j, l)` with `1 ≤ j`, every point in Case 2's window above `Δ` is
+  white (`window_near_tri` + the near-outside clause).
+* **`Qt_step_tao`**: `∃ R₀, ∀ R ≥ R₀, 1 ≤ R, ∀ A`, `0 < ε ≤ 1/2`, `18^R ε ≤ 1/100`, `∃ m₀, ∀ m ≥ m₀`, `¬ 3 ∣ ξ.val`, `m ≤ N`,
+  `2(N−1) < n`, `(n+1)/2 ≤ N`, `hM` on `(N−m, N]` for `Qt ε (taoθ n ξ)`, `∀ l` with `N − m ≥ 2`:
+  `Qt ε (taoθ n ξ) N (N−m) l ≤ (1/m)^A·M`. The cases split as follows:
+  - white `θ(N−m−1, l−3)`: `Qt_case1_white` with `case1_params`;
+  - black, depth `≤ m/log² m`: the triangle from `tao_black_triangle`, then `Qt_case2_large` with `blackTris_window_white`;
+  - black, deeper: `Qt_case3_tao`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 123 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the inductive step of Tao's Prop 7.8 holds for Tao's phase. What remains is the induction itself (`LEADS 535`).

@@ -151,6 +151,9 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `534`: `wcount_eq_cntW_self` (`wcount ε θ K j l = cntW θ K (j−1, l−3)`), **`case3_first_tao`** and **`Qt_case3_tao`**: Case 3 with
   `φ = taoθ n ξ` and the θ-point `(N−m−1, l−3)`, matching `tao_Qt_case2`'s convention. The depth bound becomes `100s ≤ 317(m+2)`, which
   is handled by `late_08_small` at `m + 1`.
+* `535`: `blackTris_window_white` (Case 2's white window for any `BlackTris` member containing the point) and **`Qt_step_tao`** (the
+  step of Prop 7.8): for Tao's phase, `hM` on `(N−m, N]` gives `Qt ε (taoθ n ξ) N (N−m) l ≤ m^{−A}·M` at every `l` with `N − m ≥ 2`, for
+  large `m`. White points use Case 1. Black points use Tao's triangle (`tao_black_triangle`), then Case 2 or Case 3 by its depth.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -5719,5 +5722,67 @@ theorem Qt_case3_tao : ∃ R0 : ℕ, ∀ R, R0 ≤ R → ∀ (A : ℕ) {ε : ℝ
     _ = β * (M * (2 / (K2 : ℝ)) ^ A) + β * (M * (3 / 4) ^ (K2 / 2) + (3 / 4) ^ K2) := by rw [hBnd]; ring
     _ ≤ (1 / 2) * ((1 / m) ^ A * M) + (1 / 2) * ((1 / m) ^ A * M) := add_le_add hb1 hb2
     _ = (1 / m) ^ A * M := by ring
+
+/-! ## The step of Proposition 7.8 (`SESSION 535`) -/
+
+/-- The white window of Case 2 holds for any `BlackTris` member containing the point. -/
+theorem blackTris_window_white {θ : ℤ → ℤ → ℝ} {ε : ℝ} {R : ℕ} {Δ : ℤ × ℤ × ℝ} (hΔ : Δ ∈ BlackTris θ ε R) {j l : ℤ}
+    (hin : InTri Δ.1 Δ.2.1 Δ.2.2 ε (j, l)) (hj : 1 ≤ j) :
+    ∀ j' l' : ℕ, j' ≤ 3 * (Δ.2.1 - l).toNat / 10 + R → Δ.2.1 < l + l' → l + l' ≤ Δ.2.1 + R →
+      ε < |θ (j + j') (l + l')| := by
+  intro j' l' hj' hl1 hl2
+  have ht : 0 ≤ Δ.2.2 := by rw [hΔ.2.1]; refine abs_nonneg _
+  obtain ⟨hnot, hnear⟩ := window_near_tri (R := R) ht hin hj' hl1 hl2
+  have := hΔ.2.2.2 (j + j', l + l') (by simp only; omega) hnot hnear
+  simpa using this
+
+/-- **The step of Proposition 7.8.** For Tao's phase, at every point `(N − m, l)` with `N − m ≥ 2`, the induction hypothesis on
+`(N − m, N]` gives `Qt ≤ m^{−A} M` for all large `m`: Case 1 at white points, and Case 2 or 3 at black points by triangle depth. -/
+theorem Qt_step_tao : ∃ R0 : ℕ, ∀ R, R0 ≤ R → 1 ≤ R → ∀ (A : ℕ) {ε : ℝ}, 0 < ε → ε ≤ 1 / 2 → (18 : ℝ) ^ R * ε ≤ 1 / 100 →
+    ∃ m0 : ℕ, ∀ m, m0 ≤ m → ∀ {n : ℕ} {ξ : ZMod (3 ^ n)}, ¬ 3 ∣ ξ.val → ∀ N : ℕ, m ≤ N →
+      2 * ((N : ℤ) - 1) < n → (n + 1) / 2 ≤ N → ∀ {M : ℝ},
+      (∀ (j' : ℕ) (l' : ℤ), N - m < j' → j' ≤ N → (max ((N : ℝ) - j') 1) ^ A * Qt ε (taoθ n ξ) N j' l' ≤ M) →
+      ∀ l : ℤ, 2 ≤ N - m → Qt ε (taoθ n ξ) N (N - m) l ≤ (1 / m) ^ A * M := by
+  obtain ⟨R2, hC2⟩ := Qt_case2_large
+  obtain ⟨R3, hC3⟩ := Qt_case3_tao
+  refine ⟨max R2 R3, fun Rp hR hR1 A ε hε hε1 hRε => ?_⟩
+  obtain ⟨m1, hm1⟩ := case1_params A hε
+  obtain ⟨m2, hm2⟩ := hC2 Rp (le_trans (le_max_left _ _) hR) A hε hε1
+  obtain ⟨m3, hm3⟩ := hC3 Rp (le_trans (le_max_right _ _) hR) A hε hε1 hRε hR1
+  refine ⟨max m1 (max m2 m3), fun m hm n ξ hξ N hmN hJ hnN M hM l hj2 => ?_⟩
+  have hm1' : m1 ≤ m := le_trans (le_max_left _ _) hm
+  have hm2' : m2 ≤ m := le_trans (le_max_left _ _) (le_trans (le_max_right _ _) hm)
+  have hm3' : m3 ≤ m := le_trans (le_max_right _ _) (le_trans (le_max_right _ _) hm)
+  obtain ⟨hm2le, ht, hm2b⟩ := hm1 m hm1'
+  have hMhalf : 1 / 2 ≤ M := half_le_of_hM hε.le hε1 (by omega) hM hmN
+  set θ := taoθ n ξ with hθ
+  set j0 : ℤ := ((N - m : ℕ) : ℤ) - 1 with hj0
+  have hj01 : 1 ≤ j0 := by rw [hj0]; omega
+  have hj0N : j0 ≤ N := by rw [hj0]; omega
+  by_cases hw : ε < |θ j0 (l - 3)|
+  · -- Case 1
+    have h := Qt_case1_white hε.le hε1 θ hm2le hmN A ht hm2b hM l hw
+    have hpos : 0 ≤ (1 / (m : ℝ)) ^ A * M := by positivity
+    have : (1 - ε ^ 2 / 2) * (1 / (m : ℝ)) ^ A * M ≤ (1 / m) ^ A * M := by nlinarith [sq_nonneg ε]
+    linarith
+  · push Not at hw
+    obtain ⟨js, ls, hjs, -, -, hinT, hbl, hwh⟩ := tao_black_triangle hξ hε hRε hR1 hJ hj01 hj0N hw
+    set Δ : ℤ × ℤ × ℝ := (js, ls, |θ js ls|) with hΔdef
+    have hΔ : Δ ∈ BlackTris θ ε Rp := ⟨hjs, rfl, hbl, hwh⟩
+    have hin : InTri Δ.1 Δ.2.1 Δ.2.2 ε (j0, l - 3) := hinT
+    have hls : l - 3 ≤ ls := hinT.2.1
+    by_cases hd : (((ls - (l - 3)).toNat : ℕ) : ℝ) ≤ m / Real.log m ^ 2
+    · -- Case 2
+      refine hm2 m hm2' θ N hmN hM l ls hls hd ?_
+      intro j' l' hj' hl1 hl2
+      refine blackTris_window_white hΔ hin hj01 j' l' hj' hl1 hl2
+    · -- Case 3
+      push Not at hd
+      have hd' : (m : ℝ) / Real.log m ^ 2 < Δ.2.1 - (l - 3) := by
+        have e : (((ls - (l - 3)).toNat : ℕ) : ℝ) = ((ls - (l - 3) : ℤ) : ℝ) := by
+          rw [show (((ls - (l - 3)).toNat : ℕ) : ℝ) = (((ls - (l - 3)).toNat : ℤ) : ℝ) by norm_cast,
+            Int.toNat_of_nonneg (by omega)]
+        rw [e] at hd; push_cast at hd; simpa [hΔdef] using hd
+      refine hm3 m hm3' hξ N hmN hJ hnN hM Δ hΔ l hin hj01 hd'
 
 end Riemann.Collatz.Tao.Walk

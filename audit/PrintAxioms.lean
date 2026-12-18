@@ -403,3 +403,6 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.wcount_eq_cntW_self
 #print axioms Riemann.Collatz.Tao.Walk.case3_first_tao
 #print axioms Riemann.Collatz.Tao.Walk.Qt_case3_tao
+-- 535: the step of Prop 7.8
+#print axioms Riemann.Collatz.Tao.Walk.blackTris_window_white
+#print axioms Riemann.Collatz.Tao.Walk.Qt_step_tao

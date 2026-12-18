@@ -3781,3 +3781,13 @@ For P6 at a black θ-point `y₀ = (N−m−1, l−3)` with `1 ≤ y₀.1 ≤ N`
 * if depth `≤ m/log² m`, use Case 2 via `Qt_case2_large`, with `hw` from `window_near_tri` + `BlackTris`'s near-outside clause (as in
   `exit_black_le_half`);
 * otherwise use `Qt_case3_tao`.
+
+## `535` — the step of Prop 7.8
+
+`Qt_step_tao` gives: `hM` on `(N−m, N]` implies `Qt(N−m, l) ≤ m^{−A}M`, for `m ≥ m₀`, `N − m ≥ 2`, `2(N−1) < n ≤ 2N`.
+P6, the induction on `m` that closes (7.41):
+* Let `M₀ := max(1, max_{m' < m₀} m'^A)`. For `m < m₀`, `max(N−j,1)^A·Qt ≤ m₀^A` since `Qt ≤ 1`.
+* By strong induction on `m ≥ m₀`, `∀ j' ∈ (N−m, N], max(N−j',1)^A·Qt(j', l') ≤ M₀`. At `j' = N − m`, `Qt_step_tao` with
+  `M = M₀` gives `m^A·Qt ≤ M₀`.
+* `j' = 1` (`N − m = 1`) is outside the step's range (`N − m ≥ 2`). The final statement can stop at `j ≥ 2`, or treat that edge
+  separately.

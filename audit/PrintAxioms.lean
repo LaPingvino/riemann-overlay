@@ -557,3 +557,9 @@ import Riemann
 -- 581: window location and preimage window
 #print axioms Riemann.Collatz.Tao.First.window_location
 #print axioms Riemann.Collatz.Tao.First.preimage_window
+-- 582: block bound with explicit index sets; counting
+#print axioms Riemann.Collatz.Tao.First.pass_block
+#print axioms Riemann.Collatz.Tao.First.card_le_of_mem_Icc_real
+#print axioms Riemann.Collatz.Tao.First.card_ge_of_Icc_real
+#print axioms Riemann.Collatz.Tao.First.le_pow43_iff
+#print axioms Riemann.Collatz.Tao.First.pow43_le_iff

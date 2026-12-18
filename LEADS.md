@@ -4276,3 +4276,13 @@ With `Γ = 2^{λ+1}` and `t_n = (4/3)^n x`:
 * `I := {n ∈ [2m₀, n₀] : ΓΛa ≤ t_n ∧ ΓΛt_n ≤ b}`, which lies inside `R` since `ΓΛ ≥ 1`. `preimage_window` gives `hwin`.
 Next: the concrete instance. Counting `R` and `I` reduces to counting `n` with `t_n` in an interval. `#{n : A ≤ (4/3)^n ≤ B}` lies
 within `1` of `log(B/A)/log(4/3)`. Then come `W`, `ε` and the final comparison of the two blocks.
+
+## `582` — `pass_block` leaves only sizes and errors
+
+`#R ≤ log(Γ²Λ²b/a)/log(4/3) + 1` and `#I ≥ log(b/(Γ²Λ²a))/log(4/3) − 1` follow from `card_le_of_mem_Icc_real`,
+`card_ge_of_Icc_real`, `le_pow43_iff` and `pow43_le_iff` (the endpoint conditions need `[2m₀, n₀]` to contain the real interval).
+Next:
+1. `#R/W` and `#I/W` against `2/log(4/3)`: `W = Σ_{odd N ∈ [y, y^α]} 1/N`, with `|W − ((α−1)/2) log y| ≤ C`. Check which
+   harmonic-sum lemma in `CollatzTaoPass` gives this (`oddSet` mass bounds were used in `eq119`).
+2. The block comparison for `y = x^α` and `y = x^{α²}`: both give `(2/log(4/3))Z + O((λ + log Λ)/log x + ε log x + P(Dev))`.
+3. Instantiate `λ`, `Λ`, `m₀`, `n₀` and check every size hypothesis of `pass_block`.

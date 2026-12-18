@@ -211,6 +211,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Tao (5.20)–(5.21) with explicit errors: for m0 ≤ k and c ≤ B, \|Σ_{v∉Dev} weight(v) c(syracValue k v) − Z\| ≤ B (P(Dev_k) + Osc_{m0,k}(Syrac(Z/3^k))), Z = Σ_{M∈E'} 3^{m0} P(Syrac_{m0} ≡ M)/M | `notDev_sum_sub_Z` (CollatzTaoPass) |
 | Assembly of Prop 5.2 and (5.20): for R ⊆ [2m0, n0] the steps carrying mass and I ⊆ R those with preimages in the block, #I (W^{−1}(Z − ε) − P(Dev)) ≤ P(Pass_x ∈ E) ≤ #R (1 + δ) W^{−1}(Z + ε) + P(Dev) | `pass_assembly` (CollatzTaoPass) |
 | Window location: off Dev_{n0} with N ≥ 4^{n0}, Syr^{n−m0}N ∈ E' forces N ≤ ΓΛ(4/3)^n x and (4/3)^n x ≤ ΓΛN; and for ΓΛa ≤ (4/3)^n x ≤ b/(ΓΛ) the affine preimages of (v ∉ Dev, M ∈ E') lie in [a, b] | `window_location` (CollatzTaoPass) |
+| P(Pass_x ∈ E) on a block [a,b] between #I(W^{−1}(Z−ε) − P(Dev)) and #R(1+δ)W^{−1}(Z+ε) + P(Dev), with R, I the steps n ∈ [2m0, n0] where (4/3)^n x lies within ΓΛ of the block; only size and error hypotheses remain | `pass_block` (CollatzTaoPass) |
 | Tao's Fourier decay: \|E e(ξ·Syrac(ℤ/3^n)/3^n)\| ≪_A n^(−A) for 3 ∤ ξ (Prop. SyracFourierDecay) | `syracFourierDecay` (CollatzTaoWalk) |
 | High-frequency bound in Tao §6: ξ·3^m ≠ 0 and n−m ≤ q ≤ n give (q−(n−m)+1)^A·\|χ_q((ξ mod 3^q)·2^{−l})\| ≤ C_A, via χ_{r+j}(3^j y) = χ_r(y mod 3^r) and Prop 1.17 | `chi_high_le` (CollatzTaoMix) |
 | Tao §6 per-piece bound: an event on a_0..a_p pinned to S_p = l with F_l < 3^n has Osc_{m,n} ≤ C_A·(q−(n−m)+1)^{−A}·(3^n 2^{−l})^{1/2}, n = p+1+q | `piece_osc_le` (CollatzTaoMix) |

@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| Block bound with explicit index sets `{n : (4/3)^n x within ΓΛ of [a,b]}`; counting naturals in real intervals | proved (`582`) | `pass_block`, `card_le_of_mem_Icc_real`, `card_ge_of_Icc_real`, `le_pow43_iff` |
 | Where window events sit (`N ≍ (4/3)^n x` up to `ΓΛ`); preimage window for `ΓΛa ≤ (4/3)^n x ≤ b/(ΓΛ)` | proved (`581`) | `window_location`, `preimage_window`, `pow_bounds_of_not_dev` |
 | `P(Pass ∈ E)` between `#I(W^{−1}(Z−ε) − P(Dev))` and `#R(1+δ)W^{−1}(Z+ε) + P(Dev)` | proved (`580`) | `pass_assembly`, `plog_dev_shift` |
 | Tao's `Z` (5.21); `|Σ_{v∉Dev} weight·c(syracValue) − Z| ≤ B(P(Dev_k) + Osc_{m₀,k})` | proved (`579`) | `notDev_sum_sub_Z`, `sum_cfun_glaw_sub_Z`, `sum_cfun_avgm`, `Zval`, `notDev_sum_close` |

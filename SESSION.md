@@ -24727,3 +24727,24 @@ the passage step, with abstract index sets for the steps that can carry mass and
 
 **Might-mean:** the vanishing and window hypotheses of `First.pass_assembly` follow from `First.window_location` and
 `First.preimage_window`. `LEADS 581` gives the index sets and the counting step next.
+
+## 582 — (1.20): the block bound with explicit index sets, and counting them
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `581` was pushed as `328bbc5`. The index sets of
+`pass_assembly` are fixed concretely, and the tools for counting them are in place.
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* **`pass_block`**: `First.pass_assembly`, where `R` holds the steps `n ∈ [2m₀, n₀]` with `a ≤ ΓΛ(4/3)^n x` and
+  `(4/3)^n x ≤ ΓΛb`, and `I` holds the steps with `ΓΛa ≤ (4/3)^n x` and `ΓΛ(4/3)^n x ≤ b`. The vanishing hypothesis comes from
+  `First.window_location` (steps below `2m₀` are excluded by a size hypothesis) and the window hypothesis from
+  `First.preimage_window`.
+* `card_le_of_mem_Icc_real` and `card_ge_of_Icc_real`: the naturals in a real interval `[p, q]` number at most `q − p + 1`, and
+  at least `q − p − 1` inside `[lo, hi]`.
+* `le_pow43_iff` and `pow43_le_iff`: bounds on `(4/3)^n x` turned into bounds on `n` through `log(·/x)/log(4/3)`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** `First.pass_block` leaves size hypotheses and the error bound `ε`. `LEADS 582` lists the normaliser `W`, the
+comparison of the two blocks and the parameter choice.

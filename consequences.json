@@ -209,7 +209,8 @@
   "collatz.cfunLe": "Sup bound on Tao's c_n (stands in for Lemma 5.3): c(X) ≤ 3^k Λ/((4/3)^{m0} x) + 2 log Λ for x > 0, Λ ≥ 1",
   "collatz.eq520Z": "Tao (5.20)–(5.21) with explicit errors: for m0 ≤ k and c ≤ B, |Σ_{v∉Dev} weight(v) c(syracValue k v) − Z| ≤ B (P(Dev_k) + Osc_{m0,k}(Syrac(Z/3^k))), Z = Σ_{M∈E'} 3^{m0} P(Syrac_{m0} ≡ M)/M",
   "collatz.passAssembly": "Assembly of Prop 5.2 and (5.20): for R ⊆ [2m0, n0] the steps carrying mass and I ⊆ R those with preimages in the block, #I (W^{−1}(Z − ε) − P(Dev)) ≤ P(Pass_x ∈ E) ≤ #R (1 + δ) W^{−1}(Z + ε) + P(Dev)",
-  "collatz.windowLoc": "Window location: off Dev_{n0} with N ≥ 4^{n0}, Syr^{n−m0}N ∈ E' forces N ≤ ΓΛ(4/3)^n x and (4/3)^n x ≤ ΓΛN; and for ΓΛa ≤ (4/3)^n x ≤ b/(ΓΛ) the affine preimages of (v ∉ Dev, M ∈ E') lie in [a, b]"
+  "collatz.windowLoc": "Window location: off Dev_{n0} with N ≥ 4^{n0}, Syr^{n−m0}N ∈ E' forces N ≤ ΓΛ(4/3)^n x and (4/3)^n x ≤ ΓΛN; and for ΓΛa ≤ (4/3)^n x ≤ b/(ΓΛ) the affine preimages of (v ∉ Dev, M ∈ E') lie in [a, b]",
+  "collatz.passBlock": "P(Pass_x ∈ E) on a block [a,b] between #I(W^{−1}(Z−ε) − P(Dev)) and #R(1+δ)W^{−1}(Z+ε) + P(Dev), with R, I the steps n ∈ [2m0, n0] where (4/3)^n x lies within ΓΛ of the block; only size and error hypotheses remain"
  },
  "edges": [
   {
@@ -1436,6 +1437,14 @@
    ],
    "to": "collatz.windowLoc",
    "lean": "Riemann.CollatzTaoPass:window_location"
+  },
+  {
+   "from": [
+    "collatz.passAssembly",
+    "collatz.windowLoc"
+   ],
+   "to": "collatz.passBlock",
+   "lean": "Riemann.CollatzTaoPass:pass_block"
   }
  ]
 }

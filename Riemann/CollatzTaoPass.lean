@@ -81,6 +81,9 @@ Props 1.9 and 1.14, comes later.
 * `581`: `pow_bounds_of_not_dev` (`2^{|v|} ≤ 2^λ4^k`, `4^k ≤ 2^λ2^{|v|}` off `Dev`), **`window_location`** (off `Dev_{n₀}`,
   `Syr^{n−m₀}N ∈ E'` forces `N ≤ ΓΛ(4/3)^n x ≤ Γ²Λ²N`, which gives the vanishing set for `pass_assembly`), and **`preimage_window`**
   (for `ΓΛa ≤ (4/3)^n x ≤ b/(ΓΛ)`, every preimage lies in `[3^k a, 3^k b]` after scaling, which gives the `hwin` hypothesis).
+* `582`: **`pass_block`** (`pass_assembly` with `R`, `I` the passage steps `n ∈ [2m₀, n₀]` where `(4/3)^n x` lies in the block
+  up to `ΓΛ`, hypotheses `hvan` and `hwin` discharged), `card_le_of_mem_Icc_real`, `card_ge_of_Icc_real`, `le_pow43_iff` and
+  `pow43_le_iff` (counting naturals in a real interval, and turning `(4/3)^n x` bounds into bounds on `n`).
 -/
 
 open Finset
@@ -2940,5 +2943,134 @@ theorem preimage_window {x lam Λ a b : ℝ} {m0 n : ℕ} {E : Set ℕ} (hlam : 
             rw [hnm]; ring
         _ ≤ 3 ^ (n - m0) * b := by gcongr
     linarith
+
+/-! ## (1.20): the block bound with explicit index sets, and counting them (`SESSION 582`) -/
+
+open Classical in
+/-- **`pass_assembly` on a block, index sets explicit**: with `t_n = (4/3)^n x`, `Γ = 2^{λ+1}`,
+`R = {n ∈ [2m₀, n₀] : a ≤ ΓΛt_n ∧ t_n ≤ ΓΛb}` and `I = {n ∈ [2m₀, n₀] : ΓΛa ≤ t_n ∧ ΓΛt_n ≤ b}`. -/
+theorem pass_block {x lam Λ a b B ε : ℝ} {m0 n0 : ℕ} {E : Set ℕ}
+    (hx : 0 < x) (hlam : 0 ≤ lam) (hm0 : 1 ≤ m0)
+    (hΛ : 4 / 3 * ((2 : ℝ) ^ (lam + 1)) ^ 2 ≤ Λ) (hm : Λ * ((2 : ℝ) ^ (lam + 1)) ^ 2 < (4 / 3 : ℝ) ^ m0)
+    (ha4 : (4 : ℝ) ^ n0 ≤ a) (h2m : (2 : ℝ) ^ (lam + 1) * Λ * ((4 / 3 : ℝ) ^ (2 * m0) * x) < a)
+    (hb : (2 : ℝ) ^ (lam + 1) * b ≤ (4 / 3 : ℝ) ^ n0 * x) (hab : a ≤ b)
+    (hMlo : 2 * 3 ^ n0 ≤ (4 / 3 : ℝ) ^ m0 * x / Λ)
+    (hB : ∀ k ≤ n0, ∀ X, cfun x m0 Λ E k X ≤ B)
+    (hε : ∀ k (h : m0 ≤ k), k ≤ n0 → B * (Pr k (DevEv lam) + osc h (glaw k fun _ => True)) ≤ ε) :
+    (((Icc (2 * m0) n0).filter fun n => (2 : ℝ) ^ (lam + 1) * Λ * a ≤ (4 / 3 : ℝ) ^ n * x ∧
+        (2 : ℝ) ^ (lam + 1) * Λ * ((4 / 3 : ℝ) ^ n * x) ≤ b).card : ℝ) *
+        ((∑ N ∈ oddSet a b, 1 / (N : ℝ))⁻¹ * (Zval x m0 Λ E - ε) - Plog a b (fun N => DevEv lam (vvec n0 N))) ≤
+        Plog a b (fun N => Pass x N ∈ E) ∧
+      Plog a b (fun N => Pass x N ∈ E) ≤
+        (((Icc (2 * m0) n0).filter fun n => a ≤ (2 : ℝ) ^ (lam + 1) * Λ * ((4 / 3 : ℝ) ^ n * x) ∧
+          (4 / 3 : ℝ) ^ n * x ≤ (2 : ℝ) ^ (lam + 1) * Λ * b).card : ℝ) *
+          ((1 + 2 * 3 ^ n0 * Λ / ((4 / 3 : ℝ) ^ m0 * x)) * (∑ N ∈ oddSet a b, 1 / (N : ℝ))⁻¹ * (Zval x m0 Λ E + ε)) +
+          Plog a b (fun N => DevEv lam (vvec n0 N)) := by
+  set Γ := (2 : ℝ) ^ (lam + 1) with hΓ
+  have hΓ1 : 1 ≤ Γ := Real.one_le_rpow (by norm_num) (by linarith)
+  have hΛ1 : 1 ≤ Λ := by nlinarith
+  have hΛ0 : 0 ≤ Λ := by linarith
+  have hΓΛ : 1 ≤ Γ * Λ := by nlinarith
+  have ha : Γ * ((4 / 3 : ℝ) ^ m0 * x) < a := by
+    have : (4 / 3 : ℝ) ^ m0 ≤ (4 / 3 : ℝ) ^ (2 * m0) := pow_le_pow_right₀ (by norm_num) (by omega)
+    have h0 : 0 < Γ * ((4 / 3 : ℝ) ^ m0 * x) := by positivity
+    calc Γ * ((4 / 3 : ℝ) ^ m0 * x) ≤ Γ * Λ * ((4 / 3 : ℝ) ^ m0 * x) := by nlinarith
+      _ ≤ Γ * Λ * ((4 / 3 : ℝ) ^ (2 * m0) * x) := by gcongr
+      _ < a := h2m
+  have ha0 : 0 < a := lt_of_lt_of_le (by positivity) ha4
+  have hb0 : 0 ≤ b := ha0.le.trans hab
+  refine pass_assembly _ _ hx hlam hm0 hΛ hm ha4 ha hb hab hMlo (fun n hn => (mem_filter.mp hn).1)
+    (fun n hn => ?_) (fun n hn hnR N hN hd hin => ?_) (fun n hn v hv M hM _ => ?_) hB hε
+  · obtain ⟨h1, h2, h3⟩ := mem_filter.mp hn
+    rw [mem_filter]
+    refine ⟨h1, ?_, ?_⟩
+    · have ht : 0 < (4 / 3 : ℝ) ^ n * x := by positivity
+      have e1 : a ≤ Γ * Λ * a := by nlinarith
+      have e2 : (4 / 3 : ℝ) ^ n * x ≤ Γ * Λ * ((4 / 3 : ℝ) ^ n * x) := by nlinarith
+      linarith
+    · have ht : 0 < (4 / 3 : ℝ) ^ n * x := by positivity
+      have e2 : (4 / 3 : ℝ) ^ n * x ≤ Γ * Λ * ((4 / 3 : ℝ) ^ n * x) := by nlinarith
+      have e3 : b ≤ Γ * Λ * b := by nlinarith
+      linarith
+  · obtain ⟨hodd, haN, hNb⟩ := (mem_oddSet hb0).mp hN
+    have hn' := mem_Icc.mp hn
+    obtain ⟨w1, w2⟩ := window_location hodd hlam hd (ha4.trans haN) hn'.1 hn'.2 hin hΛ0
+    have hR1 : a ≤ Γ * Λ * ((4 / 3 : ℝ) ^ n * x) := haN.trans w1
+    have hR2 : (4 / 3 : ℝ) ^ n * x ≤ Γ * Λ * b := w2.trans (by gcongr)
+    by_cases h2 : 2 * m0 ≤ n
+    · refine hnR (mem_filter.mpr ⟨mem_Icc.mpr ⟨h2, hn'.2⟩, hR1, hR2⟩)
+    · have : (4 / 3 : ℝ) ^ n ≤ (4 / 3 : ℝ) ^ (2 * m0) := pow_le_pow_right₀ (by norm_num) (by omega)
+      have : Γ * Λ * ((4 / 3 : ℝ) ^ n * x) ≤ Γ * Λ * ((4 / 3 : ℝ) ^ (2 * m0) * x) := by gcongr
+      linarith
+  · obtain ⟨hn1, hI1, hI2⟩ := mem_filter.mp hn
+    have hn' := mem_Icc.mp hn1
+    have hM2 : 2 * (3 : ℝ) ^ (n - m0) ≤ M := by
+      have h3 : (3 : ℝ) ^ (n - m0) ≤ 3 ^ n0 := pow_le_pow_right₀ (by norm_num) (by omega)
+      have hlo := hM.2.2.2.1
+      have : (4 / 3 : ℝ) ^ m0 * x / Λ ≤ M := by
+        rw [div_le_iff₀ (by linarith)]; linarith [mul_comm Λ (M : ℝ)]
+      linarith
+    refine preimage_window hlam hx (by omega) hI1 hI2 hv hM hM2
+
+/-- A finite set of naturals inside the real interval `[p, q]` (with `p ≤ q`) has at most `q − p + 1` elements. -/
+theorem card_le_of_mem_Icc_real (S : Finset ℕ) {p q : ℝ} (hpq : p ≤ q) (h : ∀ n ∈ S, p ≤ n ∧ (n : ℝ) ≤ q) :
+    (S.card : ℝ) ≤ q - p + 1 := by
+  rcases S.eq_empty_or_nonempty with rfl | hne
+  · simp only [card_empty, Nat.cast_zero]; linarith
+  have hsub : S ⊆ Icc (S.min' hne) (S.max' hne) := fun n hn => mem_Icc.mpr ⟨S.min'_le n hn, S.le_max' n hn⟩
+  have hc := card_le_card hsub
+  rw [Nat.card_Icc] at hc
+  have h1 := (h _ (S.min'_mem hne)).1
+  have h2 := (h _ (S.max'_mem hne)).2
+  have hle : S.min' hne ≤ S.max' hne := S.min'_le _ (S.max'_mem hne)
+  have : (S.card : ℝ) ≤ ((S.max' hne + 1 - S.min' hne : ℕ) : ℝ) := by exact_mod_cast hc
+  rw [Nat.cast_sub (by omega)] at this
+  push_cast at this
+  linarith
+
+/-- The naturals of `[lo, hi]` lying in a real interval `[p, q] ⊆ [lo, hi]` number at least `q − p − 1`. -/
+theorem card_ge_of_Icc_real {lo hi : ℕ} {p q : ℝ} (hp : (lo : ℝ) ≤ p) (hq : q ≤ hi) :
+    q - p - 1 ≤ (((Icc lo hi).filter fun n : ℕ => p ≤ n ∧ (n : ℝ) ≤ q).card : ℝ) := by
+  classical
+  have hp0 : 0 ≤ p := le_trans (Nat.cast_nonneg _) hp
+  rcases lt_or_ge q 0 with hq0 | hq0
+  · have : (0 : ℝ) ≤ _ := Nat.cast_nonneg (((Icc lo hi).filter fun n : ℕ => p ≤ n ∧ (n : ℝ) ≤ q).card)
+    linarith
+  have hsub : Icc ⌈p⌉₊ ⌊q⌋₊ ⊆ (Icc lo hi).filter fun n : ℕ => p ≤ n ∧ (n : ℝ) ≤ q := by
+    intro n hn
+    obtain ⟨h1, h2⟩ := mem_Icc.mp hn
+    have e1 : p ≤ n := (Nat.ceil_le.mp h1)
+    have e2 : (n : ℝ) ≤ q := (Nat.le_floor_iff hq0).mp h2
+    rw [mem_filter, mem_Icc]
+    refine ⟨⟨?_, ?_⟩, e1, e2⟩
+    · have : (lo : ℝ) ≤ n := hp.trans e1
+      exact_mod_cast this
+    · have : (n : ℝ) ≤ hi := e2.trans hq
+      exact_mod_cast this
+  have hc := card_le_card hsub
+  rw [Nat.card_Icc] at hc
+  have hcR : ((⌊q⌋₊ + 1 - ⌈p⌉₊ : ℕ) : ℝ) ≤
+      (((Icc lo hi).filter fun n : ℕ => p ≤ n ∧ (n : ℝ) ≤ q).card : ℝ) := by exact_mod_cast hc
+  have hfl : q - 1 < ⌊q⌋₊ := by have := Nat.lt_floor_add_one q; linarith
+  have hce : (⌈p⌉₊ : ℝ) < p + 1 := Nat.ceil_lt_add_one hp0
+  rcases le_or_gt ⌈p⌉₊ (⌊q⌋₊ + 1) with hle | hgt
+  · rw [Nat.cast_sub hle] at hcR
+    push_cast at hcR
+    linarith
+  · have : (⌊q⌋₊ : ℝ) + 1 < ⌈p⌉₊ := by exact_mod_cast hgt
+    have : (0 : ℝ) ≤ _ := Nat.cast_nonneg (((Icc lo hi).filter fun n : ℕ => p ≤ n ∧ (n : ℝ) ≤ q).card)
+    linarith
+
+/-- `A ≤ (4/3)^n x` and `log(A/x)/log(4/3) ≤ n` are equivalent for `A, x > 0` (`First.le_pow43_iff`, by monotonicity of the logarithm). -/
+theorem le_pow43_iff {A x : ℝ} (hA : 0 < A) (hx : 0 < x) (n : ℕ) :
+    A ≤ (4 / 3 : ℝ) ^ n * x ↔ Real.log (A / x) / Real.log (4 / 3) ≤ n := by
+  have hl : 0 < Real.log (4 / 3 : ℝ) := Real.log_pos (by norm_num)
+  rw [div_le_iff₀ hl, ← Real.log_pow, Real.log_le_log_iff (by positivity) (by positivity), div_le_iff₀ hx]
+
+/-- `(4/3)^n x ≤ B` and `n ≤ log(B/x)/log(4/3)` are equivalent for `B, x > 0` (`First.pow43_le_iff`, by monotonicity of the logarithm). -/
+theorem pow43_le_iff {B x : ℝ} (hB : 0 < B) (hx : 0 < x) (n : ℕ) :
+    (4 / 3 : ℝ) ^ n * x ≤ B ↔ (n : ℝ) ≤ Real.log (B / x) / Real.log (4 / 3) := by
+  have hl : 0 < Real.log (4 / 3 : ℝ) := Real.log_pos (by norm_num)
+  rw [le_div_iff₀ hl, ← Real.log_pow, Real.log_le_log_iff (by positivity) (by positivity), le_div_iff₀ hx]
 
 end Riemann.Collatz.Tao.First

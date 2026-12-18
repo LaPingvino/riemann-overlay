@@ -23893,3 +23893,21 @@ stays at `203`.
 **Ledger.** Unchanged.
 
 **Might-mean:** the `L²` tool for Tao (6.10) is in place. `LEADS 539` lists M2–M6.
+
+## 540 — coset averages and the `L²` bound for Tao's oscillation
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `539` was pushed as `c9f89a5`. This is M2 of `LEADS 539`.
+
+**Placed in `Riemann/CollatzTaoMix.lean`.** Standard three axioms each.
+* `redm h : ℤ/3^n →+* ℤ/3^m` (`ZMod.castHom`), with `redm_natCast`, `redm_eq_zero_iff` (`↔ 3^m ∣ Y.val`) and `redm_pow`.
+* `kap h` (kernel count), `fiber_count` (each fibre has `κ` points, by translation), `kap_mul`: `3^m·κ = 3^n`, `kap_pos`.
+* `ker_sum`: `Σ_{redm Y = 0} e(ξY) = κ` if `ξ·3^m = 0`, else `0`. Kernel elements are multiples of `3^m`; otherwise shift invariance by `3^m` applies.
+* `avgm`, `osc` (Tao's (1.27)), **`fhat_avgm`**: `(avgm g)^(ξ) = ĝ(ξ)` if `ξ·3^m = 0`, else `0`. `fhat_sub`.
+* **`osc_sq_le`**: `osc(g)² ≤ Σ_ξ [ξ·3^m ≠ 0]·‖ĝ(ξ)‖²`, from `sum_mul_sq_le_sq_mul_sq` and `plancherel` applied to `g − avgm g`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Tao's (6.10) is reduced to bounding high-frequency Fourier mass. `LEADS 540` notes that M3 needs the law of `X_n`
+jointly with an event.

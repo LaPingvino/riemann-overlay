@@ -169,6 +169,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Tao's Proposition 7.8, (7.41), for Tao's phase: for R large, every A and ε small (18^R ε ≤ 1/100), there is C with max(N−j,1)^A·Qt ε (taoθ n ξ) N j l ≤ C for all n, ξ with 3 ∤ ξ, 2(N−1) < n ≤ 2N, 2 ≤ j ≤ N, and all l | `prop78_tao` (CollatzTaoWalk) |
 | Tao's (7.37) for his phase on the full strip: max(N−j,1)^A·Qt ε (taoθ n ξ) N j l ≤ C for 1 ≤ j ≤ N, 2(N−1) < n ≤ 2N, all l | `prop78_tao_all` (CollatzTaoWalk) |
 | Character orthogonality and Plancherel on ℤ/3^n: Σ_Y e(ξY) = 3^n·[ξ = 0], Σ_ξ \|ĝ(ξ)\|² = 3^n Σ_Y g(Y)² | `plancherel` (CollatzTaoMix) |
+| Tao's (6.10) reduction on ℤ/3^n: Osc_{m,n}(g)² ≤ Σ_{ξ·3^m ≠ 0} \|ĝ(ξ)\|² (coset averages keep the low frequencies) | `osc_sq_le` (CollatzTaoMix) |
 | Tao's Fourier decay: \|E e(ξ·Syrac(ℤ/3^n)/3^n)\| ≪_A n^(−A) for 3 ∤ ξ (Prop. SyracFourierDecay) | `syracFourierDecay` (CollatzTaoWalk) |
 
 ## Proven in the literature, not formalised here

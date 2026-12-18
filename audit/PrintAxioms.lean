@@ -420,3 +420,7 @@ import Riemann
 -- 539: Plancherel on ℤ/3^n
 #print axioms Riemann.Collatz.Tao.Mix.sum_eChar_mul
 #print axioms Riemann.Collatz.Tao.Mix.plancherel
+-- 540: oscillation L² bound
+#print axioms Riemann.Collatz.Tao.Mix.kap_mul
+#print axioms Riemann.Collatz.Tao.Mix.fhat_avgm
+#print axioms Riemann.Collatz.Tao.Mix.osc_sq_le

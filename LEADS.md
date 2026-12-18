@@ -3842,3 +3842,10 @@ Tao's chain after 1.17 (read from the paper, v7): Thm 1.3 ⇐ Thm 1.6 (Syracuse 
 * **M5**: Lemma 6.2 (`F_n` injective; we have `F` on lists) and Corollary 6.3 (3-adic separation under (6.12)–(6.13)).
 * **M6**: the split `X_n = F_{k+1}(a_{k+1..1}) + 3^{k+1}2^{−l}F_{n−k−1}(…)`, independence, Prop 1.17 on the second factor, and the
   collision bound `3^n Σ_Y P(·)² ≤ n^{O(C_A²)}` on the first.
+
+## `540` — M2 done
+
+`osc_sq_le`: `Osc_{m,n}(g)² ≤ Σ_{ξ·3^m ≠ 0} |ĝ(ξ)|²` for any `g : ℤ/3^n → ℝ`. The high-frequency condition `ξ ∉ 3^{n−m}ℤ` is written
+`ξ·3^m ≠ 0`. Next, M3: `syracLaw n Y`, the relation `ĝ = chiT` for `g = syracLaw` (or a restricted version `g = P(X_n = Y ∧ event)`),
+and consistency (1.23). Tao applies (6.10) to `g = P((X_n = Y) ∧ E_k ∧ B_k ∧ C_{k,l})`, not to the full law, so M3 should define the
+law of `X_n` jointly with an event on `a_1..a_{k+1}`.

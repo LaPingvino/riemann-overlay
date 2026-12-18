@@ -3518,3 +3518,11 @@ only on `j'`, and the set of `j'` satisfying it is the `τ + a` neighbourhood of
 those times `x`-separated, so `card_near_sep` and `tsum_FP_time_le` bound it as in `sum_FP_near_sep`. Next: convert the near term to
 `sum_FP_near_sep`'s form. The corner times are integers `js' − j`; the near condition forces `js' − j ≥ j' − a > J₀ − a ≥ 0`, so they are
 natural numbers there.
+
+## `511` — all five sums of the window split have bounds
+
+Near term: `near_term_le`. With `J₁ − J₀ ≍ T√s`, `x ≍ 0.158 s'` and `D = a + τ`, it is `≲ (T√s/s' + 1)·D·C'/√s ≍ C' D (T/s' + 1/√s)`.
+Lemma 7.10 in window form follows by adding `fp_conc_early`, `fp_conc_late`, `tsum_FP_overshoot_le`, and `P_FP_inc_ge` (summed with
+`tsum_FP_eq_one`). Two conversions remain. `window_split` writes the early and late terms as `tsum`s of `ite`, while `fp_conc_*` use a
+`range` sum and an `if J ≤ j` `tsum`. The overshoot term needs `tsum_comm` to match `tsum_FP_overshoot_le`. Next is that assembly, with
+explicit parameters.

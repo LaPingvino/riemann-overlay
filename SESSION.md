@@ -23335,3 +23335,19 @@ bounded `p` and `s' = 4^A(1+p)³`. That allows a window form of the lemma (`LEAD
 **Ledger.** Unchanged.
 
 **Might-mean:** Lemma 7.10 is reduced to five sums. Four have bounds already, and the near term is next (`LEADS 510`).
+
+## 511 — Lemma 7.10's near term
+
+**Piece (Joop, 2026-12-18).** "Keep iterating." `510` was pushed as `b18d32c`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms.
+* **`near_term_le`**: `window_split`'s near term is `≤ ((J₁ + 2D − J₀)/(x+1) + 1)(2D+1)·C'/√(J₀+2)`, `D = a + τ`. The corner set is
+  `S = {σ < J₁ + τ + 1 : some BigNear member has js' = j + σ}`, which is `(x+1)`-separated by `corner_times_sep`. A near passage time `j'` lies
+  in `T = {j' ∈ (J₀,J₁) : within D of S}`, with `σ = (js' − j).toNat ≥ 1` because `js' > j + j' − a`. Then `tsum_eq_sum` over `T`,
+  `tsum_FP_time_le` per time, and `card_near_sep` for `#T`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 99 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** every term of Lemma 7.10's window split now has a bound. Assembly with explicit parameters is next (`LEADS 511`).

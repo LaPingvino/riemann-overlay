@@ -316,3 +316,5 @@ import Riemann
 -- 510: Lemma 7.10 window split
 #print axioms Riemann.Collatz.Tao.Walk.window_core
 #print axioms Riemann.Collatz.Tao.Walk.window_split
+-- 511: Lemma 7.10 near term
+#print axioms Riemann.Collatz.Tao.Walk.near_term_le

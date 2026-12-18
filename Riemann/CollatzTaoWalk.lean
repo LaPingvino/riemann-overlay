@@ -82,6 +82,9 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `510`: `window_core` and **`window_split`**: for a `SameCorner` family, `P`(the walk from `(j,l) ∈ Δ` visits a member of size `≥ s'`
   within `τ` steps after first passage) is at most early + late + overshoot + increment terms, plus the passage times near the corner time of a
   `BigNear` member. This is Lemma 7.10's reduction to `sum_FP_near_sep`, in window form.
+* `511`: **`near_term_le`**: `window_split`'s near term is `≤ ((J₁ + 2D − J₀)/(x+1) + 1)(2D+1) · C'/√(J₀+2)` with `D = a + τ`, for
+  `a ≤ h ≤ s'`, `9^x ≤ 2^{h−a}`. The shifted `BigNear` corner times form an `(x+1)`-separated `Finset ℕ` (`corner_times_sep`), and
+  `card_near_sep` and `tsum_FP_time_le` finish.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -3426,5 +3429,59 @@ theorem window_split {ε : ℝ} {𝒯 : Set (ℤ × ℤ × ℝ)} (h𝒯 : SameCo
   obtain ⟨hF, i, hi1, hi2, Δ', hΔ', hbig, hin⟩ := hω
   refine e5 ⟨by omega, by omega, Δ', hΔ', window_core h𝒯 hΔ h0 hs hbc haJ hJ hF (by omega) (by omega) (by omega) hinc hi1 hi2
     hΔ' hbig hin⟩
+
+/-! ## Lemma 7.10's near term (`SESSION 511`) -/
+
+open Classical in
+/-- **The near term of Lemma 7.10**: for a `SameCorner` family, with `a ≤ h ≤ s'`, `0 ≤ x`, `9^x ≤ 2^{h−a}`, `a ≤ J₀` and `D = a + τ`,
+the passage times `j' ∈ (J₀, J₁)` near the corner time of a `BigNear` member carry probability at most
+`((J₁ + 2D − J₀)/(x+1) + 1)(2D+1) · C'/√(J₀+2)`. -/
+theorem near_term_le {ε : ℝ} {𝒯 : Set (ℤ × ℤ × ℝ)} (h𝒯 : SameCorner ε 𝒯) (ls j s' : ℤ) {a τ J0 J1 : ℕ} {h x : ℤ}
+    (hah : (a : ℤ) ≤ h) (hhs : h ≤ s') (hx0 : 0 ≤ x) (hx : (9 : ℝ) ^ x ≤ (2 : ℝ) ^ (h - a)) (haJ : a ≤ J0) (s : ℕ) :
+    ∑' j', ∑' l', (if J0 < j' ∧ j' < J1 ∧ ∃ Δ' ∈ 𝒯, BigNear ε ls a s' Δ' ∧ j + j' < Δ'.1 + a ∧ Δ'.1 ≤ j + j' + τ
+        then P (FP s j' l') else 0) ≤
+      ((((J1 + 2 * (a + τ) - J0) / (x.toNat + 1) + 1) * (2 * (a + τ) + 1) : ℕ) : ENNReal) *
+        ENNReal.ofReal (185220 * Real.sqrt 2 * Chold / Real.sqrt (J0 + 2)) := by
+  set D := a + τ
+  set S : Finset ℕ := (range (J1 + τ + 1)).filter fun σ => ∃ Δ' ∈ 𝒯, BigNear ε ls a s' Δ' ∧ Δ'.1 = j + σ
+  have hsep : ∀ σ₁ ∈ S, ∀ σ₂ ∈ S, σ₁ < σ₂ → σ₁ + (x.toNat + 1) ≤ σ₂ := by
+    intro σ₁ h₁ σ₂ h₂ hlt
+    simp only [S, Finset.mem_filter] at h₁ h₂
+    obtain ⟨-, Δ₁, hΔ₁, hb₁, he₁⟩ := h₁
+    obtain ⟨-, Δ₂, hΔ₂, hb₂, he₂⟩ := h₂
+    have := corner_times_sep h𝒯 hΔ₁ hΔ₂ hb₁ hb₂ hah hhs hx (by rw [he₁, he₂]; omega)
+    rw [he₁, he₂] at this
+    have hx' : (x.toNat : ℤ) = x := Int.toNat_of_nonneg hx0
+    omega
+  set T := (Ioo J0 J1).filter fun j' => ∃ σ ∈ S, j' ≤ σ + D ∧ σ ≤ j' + D
+  set g : ℕ → ENNReal := fun j' => ∑' l', P (FP s j' l')
+  have hpt : ∀ j', ∑' l', (if J0 < j' ∧ j' < J1 ∧ ∃ Δ' ∈ 𝒯, BigNear ε ls a s' Δ' ∧ j + j' < Δ'.1 + a ∧ Δ'.1 ≤ j + j' + τ
+      then P (FP s j' l') else 0) ≤ if j' ∈ T then g j' else 0 := by
+    intro j'
+    by_cases hc : J0 < j' ∧ j' < J1 ∧ ∃ Δ' ∈ 𝒯, BigNear ε ls a s' Δ' ∧ j + j' < Δ'.1 + a ∧ Δ'.1 ≤ j + j' + τ
+    · obtain ⟨h1, h2, Δ', hΔ', hb, hn1, hn2⟩ := hc
+      have hT : j' ∈ T := by
+        simp only [T, Finset.mem_filter, Finset.mem_Ioo]
+        refine ⟨⟨h1, h2⟩, (Δ'.1 - j).toNat, ?_, ?_, ?_⟩
+        · simp only [S, Finset.mem_filter, Finset.mem_range]
+          refine ⟨by omega, Δ', hΔ', hb, by omega⟩
+        · omega
+        · omega
+      rw [if_pos hT]
+      refine le_of_eq (tsum_congr fun l' => if_pos ⟨h1, h2, Δ', hΔ', hb, hn1, hn2⟩)
+    · simp only [if_neg hc, tsum_zero]; refine zero_le
+  refine (ENNReal.tsum_le_tsum hpt).trans ?_
+  rw [tsum_eq_sum (s := T) (fun j' hj' => if_neg hj'), Finset.sum_congr rfl fun j' hj' => if_pos hj']
+  have hC : 0 ≤ Chold := tsum_nonneg fun p => mul_nonneg (hold_nonneg _ _) (by positivity)
+  calc ∑ j' ∈ T, g j' ≤ T.card • ENNReal.ofReal (185220 * Real.sqrt 2 * Chold / Real.sqrt (J0 + 2)) := by
+        refine Finset.sum_le_card_nsmul _ _ _ fun j' hj' => ?_
+        simp only [T, Finset.mem_filter, Finset.mem_Ioo] at hj'
+        refine (tsum_FP_time_le s j').trans (ENNReal.ofReal_le_ofReal ?_)
+        have hj'' : (J0 : ℝ) + 2 ≤ j' + 1 := by exact_mod_cast (by omega : J0 + 2 ≤ j' + 1)
+        gcongr
+    _ ≤ _ := by
+        rw [nsmul_eq_mul]
+        gcongr
+        refine card_near_sep S (by omega) hsep J0 J1 D
 
 end Riemann.Collatz.Tao.Walk

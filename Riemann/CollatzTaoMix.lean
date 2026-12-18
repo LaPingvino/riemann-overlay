@@ -26,6 +26,10 @@ mixing of `Syrac(ℤ/3^n)`) from Proposition 1.17 (`syracFourierDecay`, `Collatz
   **`glawP_le`** (on `Ev ⊆ {S_p = l, F_l < 3^N}`, `P(X_{p+1} = Y ∧ Ev) ≤ 2^{−l}`, by `xsN_inj`), **`sum_norm_fhat_glawP_le`**
   (collision bound `Σ_ξ |ĥ|² ≤ 3^N 2^{−l}`), and **`high_mass_le`** (Tao's (6.11): high-frequency mass `≤ B²·3^n·2^{−l}` when
   `|χ_q| ≤ B` at the high frequencies).
+* `545`: `eChar_pow_mul'`, `xsN_mod` (`X_{r+j} ≡ X_r` mod `3^r`), **`chiT_three_pow_mul`** (`χ_{r+j}(3^j y) = χ_r(y mod 3^r)`, Tao's
+  consistency (1.23) on the Fourier side, by marginalising the last `j` coordinates), and **`chi_high_le`**: `ξ·3^m ≠ 0` and
+  `n − m ≤ q ≤ n` give `(q − (n−m) + 1)^A·|χ_q((ξ mod 3^q)·2^{−l})| ≤ C`, from `chiT_decay`. Here `ξ mod 3^q = 3^j·t` with `3 ∤ t` and
+  `j < n − m`.
 -/
 
 open Finset
@@ -761,5 +765,110 @@ theorem high_mass_le (p q l m : ℕ) (Ev : (Fin (p + 1) → ℕ) → Prop)
     _ = (∑ ξ : ZMod (3 ^ (p + 1 + q)), ‖fhat (p + 1 + q) (glawP (p + 1 + q) (p + 1) Ev) ξ‖ ^ 2) * B ^ 2 := by
         rw [sum_mul]
     _ ≤ 3 ^ (p + 1 + q) * (1 / 2 : ℝ) ^ l * B ^ 2 := by gcongr
+
+/-! ## Consistency of `χ` and the high-frequency bound (`SESSION 545`) -/
+
+/-- `e(3^j w)` on `ℤ/3^{r+j}` is `e(w mod 3^r)`. -/
+theorem eChar_pow_mul' (r j : ℕ) (w : ZMod (3 ^ (r + j))) :
+    eChar (r + j) (3 ^ j * w) = eChar r (redm (Nat.le_add_right r j) w) := by
+  have hw := ZMod.natCast_zmod_val w
+  have h1 : (3 : ZMod (3 ^ (r + j))) ^ j * w = ((3 ^ j * w.val : ℕ) : ZMod (3 ^ (r + j))) := by
+    conv_lhs => rw [← hw]
+    push_cast; ring
+  have h2 : redm (Nat.le_add_right r j) w = ((w.val : ℕ) : ZMod (3 ^ r)) := by
+    conv_lhs => rw [← hw]
+    rw [redm_natCast]
+  rw [h1, h2, eChar_natCast, eChar_natCast]
+  congr 1
+  push_cast
+  field_simp
+  ring
+
+/-- Mod `3^r`, `xsN r (r + j)` is `xsN r r`. -/
+theorem xsN_mod (r j : ℕ) (a : ℕ → ℕ) : xsN r (r + j) a = xsN r r a := by
+  rw [xsN_add]
+  have : (3 : ZMod (3 ^ r)) ^ r = 0 := by
+    have : ((3 ^ r : ℕ) : ZMod (3 ^ r)) = 0 := ZMod.natCast_self _
+    push_cast at this; refine this
+  rw [this]; ring
+
+/-- **Consistency (1.23) at the level of characteristic functions**: `χ_{r+j}(3^j y) = χ_r(y mod 3^r)`. -/
+theorem chiT_three_pow_mul (r j : ℕ) (y : ZMod (3 ^ (r + j))) :
+    chiT (r + j) (3 ^ j * y) = chiT r (redm (Nat.le_add_right r j) y) := by
+  rw [chiT_eq_xsN, chiT_eq_xsN, ← (Fin.appendEquiv r j).tsum_eq]
+  have hf : Summable fun u : Fin r → ℕ =>
+      ‖(weight r u : ℂ) * eChar r (redm (Nat.le_add_right r j) y * xsN r r (ext u))‖ := by
+    refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun u => ?_) (hasSum_weight r).summable
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (weight_nonneg r u), norm_eChar, mul_one]
+  have hg : Summable fun v : Fin j → ℕ => ‖(weight j v : ℂ)‖ := by
+    refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun v => ?_) (hasSum_weight j).summable
+    rw [Complex.norm_real, Real.norm_of_nonneg (weight_nonneg j v)]
+  have hone : (∑' v : Fin j → ℕ, (weight j v : ℂ)) = 1 := by
+    rw [← Complex.ofReal_tsum, (hasSum_weight j).tsum_eq]; simp
+  rw [← mul_one (∑' u : Fin r → ℕ, _), ← hone, tsum_mul_tsum_of_summable_norm hf hg]
+  refine tsum_congr fun ⟨u, v⟩ => ?_
+  have hA : (Fin.appendEquiv r j) (u, v) = Fin.append u v := rfl
+  simp only [hA]
+  rw [weight_append, mul_assoc, eChar_pow_mul', map_mul, redm_xsN, xsN_mod,
+    xsN_congr r r fun i hi => ext_append_left u v hi]
+  push_cast; ring
+
+/-- **The high-frequency bound on `χ_q`** (Tao, §6): for every `A` there is `C` such that, when `ξ ∈ ℤ/3^n` has `ξ·3^m ≠ 0` and
+`n − m ≤ q ≤ n`, `(q − (n − m) + 1)^A·|χ_q((ξ mod 3^q)·2^{−l})| ≤ C`. -/
+theorem chi_high_le (A : ℕ) : ∃ C : ℝ, ∀ (n m q : ℕ) (h : q ≤ n) (ξ : ZMod (3 ^ n)), ξ * 3 ^ m ≠ 0 → n - m ≤ q →
+    ∀ l : ℕ, ((q : ℝ) - (n - m : ℕ) + 1) ^ A * ‖chiT q (redm h ξ * twoInv q ^ l)‖ ≤ C := by
+  obtain ⟨C, hC⟩ := Riemann.Collatz.Tao.Walk.chiT_decay A
+  refine ⟨C, fun n m q h ξ hξ hq l => ?_⟩
+  set v := ξ.val with hv
+  have hξv : ξ = (v : ZMod (3 ^ n)) := (ZMod.natCast_zmod_val ξ).symm
+  have hv0 : v ≠ 0 := by
+    intro h0; refine hξ ?_; rw [hξv, h0]; simp
+  obtain ⟨j, t, ht3, hvt⟩ := Nat.exists_eq_pow_mul_and_not_dvd hv0 3 (by norm_num)
+  have hj : j < n - m := by
+    by_contra hjm; push Not at hjm
+    refine hξ ?_
+    rw [hξv, hvt]
+    have : (3 ^ n : ℕ) ∣ 3 ^ j * t * 3 ^ m := by
+      have hd : (3 ^ n : ℕ) ∣ 3 ^ j * 3 ^ m := by rw [← pow_add]; refine pow_dvd_pow 3 (by omega)
+      refine dvd_trans hd ⟨t, by ring⟩
+    have h0 : ((3 ^ j * t * 3 ^ m : ℕ) : ZMod (3 ^ n)) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr this
+    push_cast at h0 ⊢; refine h0
+  obtain ⟨r, rfl⟩ : ∃ r, q = r + j := ⟨q - j, by omega⟩
+  have hr1 : 1 ≤ r := by omega
+  have hred : redm h ξ * twoInv (r + j) ^ l = 3 ^ j * ((t : ZMod (3 ^ (r + j))) * twoInv (r + j) ^ l) := by
+    rw [hξv, redm_natCast, hvt]; push_cast; ring
+  rw [hred, chiT_three_pow_mul]
+  set ζ := redm (Nat.le_add_right r j) ((t : ZMod (3 ^ (r + j))) * twoInv (r + j) ^ l) with hζ
+  have hζ3 : ¬ 3 ∣ ζ.val := by
+    intro h3
+    have h31 : (3 : ℕ) ^ 1 ∣ ζ.val := by simpa using h3
+    have hz := (redm_eq_zero_iff hr1 ζ).mpr h31
+    have h2 : redm hr1 (twoInv r) = twoInv 1 := by
+      refine eq_twoInv ?_
+      rw [← map_ofNat (redm hr1) 2, ← map_mul, two_mul_twoInv, map_one]
+    have h2' : redm (Nat.le_add_right r j) (twoInv (r + j)) = twoInv r := by
+      refine eq_twoInv ?_
+      rw [← map_ofNat (redm (Nat.le_add_right r j)) 2, ← map_mul, two_mul_twoInv, map_one]
+    rw [hζ, map_mul, map_pow, h2', redm_natCast, map_mul, map_pow, h2, redm_natCast] at hz
+    have hu : (twoInv 1) ^ l * 2 ^ l = 1 := by rw [← mul_pow, mul_comm, two_mul_twoInv, one_pow]
+    have ht0 : ((t : ℕ) : ZMod (3 ^ 1)) = 0 := by
+      have := congrArg (· * (2 : ZMod (3 ^ 1)) ^ l) hz
+      simp only [zero_mul] at this
+      rw [mul_assoc, hu, mul_one] at this; refine this
+    refine ht3 ?_
+    have := (ZMod.natCast_eq_zero_iff t (3 ^ 1)).mp ht0
+    simpa using this
+  have hb := hC r ζ hζ3
+  have hle : ((r + j : ℕ) : ℝ) - ((n - m : ℕ) : ℝ) + 1 ≤ (r : ℝ) + 1 := by
+    have : ((n - m : ℕ) : ℝ) ≥ (j : ℝ) + 1 := by
+      have : j + 1 ≤ n - m := hj
+      exact_mod_cast this
+    push_cast; linarith
+  have hnn : 0 ≤ ((r + j : ℕ) : ℝ) - ((n - m : ℕ) : ℝ) + 1 := by
+    have : ((n - m : ℕ) : ℝ) ≤ ((r + j : ℕ) : ℝ) := by exact_mod_cast hq
+    linarith
+  calc (((r + j : ℕ) : ℝ) - ((n - m : ℕ) : ℝ) + 1) ^ A * ‖chiT r ζ‖ ≤ ((r : ℝ) + 1) ^ A * ‖chiT r ζ‖ := by
+        gcongr
+    _ ≤ C := hb
 
 end Riemann.Collatz.Tao.Mix

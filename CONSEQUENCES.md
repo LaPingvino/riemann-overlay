@@ -175,6 +175,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Tao's Lemma 6.2 / Corollary 6.3: the offset map is injective on tuples with a_[1,p+1] = l; if both integer offsets F_l are below 3^N, equal residues mod 3^N force equal tuples | `xsN_inj` (CollatzTaoMix) |
 | Tao's (6.11): for an event on a_1..a_{k+1} inside {a_[1,k+1] = l, F_l < 3^n}, the high-frequency mass of P(X_n = · ∧ Ev) is ≤ B²·3^n·2^{−l} when \|χ_{n−k−1}\| ≤ B at the high frequencies | `high_mass_le` (CollatzTaoMix) |
 | Tao's Fourier decay: \|E e(ξ·Syrac(ℤ/3^n)/3^n)\| ≪_A n^(−A) for 3 ∤ ξ (Prop. SyracFourierDecay) | `syracFourierDecay` (CollatzTaoWalk) |
+| High-frequency bound in Tao §6: ξ·3^m ≠ 0 and n−m ≤ q ≤ n give (q−(n−m)+1)^A·\|χ_q((ξ mod 3^q)·2^{−l})\| ≤ C_A, via χ_{r+j}(3^j y) = χ_r(y mod 3^r) and Prop 1.17 | `chi_high_le` (CollatzTaoMix) |
 
 ## Proven in the literature, not formalised here
 

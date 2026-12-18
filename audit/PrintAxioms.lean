@@ -440,3 +440,6 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Mix.glawP_le
 #print axioms Riemann.Collatz.Tao.Mix.sum_norm_fhat_glawP_le
 #print axioms Riemann.Collatz.Tao.Mix.high_mass_le
+-- 545: χ consistency and the high-frequency bound
+#print axioms Riemann.Collatz.Tao.Mix.chiT_three_pow_mul
+#print axioms Riemann.Collatz.Tao.Mix.chi_high_le

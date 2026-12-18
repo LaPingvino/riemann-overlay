@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| `χ_{r+j}(3^j y) = χ_r(y mod 3^r)` and the high-frequency bound on `χ_q` | proved (`545`) | `chiT_three_pow_mul`, `chi_high_le`, `xsN_mod` |
 | Collision bound and Tao's (6.11) high-frequency mass `≤ B²·3^n·2^{−l}` | proved (`544`) | `high_mass_le`, `glawP_le`, `sum_norm_fhat_glawP_le` |
 | Tao's Lemma 6.2 (offsets injective) and Corollary 6.3 (abstract: `F_l < 3^N`) | proved (`543`) | `Fsum_inj`, `xsN_inj`, `two_pow_mul_xsN`, `xsN_eq_sum` |
 | Restricted law `P(X_n = Y ∧ Ev)` and Tao's §6 factorization through `χ_q` | proved (`542`) | `fhat_glaw_split`, `fhat_glaw`, `eChar_pow_mul`, `weight_append` |

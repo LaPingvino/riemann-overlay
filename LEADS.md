@@ -3885,3 +3885,15 @@ Still needed for Prop 1.14:
 * **Numbers.** `3^n 2^{−l} ≤ n^{O(C_A²)}` from (6.8); `F_l < 3^n` from (6.12); `q − j ≫ n` from (6.5) and `m ≥ 0.9n`.
 * **Chernoff (M4)** for `E^c`, and the decomposition over `k, l`, with `osc` subadditive (`osc(g₁+g₂) ≤ osc g₁ + osc g₂`).
 * **Telescoping** from `0.9n ≤ m ≤ n` to all `m`, via consistency (1.23).
+
+## `545` — the `B` input done
+
+Combining `chi_high_le`, `high_mass_le` and `osc_sq_le`, each restricted law has
+`Osc(g)² ≤ C²·(q − (n−m) + 1)^{−2A}·3^n·2^{−l}`, with `q = n − k − 1`. The rest is bookkeeping:
+* **Event algebra:** `g = P(X_n = · ∧ E_k ∧ B_k ∧ C_{k,l})` is `glaw` of an event on `a_1..a_{k+1}`. Its pieces need
+  `S_k = l` (`C_{k,l}`), the bound `F_l < 3^n` (from (6.12) via Tao's sum estimate), and `3^n 2^{−l} ≤ n^{C_A²}` (from (6.8)).
+* **Osc algebra:** `osc` is subadditive and `osc g ≤ 2 Σ|g|`. The full law splits as `Σ_{k,l} g_{k,l} + (rest on E^c)`.
+* **Chernoff (M4)** for `P(E^c) ≤ n^{−A−1}`, for sums of `Geom(2)` over all windows `i ≤ j`.
+* **Telescoping** from `0.9n ≤ m` to general `m`.
+Possible simplification: choose `E` to encode `F_l < 3^n` and `3^n 2^{−l} ≤ n^{K}` directly, and bound `P(E^c)` by Chernoff on the
+needed windows only.

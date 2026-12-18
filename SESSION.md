@@ -23988,3 +23988,24 @@ forward indexing. `tval` (`462`) peels from the last coordinate, which suits the
 **Ledger.** Unchanged.
 
 **Might-mean:** Tao's `L²` estimate (6.11) holds for each restricted law. `LEADS 544` lists the remaining inputs to Prop 1.14.
+
+## 545 — consistency of `χ` and the high-frequency bound
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `544` was pushed as `156a907`. `high_mass_le` takes the bound
+`B` on `χ_q` at high frequencies as a hypothesis, and this session supplies it.
+
+**Placed in `Riemann/CollatzTaoMix.lean`.** Standard three axioms each.
+* `eChar_pow_mul'`: `e_{r+j}(3^j w) = e_r(redm w)`.
+* `xsN_mod`: `xsN r (r+j) = xsN r r`, from `xsN_add` and `3^r = 0`.
+* **`chiT_three_pow_mul`**: `χ_{r+j}(3^j y) = χ_r(redm y)`. Reindex by `Fin.appendEquiv r j`, then sum out the last `j` coordinates
+  (`Σ w = 1`).
+* **`chi_high_le`**: `∀ A, ∃ C`. If `ξ·3^m ≠ 0` and `n − m ≤ q ≤ n`, then `(q − (n−m) + 1)^A·‖χ_q(redm ξ·2^{−l})‖ ≤ C`. Write
+  `ξ.val = 3^j t` with `3 ∤ t` (`Nat.exists_eq_pow_mul_and_not_dvd`); `ξ·3^m ≠ 0` forces `j < n − m`. Then `χ_q = χ_{q−j}(t·2^{−l})`,
+  where `3 ∤ (t·2^{−l})` is checked mod `3`, and `chiT_decay` bounds it.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** for each restricted law, `osc² ≤ C²(q−(n−m)+1)^{−2A}·3^n 2^{−l}` follows from 544–545. `LEADS 545` lists the
+bookkeeping that remains for Prop 1.14.

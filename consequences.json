@@ -167,7 +167,8 @@
   "collatz.xsSplit": "Tao's offset X_n = Σ_j 3^j 2^{−a_[1,j+1]} in ℤ/3^N: splitting X_{p+q} = X_p + 3^p 2^{−a_[1,p]} X_q(shifted), and χ_n(ζ) = E e(ζ X_n)",
   "collatz.factor6": "Tao's §6 factorization: for an event on a_1..a_p with a_[1,p] = l, the transform of P(X_{p+q} = · ∧ Ev) is a p-coordinate sum times χ_q((ξ mod 3^q)·2^{−l})",
   "collatz.lemma62": "Tao's Lemma 6.2 / Corollary 6.3: the offset map is injective on tuples with a_[1,p+1] = l; if both integer offsets F_l are below 3^N, equal residues mod 3^N force equal tuples",
-  "collatz.highMass": "Tao's (6.11): for an event on a_1..a_{k+1} inside {a_[1,k+1] = l, F_l < 3^n}, the high-frequency mass of P(X_n = · ∧ Ev) is ≤ B²·3^n·2^{−l} when |χ_{n−k−1}| ≤ B at the high frequencies"
+  "collatz.highMass": "Tao's (6.11): for an event on a_1..a_{k+1} inside {a_[1,k+1] = l, F_l < 3^n}, the high-frequency mass of P(X_n = · ∧ Ev) is ≤ B²·3^n·2^{−l} when |χ_{n−k−1}| ≤ B at the high frequencies",
+  "collatz.chiHigh": "High-frequency bound in Tao §6: ξ·3^m ≠ 0 and n−m ≤ q ≤ n give (q−(n−m)+1)^A·|χ_q((ξ mod 3^q)·2^{−l})| ≤ C_A, via χ_{r+j}(3^j y) = χ_r(y mod 3^r) and Prop 1.17"
  },
  "edges": [
   {
@@ -1113,6 +1114,13 @@
    ],
    "to": "collatz.highMass",
    "lean": "Riemann.CollatzTaoMix:high_mass_le"
+  },
+  {
+   "from": [
+    "collatz.fourierDecay"
+   ],
+   "to": "collatz.chiHigh",
+   "lean": "Riemann.CollatzTaoMix:chi_high_le"
   }
  ]
 }

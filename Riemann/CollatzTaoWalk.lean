@@ -144,6 +144,10 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `532`: `P4_tao` now quantifies `R₀` before `K₀, ζ`. `exists_div_log_sq_ge` (`m/log² m → ∞`) and **`case3_first`**: at a point
   `(N−m, l)` of Tao's family with depth `> m/log² m` (`m ≤ N`, `2(N−1) < n ≤ 2N`), the first factor `QG ε φ (m − ⌊m/10⌋) (N−m) l ≤ β` for
   `φ a b = taoθ(a+1, b+3)`, any `β > 0`, and all large `m`.
+* `533`: `exists_exp_tail_le` and **`Qt_case3`** (Case 3 of Prop 7.8): at a point `(N−m, l)` of Tao's family with depth `> m/log² m`,
+  the induction hypothesis on `(N−m, N]` gives `Qt ε φ N (N−m) l ≤ m^{−A}·M` for all large `m` (`φ a b = taoθ(a+1, b+3)`,
+  `2(N−1) < n ≤ 2N`). The proof splits at `τ = m − ⌊m/10⌋`. The first factor is `≤ 22^{−A}/2` (`case3_first`); the rest comes from
+  `QG_rest_le`; `M ≥ 1/2` comes from `half_le_of_hM`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -5425,5 +5429,121 @@ theorem case3_first : ∃ R0 : ℕ, ∀ R, R0 ≤ R → ∀ {ε : ℝ}, 0 < ε �
     gcongr
   have hQ := QG_le_few_white hε.le hε1 φ τ j l K0
   linarith
+
+/-! ## Case 3 of Proposition 7.8 (`SESSION 533`) -/
+
+/-- `(3/4)^{⌊m/10⌋/2} + 2(3/4)^{⌊m/10⌋} ≤ m^{−A}` for large `m`. -/
+theorem exists_exp_tail_le (A : ℕ) : ∃ m3 : ℕ, ∀ m, m3 ≤ m →
+    (3 / 4 : ℝ) ^ ((m / 10) / 2) + 2 * (3 / 4) ^ (m / 10) ≤ (1 / (m : ℝ)) ^ A := by
+  have ht := tendsto_pow_const_mul_const_pow_of_abs_lt_one A (r := (3 / 4 : ℝ)) (by norm_num [abs_of_pos])
+  have hc : 0 < 1 / (3 * (40 : ℝ) ^ A) := by positivity
+  obtain ⟨k0, hk0⟩ := Filter.eventually_atTop.mp (ht.eventually (ge_mem_nhds hc))
+  refine ⟨40 * (k0 + 1), fun m hm => ?_⟩
+  set k := (m / 10) / 2 with hk
+  have hk1 : k0 + 1 ≤ k := by omega
+  have hkpos : (1 : ℝ) ≤ k := by exact_mod_cast (show 1 ≤ k by omega)
+  have hmk : (m : ℝ) ≤ 40 * k := by
+    have : m ≤ 40 * k := by omega
+    exact_mod_cast this
+  have hmpos : (0 : ℝ) < m := by
+    have : 0 < m := by omega
+    exact_mod_cast this
+  have h1 : (3 / 4 : ℝ) ^ (m / 10) ≤ (3 / 4) ^ k := pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
+  have h2 : (k : ℝ) ^ A * (3 / 4) ^ k ≤ 1 / (3 * 40 ^ A) := hk0 k (by omega)
+  have h3 : (1 / (40 * (k : ℝ))) ^ A ≤ (1 / (m : ℝ)) ^ A := by
+    gcongr
+  have h4 : 3 * (3 / 4 : ℝ) ^ k ≤ (1 / (40 * (k : ℝ))) ^ A := by
+    rw [one_div_pow, mul_pow, le_div_iff₀ (by positivity)]
+    have : (3 : ℝ) * (3 / 4) ^ k * (40 ^ A * k ^ A) = 3 * 40 ^ A * (k ^ A * (3 / 4) ^ k) := by ring
+    rw [this]
+    calc 3 * 40 ^ A * ((k : ℝ) ^ A * (3 / 4) ^ k) ≤ 3 * 40 ^ A * (1 / (3 * 40 ^ A)) := by gcongr
+      _ = 1 := by field_simp
+  linarith
+
+/-- **Case 3 of Proposition 7.8.** At a point `(N − m, l)` of Tao's triangle family with depth `> m/log² m`, the induction hypothesis
+`hM` on `(N − m, N]` gives `Qt ε φ N (N − m) l ≤ m^{−A} M` for all large `m`, where `φ a b = taoθ(a+1, b+3)`. -/
+theorem Qt_case3 : ∃ R0 : ℕ, ∀ R, R0 ≤ R → ∀ (A : ℕ) {ε : ℝ}, 0 < ε → ε ≤ 1 / 2 → (18 : ℝ) ^ R * ε ≤ 1 / 100 → 1 ≤ R →
+    ∃ m0 : ℕ, ∀ m, m0 ≤ m → ∀ {n : ℕ} {ξ : ZMod (3 ^ n)}, ¬ 3 ∣ ξ.val → ∀ N : ℕ, m ≤ N →
+      2 * ((N : ℤ) - 1) < n → (n + 1) / 2 ≤ N → ∀ {M : ℝ},
+      (∀ (j' : ℕ) (l' : ℤ), N - m < j' → j' ≤ N →
+        (max ((N : ℝ) - j') 1) ^ A * Qt ε (fun a b => taoθ n ξ (a + 1) (b + 3)) N j' l' ≤ M) →
+      ∀ Δ ∈ BlackTris (taoθ n ξ) ε R, ∀ l : ℤ, InTri Δ.1 Δ.2.1 Δ.2.2 ε (((N - m : ℕ) : ℤ), l) → 1 ≤ N - m →
+      (m : ℝ) / Real.log m ^ 2 < Δ.2.1 - l →
+      Qt ε (fun a b => taoθ n ξ (a + 1) (b + 3)) N (N - m) l ≤ (1 / m) ^ A * M := by
+  obtain ⟨R0, hC3⟩ := case3_first
+  refine ⟨R0, fun Rp hR A ε hε hε1 hRε hR1 => ?_⟩
+  set β : ℝ := (1 / 22 : ℝ) ^ A / 2 with hβdef
+  have hβ : 0 < β := by positivity
+  have hβ1 : β ≤ 1 / 2 := by
+    have : (1 / 22 : ℝ) ^ A ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+    rw [hβdef]; linarith
+  obtain ⟨m1, hm1⟩ := hC3 Rp hR hε hε1 hRε hR1 hβ
+  obtain ⟨m3, hm3⟩ := exists_exp_tail_le A
+  refine ⟨max m1 (max m3 200), fun m hm n ξ hξ N hmN hJ hnN M hM Δ hΔ l hin hj hdeep => ?_⟩
+  have hm1' : m1 ≤ m := le_trans (le_max_left _ _) hm
+  have hm3' : m3 ≤ m := le_trans (le_max_left _ _) (le_trans (le_max_right _ _) hm)
+  have hm200 : 200 ≤ m := le_trans (le_max_right _ _) (le_trans (le_max_right _ _) hm)
+  set φ : ℤ → ℤ → ℝ := fun a b => taoθ n ξ (a + 1) (b + 3) with hφ
+  set τ := m - m / 10 with hτ
+  have hMhalf : 1 / 2 ≤ M := half_le_of_hM hε.le hε1 (by omega) hM hmN
+  have hM0 : 0 ≤ M := by linarith
+  -- the first factor
+  have hfirst := hm1 m hm1' hξ N hmN hJ hnN Δ hΔ l hin hj hdeep
+  -- the rest
+  set K2 := m / 10 with hK2
+  set Bnd : ℝ := M * (2 / (K2 : ℝ)) ^ A + M * (3 / 4) ^ (K2 / 2) + (3 / 4) ^ K2 with hBnd
+  have hrest : ∀ l'' : ℤ, QG ε φ (m - τ) (((N - m : ℕ) : ℤ) + τ) l'' ≤ Bnd := by
+    intro l''
+    have h := QG_rest_le hε.le hε1 φ hM0 hM (j'' := N - m + τ) (by omega) (by omega) l''
+    have e1 : N - (N - m + τ) = K2 := by omega
+    have e2 : (((N - m + τ : ℕ)) : ℤ) = ((N - m : ℕ) : ℤ) + τ := by push_cast; ring
+    have e3 : m - τ = K2 := by omega
+    rw [e1, e2] at h
+    rw [e3]; refine h
+  have hsplit := QG_le_mul_sup hε.le hε1 φ τ m (((N - m : ℕ) : ℤ)) l (by omega) hrest
+  -- `Qt ≤ QG`
+  have hQt : Qt ε φ N (N - m) l ≤ QG ε φ m (((N - m : ℕ) : ℤ)) l := by
+    unfold Qt
+    rw [show N - (N - m) = m by omega]
+    have hcw := cw_bounds hε.le hε1 φ ((((N - m : ℕ) : ℤ)) - 1) (l - 3)
+    have hQ0 := (QG_bounds hε.le hε1 φ m (((N - m : ℕ) : ℤ)) l).1
+    nlinarith
+  have hQτ0 := (QG_bounds hε.le hε1 φ τ (((N - m : ℕ) : ℤ)) l).1
+  -- arithmetic
+  have hK2 : (m : ℝ) ≤ 11 * K2 := by
+    have : m ≤ 11 * K2 := by omega
+    exact_mod_cast this
+  have hK2pos : (0 : ℝ) < K2 := by
+    have : 0 < K2 := by omega
+    exact_mod_cast this
+  have hmpos : (0 : ℝ) < m := by
+    have : 0 < m := by omega
+    exact_mod_cast this
+  have hpow : (1 / 22 : ℝ) ^ A * (2 / (K2 : ℝ)) ^ A ≤ (1 / m) ^ A := by
+    rw [← mul_pow]
+    gcongr
+    rw [div_mul_div_comm, one_mul, div_le_div_iff₀ (by positivity) hmpos]
+    linarith
+  have htail := hm3 m hm3'
+  have hB0 : 0 ≤ Bnd := by positivity
+  have hfirst' : QG ε φ τ (((N - m : ℕ) : ℤ)) l * Bnd ≤ β * Bnd := mul_le_mul_of_nonneg_right hfirst hB0
+  have hb1 : β * (M * (2 / (K2 : ℝ)) ^ A) ≤ (1 / 2) * ((1 / m) ^ A * M) := by
+    rw [hβdef]
+    have : (1 / 22 : ℝ) ^ A / 2 * (M * (2 / ↑K2) ^ A) = (1 / 2) * (((1 / 22) ^ A * (2 / ↑K2) ^ A) * M) := by ring
+    rw [this]; gcongr
+  have hb2 : β * (M * (3 / 4) ^ (K2 / 2) + (3 / 4) ^ K2) ≤ (1 / 2) * ((1 / m) ^ A * M) := by
+    have h34 : (0 : ℝ) ≤ (3 / 4) ^ K2 := by positivity
+    have h34' : (0 : ℝ) ≤ (3 / 4) ^ (K2 / 2) := by positivity
+    have hlt : M * (3 / 4) ^ (K2 / 2) + (3 / 4) ^ K2 ≤ M * ((3 / 4) ^ (K2 / 2) + 2 * (3 / 4) ^ K2) := by nlinarith
+    calc β * (M * (3 / 4) ^ (K2 / 2) + (3 / 4) ^ K2) ≤ (1 / 2) * (M * ((3 / 4) ^ (K2 / 2) + 2 * (3 / 4) ^ K2)) := by
+          gcongr
+      _ ≤ (1 / 2) * (M * (1 / m) ^ A) := by gcongr
+      _ = (1 / 2) * ((1 / m) ^ A * M) := by ring
+  calc Qt ε φ N (N - m) l ≤ QG ε φ m (((N - m : ℕ) : ℤ)) l := hQt
+    _ ≤ QG ε φ τ (((N - m : ℕ) : ℤ)) l * Bnd := hsplit
+    _ ≤ β * Bnd := hfirst'
+    _ = β * (M * (2 / (K2 : ℝ)) ^ A) + β * (M * (3 / 4) ^ (K2 / 2) + (3 / 4) ^ K2) := by rw [hBnd]; ring
+    _ ≤ (1 / 2) * ((1 / m) ^ A * M) + (1 / 2) * ((1 / m) ^ A * M) := add_le_add hb1 hb2
+    _ = (1 / m) ^ A * M := by ring
 
 end Riemann.Collatz.Tao.Walk

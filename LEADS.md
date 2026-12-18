@@ -3757,3 +3757,17 @@ Next (P5 proper):
 2. Choose `β ≤ 22^{−A}/2`. Then `β·M(2/K'')^A ≤ m^{−A}M/2`, and the exponentially small terms of `Bnd` fit in the other `m^{−A}M/2`,
    using `M ≥ 1/2` (`half_le_of_hM`).
 3. `Qt ≤ QG` since `cw ≤ 1`.
+
+## `533` — Case 3 of Proposition 7.8
+
+`Qt_case3` is proved. All three cases now hold for large `m`:
+* Case 1 (white point): `Qt_case1`-family.
+* Case 2 (black, depth `≤ m/log² m`): `Qt_case2_large`, `Qt_case2_tao`.
+* Case 3 (black, depth `> m/log² m`): `Qt_case3`.
+Next (P6), the induction on `m` that closes Prop 7.8 (Tao's (7.41)):
+* Define `Q_m = sup over N − m < j ≤ N, l` of `max(N−j, 1)^A·Qt`.
+* Show `Q_m ≤ max(Q_{m−1}, C_A)` from the three cases (for `m ≥ m₀`). Small `m` are bounded by `Qt ≤ 1`.
+* Check that the case statements' hypotheses line up:
+  - `φ` is Tao's in all three, using Case 2's `_tao` form;
+  - the strip conditions `2(N−1) < n ≤ 2N`;
+  - `R ≥ max R₀`, with `ε` small depending on `R` (`18^R ε ≤ 1/100`).

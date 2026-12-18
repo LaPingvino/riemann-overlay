@@ -23752,3 +23752,24 @@ a finite block plan.
 
 **Might-mean:** in Case 3 the long first stretch of the walk is uniformly cheap. Combining it with the induction hypothesis on the short
 remainder is next (`LEADS 532`).
+
+## 533 — Case 3 of Proposition 7.8
+
+**Piece (Joop, 2026-12-18).** "continue". `532` was pushed as `ec3a1db`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `exists_exp_tail_le`: `(3/4)^{⌊m/10⌋/2} + 2(3/4)^{⌊m/10⌋} ≤ m^{−A}` for large `m`, from
+  `tendsto_pow_const_mul_const_pow_of_abs_lt_one`.
+* **`Qt_case3`**: `∃ R₀, ∀ R ≥ R₀, ∀ A`, `0 < ε ≤ 1/2`, `18^R ε ≤ 1/100`, `1 ≤ R`, `∃ m₀, ∀ m ≥ m₀`, with `¬ 3 ∣ ξ.val`, `m ≤ N`,
+  `2(N−1) < n`, `(n+1)/2 ≤ N`, `hM` on `(N−m, N]` for `φ a b = taoθ n ξ (a+1) (b+3)`, `Δ ∈ BlackTris ∋ (N−m, l)`, `1 ≤ N−m`, and depth
+  `> m/log² m`: `Qt ε φ N (N−m) l ≤ (1/m)^A·M`. The bound is assembled in four steps:
+  1. `Qt ≤ QG(m)`, since `cw ≤ 1`;
+  2. `QG(m) ≤ QG(τ)·Bnd` (`QG_le_mul_sup`, with `Bnd` from `QG_rest_le` at `K'' = ⌊m/10⌋`);
+  3. `QG(τ) ≤ 22^{−A}/2` (`case3_first`);
+  4. `22^{−A}(2/K'')^A ≤ m^{−A}`, since `m ≤ 11K''`. The exponential terms are `≤ m^{−A}M/2`, using `M ≥ 1/2`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 121 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** all three cases of Tao's Prop 7.8 hold for large `m`. The induction on `m` remains (`LEADS 533`).

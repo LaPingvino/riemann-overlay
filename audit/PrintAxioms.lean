@@ -396,3 +396,6 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.P4_tao
 #print axioms Riemann.Collatz.Tao.Walk.exists_div_log_sq_ge
 #print axioms Riemann.Collatz.Tao.Walk.case3_first
+-- 533: Case 3 of Prop 7.8
+#print axioms Riemann.Collatz.Tao.Walk.exists_exp_tail_le
+#print axioms Riemann.Collatz.Tao.Walk.Qt_case3

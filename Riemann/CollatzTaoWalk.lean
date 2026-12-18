@@ -88,6 +88,9 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `512`: **`lemma710_window`**: Tao's Lemma 7.10 in window form with explicit parameters. For a `SameCorner` family, `P`(a visit to a member
   of size `≥ s'` within `τ` steps after first passage over `s`) is bounded by the two concentration tails, the overshoot tail, the increment tail,
   and the near term.
+* `513`: `near_asymp_bound`, `params710`, and **`lemma710_large`**: for fixed `T ≥ 1`, `a, b, c, τ, h, x, y` and `δ > 0`, for all large `s`,
+  the window probability is `≤ 2e^{−2T²} + δ + 441 C (20/21)^{b+1} + (y²/(2−y)²)^τ/y^c + 6(2T+1)(2D+1)C'/(x+1)`. The parameters come from
+  `r = ⌊√s⌋`: `J₀ = (s+1−4T(r+1))/4`, `i₀ = (s+4T(r+1)+3)/4`, `J₁ = i₀ + r`, and `u = T/(r+1)`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -3529,5 +3532,188 @@ theorem lemma710_window {ε : ℝ} {𝒯 : Set (ℤ × ℤ × ℝ)} (h𝒯 : Sam
           simp only [ENNReal.tsum_mul_right]
           rw [← ENNReal.tsum_prod (f := fun j' l' => P (FP s j' l')), tsum_FP_eq_one, one_mul]
   · refine near_term_le h𝒯 Δ.2.1 j s' hah hhs hx0 hx haJ s
+
+/-! ## Tao's Lemma 7.10, asymptotic window form (`SESSION 513`) -/
+
+/-- The near term's real arithmetic: with `N ≤ (2T+1)(r+1) + 2D + 1` and `r² ≤ 8(J₀+2)`,
+`(N/(x'+1) + 1)(2D+1) · C₁/√(J₀+2) ≤ 6(2T+1)(2D+1)C₁/(x'+1) + 3(2D+2)(2D+1)C₁/r`. -/
+theorem near_asymp_bound {r T D x' N J0 : ℕ} (hr : 1 ≤ r) (hN : N ≤ (2 * T + 1) * (r + 1) + 2 * D + 1)
+    (hJ0 : r * r ≤ 8 * (J0 + 2)) {C1 : ℝ} (hC1 : 0 ≤ C1) :
+    (((N / (x' + 1) + 1) * (2 * D + 1) : ℕ) : ℝ) * (C1 / Real.sqrt (J0 + 2)) ≤
+      6 * (2 * T + 1) * (2 * D + 1) * C1 / (x' + 1) + 3 * (2 * D + 2) * (2 * D + 1) * C1 / r := by
+  have hr0 : (0 : ℝ) < r := by exact_mod_cast hr
+  have hx0 : (0 : ℝ) < x' + 1 := by positivity
+  have hsq : (r : ℝ) / 3 ≤ Real.sqrt (J0 + 2) := by
+    rw [Real.le_sqrt (by positivity) (by positivity)]
+    have : ((r * r : ℕ) : ℝ) ≤ ((8 * (J0 + 2) : ℕ) : ℝ) := by exact_mod_cast hJ0
+    push_cast at this; nlinarith
+  have hC : C1 / Real.sqrt (J0 + 2) ≤ 3 * C1 / r := by
+    rw [div_le_div_iff₀ (lt_of_lt_of_le (by positivity) hsq) hr0]
+    nlinarith
+  have hdiv : ((N / (x' + 1) : ℕ) : ℝ) ≤ ((2 * T + 1) * (r + 1) + 2 * D + 1) / (x' + 1) := by
+    refine (Nat.cast_div_le).trans ?_
+    push_cast
+    gcongr
+    exact_mod_cast hN
+  have hK : (((N / (x' + 1) + 1) * (2 * D + 1) : ℕ) : ℝ) ≤
+      (((2 * T + 1) * (r + 1) + 2 * D + 1) / (x' + 1) + 1) * (2 * D + 1) := by
+    push_cast; gcongr
+  have h1 : ((2 * D + 1 : ℝ)) / (x' + 1) ≤ 2 * D + 1 := div_le_self (by positivity) (by
+    have : (0 : ℝ) ≤ x' := Nat.cast_nonneg _; linarith)
+  calc (((N / (x' + 1) + 1) * (2 * D + 1) : ℕ) : ℝ) * (C1 / Real.sqrt (J0 + 2))
+      ≤ ((((2 * T + 1) * (r + 1) + 2 * D + 1) / (x' + 1) + 1) * (2 * D + 1)) * (3 * C1 / r) := by
+        gcongr
+    _ = 3 * (2 * T + 1) * (2 * D + 1) * C1 / (x' + 1) * ((r + 1) / r) +
+          3 * ((2 * D + 1) / (x' + 1) + 1) * (2 * D + 1) * C1 / r := by
+        field_simp; ring
+    _ ≤ 3 * (2 * T + 1) * (2 * D + 1) * C1 / (x' + 1) * 2 + 3 * (2 * D + 2) * (2 * D + 1) * C1 / r := by
+        have e1 : ((r : ℝ) + 1) / r ≤ 2 := by
+          rw [div_le_iff₀ hr0]; have : (1 : ℝ) ≤ r := by exact_mod_cast hr
+          linarith
+        have e2 : ((2 * D + 1 : ℝ)) / (x' + 1) + 1 ≤ 2 * D + 2 := by linarith
+        have hA : 0 ≤ 3 * (2 * T + 1) * (2 * D + 1) * C1 / (x' + 1) := by positivity
+        refine add_le_add (mul_le_mul_of_nonneg_left e1 hA) ?_
+        gcongr
+    _ = _ := by ring
+
+/-- The integer constraints behind `lemma710_large` (all linear once `rr = r²` and `M = T(r+1)` are atoms). -/
+theorem params710 {T a τ r rr s M J0 i0 : ℕ} (hr80 : 80 * (T + a + τ + 1) ≤ r) (hrr : rr ≤ s)
+    (hM : 80 * M ≤ rr + r) (hrr80 : 80 * r ≤ rr) (hJ0 : J0 = (s + 1 - 4 * M) / 4) (hi0 : i0 = (s + 4 * M + 3) / 4) :
+    4 * J0 + 4 * M ≤ s + 1 ∧ s + 4 * M ≤ 4 * i0 ∧ a ≤ J0 ∧ 10 * (i0 + r + τ) ≤ 3 * s ∧ 4 * J0 ≤ s + 1 ∧
+      rr ≤ 8 * (J0 + 2) ∧ i0 + r + 2 * (a + τ) - J0 ≤ 2 * M + r + 1 + 2 * (a + τ) + 1 ∧ i0 ≤ s ∧ 1 ≤ r ∧
+      2 * T ≤ r + 1 ∧ i0 + r - i0 = r := by
+  subst hJ0 hi0
+  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
+
+open Filter Topology in
+/-- **Tao's Lemma 7.10, asymptotic window form.** Fix `T ≥ 1`, `b + c ≤ a`, `τ`, and `a ≤ h`, `0 ≤ x`, `9^x ≤ 2^{h−a}`, `1 ≤ y < 2`,
+`δ > 0`. For all large `s`, any `SameCorner` family, `(j,l) ∈ Δ` with `s = ls − l`, and `s' ≥ h`: the probability of a visit to a member of
+size `≥ s'` within `τ` steps after first passage over `s` is at most
+`2e^{−2T²} + δ + 441 C (20/21)^{b+1} + (y²/(2−y)²)^τ/y^c + 6(2T+1)(2D+1)C'/(x+1)`, with `D = a + τ`. -/
+theorem lemma710_large (T : ℕ) (hT : 1 ≤ T) {a b c τ : ℕ} (hbc : b + c ≤ a) {h x : ℤ} (hah : (a : ℤ) ≤ h) (hx0 : 0 ≤ x)
+    (hx : (9 : ℝ) ^ x ≤ (2 : ℝ) ^ (h - a)) {y : ℝ} (hy1 : 1 ≤ y) (hy2 : y < 2) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ s0 : ℕ, ∀ s, s0 ≤ s → ∀ {ε : ℝ} {𝒯 : Set (ℤ × ℤ × ℝ)}, SameCorner ε 𝒯 → ∀ {Δ : ℤ × ℤ × ℝ}, Δ ∈ 𝒯 → ∀ {j l : ℤ},
+      InTri Δ.1 Δ.2.1 Δ.2.2 ε (j, l) → (s : ℤ) = Δ.2.1 - l → ∀ s' : ℤ, h ≤ s' →
+      ∑' j', ∑' l', P (FP s j' l' ∩ {ω | ∃ i, j' ≤ i ∧ i ≤ j' + τ ∧ ∃ Δ' ∈ 𝒯, (2 : ℝ) ^ s' * Δ'.2.2 ≤ ε ∧
+        InTri Δ'.1 Δ'.2.1 Δ'.2.2 ε (j + i, l + B i ω)}) ≤
+      ENNReal.ofReal (2 * Real.exp (-(2 * (T : ℝ) ^ 2)) + δ + 441 * Chold * (20 / 21) ^ (b + 1) +
+        (y ^ 2 / (2 - y) ^ 2) ^ τ / y ^ c +
+        6 * (2 * T + 1) * (2 * (a + τ) + 1) * (185220 * Real.sqrt 2 * Chold) / (x.toNat + 1)) := by
+  set C1 : ℝ := 185220 * Real.sqrt 2 * Chold
+  have hC : 0 ≤ Chold := tsum_nonneg fun p => mul_nonneg (hold_nonneg _ _) (by positivity)
+  have hC1 : 0 ≤ C1 := by positivity
+  -- `(r+1)² (3/4)^r ≤ δ/2` eventually
+  obtain ⟨R1, hR1⟩ : ∃ R1 : ℕ, ∀ r, R1 ≤ r → ((r : ℝ) + 1) ^ 2 * (3 / 4) ^ r ≤ δ / 2 := by
+    have ht := tendsto_pow_const_mul_const_pow_of_abs_lt_one 2 (r := (3 / 4 : ℝ)) (by norm_num [abs_of_pos])
+    obtain ⟨R, hR⟩ := eventually_atTop.mp (ht.eventually (gt_mem_nhds (show (0 : ℝ) < δ / 8 by positivity)))
+    refine ⟨max R 1, fun r hr => ?_⟩
+    have h1 : (1 : ℝ) ≤ r := by exact_mod_cast le_of_max_le_right hr
+    have := hR r (le_of_max_le_left hr)
+    calc ((r : ℝ) + 1) ^ 2 * (3 / 4) ^ r ≤ (4 * (r : ℝ) ^ 2) * (3 / 4) ^ r := by
+          have : ((r : ℝ) + 1) ^ 2 ≤ 4 * r ^ 2 := by nlinarith
+          refine mul_le_mul_of_nonneg_right this (by positivity)
+      _ = 4 * ((r : ℝ) ^ 2 * (3 / 4) ^ r) := by ring
+      _ ≤ δ / 2 := by linarith
+  -- `3(2D+2)(2D+1)C₁/r ≤ δ/2` eventually
+  set K2 : ℝ := 3 * (2 * ((a + τ : ℕ) : ℝ) + 2) * (2 * ((a + τ : ℕ) : ℝ) + 1) * C1
+  have hK2 : 0 ≤ K2 := by positivity
+  set R2 : ℕ := ⌈2 * K2 / δ⌉₊ + 1
+  set R : ℕ := max (max R1 R2) (80 * (T + a + τ + 1))
+  refine ⟨R * R, fun s hs ε 𝒯 h𝒯 Δ hΔ j l h0 hsl s' hhs => ?_⟩
+  obtain ⟨r, hr⟩ : ∃ r, r = Nat.sqrt s := ⟨_, rfl⟩
+  have hRr : R ≤ r := hr ▸ Nat.le_sqrt.mpr hs
+  have hrr : r * r ≤ s := hr ▸ Nat.sqrt_le s
+  have hrs : s < (r + 1) * (r + 1) := hr ▸ Nat.lt_succ_sqrt s
+  have hr80 : 80 * (T + a + τ + 1) ≤ r := le_trans (le_max_right _ _) hRr
+  have hR1r : R1 ≤ r := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hRr
+  have hR2r : R2 ≤ r := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hRr
+  obtain ⟨M, hMd⟩ : ∃ M, M = T * (r + 1) := ⟨_, rfl⟩
+  have hM : 80 * M ≤ r * r + r := by
+    have : 80 * T ≤ r := by omega
+    calc 80 * M = (80 * T) * (r + 1) := by rw [hMd]; ring
+      _ ≤ r * (r + 1) := Nat.mul_le_mul_right _ this
+      _ = r * r + r := by ring
+  have hrr80 : 80 * r ≤ r * r := Nat.mul_le_mul_right _ (by omega)
+  obtain ⟨J0, hJ0⟩ : ∃ J0, J0 = (s + 1 - 4 * M) / 4 := ⟨_, rfl⟩
+  obtain ⟨i0, hi0⟩ : ∃ i0, i0 = (s + 4 * M + 3) / 4 := ⟨_, rfl⟩
+  obtain ⟨hJ0a, hi0a, c1, c2, c3, c6, c7', c8, hr1, h2T, hJi⟩ :=
+    params710 (rr := r * r) hr80 hrr hM hrr80 hJ0 hi0
+  have c4 : i0 ≤ i0 + r := Nat.le_add_right _ _
+  have c7 : i0 + r + 2 * (a + τ) - J0 ≤ (2 * T + 1) * (r + 1) + 2 * (a + τ) + 1 := by
+    have e : (2 * T + 1) * (r + 1) = 2 * M + r + 1 := by rw [hMd]; ring
+    rw [e]; omega
+  -- real parameters
+  have hr0 : (0 : ℝ) < r + 1 := by positivity
+  set u : ℝ := T / (r + 1)
+  have hu0 : 0 < u := by positivity
+  have hu : u ≤ 1 / 2 := by
+    rw [div_le_iff₀ hr0]
+    have : (2 * T : ℝ) ≤ r + 1 := by exact_mod_cast h2T
+    linarith
+  have hsr : (s : ℝ) + 1 ≤ (r + 1) ^ 2 := by
+    have : ((s + 1 : ℕ) : ℝ) ≤ (((r + 1) * (r + 1) : ℕ) : ℝ) := by exact_mod_cast hrs
+    push_cast at this; rw [sq]; linarith
+  have hu2 : ((s : ℝ) + 1) * u ^ 2 ≤ (T : ℝ) ^ 2 := by
+    simp only [u]; rw [div_pow, mul_div_assoc', div_le_iff₀ (by positivity), mul_comm ((T : ℝ) ^ 2)]
+    refine mul_le_mul_of_nonneg_right hsr (sq_nonneg _)
+  have hMr : 4 * (M : ℝ) * u = 4 * (T : ℝ) ^ 2 := by
+    simp only [u]; rw [hMd]; push_cast; field_simp
+  have hW := lemma710_window (J1 := i0 + r) h𝒯 hΔ h0 hsl s' hbc c1 (by omega) c3 c4 hah hhs hx0 hx hu0.le hu hu0 hu hy1 hy2
+  refine hW.trans ?_
+  have hE1 : Real.exp (-(u * ((s : ℝ) + 1 - 4 * J0)) + 2 * ((s : ℝ) + 1) * u ^ 2) ≤ Real.exp (-(2 * (T : ℝ) ^ 2)) := by
+    refine Real.exp_le_exp.mpr ?_
+    have hA : ((4 * M : ℕ) : ℝ) ≤ (s : ℝ) + 1 - 4 * J0 := by
+      have : ((4 * J0 + 4 * M : ℕ) : ℝ) ≤ ((s + 1 : ℕ) : ℝ) := by exact_mod_cast hJ0a
+      push_cast at this ⊢; linarith
+    have h1 := mul_le_mul_of_nonneg_left hA hu0.le
+    push_cast at h1
+    linarith
+  have hE2 : Real.exp (-(u * (4 * i0 - s)) + 2 * s * u ^ 2) ≤ Real.exp (-(2 * (T : ℝ) ^ 2)) := by
+    refine Real.exp_le_exp.mpr ?_
+    have hA : ((4 * M : ℕ) : ℝ) ≤ 4 * (i0 : ℝ) - s := by
+      have : ((s + 4 * M : ℕ) : ℝ) ≤ ((4 * i0 : ℕ) : ℝ) := by exact_mod_cast hi0a
+      push_cast at this ⊢; linarith
+    have hsu : (s : ℝ) * u ^ 2 ≤ ((s : ℝ) + 1) * u ^ 2 := by
+      refine mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg u)
+    have h1 := mul_le_mul_of_nonneg_left hA hu0.le
+    push_cast at h1
+    linarith
+  have hL : (i0 : ℝ) * (3 / 4) ^ (i0 + r - i0) ≤ δ / 2 := by
+    rw [hJi]
+    refine le_trans ?_ (hR1 r hR1r)
+    have : (i0 : ℝ) ≤ ((r : ℝ) + 1) ^ 2 := by
+      have : ((i0 : ℕ) : ℝ) ≤ (s : ℝ) := by exact_mod_cast c8
+      linarith
+    gcongr
+  have hN := near_asymp_bound (x' := x.toNat) (D := a + τ) hr1 c7 c6 hC1
+  have hNr : K2 / r ≤ δ / 2 := by
+    have hR2' : 2 * K2 / δ < r := by
+      have := Nat.le_ceil (2 * K2 / δ)
+      have : ((R2 : ℕ) : ℝ) ≤ r := by exact_mod_cast hR2r
+      simp only [R2] at this; push_cast at this; linarith
+    rw [div_le_iff₀ (by positivity : (0 : ℝ) < r)]
+    rw [div_lt_iff₀ hδ] at hR2'
+    linarith
+  have hnear : ((((i0 + r + 2 * (a + τ) - J0) / (x.toNat + 1) + 1) * (2 * (a + τ) + 1) : ℕ) : ENNReal) *
+      ENNReal.ofReal (C1 / Real.sqrt (J0 + 2)) ≤
+      ENNReal.ofReal (6 * (2 * T + 1) * (2 * (a + τ) + 1) * C1 / (x.toNat + 1) + δ / 2) := by
+    rw [← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
+    refine ENNReal.ofReal_le_ofReal (hN.trans ?_)
+    push_cast at hNr ⊢
+    simp only [K2] at hNr; push_cast at hNr
+    linarith
+  have hO : (0 : ℝ) ≤ 441 * Chold * (20 / 21) ^ (b + 1) := by positivity
+  have hI : (0 : ℝ) ≤ (y ^ 2 / (2 - y) ^ 2) ^ τ / y ^ c := by
+    have : (0 : ℝ) < 2 - y := by linarith
+    positivity
+  have he : (0 : ℝ) ≤ Real.exp (-(2 * (T : ℝ) ^ 2)) := (Real.exp_pos _).le
+  calc _ ≤ ENNReal.ofReal (Real.exp (-(2 * (T : ℝ) ^ 2))) + ENNReal.ofReal (Real.exp (-(2 * (T : ℝ) ^ 2)) + δ / 2) +
+          ENNReal.ofReal (441 * Chold * (20 / 21) ^ (b + 1)) + ENNReal.ofReal ((y ^ 2 / (2 - y) ^ 2) ^ τ / y ^ c) +
+          ENNReal.ofReal (6 * (2 * T + 1) * (2 * (a + τ) + 1) * C1 / (x.toNat + 1) + δ / 2) := by
+        gcongr
+    _ = _ := by
+        rw [← ENNReal.ofReal_add he (by positivity), ← ENNReal.ofReal_add (by positivity) hO,
+          ← ENNReal.ofReal_add (by positivity) hI, ← ENNReal.ofReal_add (by positivity) (by positivity)]
+        congr 1; ring
 
 end Riemann.Collatz.Tao.Walk

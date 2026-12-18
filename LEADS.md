@@ -3534,3 +3534,13 @@ explicit parameters.
 The tails are then `2e^{−cT²} + (overshoot e^{−ca}) + (increment e^{−ca})`, and the near term is `≲ D(T/s' + 1/√s)`. As `m → ∞`, `s → ∞`,
 leaving `≲ A²(1+p)·T/s' + e^{−cA²(1+p)}` plus `e^{−cT²}`. With `T = A`, this is Tao's bound up to the factor `T`, and still summable over `p`
 against `s' = 4^A(1+p)³`. Next: an asymptotic corollary (∃ m₀, ∀ s ≥ s₀, …) with these choices. Then Lemma 7.9, and the deterministic (7.68).
+
+## `513` — Lemma 7.10 for large `s`
+
+`lemma710_large` removes `s` from the bound. With `a = A²(1+p)`, `b = c = a/2`, `τ = 8p + a`, `h = ⌊s'/2⌋` and `x ≈ (h − a)/3.17`, the bound is
+`2e^{−2T²} + δ + O(e^{−c a}) + O(T·D/s')`, where `D = a + τ ≍ A²(1+p)`. That matches Tao's `A²(1+p)/s' + e^{−cA²(1+p)}` up to the factor `T`
+and the `e^{−2T²} + δ` slack. In the endgame, `s > m/log² m → ∞`, so "large `s`" holds for large `m`.
+
+Next is Lemma 7.9 (many triangles usually implies many white points). Its formal shape needs the stopping times `t_i` on the walk's renewal
+points and the induction on `R`. Each step uses Case 2's input: from any point of a triangle, first passage over its top lands white with
+probability `≥ c`. That input is `tao_window_white` plus `window_half`.

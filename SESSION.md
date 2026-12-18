@@ -23370,3 +23370,21 @@ bounded `p` and `s' = 4^A(1+p)³`. That allows a window form of the lemma (`LEAD
 
 **Might-mean:** "large triangles are rarely encountered shortly after a lengthy crossing" is formal, for any `SameCorner` family and in
 window form. The asymptotic parameter choice is next (`LEADS 512`).
+
+## 513 — Tao's Lemma 7.10, asymptotic window form
+
+**Piece (Joop, 2026-12-18).** "Keep iterating." `512` was pushed as `a06c651`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `near_asymp_bound`: the near term's real arithmetic. It uses `√(J₀+2) ≥ r/3`, `Nat.cast_div_le`, and `(r+1)/r ≤ 2`.
+* `params710`: the integer constraints as one linear `omega` lemma, with `r²` and `T(r+1)` as atoms.
+* **`lemma710_large`**: fix `T ≥ 1` and the remaining parameters. For `s ≥ R²`, set `r = Nat.sqrt s`, `J₀ = (s+1−4T(r+1))/4`,
+  `i₀ = (s+4T(r+1)+3)/4`, `J₁ = i₀ + r`, `u = u' = T/(r+1)`. Here `R = max(R₁, R₂, 80(T+a+τ+1))`. `R₁` makes `(r+1)²(3/4)^r ≤ δ/2`
+  (`tendsto_pow_const_mul_const_pow_of_abs_lt_one`), and `R₂` makes `3(2D+2)(2D+1)C'/r ≤ δ/2`. Both Chernoff exponents are `≤ −2T²` because
+  `u·4T(r+1) = 4T²` and `(s+1)u² ≤ T²`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 101 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Lemma 7.10 is in the shape the endgame consumes. Lemma 7.9 is next (`LEADS 513`).

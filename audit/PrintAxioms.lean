@@ -554,3 +554,6 @@ import Riemann
 -- 580: assembly of Prop 5.2 and (5.20)
 #print axioms Riemann.Collatz.Tao.First.pass_assembly
 #print axioms Riemann.Collatz.Tao.First.plog_dev_shift
+-- 581: window location and preimage window
+#print axioms Riemann.Collatz.Tao.First.window_location
+#print axioms Riemann.Collatz.Tao.First.preimage_window

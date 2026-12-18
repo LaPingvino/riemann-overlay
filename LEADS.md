@@ -4267,3 +4267,12 @@ Then:
    `#R/W, #I/W → 2/log(4/3)` with error `O(λ/log y)`.
 5. `ε`: `B ≤ 1 + 2 log Λ = O(λ)`, `Pr(Dev_k) ≤ 2k e^{−λ²/(32k)}` (`Pr_dev_uniform`), and `osc ≤ K m₀^{−A}` (`prop114`). So
    `ε = O(λ(log x · e^{−c log^{0.2} x} + m₀^{−A}))`. `P(Dev_{n₀})` on the block comes from `plog_dev_le`.
+
+## `581` — `hvan` and `hwin` of `pass_assembly` are discharged deterministically
+
+With `Γ = 2^{λ+1}` and `t_n = (4/3)^n x`:
+* `R := {n ∈ [2m₀, n₀] : a ≤ ΓΛt_n ∧ t_n ≤ ΓΛb}`. Off `R`, `window_location` rules out window events. For `m₀ ≤ n < 2m₀` this needs
+  the extra size condition `ΓΛ(4/3)^{2m₀}x < a`.
+* `I := {n ∈ [2m₀, n₀] : ΓΛa ≤ t_n ∧ ΓΛt_n ≤ b}`, which lies inside `R` since `ΓΛ ≥ 1`. `preimage_window` gives `hwin`.
+Next: the concrete instance. Counting `R` and `I` reduces to counting `n` with `t_n` in an interval. `#{n : A ≤ (4/3)^n ≤ B}` lies
+within `1` of `log(B/A)/log(4/3)`. Then come `W`, `ε` and the final comparison of the two blocks.

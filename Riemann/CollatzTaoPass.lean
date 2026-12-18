@@ -78,6 +78,9 @@ Props 1.9 and 1.14, comes later.
 * `580`: `plog_dev_shift` (moving `Dev` from `vvec n₀` to a prefix costs `≤ P(Dev_{n₀})`) and **`pass_assembly`** (with `R` the
   steps that can carry mass and `I ⊆ R` those with preimages in the block: `#I(W^{−1}(Z − ε) − P(Dev)) ≤ P(Pass ∈ E) ≤
   #R(1 + δ)W^{−1}(Z + ε) + P(Dev)`).
+* `581`: `pow_bounds_of_not_dev` (`2^{|v|} ≤ 2^λ4^k`, `4^k ≤ 2^λ2^{|v|}` off `Dev`), **`window_location`** (off `Dev_{n₀}`,
+  `Syr^{n−m₀}N ∈ E'` forces `N ≤ ΓΛ(4/3)^n x ≤ Γ²Λ²N`, which gives the vanishing set for `pass_assembly`), and **`preimage_window`**
+  (for `ΓΛa ≤ (4/3)^n x ≤ b/(ΓΛ)`, every preimage lies in `[3^k a, 3^k b]` after scaling, which gives the `hwin` hypothesis).
 -/
 
 open Finset
@@ -2822,5 +2825,120 @@ theorem pass_assembly {x lam Λ a b B ε : ℝ} {m0 n0 : ℕ} {E : Set ℕ} (I R
       _ ≤ ∑ _n ∈ R, (1 + 2 * 3 ^ n0 * Λ / (u * x)) * W⁻¹ * (Z + ε) + Pd := by
           gcongr with n hn; refine hup_n n hn
       _ = _ := by rw [sum_const, nsmul_eq_mul]
+
+/-! ## (1.20): where window events sit, and the preimage window (`SESSION 581`) -/
+
+/-- Off `Dev`, the total valuation `s = |v|` of a length-`k` vector satisfies `2^s ≤ 2^λ 4^k` and `4^k ≤ 2^λ 2^s`. -/
+theorem pow_bounds_of_not_dev {k : ℕ} {lam : ℝ} (hlam : 0 ≤ lam) {v : Fin k → ℕ} (hv : ¬DevEv lam v) :
+    (2 : ℝ) ^ (vlist v).sum ≤ 2 ^ lam * 4 ^ k ∧ (4 : ℝ) ^ k ≤ 2 ^ lam * 2 ^ (vlist v).sum := by
+  have hA1 : (1 : ℝ) ≤ (2 : ℝ) ^ lam := Real.one_le_rpow (by norm_num) hlam
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · have e : vlist v = [] := List.eq_nil_of_length_eq_zero (vlist_length v)
+    rw [e]; simp only [List.sum_nil, pow_zero, mul_one]; refine ⟨hA1, hA1⟩
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+  unfold DevEv at hv
+  push Not at hv
+  obtain ⟨hup, hdn⟩ := hv j (mem_range.mpr (by omega))
+  have hs : (vlist v).sum = Ssum (ext v) j := by
+    rw [vlist_sum, Ssum, ← Fin.sum_univ_eq_sum_range (fun i => Mix.ext v i + 1)]
+    refine sum_congr rfl fun i _ => ?_
+    simp only [Mix.ext, dif_pos i.2]
+  rw [← hs] at hup hdn
+  have hrp : ∀ r : ℕ, (2 : ℝ) ^ r = (2 : ℝ) ^ (r : ℝ) := fun r => (Real.rpow_natCast 2 r).symm
+  have hF2 : (4 : ℝ) ^ (j + 1) = (2 : ℝ) ^ ((2 * (j + 1) : ℕ) : ℝ) := by rw [← hrp, pow_mul]; norm_num
+  constructor
+  · rw [hF2, hrp, ← Real.rpow_add (by norm_num)]
+    refine Real.rpow_le_rpow_of_exponent_le (by norm_num) ?_
+    push_cast at hup ⊢; linarith
+  · rw [hF2, hrp, ← Real.rpow_add (by norm_num)]
+    refine Real.rpow_le_rpow_of_exponent_le (by norm_num) ?_
+    push_cast at hdn ⊢; linarith
+
+/-- **Where a window event can sit**: off `Dev_{n₀}`, with `N ≥ 4^{n₀}` and `m₀ ≤ n ≤ n₀`, `Syr^{n−m₀} N ∈ E'` forces
+`N ≤ ΓΛ(4/3)^n x` and `(4/3)^n x ≤ ΓΛN`, where `Γ = 2^{λ+1}`. -/
+theorem window_location {x lam Λ : ℝ} {N m0 n n0 : ℕ} {E : Set ℕ} (hN : N % 2 = 1) (hlam : 0 ≤ lam)
+    (hdev : ¬DevEv lam (vvec n0 N)) (hN4 : (4 : ℝ) ^ n0 ≤ N) (hmn : m0 ≤ n) (hn : n ≤ n0)
+    (hin : InE' x m0 Λ E (syr^[n - m0] N)) (hΛ0 : 0 ≤ Λ) :
+    (N : ℝ) ≤ (2 : ℝ) ^ (lam + 1) * Λ * ((4 / 3 : ℝ) ^ n * x) ∧
+      (4 / 3 : ℝ) ^ n * x ≤ (2 : ℝ) ^ (lam + 1) * Λ * N := by
+  obtain ⟨t1, t2⟩ := track_of_not_dev hN hlam hdev hN4 (n - m0) (by omega)
+  obtain ⟨-, -, -, hlo, hhi⟩ := hin
+  set Γ := (2 : ℝ) ^ (lam + 1)
+  set M : ℝ := (syr^[n - m0] N : ℝ)
+  have hΓ : 0 < Γ := by positivity
+  have hp : (4 / 3 : ℝ) ^ (n - m0) * (3 / 4 : ℝ) ^ (n - m0) = 1 := by rw [← mul_pow]; norm_num
+  have hnm : (4 / 3 : ℝ) ^ n = (4 / 3 : ℝ) ^ m0 * (4 / 3 : ℝ) ^ (n - m0) := by
+    rw [← pow_add]; congr 1; omega
+  have hp0 : (0 : ℝ) < (4 / 3 : ℝ) ^ (n - m0) := by positivity
+  have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg _
+  constructor
+  · have h1 : (3 / 4 : ℝ) ^ (n - m0) * N ≤ Γ * (Λ * ((4 / 3 : ℝ) ^ m0 * x)) :=
+      t1.trans (mul_le_mul_of_nonneg_left hhi hΓ.le)
+    calc (N : ℝ) = (4 / 3 : ℝ) ^ (n - m0) * ((3 / 4 : ℝ) ^ (n - m0) * N) := by rw [← mul_assoc, hp, one_mul]
+      _ ≤ (4 / 3 : ℝ) ^ (n - m0) * (Γ * (Λ * ((4 / 3 : ℝ) ^ m0 * x))) := by gcongr
+      _ = Γ * Λ * ((4 / 3 : ℝ) ^ n * x) := by rw [hnm]; ring
+  · have h1 : (4 / 3 : ℝ) ^ m0 * x ≤ Λ * (Γ * ((3 / 4 : ℝ) ^ (n - m0) * N)) :=
+      hlo.trans (mul_le_mul_of_nonneg_left t2 hΛ0)
+    calc (4 / 3 : ℝ) ^ n * x = (4 / 3 : ℝ) ^ (n - m0) * ((4 / 3 : ℝ) ^ m0 * x) := by rw [hnm]; ring
+      _ ≤ (4 / 3 : ℝ) ^ (n - m0) * (Λ * (Γ * ((3 / 4 : ℝ) ^ (n - m0) * N))) := by gcongr
+      _ = Γ * Λ * N * ((4 / 3 : ℝ) ^ (n - m0) * (3 / 4 : ℝ) ^ (n - m0)) := by ring
+      _ = Γ * Λ * N := by rw [hp, mul_one]
+
+/-- **The preimage window**: if `ΓΛa ≤ (4/3)^n x` and `ΓΛ(4/3)^n x ≤ b` (with `Γ = 2^{λ+1}`), `E'` lies above
+`2·3^k` (`k = n − m₀`), then for `v ∉ Dev` and `M ∈ E'`, `3^k a ≤ 2^{|v|}M − F(v) ≤ 3^k b`. -/
+theorem preimage_window {x lam Λ a b : ℝ} {m0 n : ℕ} {E : Set ℕ} (hlam : 0 ≤ lam) (hx : 0 < x) (hmn : m0 ≤ n)
+    (hI1 : (2 : ℝ) ^ (lam + 1) * Λ * a ≤ (4 / 3 : ℝ) ^ n * x)
+    (hI2 : (2 : ℝ) ^ (lam + 1) * Λ * ((4 / 3 : ℝ) ^ n * x) ≤ b)
+    {v : Fin (n - m0) → ℕ} (hv : ¬DevEv lam v) {M : ℕ} (hM : InE' x m0 Λ E M) (hM2 : 2 * (3 : ℝ) ^ (n - m0) ≤ M) :
+    (3 : ℝ) ^ (n - m0) * a ≤ (2 : ℝ) ^ (vlist v).sum * M - F (vlist v) ∧
+      (2 : ℝ) ^ (vlist v).sum * M - F (vlist v) ≤ (3 : ℝ) ^ (n - m0) * b := by
+  obtain ⟨hB1, hB2⟩ := pow_bounds_of_not_dev hlam hv
+  obtain ⟨-, -, -, hlo, hhi⟩ := hM
+  set A := (2 : ℝ) ^ lam with hA
+  set S := (2 : ℝ) ^ (vlist v).sum with hS
+  set u := (4 / 3 : ℝ) ^ m0 with hu
+  have hA1 : (1 : ℝ) ≤ A := Real.one_le_rpow (by norm_num) hlam
+  have hΓ : (2 : ℝ) ^ (lam + 1) = 2 * A := by rw [Real.rpow_add (by norm_num), Real.rpow_one]; ring
+  rw [hΓ] at hI1 hI2
+  have hF : (F (vlist v) : ℝ) ≤ 3 ^ (n - m0) * S := by
+    have := F_le (vlist v); rw [vlist_length] at this
+    rw [hS]; exact_mod_cast this
+  have hF0 : (0 : ℝ) ≤ F (vlist v) := Nat.cast_nonneg _
+  have hS0 : 0 < S := by positivity
+  have h3 : (0 : ℝ) < 3 ^ (n - m0) := by positivity
+  have hu0 : 0 < u := by positivity
+  have h4 : (4 : ℝ) ^ (n - m0) = 3 ^ (n - m0) * (4 / 3 : ℝ) ^ (n - m0) := by rw [← mul_pow]; norm_num
+  have hnm : (4 / 3 : ℝ) ^ n = u * (4 / 3 : ℝ) ^ (n - m0) := by rw [hu, ← pow_add]; congr 1; omega
+  have hM0 : (0 : ℝ) < M := by linarith
+  have hΛ0 : 0 < Λ := by
+    by_contra h; push Not at h
+    have : 0 < u * x := by positivity
+    nlinarith
+  constructor
+  · -- `2^s M − F ≥ 2^s M/2 ≥ 4^k ux/(2AΛ) ≥ 3^k a`
+    have e1 : S * M / 2 ≤ S * M - F (vlist v) := by nlinarith
+    have e2 : (4 : ℝ) ^ (n - m0) * (u * x) ≤ A * Λ * (S * M) := by
+      calc (4 : ℝ) ^ (n - m0) * (u * x) ≤ (A * S) * (Λ * M) := by
+            refine mul_le_mul hB2 hlo (by positivity) (by positivity)
+        _ = A * Λ * (S * M) := by ring
+    have e3 : (3 : ℝ) ^ (n - m0) * (2 * A * Λ * a) ≤ (4 : ℝ) ^ (n - m0) * (u * x) := by
+      rw [h4]
+      calc (3 : ℝ) ^ (n - m0) * (2 * A * Λ * a) ≤ 3 ^ (n - m0) * ((4 / 3 : ℝ) ^ n * x) := by gcongr
+        _ = 3 ^ (n - m0) * (4 / 3 : ℝ) ^ (n - m0) * (u * x) := by rw [hnm]; ring
+    have hAΛ : 0 < A * Λ := by positivity
+    have h5 : (3 : ℝ) ^ (n - m0) * a * 2 * (A * Λ) ≤ S * M * (A * Λ) := by nlinarith
+    have h6 := le_of_mul_le_mul_right h5 hAΛ
+    have : (3 : ℝ) ^ (n - m0) * a ≤ S * M / 2 := by linarith
+    linarith
+  · have e1 : S * M ≤ A * (4 : ℝ) ^ (n - m0) * (Λ * (u * x)) := mul_le_mul hB1 hhi (by positivity) (by positivity)
+    have e2 : A * (4 : ℝ) ^ (n - m0) * (Λ * (u * x)) ≤ 3 ^ (n - m0) * b := by
+      rw [h4]
+      have : A * Λ * ((4 / 3 : ℝ) ^ n * x) ≤ b := by
+        have : 0 ≤ A * Λ * ((4 / 3 : ℝ) ^ n * x) := by positivity
+        linarith
+      calc A * (3 ^ (n - m0) * (4 / 3 : ℝ) ^ (n - m0)) * (Λ * (u * x)) = 3 ^ (n - m0) * (A * Λ * ((4 / 3 : ℝ) ^ n * x)) := by
+            rw [hnm]; ring
+        _ ≤ 3 ^ (n - m0) * b := by gcongr
+    linarith
 
 end Riemann.Collatz.Tao.First

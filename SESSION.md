@@ -24708,3 +24708,22 @@ the passage step, with abstract index sets for the steps that can carry mass and
 **Ledger.** Unchanged.
 
 **Might-mean:** (1.20) reduces to parameter estimates (`First.pass_assembly`). `LEADS 580` lists the five to discharge.
+
+## 581 — (1.20): where window events sit, and the preimage window
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `580` was pushed as `338c076`. The hypotheses `hvan` and `hwin` of
+`pass_assembly` are discharged by two deterministic estimates.
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* `pow_bounds_of_not_dev`: off `Dev`, `2^{|v|} ≤ 2^λ 4^k` and `4^k ≤ 2^λ 2^{|v|}`. The case `k = 0` is separate.
+* **`window_location`**: off `Dev_{n₀}`, with `N ≥ 4^{n₀}`, `m₀ ≤ n ≤ n₀` and `Λ ≥ 0`, `Syr^{n−m₀}N ∈ E'` gives
+  `N ≤ ΓΛ(4/3)^n x` and `(4/3)^n x ≤ ΓΛN` (`track_of_not_dev` at step `n − m₀`).
+* **`preimage_window`**: for `ΓΛa ≤ (4/3)^n x`, `ΓΛ(4/3)^n x ≤ b` and `M ≥ 2·3^k`, every `v ∉ Dev` and `M ∈ E'` give
+  `3^k a ≤ 2^{|v|}M − F(v) ≤ 3^k b` (`F_le`, `pow_bounds_of_not_dev`).
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the vanishing and window hypotheses of `First.pass_assembly` follow from `First.window_location` and
+`First.preimage_window`. `LEADS 581` gives the index sets and the counting step next.

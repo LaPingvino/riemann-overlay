@@ -304,3 +304,8 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.B_add
 #print axioms Riemann.Collatz.Tao.Walk.B_eq_Rb
 #print axioms Riemann.Collatz.Tao.Walk.P_FP_inc_ge
+-- 508: few renewals is rare
+#print axioms Riemann.Collatz.Tao.Walk.N3_succ
+#print axioms Riemann.Collatz.Tao.Walk.P_eq_three
+#print axioms Riemann.Collatz.Tao.Walk.lintegral_half_pow_N3
+#print axioms Riemann.Collatz.Tao.Walk.P_N3_lt

@@ -23282,3 +23282,20 @@ sup bound (`LEADS 504`).
 **Ledger.** Unchanged.
 
 **Might-mean:** events after first passage now factor, which Lemmas 7.9 and 7.10 both condition on (`LEADS 507`).
+
+## 508 — few renewals is rare
+
+**Piece (Joop, 2026-12-18).** "Keep iterating." `507` was pushed as `76453e5`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `N3 τ ω`, the number of `t < τ` with `ω t = 3`. `N3_succ` gives the one-step recursion.
+* `P_eq_three`: `P(ω τ = 3) = 1/4`, the complement of `P_no_three τ 1`.
+* **`lintegral_half_pow_N3`**: `E(1/2)^{N₃(τ)} = (7/8)^τ`. The proof is an induction. `N₃(τ)` factors through `R τ` and `ω τ` through `Rb τ 1`, so
+  `indepFun_R_Rb` and `lintegral_mul_eq_lintegral_mul_lintegral_of_indepFun` split the product. The one-step factor is `½·¼ + ¾ = 7/8`.
+* **`P_N3_lt`**: `P(N₃(τ) < p) ≤ (7/8)^τ 2^p`, by Markov (`mul_meas_ge_le_lintegral₀`).
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 96 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Tao's `p` extra renewal blocks have a controlled duration (`LEADS 508`).

@@ -76,6 +76,9 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
   and **`sum_FP_near_sep`**, the counting step of Tao's Lemma 7.10.
 * `507`: `P_Rb_preimage` (blocks are stationary), **`P_FP_inter_Rb`** (`P(FP s j l ∩ {b_{j+1..j+n} ∈ E}) = P(FP s j l)·P(b_{1..n} ∈ E)`: after
   first passage the walk is fresh), `B_add`, `B_eq_Rb`, and `P_FP_inc_ge` (the increment tail after first passage, via `P_B_ge_chernoff`).
+* `508`: `N3` (the number of `b = 3` steps among the first `τ`), `N3_succ`, `P_eq_three` (`P(b = 3) = 1/4`), **`lintegral_half_pow_N3`**
+  (`E(1/2)^{N₃(τ)} = (7/8)^τ`, by induction with `indepFun_R_Rb`), and **`P_N3_lt`**: `P(N₃(τ) < p) ≤ (7/8)^τ 2^p`. So `p` renewal blocks
+  end by time `τ` except with probability `(7/8)^τ 2^p`, which is small for `τ ≥ 8p`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -3261,5 +3264,104 @@ theorem P_FP_inc_ge (s j l n x : ℕ) {y : ℝ} (hy1 : 1 ≤ y) (hy2 : y < 2) :
   have e2 : Rb 0 n ⁻¹' {v | x ≤ ∑ t, v t} = {ω | x ≤ B n ω} := by
     ext ω; simp only [Set.mem_preimage, Set.mem_ofPred_eq, B_eq_Rb]
   rw [e2]; refine P_B_ge_chernoff hy1 hy2 n x
+
+/-! ## Few renewals is rare (`SESSION 508`) -/
+
+/-- The number of renewals (`b = 3` steps) among the first `τ` steps. -/
+def N3 (τ : ℕ) (ω : ℕ → ℕ) : ℕ := ((range τ).filter fun t => ω t = 3).card
+
+theorem N3_succ (τ : ℕ) (ω : ℕ → ℕ) : N3 (τ + 1) ω = N3 τ ω + if ω τ = 3 then 1 else 0 := by
+  unfold N3
+  rw [Finset.range_add_one, Finset.filter_insert]
+  split_ifs with h
+  · rw [Finset.card_insert_of_notMem (by simp)]
+  · rfl
+
+theorem P_eq_three (τ : ℕ) : P {ω | ω τ = 3} = ENNReal.ofReal (1 / 4) := by
+  have hA : MeasurableSet {ω : ℕ → ℕ | ω τ = 3} := measurable_pi_apply τ (measurableSet_singleton 3)
+  have hc : P {ω : ℕ → ℕ | ω τ = 3}ᶜ = ENNReal.ofReal (3 / 4) := by
+    have e : {ω : ℕ → ℕ | ω τ = 3}ᶜ = {ω | ∀ t < 1, ω (τ + t) ≠ 3} := by
+      ext ω; simp only [Set.mem_compl_iff, Set.mem_ofPred_eq]
+      constructor
+      · intro h t ht; rw [show t = 0 by omega, add_zero]; refine h
+      · intro h; simpa using h 0 one_pos
+    rw [e, P_no_three, pow_one]
+  rw [prob_compl_eq_one_sub hA] at hc
+  have hle : P {ω : ℕ → ℕ | ω τ = 3} ≤ 1 := prob_le_one
+  have h1 : P {ω : ℕ → ℕ | ω τ = 3} ≠ ⊤ := ne_top_of_le_ne_top ENNReal.one_ne_top hle
+  have : P {ω : ℕ → ℕ | ω τ = 3} = 1 - ENNReal.ofReal (3 / 4) := by
+    rw [← hc, ENNReal.sub_sub_cancel ENNReal.one_ne_top hle]
+  rw [this, ← ENNReal.ofReal_one, ← ENNReal.ofReal_sub _ (by norm_num)]; norm_num
+
+/-- **Renewal-count mgf**: `E (1/2)^{N₃(τ)} = (7/8)^τ`. -/
+theorem lintegral_half_pow_N3 (τ : ℕ) :
+    ∫⁻ ω, ENNReal.ofReal ((1 / 2 : ℝ) ^ N3 τ ω) ∂P = ENNReal.ofReal ((7 / 8 : ℝ) ^ τ) := by
+  induction τ with
+  | zero => simp [N3]
+  | succ τ ih =>
+    set g : (ℕ → ℕ) → ENNReal := fun ω => ENNReal.ofReal (if ω τ = 3 then 1 / 2 else 1)
+    have hsplit : (fun ω => ENNReal.ofReal ((1 / 2 : ℝ) ^ N3 (τ + 1) ω)) =
+        (fun ω => ENNReal.ofReal ((1 / 2 : ℝ) ^ N3 τ ω)) * g := by
+      funext ω
+      simp only [Pi.mul_apply, g]
+      rw [N3_succ, ← ENNReal.ofReal_mul (by positivity)]
+      congr 1; split_ifs <;> simp [pow_succ]
+    set F : (Fin τ → ℕ) → ENNReal := fun v =>
+      ENNReal.ofReal ((1 / 2 : ℝ) ^ N3 τ (fun k => if h : k < τ then v ⟨k, h⟩ else 0))
+    set G : (Fin 1 → ℕ) → ENNReal := fun v => ENNReal.ofReal (if v 0 = 3 then 1 / 2 else 1)
+    have hF : (fun ω => ENNReal.ofReal ((1 / 2 : ℝ) ^ N3 τ ω)) = F ∘ R τ := by
+      funext ω
+      simp only [F, Function.comp, R, N3]
+      congr 3
+      refine Finset.filter_congr fun t ht => ?_
+      rw [dif_pos (Finset.mem_range.mp ht)]
+    have hG : g = G ∘ Rb τ 1 := by
+      funext ω; simp only [g, G, Function.comp, Rb, Fin.val_zero, add_zero]
+    have hind : IndepFun (fun ω => ENNReal.ofReal ((1 / 2 : ℝ) ^ N3 τ ω)) g P := by
+      rw [hF, hG]; refine (indepFun_R_Rb τ 1).comp (measurable_of_countable _) (measurable_of_countable _)
+    have hmF : Measurable (fun ω => ENNReal.ofReal ((1 / 2 : ℝ) ^ N3 τ ω)) := by
+      rw [hF]; refine (measurable_of_countable F).comp (measurable_R τ)
+    have hmG : Measurable g := by rw [hG]; refine (measurable_of_countable G).comp (measurable_Rb τ 1)
+    rw [hsplit, lintegral_mul_eq_lintegral_mul_lintegral_of_indepFun hmF hmG hind, ih]
+    have hA : MeasurableSet {ω : ℕ → ℕ | ω τ = 3} := measurable_pi_apply τ (measurableSet_singleton 3)
+    have hg : ∫⁻ ω, g ω ∂P = ENNReal.ofReal (7 / 8) := by
+      have e : g = fun ω => {ω : ℕ → ℕ | ω τ = 3}.indicator (fun _ => ENNReal.ofReal (1 / 2)) ω +
+          {ω : ℕ → ℕ | ω τ = 3}ᶜ.indicator (fun _ => (1 : ENNReal)) ω := by
+        funext ω
+        simp only [g, Set.indicator, Set.mem_ofPred_eq, Set.mem_compl_iff]
+        split_ifs <;> simp
+      rw [e, lintegral_add_left ((measurable_const.indicator hA)), lintegral_indicator_const hA,
+        lintegral_indicator_const hA.compl, prob_compl_eq_one_sub hA, P_eq_three, one_mul]
+      rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_sub _ (by norm_num), ← ENNReal.ofReal_mul (by norm_num),
+        ← ENNReal.ofReal_add (by norm_num) (by norm_num)]
+      norm_num
+    rw [hg, ← ENNReal.ofReal_mul (by positivity), pow_succ]
+
+/-- **Few renewals is rare**: `P(N₃(τ) < p) ≤ (7/8)^τ · 2^p`. -/
+theorem P_N3_lt (τ p : ℕ) : P {ω | N3 τ ω < p} ≤ ENNReal.ofReal ((7 / 8 : ℝ) ^ τ * 2 ^ p) := by
+  have hm : Measurable (fun ω => ENNReal.ofReal ((1 / 2 : ℝ) ^ N3 τ ω)) := by
+    have : (fun ω => ENNReal.ofReal ((1 / 2 : ℝ) ^ N3 τ ω)) =
+        (fun v : Fin τ → ℕ => ENNReal.ofReal ((1 / 2 : ℝ) ^ N3 τ (fun k => if h : k < τ then v ⟨k, h⟩ else 0))) ∘ R τ := by
+      funext ω
+      simp only [Function.comp, R, N3]
+      congr 3
+      refine Finset.filter_congr fun t ht => ?_
+      rw [dif_pos (Finset.mem_range.mp ht)]
+    rw [this]; refine (measurable_of_countable _).comp (measurable_R τ)
+  have hM := mul_meas_ge_le_lintegral₀ (μ := P) hm.aemeasurable (ENNReal.ofReal ((1 / 2 : ℝ) ^ p))
+  rw [lintegral_half_pow_N3] at hM
+  have hsub : {ω | N3 τ ω < p} ⊆ {ω | ENNReal.ofReal ((1 / 2 : ℝ) ^ p) ≤ ENNReal.ofReal ((1 / 2 : ℝ) ^ N3 τ ω)} := by
+    intro ω hω
+    simp only [Set.mem_ofPred_eq] at hω ⊢
+    refine ENNReal.ofReal_le_ofReal (pow_le_pow_of_le_one (by norm_num) (by norm_num) hω.le)
+  have hpos : ENNReal.ofReal ((1 / 2 : ℝ) ^ p) ≠ 0 := by
+    rw [ne_eq, ENNReal.ofReal_eq_zero, not_le]; positivity
+  have hfin : ENNReal.ofReal ((1 / 2 : ℝ) ^ p) ≠ ⊤ := ENNReal.ofReal_ne_top
+  refine (measure_mono hsub).trans ?_
+  rw [mul_comm, ← ENNReal.le_div_iff_mul_le (Or.inl hpos) (Or.inl hfin)] at hM
+  refine hM.trans (le_of_eq ?_)
+  rw [← ENNReal.ofReal_div_of_pos (by positivity)]
+  congr 1
+  rw [div_eq_mul_inv, ← inv_pow, show (1 / 2 : ℝ)⁻¹ = 2 by norm_num]
 
 end Riemann.Collatz.Tao.Walk

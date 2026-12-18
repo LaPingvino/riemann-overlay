@@ -3492,3 +3492,11 @@ the upper tail for `1 ≤ y < 2`, and `P_FP_inc_ge` (this session) uses it after
 distribution as a fresh walk". Lemma 7.10 relies on the `p` extra blocks after first passage. Tao's `p` counts renewal blocks. On the walk,
 `p` blocks after first passage end at the `p`-th later time with `ω = 3`. Their duration `T_p` exceeds `τ` only if fewer than `p` of the
 `τ` steps are `3`. Next: that binomial lower tail (`P(#3 in τ steps < p) ≤ e^{−cτ}` for `τ ≥ 8p`), and then Lemma 7.10 assembled.
+
+## `508` — `p` blocks end by time `8p` (up to `0.954^τ`)
+
+`P_N3_lt` with `τ ≥ 8p` gives `(7/8)^τ 2^p ≤ (7/8 · 2^{1/8})^τ ≤ 0.955^τ`. With `P_FP_inter_Rb`, the `p` blocks after first passage
+span `≤ τ` steps and add `≤ x` to `l` except with probability `0.955^τ + (y²/(2−y)²)^τ/y^x` (`P_FP_inc_ge`). For Lemma 7.10, take
+`τ = 8p + A²(1+p)` and `x ≍ A²(1+p)`. Then the landing point is `(j + j_FP + τ', l + l_FP + x')` with `τ' ≤ τ` and `x' ≤ x`, which
+meets `tri_land_corner`'s hypotheses with `a = l_FP − s + x`. Next is Lemma 7.10's event assembled. The landing set is
+`{(j₁,l₁) ∈ ⋃ Δ' of size ≥ s'}`, and its probability is bounded by `sum_FP_near_sep` over the corner times plus the tails above.

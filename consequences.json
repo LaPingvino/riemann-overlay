@@ -151,7 +151,8 @@
   "collatz.trialSpeed": "Deterministic trial speed: with renewals every G steps and b ≥ 2, first passage over L comes by L/2+1+G; with ≤ K₀ white renewals in [1,(K₀+1)G], a black renewal comes by (K₀+1)G",
   "collatz.chainFinishes": "Deterministic (7.68): with block budgets τ(q+1) = τ q + (K₀+1)G + s'_q/2 + 1 + G, on G2 with renewal gaps ≤ G, ≤ K₀ white renewals, and black points before τ_q + (K₀+1)G having triangle level < s'_q, the trial chain finishes",
   "collatz.gapsShort": "Renewal gaps are short: for G ≥ 1, P(some G consecutive steps before W contain no renewal) ≤ W·(3/4)^G",
-  "collatz.fpCases": "After first passage over s, few white renewals force a renewal gap, a finished trial chain with ≤ K₀ white landings from the landing point, or a Lemma 7.10 window event for some block"
+  "collatz.fpCases": "After first passage over s, few white renewals force a renewal gap, a finished trial chain with ≤ K₀ white landings from the landing point, or a Lemma 7.10 window event for some block",
+  "collatz.P4explicit": "P4 explicit: P(≤ K₀ white renewals from (j,l) within K steps) ≤ P(late first passage) + n₀(3/4)^G + 2^{K₀}(3/4)^R + Σ over blocks of Lemma 7.10's window events after first passage"
  },
  "edges": [
   {
@@ -984,6 +985,15 @@
    ],
    "to": "collatz.fpCases",
    "lean": "Riemann.CollatzTaoWalk:fp_few_white_cases"
+  },
+  {
+   "from": [
+    "collatz.fpCases",
+    "collatz.lemma79tail",
+    "collatz.gapsShort"
+   ],
+   "to": "collatz.P4explicit",
+   "lean": "Riemann.CollatzTaoWalk:P_cntW_few"
   }
  ]
 }

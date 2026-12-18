@@ -377,3 +377,6 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.chainS_finishes
 #print axioms Riemann.Collatz.Tao.Walk.P_FP_inter_shift
 #print axioms Riemann.Collatz.Tao.Walk.fp_few_white_cases
+-- 528: P4 explicit
+#print axioms Riemann.Collatz.Tao.Walk.P_no_FP
+#print axioms Riemann.Collatz.Tao.Walk.P_cntW_few

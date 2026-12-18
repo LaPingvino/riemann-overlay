@@ -3699,3 +3699,18 @@ The gap and chain events are determined by `n₀` steps of the shifted path. The
 `x₀ = (j+j', l+l')`, which needs `hhalf`.
 Next: sum over `(j', l')` (`Σ P(FP) = 1`, `tsum_FP_eq_one`), with late first passages (`K < j' + n₀`) as a separate term. That gives
 P4 in explicit form; then choose parameters with `lemma710_large` per block.
+
+## `528` — P4 in explicit form
+
+`P_cntW_few` holds for any family `𝒯` and assignment `tri`, under `htri` + `hhalf`. To make it small:
+1. Choose `K₀` from the Case 3 target and `Rr` with `2^{K₀}(3/4)^{Rr}` small.
+2. Choose `G` with `n₀(3/4)^G` small. `n₀ > τ Rr` depends on `G` and the `s'_q`, but only linearly in `G`, so `n₀(3/4)^G → 0` still holds.
+3. For each block `q < Rr`, bound `Σ_p P(FP ∩ Win_q)` with `lemma710_large`, using window `τ q + M` and size `s' q`. The parameters
+   `a_q, c_q, x_q` must be fixed before `s' q`, and `s' q` must be large enough that its near term is small. This is a finite recursion over
+   `q`, and the threshold `s₀` is the max over blocks.
+4. The late term `Σ 1[K < j' + n₀] P(FP)` uses `tsum_FP_late_sharp` with `K − n₀ ≥ 0.8m`-type room.
+[inferred] Step 2's ordering needs care: `τ` depends on `G` through `M = (K₀+1)G` and the `+G` per block, and `s' q` must be chosen after
+`τ q`. So fix `G` first, then pick the `s'` recursively, and bound `n₀(3/4)^G` with `n₀ = τ Rr + 1`. This can only work if the `s'_q` are
+chosen independently of `G`. They are not, so pick `G` last: `n₀ ≤ C(K₀, Rr, s')·G`. That needs `s'` to be independent of `G`, which fails
+because `τ q` (and therefore `s' q`) grows with `G`. To resolve: either accept `G ≍ log(τ Rr)` with `τ Rr` bounded independently of `G`
+through a gap-free bound, or bound gaps blockwise.

@@ -129,6 +129,8 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
   steps), `Win` (Lemma 7.10's window event), and **`fp_few_white_cases`**: on `FP s j' l' ∩ G2` with `cntW K ≤ K₀` and `j' + n₀ ≤ K`,
   the shifted path has a gap, or the chain from the landing point finishes with `≤ K₀` whites, or `Win` holds for some block `q < Rr`.
   `chainS_finishes` now assumes its size bound for blocks `q < Q`.
+* `528`: `P_no_FP` (first passage is a.s.) and **`P_cntW_few`** (P4 in explicit form):
+  `P(cntW K (j,l) ≤ K₀) ≤ Σ_p 1[K < p₁ + n₀]·P(FP s p) + n₀(3/4)^G + 2^{K₀}(3/4)^{Rr} + Σ_{q<Rr} Σ_p P(FP s p ∩ Win_q)`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -4960,5 +4962,90 @@ theorem fp_few_white_cases (θ : ℤ → ℤ → ℝ) (ε : ℝ) (tri : ℤ × �
   rcases hc : chainS θ ε tri Rr n0 x0 ω0 with _ | k
   · refine hfin hc
   · refine hfew k (le_trans (chainS_le_cntW θ ε tri Rr n0 x0 ω0 k hc) hw0) hc
+
+/-! ## P4 in explicit form (`SESSION 528`) -/
+
+/-- First passage over `s` happens almost surely. -/
+theorem P_no_FP (s : ℕ) : P (⋃ p : ℕ × ℕ, FP s p.1 p.2)ᶜ = 0 := by
+  have hU : MeasurableSet (⋃ p : ℕ × ℕ, FP s p.1 p.2) := MeasurableSet.iUnion fun p => measurableSet_FP s p.1 p.2
+  rw [prob_compl_eq_zero_iff hU, measure_iUnion (FP_disjoint s) fun p => measurableSet_FP s p.1 p.2, tsum_FP_eq_one]
+
+open Classical in
+/-- **P4 in explicit form.** Few white renewal points from `(j, l)` within `K` steps cost at most: a late first passage, a renewal gap,
+a few-white finished chain, or Lemma 7.10's window event in some block. -/
+theorem P_cntW_few (θ : ℤ → ℤ → ℝ) (ε : ℝ) (tri : ℤ × ℤ → ℤ × ℤ × ℝ) (𝒯 : Set (ℤ × ℤ × ℝ))
+    (htri : ∀ y : ℤ × ℤ, 1 ≤ y.1 → |θ y.1 y.2| ≤ ε →
+      tri y ∈ 𝒯 ∧ InTri (tri y).1 (tri y).2.1 (tri y).2.2 ε y ∧ 0 ≤ (tri y).2.2)
+    (hhalf : ∀ y : ℤ × ℤ, 1 ≤ y.1 → |θ y.1 y.2| ≤ ε →
+      ∑' p : ℕ × ℕ, (if |θ (y.1 + p.1) (y.2 + p.2)| ≤ ε then P (FP ((tri y).2.1 - y.2).toNat p.1 p.2) else 0) ≤ 1 / 2)
+    {K0 G M n0 Rr : ℕ} (hG : 1 ≤ G) (hM : M = (K0 + 1) * G) (τ s' : ℕ → ℕ)
+    (hτ : ∀ q, τ (q + 1) = τ q + M + s' q / 2 + 1 + G) (hτ0 : τ 0 = 0) (hn0 : τ Rr < n0)
+    {j l : ℤ} (hj : 1 ≤ j) (s K : ℕ) :
+    P {ω | cntW θ ε K (j, l) ω ≤ K0} ≤
+      (∑' p : ℕ × ℕ, if K < p.1 + n0 then P (FP s p.1 p.2) else 0) +
+        (n0 * ENNReal.ofReal ((3 / 4) ^ G) + 2 ^ K0 * ENNReal.ofReal (3 / 4) ^ Rr) +
+        ∑ q ∈ range Rr, ∑' p : ℕ × ℕ, P (FP s p.1 p.2 ∩ Win 𝒯 ε j l p.1 (τ q + M) (s' q)) := by
+  set E := {ω | cntW θ ε K (j, l) ω ≤ K0}
+  set c := n0 * ENNReal.ofReal ((3 / 4) ^ G) + 2 ^ K0 * ENNReal.ofReal (3 / 4) ^ Rr
+  set U := ⋃ p : ℕ × ℕ, FP s p.1 p.2
+  have hsub : E ⊆ G2ᶜ ∪ Uᶜ ∪ ⋃ p : ℕ × ℕ, (FP s p.1 p.2 ∩ E ∩ G2) := by
+    intro ω hω
+    by_cases hg : ω ∈ G2
+    · by_cases hu : ω ∈ U
+      · obtain ⟨p, hp⟩ := Set.mem_iUnion.mp hu
+        refine Or.inr (Set.mem_iUnion.mpr ⟨p, ⟨hp, hω⟩, hg⟩)
+      · refine Or.inl (Or.inr hu)
+    · refine Or.inl (Or.inl hg)
+  have hper : ∀ p : ℕ × ℕ, P (FP s p.1 p.2 ∩ E ∩ G2) ≤
+      (if K < p.1 + n0 then P (FP s p.1 p.2) else 0) + P (FP s p.1 p.2) * c +
+        ∑ q ∈ range Rr, P (FP s p.1 p.2 ∩ Win 𝒯 ε j l p.1 (τ q + M) (s' q)) := by
+    intro p
+    obtain ⟨j', l'⟩ := p
+    simp only
+    by_cases hlate : K < j' + n0
+    · rw [if_pos hlate]
+      calc P (FP s j' l' ∩ E ∩ G2) ≤ P (FP s j' l') := measure_mono fun ω h => h.1.1
+        _ ≤ _ := by rw [add_assoc]; refine le_self_add
+    · rw [if_neg hlate, zero_add]
+      set A1 := {ω0 : ℕ → ℕ | ¬ Gaps G n0 ω0}
+      set A2 := {ω0 : ℕ → ℕ | ∃ k ≤ K0, chainS θ ε tri Rr n0 (j + j', l + l') ω0 = some k}
+      have hinc : FP s j' l' ∩ E ∩ G2 ⊆ (FP s j' l' ∩ {ω | shiftω j' ω ∈ A1}) ∪ (FP s j' l' ∩ {ω | shiftω j' ω ∈ A2}) ∪
+          ⋃ q ∈ range Rr, (FP s j' l' ∩ Win 𝒯 ε j l j' (τ q + M) (s' q)) := by
+        rintro ω ⟨⟨hF, hE⟩, hg⟩
+        rcases fp_few_white_cases θ ε tri 𝒯 htri hM τ s' hτ hτ0 hn0 hj hF hg hE (by omega) with h | h | ⟨q, hq, hW⟩
+        · refine Or.inl (Or.inl ⟨hF, h⟩)
+        · refine Or.inl (Or.inr ⟨hF, h⟩)
+        · refine Or.inr (Set.mem_biUnion (Finset.mem_coe.mpr (Finset.mem_range.mpr hq)) ⟨hF, hW⟩)
+      have hA1 : P (FP s j' l' ∩ {ω | shiftω j' ω ∈ A1}) ≤ P (FP s j' l') * (n0 * ENNReal.ofReal ((3 / 4) ^ G)) := by
+        rw [P_FP_inter_shift s j' l' n0 A1 fun ω ω' h hω hg' => hω fun u hu => by
+          obtain ⟨t, h1, h2, h3⟩ := hg' u hu
+          refine ⟨t, h1, h2, ?_⟩; rw [h t (by omega)]; refine h3]
+        gcongr; refine P_not_Gaps hG n0
+      have hA2 : P (FP s j' l' ∩ {ω | shiftω j' ω ∈ A2}) ≤ P (FP s j' l') * (2 ^ K0 * ENNReal.ofReal (3 / 4) ^ Rr) := by
+        rw [P_FP_inter_shift s j' l' n0 A2 fun ω ω' h hω => by
+          obtain ⟨k, hk, hc⟩ := hω
+          refine ⟨k, hk, ?_⟩; rw [← chainS_congr θ ε tri Rr n0 _ h]; refine hc]
+        gcongr
+        refine P_chainS_few_white θ ε tri hhalf Rr n0 (j + j', l + l') (by simp only; omega) K0
+      calc P (FP s j' l' ∩ E ∩ G2)
+          ≤ P ((FP s j' l' ∩ {ω | shiftω j' ω ∈ A1}) ∪ (FP s j' l' ∩ {ω | shiftω j' ω ∈ A2}) ∪
+              ⋃ q ∈ range Rr, (FP s j' l' ∩ Win 𝒯 ε j l j' (τ q + M) (s' q))) := measure_mono hinc
+        _ ≤ P (FP s j' l' ∩ {ω | shiftω j' ω ∈ A1}) + P (FP s j' l' ∩ {ω | shiftω j' ω ∈ A2}) +
+              ∑ q ∈ range Rr, P (FP s j' l' ∩ Win 𝒯 ε j l j' (τ q + M) (s' q)) := by
+            refine (measure_union_le _ _).trans (add_le_add (measure_union_le _ _) (measure_biUnion_finset_le _ _))
+        _ ≤ P (FP s j' l') * (n0 * ENNReal.ofReal ((3 / 4) ^ G)) + P (FP s j' l') * (2 ^ K0 * ENNReal.ofReal (3 / 4) ^ Rr) +
+              ∑ q ∈ range Rr, P (FP s j' l' ∩ Win 𝒯 ε j l j' (τ q + M) (s' q)) := by gcongr
+        _ = P (FP s j' l') * c + ∑ q ∈ range Rr, P (FP s j' l' ∩ Win 𝒯 ε j l j' (τ q + M) (s' q)) := by
+            rw [← mul_add]
+  calc P E ≤ P (G2ᶜ ∪ Uᶜ ∪ ⋃ p : ℕ × ℕ, (FP s p.1 p.2 ∩ E ∩ G2)) := measure_mono hsub
+    _ ≤ P G2ᶜ + P Uᶜ + ∑' p : ℕ × ℕ, P (FP s p.1 p.2 ∩ E ∩ G2) :=
+        (measure_union_le _ _).trans (add_le_add (measure_union_le _ _) (measure_iUnion_le _))
+    _ = ∑' p : ℕ × ℕ, P (FP s p.1 p.2 ∩ E ∩ G2) := by rw [P_G2_compl, P_no_FP, zero_add, zero_add]
+    _ ≤ ∑' p : ℕ × ℕ, ((if K < p.1 + n0 then P (FP s p.1 p.2) else 0) + P (FP s p.1 p.2) * c +
+          ∑ q ∈ range Rr, P (FP s p.1 p.2 ∩ Win 𝒯 ε j l p.1 (τ q + M) (s' q))) := ENNReal.tsum_le_tsum hper
+    _ = (∑' p : ℕ × ℕ, if K < p.1 + n0 then P (FP s p.1 p.2) else 0) + (∑' p : ℕ × ℕ, P (FP s p.1 p.2)) * c +
+          ∑ q ∈ range Rr, ∑' p : ℕ × ℕ, P (FP s p.1 p.2 ∩ Win 𝒯 ε j l p.1 (τ q + M) (s' q)) := by
+        rw [ENNReal.tsum_add, ENNReal.tsum_add, ENNReal.tsum_mul_right, Summable.tsum_finsetSum fun _ _ => ENNReal.summable]
+    _ = _ := by rw [tsum_FP_eq_one, one_mul]
 
 end Riemann.Collatz.Tao.Walk

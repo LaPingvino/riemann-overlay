@@ -23648,3 +23648,24 @@ a finite block plan.
 
 **Might-mean:** P4's event decomposition is complete. What remains is summing over first-passage points and choosing parameters
 (`LEADS 527`).
+
+## 528 — P4 in explicit form
+
+**Piece (Joop, 2026-12-18).** "continue". `527` was pushed as `5b2e2f9`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `P_no_FP`: `P((⋃_p FP s p)ᶜ) = 0`, from `tsum_FP_eq_one` and `FP_disjoint`.
+* **`P_cntW_few`**: under `htri` (black `y` with `1 ≤ y.1` lies in `tri y ∈ 𝒯` with `t ≥ 0`), `hhalf`, `1 ≤ G`, block budgets with
+  `τ 0 = 0` and `τ Rr < n₀`, and `1 ≤ j`:
+  `P(cntW K (j,l) ≤ K₀) ≤ Σ'_p 1[K < p₁ + n₀]·P(FP s p) + (n₀(3/4)^G + 2^{K₀}(3/4)^{Rr}) + Σ_{q<Rr} Σ'_p P(FP s p ∩ Win_q)`.
+  The proof:
+  - split along `G2ᶜ` (null), no first passage (null), and `FP s p ∩ E ∩ G2`;
+  - late `p` pays `P(FP)`;
+  - other `p` use `fp_few_white_cases`, then `P_FP_inter_shift` with `P_not_Gaps` and `P_chainS_few_white`;
+  - `Σ_p P(FP) = 1` finishes.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 116 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** P4 reduces to parameter choice. `LEADS 528` flags an ordering issue between `G` and the block sizes.

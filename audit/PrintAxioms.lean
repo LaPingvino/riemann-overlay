@@ -514,3 +514,6 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.First.eq119
 -- 568: Tao's Lemma 2.2
 #print axioms Riemann.Collatz.Tao.First.Pr_Ssum_dev
+-- 569: uniform deviations and event transfer
+#print axioms Riemann.Collatz.Tao.First.Pr_dev_uniform
+#print axioms Riemann.Collatz.Tao.First.plog_event_le

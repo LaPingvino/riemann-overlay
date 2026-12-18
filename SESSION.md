@@ -24472,3 +24472,23 @@ Lemma 2.2. `LEADS 568` records the plan.
 **Ledger.** Unchanged.
 
 **Might-mean:** the concentration input of Prop 5.2 holds. `LEADS 568` gives the seven-step route to (1.20).
+
+## 569 — (1.20): uniform deviations and the model-to-`N_y` transfer
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `568` was pushed as `88e9a11`. Step 1 of the `LEADS 568` plan
+needs deviations of all partial sums at once, then a transfer to `N_y`.
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* `Pr_Ssum_dev_n`: for `j < n` and `λ ≤ 4n`, `P(dev_j) ≤ 2e^{−λ²/(32n)}`. When `λ > 4(j+1)`, the lower event is empty and the upper
+  tail at `δ = 1/2` gives `e^{−λ/8}`.
+* **`Pr_dev_uniform`**: a union over `j < n` gives `≤ 2n e^{−λ²/(32n)}`.
+* `Pr_add_compl`: `Pr Ev + Pr ¬Ev = 1`.
+* **`plog_event_le`**: for `Ev` with `¬Ev ⊆ F₀` finite, `Plog a b (Ev ∘ vvec n) ≤ Pr n Ev + 2·2^k/(aW) + 2·3^n(2/3)^k`, through
+  the complement, `sum_PN_eq`, `prop19` and `delta_le`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the probabilistic content of (5.12) holds, and model events transfer to `N_y`. `LEADS 569` gives the instantiation
+and step 2.

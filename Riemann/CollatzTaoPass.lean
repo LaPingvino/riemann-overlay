@@ -43,6 +43,9 @@ Props 1.9 and 1.14, comes later.
 * `568` ((1.20) begun): `inv_one_sub_sq_le_exp`, `Pr_Ssum_upper`, `Pr_Ssum_lower` (`exp(2(j+1)δ² − λδ/2)` and
   `exp(2(j+1)δ² − λδ)` tails), and **`Pr_Ssum_dev`** (Tao's Lemma 2.2: `P(|Ssum − 2(j+1)| ≥ λ) ≤ 2exp(−λ²/(32(j+1)))` for
   `0 ≤ λ ≤ 4(j+1)`).
+* `569`: `Pr_Ssum_dev_n`, **`Pr_dev_uniform`** (model (5.12): some partial sum deviates by `≥ λ` with probability
+  `≤ 2n·exp(−λ²/(32n))`, `0 ≤ λ ≤ 4n`), `Pr_add_compl`, and **`plog_event_le`** (an event of `vvec n N` with complement in a
+  finite set has `Plog ≤ P_{Geom} + 2·2^k/(aW) + 2·3^n(2/3)^k`).
 -/
 
 open Finset
@@ -1671,6 +1674,108 @@ theorem Pr_Ssum_dev {n j : ℕ} (hj : j < n) {lam : ℝ} (hlam : 0 ≤ lam) (hla
   rw [← hm] at hl
   have hl' := hl.trans (Real.exp_le_exp.mpr el)
   refine (Pr_or_le n _ _).trans ?_
+  linarith
+
+/-! ## (1.20): uniform deviations and the transfer from the model to a block (`SESSION 569`) -/
+
+/-- One deviation event, for any `j < n`, when `λ ≤ 4n`: `P(|Ssum − 2(j+1)| ≥ λ) ≤ 2exp(−λ²/(32n))`. -/
+theorem Pr_Ssum_dev_n {n j : ℕ} (hj : j < n) {lam : ℝ} (hlam : 0 ≤ lam) (hlamn : lam ≤ 4 * n) :
+    Pr n (fun a => 2 * ((j : ℝ) + 1) + lam ≤ Ssum (ext a) j ∨ (Ssum (ext a) j : ℝ) ≤ 2 * ((j : ℝ) + 1) - lam) ≤
+      2 * Real.exp (-(lam ^ 2 / (32 * n))) := by
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
+  have hjn : (j : ℝ) + 1 ≤ n := by exact_mod_cast (show j + 1 ≤ n by omega)
+  rcases le_or_gt lam (4 * ((j : ℝ) + 1)) with hsmall | hbig
+  · refine (Pr_Ssum_dev hj hlam hsmall).trans ?_
+    refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by norm_num)
+    refine neg_le_neg (div_le_div_of_nonneg_left (by positivity) (by positivity) (by linarith))
+  · -- the lower event is empty; the upper one has `exp((j+1)/2 − λ/4) ≤ exp(−λ/8)`
+    have hlow : ∀ a : Fin n → ℕ, ¬((Ssum (ext a) j : ℝ) ≤ 2 * ((j : ℝ) + 1) - lam) := by
+      intro a h
+      have : (0 : ℝ) ≤ Ssum (ext a) j := Nat.cast_nonneg _
+      linarith
+    have hu := Pr_Ssum_upper hj (δ := 1 / 2) (by norm_num) le_rfl hlam
+    have he : 2 * ((j : ℝ) + 1) * (1 / 2) ^ 2 - lam * (1 / 2) / 2 ≤ -(lam ^ 2 / (32 * n)) := by
+      have h1 : lam ^ 2 / (32 * n) ≤ lam / 8 := by
+        rw [div_le_iff₀ (by positivity)]; nlinarith
+      linarith
+    calc Pr n (fun a => 2 * ((j : ℝ) + 1) + lam ≤ Ssum (ext a) j ∨ (Ssum (ext a) j : ℝ) ≤ 2 * ((j : ℝ) + 1) - lam)
+        ≤ Pr n (fun a => 2 * ((j : ℝ) + 1) + lam ≤ Ssum (ext a) j) :=
+          Pr_mono n fun a h => h.resolve_right (hlow a)
+      _ ≤ Real.exp (-(lam ^ 2 / (32 * n))) := hu.trans (Real.exp_le_exp.mpr he)
+      _ ≤ 2 * Real.exp (-(lam ^ 2 / (32 * n))) := by have := Real.exp_pos (-(lam ^ 2 / (32 * n))); linarith
+
+/-- **(5.12) for the model**: under `Geom(2)^n`, some partial sum deviates by `≥ λ` with probability
+`≤ 2n·exp(−λ²/(32n))`, for `0 ≤ λ ≤ 4n`. -/
+theorem Pr_dev_uniform {n : ℕ} {lam : ℝ} (hlam : 0 ≤ lam) (hlamn : lam ≤ 4 * n) :
+    Pr n (fun a => ∃ j ∈ range n,
+      2 * ((j : ℝ) + 1) + lam ≤ Ssum (ext a) j ∨ (Ssum (ext a) j : ℝ) ≤ 2 * ((j : ℝ) + 1) - lam) ≤
+      2 * n * Real.exp (-(lam ^ 2 / (32 * n))) := by
+  refine (Pr_exists_le n (range n) _).trans ?_
+  calc ∑ j ∈ range n, Pr n (fun a => 2 * ((j : ℝ) + 1) + lam ≤ Ssum (ext a) j ∨
+        (Ssum (ext a) j : ℝ) ≤ 2 * ((j : ℝ) + 1) - lam)
+      ≤ ∑ _j ∈ range n, 2 * Real.exp (-(lam ^ 2 / (32 * n))) :=
+        sum_le_sum fun j hj => Pr_Ssum_dev_n (mem_range.mp hj) hlam hlamn
+    _ = 2 * n * Real.exp (-(lam ^ 2 / (32 * n))) := by rw [sum_const, card_range, nsmul_eq_mul]; ring
+
+theorem Pr_add_compl (n : ℕ) (Ev : (Fin n → ℕ) → Prop) : Pr n Ev + Pr n (fun b => ¬Ev b) = 1 := by
+  classical
+  rw [Pr_eq_tsum, Pr_eq_tsum, ← Summable.tsum_add (summable_weight_ite _) (summable_weight_ite _)]
+  calc ∑' b, (weight n b * (if Ev b then (1 : ℝ) else 0) + weight n b * (if ¬Ev b then (1 : ℝ) else 0))
+      = ∑' b, weight n b := tsum_congr fun b => by by_cases h : Ev b <;> simp [h]
+    _ = 1 := (hasSum_weight n).tsum_eq
+
+open Classical in
+/-- **Transfer of a valuation event from the model to the integers of a block**: if the complement of `Ev` lies in a finite set, then under the
+logarithmic law on `[a, b]`, `P(Ev(vvec n N)) ≤ P_{Geom}(Ev) + 2·2^k/(aW) + 2·3^n(2/3)^k`. -/
+theorem plog_event_le {n k : ℕ} (hk : 1 ≤ k) {a b : ℝ} (ha : (2 : ℝ) ^ k ≤ a) (hab : a + 2 ^ k ≤ b)
+    (Ev : (Fin n → ℕ) → Prop) (F0 : Finset (Fin n → ℕ)) (hF : ∀ v, ¬Ev v → v ∈ F0) :
+    Plog a b (fun N => Ev (vvec n N)) ≤
+      Pr n Ev + 2 * ((2 : ℝ) ^ k / (a * ∑ N ∈ oddSet a b, 1 / (N : ℝ))) + 2 * (3 ^ n * (2 / 3 : ℝ) ^ k) := by
+  set S := oddSet a b with hS
+  set W := ∑ N ∈ S, 1 / (N : ℝ) with hW
+  have ha0 : 0 < a := lt_of_lt_of_le (by positivity) ha
+  have h2k : (2 : ℝ) ≤ 2 ^ k := by
+    calc (2 : ℝ) = 2 ^ 1 := by norm_num
+      _ ≤ 2 ^ k := pow_le_pow_right₀ (by norm_num) hk
+  have hb0 : 0 ≤ b := by linarith
+  have hSodd : ∀ N ∈ S, N % 2 = 1 := fun N hN => ((mem_oddSet hb0).mp hN).1
+  have hne : S.Nonempty := oddSet_nonempty ha0.le (by linarith)
+  have hW0 : 0 < W := by
+    obtain ⟨N0, hN0⟩ := hne
+    refine sum_pos (fun N hN => ?_) ⟨N0, hN0⟩
+    have : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by have := hSodd N hN; omega)
+    positivity
+  set μ : ℕ → ℝ := fun N => 1 / (N : ℝ) / W with hμ
+  have hμ0 : ∀ N, 0 ≤ μ N := fun N => by positivity
+  have hμ1 : ∑ N ∈ S, μ N = 1 := by rw [hμ, ← sum_div, div_self hW0.ne']
+  set F := F0.filter fun v => ¬Ev v with hFdef
+  have hmemF : ∀ v, v ∈ F ↔ ¬Ev v := fun v => by
+    rw [hFdef, mem_filter]
+    constructor
+    · intro h; refine h.2
+    · intro h; refine ⟨hF v h, h⟩
+  -- `Plog(¬Ev) = Σ_F PN`
+  have hcompl : Plog a b (fun N => ¬Ev (vvec n N)) = ∑ v ∈ F, PN μ S v := by
+    rw [sum_PN_eq hSodd]
+    unfold Plog
+    rw [← hS, ← hW, sum_div]
+    refine sum_congr rfl fun N _ => ?_
+    by_cases h : Ev (vvec n N)
+    · rw [if_neg (not_not.mpr h), if_neg (fun h' => (hmemF _).mp h' h), zero_div]
+    · rw [if_pos h, if_pos ((hmemF _).mpr h)]
+  -- `Σ_F weight = Pr(¬Ev)`
+  have hwF : ∑ v ∈ F, weight n v = Pr n (fun v => ¬Ev v) := by
+    rw [Pr_eq_tsum, tsum_eq_sum (s := F) fun v hv => by rw [if_neg (fun h => hv ((hmemF v).mpr h)), mul_zero]]
+    refine sum_congr rfl fun v hv => by rw [if_pos ((hmemF v).mp hv), mul_one]
+  have h19 := prop19 μ S hμ0 hμ1 n k F
+  have hδ := delta_le hk ha hab hW0
+  have hδ' : ∑ c ∈ (range (2 ^ k)).filter (fun c => c % 2 = 1),
+      |(∑ N ∈ S, if N % 2 ^ k = c then μ N else 0) - (1 / 2 : ℝ) ^ (k - 1)| ≤ 2 ^ k / (a * W) := hδ
+  have hlow : ∑ v ∈ F, weight n v - ∑ v ∈ F, |PN μ S v - weight n v| ≤ ∑ v ∈ F, PN μ S v := by
+    rw [← sum_sub_distrib]
+    refine sum_le_sum fun v _ => by linarith [neg_abs_le (PN μ S v - weight n v)]
+  have hP := Plog_add_compl a b (fun N => Ev (vvec n N)) hne
+  have hPr := Pr_add_compl n Ev
   linarith
 
 end Riemann.Collatz.Tao.First

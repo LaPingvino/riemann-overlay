@@ -193,6 +193,8 @@ true: each claim is unrefereed, and its status column says what has been built.
 | (1.19) probabilistic step: under Log(odd ∩ [a,b]), P(valuation sum over n steps < κ) ≤ ρ^n + 2·2^{3n}/(aW) + 2(8/9)^n for 10κ ≤ 17n | `plog_small_le` (CollatzTaoPass) |
 | Tao (1.19): for 1 < α with α³ ≤ 201/200, P(T_x(N_y) = ∞) ≤ C x^{−c} for y = x^α, x^{α²} (N_y logarithmic on odd [y, y^α]) | `eq119` (CollatzTaoPass) |
 | Tao Lemma 2.2 (two-sided): for Geom(2) partial sums, P(\|S_j − 2(j+1)\| ≥ λ) ≤ 2 exp(−λ²/(32(j+1))) for 0 ≤ λ ≤ 4(j+1) | `Pr_Ssum_dev` (CollatzTaoPass) |
+| Tao (5.12), model form: under Geom(2)^n, P(∃ j < n, \|S_j − 2(j+1)\| ≥ λ) ≤ 2n exp(−λ²/(32n)) for 0 ≤ λ ≤ 4n | `Pr_dev_uniform` (CollatzTaoPass) |
+| Transfer to N_y: a valuation event with finite complement has Plog ≤ P_Geom + 2·2^k/(aW) + 2·3^n(2/3)^k | `plog_event_le` (CollatzTaoPass) |
 | Tao's Fourier decay: \|E e(ξ·Syrac(ℤ/3^n)/3^n)\| ≪_A n^(−A) for 3 ∤ ξ (Prop. SyracFourierDecay) | `syracFourierDecay` (CollatzTaoWalk) |
 | High-frequency bound in Tao §6: ξ·3^m ≠ 0 and n−m ≤ q ≤ n give (q−(n−m)+1)^A·\|χ_q((ξ mod 3^q)·2^{−l})\| ≤ C_A, via χ_{r+j}(3^j y) = χ_r(y mod 3^r) and Prop 1.17 | `chi_high_le` (CollatzTaoMix) |
 | Tao §6 per-piece bound: an event on a_0..a_p pinned to S_p = l with F_l < 3^n has Osc_{m,n} ≤ C_A·(q−(n−m)+1)^{−A}·(3^n 2^{−l})^{1/2}, n = p+1+q | `piece_osc_le` (CollatzTaoMix) |

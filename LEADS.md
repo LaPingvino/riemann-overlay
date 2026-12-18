@@ -4149,3 +4149,10 @@ Steps:
 6. **Lemma 5.3**: `c_n(X) ≪ 1`. This needs (5.25), harmonic sums over residue classes with modulus `q ≤ M₀`, which is
    `class_sum_bounds`-like.
 7. **(5.20)** via `prop114` and Lemma 5.3, then `#I_y` counting gives (5.7) and hence (1.20).
+
+## `569` — step 1 of the (1.20) plan done in pieces; (5.12) for `N_y` is a corollary
+
+(5.12) for `N_y`: apply `plog_event_le` with `Ev` the deviation event at `λ = log^{0.6} x`, `n = n₀` and `k = 3n₀`. Its complement
+lies in `piFinset (range (2n₀ + λ + 1))`, since no deviation means every `b_i + 1 ≤ S_{n₀−1} ≤ 2n₀ + λ`. The error is
+`2n₀ e^{−λ²/(32n₀)} + 2·2^{3n₀}/(aW) + 2(8/9)^{n₀}`. With `n₀ ≍ log x`, `e^{−c log^{0.2} x}` beats any `log^{−A}`. Next is step 2
+(deterministic): on no deviation, `Syr^n N` is within a factor `2^{±λ}·(1 + O(3^n/N))` of `3^n 2^{−2n} N`.

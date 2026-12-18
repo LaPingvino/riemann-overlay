@@ -3679,3 +3679,14 @@ Off these, induction over trials gives `chainS` finished.
 So the chain must start at the landing point, and `P4` needs the strong Markov step at the first passage time. That step is
 `P_FP_inter_Rb` / `lintegral_local_markov` with `D = FP data`.
 Next: the gap event's probability, `P(¬Gaps G W) ≤ W·(3/4)^G`.
+
+## `526` — gap event
+
+`P_not_Gaps` handles bad event 2 of `LEADS 525`. The next step is the P4 assembly at a first-passage point. On `FP s j' l'`, run the chain
+from the landing point `(j + j', l + l')` on `shiftω j' ω`, with horizon `n₀`. Its unfinished event is contained in:
+1. the shifted path is outside `G2` or has a gap;
+2. some black point at offset `t ≤ τ q + M` has level `≥ s' q`, which is `lemma710_large`'s window event for block `q`;
+3. `cntW > K₀`.
+The first two are bounded after `Σ_{j',l'}`: item 1 via `P_FP_inter_Rb` (or `lintegral_local_markov`), item 2 via `lemma710_large`.
+[inferred] For item 2, a black point `y` at offset `t` has `tri y ∈ BlackTris` with `y ∈ tri y`. If its level `ls − y.2 ≥ s' q`, then
+`2^{s' q}·t' ≤ 2^{ls − y.2}·t' ≤ ε`, which is the window event with `s' = s' q`.

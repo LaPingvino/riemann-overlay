@@ -124,6 +124,7 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `525`: `shiftω_shiftω`, `G2_shift`, `Gaps_shift`, `Gaps_mono`, and **`chainS_finishes`** (deterministic (7.68)): with block budgets
   `τ (q+1) = τ q + M + s' q / 2 + 1 + G` (`M = (K₀+1)G`), on `G2` with gaps `≤ G` before `n₀`, `cntW n₀ ≤ K₀`, and every black point at
   time `t ≤ τ q + M` having triangle level `< s' q`, a chain started at offset `u ≤ τ p` finishes `Rr` trials if `τ (p + Rr) < n₀`.
+* `526`: **`P_not_Gaps`** (`P(¬ Gaps G W) ≤ W·(3/4)^G` for `1 ≤ G`, by a union bound over `P_no_three`) and `measurableSet_Gaps`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -4849,5 +4850,28 @@ theorem chainS_finishes (θ : ℤ → ℤ → ℝ) (ε : ℝ) (tri : ℤ × ℤ 
     rw [← hLdef, hfp]
     simp only [ne_eq, Option.map_eq_none_iff]
     refine hrest
+
+/-! ## Renewal gaps are short (`SESSION 526`) -/
+
+/-- **Renewal gaps are short.** For `1 ≤ G`, `P(some G consecutive steps before W have no renewal) ≤ W·(3/4)^G`. -/
+theorem P_not_Gaps {G : ℕ} (hG : 1 ≤ G) (W : ℕ) : P {ω | ¬ Gaps G W ω} ≤ W * ENNReal.ofReal ((3 / 4) ^ G) := by
+  have hsub : {ω | ¬ Gaps G W ω} ⊆ ⋃ u ∈ range W, {ω | ∀ t < G, ω (u + t) ≠ 3} := by
+    intro ω hω
+    simp only [Set.mem_ofPred_eq, Gaps] at hω
+    push Not at hω
+    obtain ⟨u, hu, hno⟩ := hω
+    refine Set.mem_biUnion (x := u) (Finset.mem_coe.mpr (Finset.mem_range.mpr (by omega))) fun t ht h3 => ?_
+    refine hno (u + t) (by omega) (by omega) h3
+  calc P {ω | ¬ Gaps G W ω} ≤ P (⋃ u ∈ range W, {ω | ∀ t < G, ω (u + t) ≠ 3}) := measure_mono hsub
+    _ ≤ ∑ u ∈ range W, P {ω | ∀ t < G, ω (u + t) ≠ 3} := measure_biUnion_finset_le _ _
+    _ = ∑ u ∈ range W, ENNReal.ofReal ((3 / 4) ^ G) := Finset.sum_congr rfl fun u _ => P_no_three u G
+    _ = W * ENNReal.ofReal ((3 / 4) ^ G) := by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+
+/-- `Gaps` is determined by the first `W` steps. -/
+theorem measurableSet_Gaps (G W : ℕ) : MeasurableSet {ω | Gaps G W ω} := by
+  refine measurableSet_of_local (k := W) fun ω ω' h hω u hu => ?_
+  obtain ⟨t, h1, h2, h3⟩ := hω u hu
+  refine ⟨t, h1, h2, ?_⟩
+  rw [← h t (by omega)]; refine h3
 
 end Riemann.Collatz.Tao.Walk

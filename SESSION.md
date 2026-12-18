@@ -23607,3 +23607,19 @@ a finite block plan.
 **Ledger.** Unchanged.
 
 **Might-mean:** Tao's deterministic (7.68) holds in block form. Unfinished chains need one of four listed bad events (`LEADS 525`).
+
+## 526 — renewal gaps are short
+
+**Piece (Joop, 2026-12-18).** "continue". `525` was pushed as `2697363`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* **`P_not_Gaps`**: for `1 ≤ G`, `P(¬ Gaps G W) ≤ W·ofReal((3/4)^G)`. `¬ Gaps` puts `ω` in `⋃_{u < W} {∀ t < G, ω(u+t) ≠ 3}`. Each piece
+  has measure `(3/4)^G` (`P_no_three`), and `measure_biUnion_finset_le` sums them. With `G = 0`, `Gaps 0 W` is unsatisfiable, so the
+  hypothesis `1 ≤ G` is needed.
+* `measurableSet_Gaps`: determined by the first `W` steps.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 114 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** of `LEADS 525`'s four bad events, two are now bounded (`G2ᶜ` is null, gaps by `P_not_Gaps`).

@@ -370,3 +370,6 @@ import Riemann
 -- 525: deterministic (7.68)
 #print axioms Riemann.Collatz.Tao.Walk.Gaps_shift
 #print axioms Riemann.Collatz.Tao.Walk.chainS_finishes
+-- 526: renewal gaps
+#print axioms Riemann.Collatz.Tao.Walk.P_not_Gaps
+#print axioms Riemann.Collatz.Tao.Walk.measurableSet_Gaps

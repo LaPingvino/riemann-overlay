@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| `P(¬Gaps G W) ≤ W(3/4)^G` | proved (`526`) | `P_not_Gaps`, `measurableSet_Gaps` |
 | Deterministic (7.68): the trial chain finishes under block budgets | proved (`525`) | `chainS_finishes`, `Gaps_shift`, `Gaps_mono`, `G2_shift`, `shiftω_shiftω` |
 | Deterministic trial speed (black point by `(K₀+1)G`, exit by `L/2+1+G`) | proved (`524`) | `fpT_fast`, `firstBlackT_fast`, `Gaps`, `card_renewals_ge`, `cntW_ge_card`, `cntW_mono` |
 | `P(wcount ≤ K₀) ≤ P(chain unfinished) + 2^{K₀}(3/4)^R` | proved (`523`) | `P_wcount_le_chain`, `chainS_le_cntW`, `wcount_eq_cntW`, `cntW_add`, `B_shift` |

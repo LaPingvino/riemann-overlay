@@ -3849,3 +3849,11 @@ Tao's chain after 1.17 (read from the paper, v7): Thm 1.3 ⇐ Thm 1.6 (Syracuse 
 `ξ·3^m ≠ 0`. Next, M3: `syracLaw n Y`, the relation `ĝ = chiT` for `g = syracLaw` (or a restricted version `g = P(X_n = Y ∧ event)`),
 and consistency (1.23). Tao applies (6.10) to `g = P((X_n = Y) ∧ E_k ∧ B_k ∧ C_{k,l})`, not to the full law, so M3 should define the
 law of `X_n` jointly with an event on `a_1..a_{k+1}`.
+
+## `541` — M3, first half
+
+`xsN` puts Tao's `X_n` on sequences `ℕ → ℕ` in forward order, and `chiT_eq_xsN` connects it to `χ_n`. Next (M3, second half):
+* the restricted law `g(Y) = Σ'_{a : Fin n → ℕ} w(a)·[X_n(a) = Y ∧ Ev(a)]` and `ĝ(ξ) = Σ'_a w(a) 1_{Ev}(a) e(ξ X_n(a))`
+  (the swap of `Σ_Y` and `Σ'_a` needs summability, from `hasSum_weight`);
+* the factorization over `a = append u v` for `Ev` depending on `u` only: `ĝ(ξ) = (Σ'_u w(u) 1_{Ev}(u) e(ξ X_{k+1}(u)) …)` times
+  `χ_{n−k−1}` at a reduced frequency. That uses `xsN_add`, `redm_xsN`, and `eChar_three_mul` iterated `k + 1` times.

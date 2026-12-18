@@ -424,3 +424,7 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Mix.kap_mul
 #print axioms Riemann.Collatz.Tao.Mix.fhat_avgm
 #print axioms Riemann.Collatz.Tao.Mix.osc_sq_le
+-- 541: Tao's offset X_n
+#print axioms Riemann.Collatz.Tao.Mix.xsN_add
+#print axioms Riemann.Collatz.Tao.Mix.xsN_eq_tval
+#print axioms Riemann.Collatz.Tao.Mix.chiT_eq_xsN

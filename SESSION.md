@@ -23911,3 +23911,21 @@ stays at `203`.
 
 **Might-mean:** Tao's (6.10) is reduced to bounding high-frequency Fourier mass. `LEADS 540` notes that M3 needs the law of `X_n`
 jointly with an event.
+
+## 541 — Tao's offset `X_n` and its splitting formula
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `540` was pushed as `d3acaa5`. M3 needs Tao's `X_n` in his
+forward indexing. `tval` (`462`) peels from the last coordinate, which suits the pairing trick but not §6's split at time `k + 1`.
+
+**Placed in `Riemann/CollatzTaoMix.lean`.** Standard three axioms each.
+* `xsN N p a : ℤ/3^N` for `a : ℕ → ℕ`: `X_0 = 0`, `X_{p+1}(a) = 2^{−(a_0+1)}(1 + 3·X_p(a_{·+1}))`. `xsN_congr`: only `a_i` for `i < p` matter.
+* **`xsN_add`**: `X_{p+q}(a) = X_p(a) + 3^p·2^{−Σ_{i<p}(a_i+1)}·X_q(a_{p+·})`.
+* `redm_xsN`: `redm (X in ℤ/3^N) = X in ℤ/3^M`. `three_mul_val_red`: `3·lift(red y) = 3y`. `redm_eq_red`.
+* `ext` (zero extension), **`xsN_eq_tval`**: `X_n(ext a) = tval n (a ∘ rev)`, by induction with `Fin.rev_last` and `Fin.rev_castSucc`.
+* `weight_comp_rev`, **`chiT_eq_xsN`**: `χ_n(ζ) = Σ'_a w(a)·e(ζ·X_n(ext a))`, reindexed by `Fin.revPerm`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Tao's §6 decomposition can be stated in our coordinates. `LEADS 541` lists the restricted law and its factorization.

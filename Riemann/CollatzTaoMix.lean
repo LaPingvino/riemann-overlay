@@ -12,6 +12,9 @@ mixing of `Syrac(ℤ/3^n)`) from Proposition 1.17 (`syracFourierDecay`, `Collatz
 * `540`: `redm` (reduction `ℤ/3^n → ℤ/3^m`), `kap` (kernel size, `3^m·κ = 3^n`, `kap_mul`), `ker_sum` (the character sum over the
   kernel is `κ·[ξ·3^m = 0]`), `avgm` and `osc` (Tao's (1.27)), **`fhat_avgm`** (`(avg g)^ = ĝ·[ξ·3^m = 0]`), and **`osc_sq_le`**:
   `Osc_{m,n}(g)² ≤ Σ_{ξ·3^m ≠ 0} |ĝ(ξ)|²`, Tao's (6.10) step, by Cauchy–Schwarz and `plancherel`.
+* `541`: `xsN N p a` (Tao's `X_p = Σ_{j<p} 3^j 2^{−a_{[1,j+1]}}` in `ℤ/3^N`, by the recursion `X_{p+1} = 2^{−(a_0+1)}(1 + 3X_p(a_{·+1}))`),
+  **`xsN_add`** (the splitting `X_{p+q}(a) = X_p(a) + 3^p 2^{−a_{[1,p]}} X_q(a_{p+·})`), `redm_xsN`, `three_mul_val_red`,
+  **`xsN_eq_tval`** (`X_n(a) = tval n (a ∘ rev)`), `weight_comp_rev`, and **`chiT_eq_xsN`** (`χ_n(ζ) = Σ_a w(a) e(ζ X_n(a))`).
 -/
 
 open Finset
@@ -261,5 +264,98 @@ theorem osc_sq_le (h : m ≤ n) (g : ZMod (3 ^ n) → ℝ) :
   rw [← hp] at hcs
   refine hcs.trans (le_of_eq (sum_congr rfl fun ξ _ => ?_))
   rw [hf]; split_ifs <;> simp
+
+/-! ## Tao's offset `X_n` and its splitting formula (`SESSION 541`) -/
+
+/-- Tao's offset `Σ_{j<p} 3^j 2^{−(a_0+1)−…−(a_j+1)}`, computed in `ℤ/3^N`, by its cons recursion. -/
+noncomputable def xsN (N : ℕ) : ℕ → (ℕ → ℕ) → ZMod (3 ^ N)
+  | 0, _ => 0
+  | p + 1, a => twoInv N ^ (a 0 + 1) * (1 + 3 * xsN N p (fun i => a (i + 1)))
+
+theorem xsN_congr (N : ℕ) : ∀ (p : ℕ) {a b : ℕ → ℕ}, (∀ i < p, a i = b i) → xsN N p a = xsN N p b
+  | 0, _, _, _ => rfl
+  | p + 1, a, b, h => by
+    simp only [xsN, h 0 (by omega)]
+    rw [xsN_congr N p fun i hi => h (i + 1) (by omega)]
+
+/-- **The splitting formula** (Tao §6): `X_{p+q}(a) = X_p(a) + 3^p 2^{−Σ_{i<p}(a_i+1)} X_q(a_{p+·})`. -/
+theorem xsN_add (N : ℕ) : ∀ (p q : ℕ) (a : ℕ → ℕ),
+    xsN N (p + q) a = xsN N p a + 3 ^ p * twoInv N ^ (∑ i ∈ range p, (a i + 1)) * xsN N q (fun i => a (p + i))
+  | 0, q, a => by simp [xsN]
+  | p + 1, q, a => by
+    rw [show p + 1 + q = (p + q) + 1 by omega, xsN, xsN, xsN_add N p q (fun i => a (i + 1)), sum_range_succ']
+    have e2 : (fun i => a (p + 1 + i)) = fun i => (fun j => a (j + 1)) (p + i) := by
+      funext i; congr 1; omega
+    rw [e2, pow_add]
+    ring
+
+/-- `X` commutes with reduction `ℤ/3^N → ℤ/3^M`. -/
+theorem redm_xsN {M N : ℕ} (h : M ≤ N) : ∀ (p : ℕ) (a : ℕ → ℕ), redm h (xsN N p a) = xsN M p a
+  | 0, _ => by simp [xsN]
+  | p + 1, a => by
+    have h2 : redm h (twoInv N) = twoInv M := by
+      refine eq_twoInv ?_
+      rw [← map_ofNat (redm h) 2, ← map_mul, two_mul_twoInv, map_one]
+    simp only [xsN, map_mul, map_pow, map_add, map_one, map_ofNat, h2, redm_xsN h p]
+
+/-- Multiplying by `3` only sees the class mod `3^n`. -/
+theorem three_mul_val_red (n : ℕ) (y : ZMod (3 ^ (n + 1))) :
+    3 * (((redm (Nat.le_succ n) y).val : ℕ) : ZMod (3 ^ (n + 1))) = 3 * y := by
+  have h1 : redm (Nat.le_succ n) y = ((y.val : ℕ) : ZMod (3 ^ n)) := by
+    conv_lhs => rw [← ZMod.natCast_zmod_val y]
+    rw [redm_natCast]
+  rw [h1, ZMod.val_natCast]
+  have hy := ZMod.natCast_zmod_val y
+  set v := y.val with hv
+  rw [← hy]
+  have hd := Nat.div_add_mod v (3 ^ n)
+  have : (3 : ZMod (3 ^ (n + 1))) * 3 ^ n = 0 := by
+    have : ((3 ^ (n + 1) : ℕ) : ZMod (3 ^ (n + 1))) = 0 := ZMod.natCast_self _
+    push_cast at this; rw [← pow_succ']; refine this
+  conv_rhs => rw [← hd]
+  push_cast
+  linear_combination (-((v / 3 ^ n : ℕ) : ZMod (3 ^ (n + 1)))) * this
+
+theorem redm_eq_red (n : ℕ) : redm (Nat.le_succ n) = red n := by
+  ext y
+  conv_lhs => rw [← ZMod.natCast_zmod_val y]
+  conv_rhs => rw [← ZMod.natCast_zmod_val y]
+  rw [redm_natCast, map_natCast]
+
+/-- Extend a tuple by zeros. -/
+def ext {n : ℕ} (a : Fin n → ℕ) (i : ℕ) : ℕ := if h : i < n then a ⟨i, h⟩ else 0
+
+/-- **Tao's offset `xsN` is `tval` read backwards**: `X_n(a) = tval n (a ∘ rev)`. -/
+theorem xsN_eq_tval : ∀ (n : ℕ) (a : Fin n → ℕ), xsN n n (ext a) = tval n (a ∘ Fin.rev)
+  | 0, _ => by simp [xsN, tval]
+  | n + 1, a => by
+    rw [xsN, tval]
+    have hl : (a ∘ Fin.rev) (Fin.last n) = ext a 0 := by
+      simp [ext, Fin.rev_last]
+    have hi : Fin.init (a ∘ Fin.rev) = Fin.tail a ∘ Fin.rev := by
+      funext i; simp [Fin.init, Fin.tail, Fin.rev_castSucc]
+    rw [hl, hi, ← xsN_eq_tval n (Fin.tail a)]
+    have hx : xsN n n (ext (Fin.tail a)) = redm (Nat.le_succ n) (xsN (n + 1) n (fun i => ext a (i + 1))) := by
+      rw [redm_xsN]
+      refine xsN_congr n n fun i hi => ?_
+      simp [ext, Fin.tail, hi, show i + 1 < n + 1 by omega]
+    rw [hx, three_mul_val_red]
+    ring
+
+theorem weight_comp_rev (n : ℕ) (a : Fin n → ℕ) : weight n (a ∘ Fin.rev) = weight n a := by
+  unfold weight
+  refine Fintype.prod_equiv Fin.revPerm _ _ fun i => ?_
+  simp [Fin.revPerm]
+
+/-- `χ_n` in Tao's indexing: `χ_n(ζ) = Σ_a w(a) e(ζ X_n(a))`. -/
+theorem chiT_eq_xsN (n : ℕ) (ζ : ZMod (3 ^ n)) :
+    chiT n ζ = ∑' a : Fin n → ℕ, (weight n a : ℂ) * eChar n (ζ * xsN n n (ext a)) := by
+  unfold chiT
+  let e : (Fin n → ℕ) ≃ (Fin n → ℕ) := Equiv.arrowCongr Fin.revPerm (Equiv.refl ℕ)
+  rw [← e.tsum_eq]
+  refine tsum_congr fun a => ?_
+  have he : e a = a ∘ Fin.rev := by
+    funext i; simp [e, Equiv.arrowCongr, Fin.revPerm]
+  rw [xsN_eq_tval, he, weight_comp_rev]
 
 end Riemann.Collatz.Tao.Mix

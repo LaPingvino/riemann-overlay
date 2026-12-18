@@ -24492,3 +24492,21 @@ needs deviations of all partial sums at once, then a transfer to `N_y`.
 
 **Might-mean:** the probabilistic content of (5.12) holds, and model events transfer to `N_y`. `LEADS 569` gives the instantiation
 and step 2.
+
+## 570 — (1.20): orbit tracking and (5.12) on a block
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `569` was pushed as `d6dad80`. This session adds the
+deterministic tracking estimate and instantiates (5.12) on a logarithmic block.
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* `syr_iterate_ge`: `3^n N ≤ 2^{|a|} Syr^n N` (since `F ≥ 0`).
+* `vsum_eq_Ssum`: the valuation sum of `j + 1` steps is `Ssum (ext (vvec n N)) j` for `j + 1 ≤ n`.
+* **`syr_track`**: `(3^j/2^s) N ≤ Syr^j N ≤ (3^j/2^s) N + 3^j` for odd `N`.
+* `DevEv λ v` (some partial sum is off by `≥ λ`), and **`plog_dev_le`**: `Plog a b (DevEv λ ∘ vvec n) ≤ 2n e^{−λ²/(32n)} +
+  2·2^k/(aW) + 2·3^n(2/3)^k`. The complement lies in `piFinset (range (⌈2n+λ⌉ + 1))`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** steps 1–2 of the `LEADS 568` plan are in place. `LEADS 570` turns to the first-passage window.

@@ -4156,3 +4156,11 @@ Steps:
 lies in `piFinset (range (2n₀ + λ + 1))`, since no deviation means every `b_i + 1 ≤ S_{n₀−1} ≤ 2n₀ + λ`. The error is
 `2n₀ e^{−λ²/(32n₀)} + 2·2^{3n₀}/(aW) + 2(8/9)^{n₀}`. With `n₀ ≍ log x`, `e^{−c log^{0.2} x}` beats any `log^{−A}`. Next is step 2
 (deterministic): on no deviation, `Syr^n N` is within a factor `2^{±λ}·(1 + O(3^n/N))` of `3^n 2^{−2n} N`.
+
+## `570` — tracking and (5.12) done; next is the first-passage window (5.15)/(5.16)
+
+On `¬DevEv λ (vvec n₀ N)` with `j + 1 ≤ n₀`: `s_{j+1} = Ssum j ∈ (2(j+1) − λ, 2(j+1) + λ)`, so
+`Syr^{j+1} N ∈ [(3/4)^{j+1} 2^{−λ} N, (3/4)^{j+1} 2^{λ} N + 3^{j+1}]`. The first passage time `T_x(N)` therefore satisfies
+`|T_x(N) − log(N/x)/log(4/3)| ≤ O(λ)` once `3^{n₀} ≪ x 2^{−λ}`. (5.16) needs `T_x(N) ∈ I_y` for `N` away from the ends of
+`[y, y^α]` by a factor `2^{O(λ)}`, plus the logarithmic mass of those ends: `≤ log(2^{O(λ)})/W ≪ λ/log y`. Then comes the event
+identity of Prop 5.2 (steps 4–5).

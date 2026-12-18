@@ -193,7 +193,9 @@
   "collatz.eq119": "Tao (1.19): for 1 < α with α³ ≤ 201/200, P(T_x(N_y) = ∞) ≤ C x^{−c} for y = x^α, x^{α²} (N_y logarithmic on odd [y, y^α])",
   "collatz.lemma22": "Tao Lemma 2.2 (two-sided): for Geom(2) partial sums, P(|S_j − 2(j+1)| ≥ λ) ≤ 2 exp(−λ²/(32(j+1))) for 0 ≤ λ ≤ 4(j+1)",
   "collatz.devUniform": "Tao (5.12), model form: under Geom(2)^n, P(∃ j < n, |S_j − 2(j+1)| ≥ λ) ≤ 2n exp(−λ²/(32n)) for 0 ≤ λ ≤ 4n",
-  "collatz.plogEvent": "Transfer to N_y: a valuation event with finite complement has Plog ≤ P_Geom + 2·2^k/(aW) + 2·3^n(2/3)^k"
+  "collatz.plogEvent": "Transfer to N_y: a valuation event with finite complement has Plog ≤ P_Geom + 2·2^k/(aW) + 2·3^n(2/3)^k",
+  "collatz.eq512": "Tao (5.12) on a logarithmic block: P(some partial valuation sum of N deviates by ≥ λ) ≤ 2n e^{−λ²/(32n)} + 2·2^k/(aW) + 2·3^n(2/3)^k",
+  "collatz.syrTrack": "Orbit tracking: for odd N, (3^j/2^s) N ≤ Syr^j N ≤ (3^j/2^s) N + 3^j with s the valuation sum of the first j steps"
  },
  "edges": [
   {
@@ -1310,6 +1312,21 @@
    ],
    "to": "collatz.plogEvent",
    "lean": "Riemann.CollatzTaoPass:plog_event_le"
+  },
+  {
+   "from": [
+    "collatz.devUniform",
+    "collatz.plogEvent"
+   ],
+   "to": "collatz.eq512",
+   "lean": "Riemann.CollatzTaoPass:plog_dev_le"
+  },
+  {
+   "from": [
+    "collatz.syrIterLe"
+   ],
+   "to": "collatz.syrTrack",
+   "lean": "Riemann.CollatzTaoPass:syr_track"
   }
  ]
 }

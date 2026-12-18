@@ -517,3 +517,6 @@ import Riemann
 -- 569: uniform deviations and event transfer
 #print axioms Riemann.Collatz.Tao.First.Pr_dev_uniform
 #print axioms Riemann.Collatz.Tao.First.plog_event_le
+-- 570: orbit tracking and (5.12)
+#print axioms Riemann.Collatz.Tao.First.syr_track
+#print axioms Riemann.Collatz.Tao.First.plog_dev_le

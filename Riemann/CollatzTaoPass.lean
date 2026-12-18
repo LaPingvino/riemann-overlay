@@ -46,6 +46,8 @@ Props 1.9 and 1.14, comes later.
 * `569`: `Pr_Ssum_dev_n`, **`Pr_dev_uniform`** (model (5.12): some partial sum deviates by `≥ λ` with probability
   `≤ 2n·exp(−λ²/(32n))`, `0 ≤ λ ≤ 4n`), `Pr_add_compl`, and **`plog_event_le`** (an event of `vvec n N` with complement in a
   finite set has `Plog ≤ P_{Geom} + 2·2^k/(aW) + 2·3^n(2/3)^k`).
+* `570`: `syr_iterate_ge` (`3^n N ≤ 2^{|a|} Syr^n N`), `vsum_eq_Ssum`, **`syr_track`**
+  (`(3^j/2^s) N ≤ Syr^j N ≤ (3^j/2^s) N + 3^j`), `DevEv`, and **`plog_dev_le`** (Tao's (5.12) on a logarithmic block).
 -/
 
 open Finset
@@ -1776,6 +1778,76 @@ theorem plog_event_le {n k : ℕ} (hk : 1 ≤ k) {a b : ℝ} (ha : (2 : ℝ) ^ k
     refine sum_le_sum fun v _ => by linarith [neg_abs_le (PN μ S v - weight n v)]
   have hP := Plog_add_compl a b (fun N => Ev (vvec n N)) hne
   have hPr := Pr_add_compl n Ev
+  linarith
+
+/-! ## (1.20): orbit tracking and (5.12) on a block (`SESSION 570`) -/
+
+/-- The lower half of the affine formula: `3^n N ≤ 2^{|a|} Syr^n N`. -/
+theorem syr_iterate_ge {N : ℕ} (hN : N % 2 = 1) (n : ℕ) :
+    3 ^ n * N ≤ 2 ^ (vlist (vvec n N)).sum * syr^[n] N := by
+  have h := affine_of_matches _ N (matches_vvec n hN)
+  rw [vlist_length] at h
+  rw [h]; omega
+
+/-- The valuation sum of the first `j` steps is the partial sum `Ssum` of the longer vector. -/
+theorem vsum_eq_Ssum {N n j : ℕ} (hj : j + 1 ≤ n) :
+    (vlist (vvec (j + 1) N)).sum = Ssum (ext (vvec n N)) j := by
+  rw [vlist_sum, Ssum, ← Fin.sum_univ_eq_sum_range (fun i => Mix.ext (vvec n N) i + 1)]
+  refine sum_congr rfl fun i _ => ?_
+  simp only [Mix.ext, dif_pos (show (i : ℕ) < n by omega), vvec]
+
+/-- **The orbit tracks `3^j 2^{−s_j} N`** (Tao's (5.13) before error estimates): for odd `N`,
+`(3^j/2^{s}) N ≤ Syr^j N ≤ (3^j/2^{s}) N + 3^j`, `s` the valuation sum of the first `j` steps. -/
+theorem syr_track {N : ℕ} (hN : N % 2 = 1) (j : ℕ) :
+    (3 : ℝ) ^ j / 2 ^ (vlist (vvec j N)).sum * N ≤ syr^[j] N ∧
+      (syr^[j] N : ℝ) ≤ (3 : ℝ) ^ j / 2 ^ (vlist (vvec j N)).sum * N + 3 ^ j := by
+  set s := (vlist (vvec j N)).sum
+  have h1 : (3 : ℝ) ^ j * N ≤ 2 ^ s * (syr^[j] N : ℝ) := by exact_mod_cast syr_iterate_ge hN j
+  have h2 : (2 : ℝ) ^ s * (syr^[j] N : ℝ) ≤ 3 ^ j * (N + 2 ^ s) := by exact_mod_cast syr_iterate_le hN j
+  have h2s : (0 : ℝ) < 2 ^ s := by positivity
+  constructor
+  · rw [div_mul_eq_mul_div, div_le_iff₀ h2s]; linarith
+  · have e : (3 : ℝ) ^ j / 2 ^ s * N + 3 ^ j = 3 ^ j * (N + 2 ^ s) / 2 ^ s := by field_simp
+    rw [e, le_div_iff₀ h2s]; linarith
+
+/-- The deviation event of the partial valuation sums. -/
+def DevEv {n : ℕ} (lam : ℝ) (v : Fin n → ℕ) : Prop :=
+  ∃ j ∈ range n, 2 * ((j : ℝ) + 1) + lam ≤ Ssum (ext v) j ∨ (Ssum (ext v) j : ℝ) ≤ 2 * ((j : ℝ) + 1) - lam
+
+/-- **Tao's (5.12)** on a logarithmic block: some partial valuation sum of `N` deviates by `≥ λ` with probability at most
+`2n e^{−λ²/(32n)} + 2·2^k/(aW) + 2·3^n(2/3)^k`, for `0 ≤ λ ≤ 4n`. -/
+theorem plog_dev_le {n k : ℕ} (hk : 1 ≤ k) {a b : ℝ} (ha : (2 : ℝ) ^ k ≤ a) (hab : a + 2 ^ k ≤ b) {lam : ℝ}
+    (hlam : 0 ≤ lam) (hlamn : lam ≤ 4 * n) :
+    Plog a b (fun N => DevEv lam (vvec n N)) ≤ 2 * n * Real.exp (-(lam ^ 2 / (32 * n))) +
+      2 * ((2 : ℝ) ^ k / (a * ∑ N ∈ oddSet a b, 1 / (N : ℝ))) + 2 * (3 ^ n * (2 / 3 : ℝ) ^ k) := by
+  classical
+  set K := ⌈2 * (n : ℝ) + lam⌉₊ + 1 with hK
+  have hF : ∀ v : Fin n → ℕ, ¬DevEv lam v → v ∈ Fintype.piFinset fun _ => range K := by
+    intro v hv
+    rw [Fintype.mem_piFinset]
+    intro i
+    rw [mem_range]
+    have hn : 0 < n := by have := i.2; omega
+    have hnot : ¬(2 * (((n - 1 : ℕ) : ℝ) + 1) + lam ≤ Ssum (ext v) (n - 1)) := fun h =>
+      hv ⟨n - 1, mem_range.mpr (by omega), Or.inl h⟩
+    push Not at hnot
+    have hcast : ((n - 1 : ℕ) : ℝ) + 1 = n := by rw [Nat.cast_sub (by omega)]; simp
+    rw [hcast] at hnot
+    have hle : v i + 1 ≤ Ssum (ext v) (n - 1) := by
+      unfold Ssum
+      have := single_le_sum (f := fun i' => ext v i' + 1) (fun _ _ => Nat.zero_le _)
+        (mem_range.mpr (show (i : ℕ) < n - 1 + 1 by omega))
+      simpa [Mix.ext, i.2] using this
+    have h1 : ((v i : ℕ) : ℝ) < 2 * n + lam := by
+      have : ((v i + 1 : ℕ) : ℝ) ≤ Ssum (ext v) (n - 1) := by exact_mod_cast hle
+      push_cast at this; linarith
+    have h2 : (2 * (n : ℝ) + lam) ≤ ⌈2 * (n : ℝ) + lam⌉₊ := Nat.le_ceil _
+    have : ((v i : ℕ) : ℝ) < ⌈2 * (n : ℝ) + lam⌉₊ := lt_of_lt_of_le h1 h2
+    have : v i < ⌈2 * (n : ℝ) + lam⌉₊ := by exact_mod_cast this
+    omega
+  refine (plog_event_le hk ha hab (DevEv lam) _ hF).trans ?_
+  have := Pr_dev_uniform (n := n) hlam hlamn
+  unfold DevEv
   linarith
 
 end Riemann.Collatz.Tao.First

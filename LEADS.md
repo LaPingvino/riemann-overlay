@@ -4127,3 +4127,10 @@ On `|vvec| ≥ κ`: `Syr^{n₀} N ≤ 3^{n₀}(N 2^{−κ} + 1) ≤ x`. Needs `x
 * `3^n 2^{−κ} ≤ 2^{0.9} P^{−0.115}`, from `3^{10}/2^{17} ≤ 2^{−1.15}`.
 Condition `α³ − 1 < 0.0115·`(margin); `α = 1.001` has `α³ − 1 ≈ 0.003`. Errors: `ρ^n`, `(8/9)^n` are `≤ P^{−c'}`, and
 `2^{3n}/(aW) ≤ x^{0.3}/x`.
+
+## `567` — (1.19) done; `Prop111` now needs (1.20) only
+
+`eq119` discharges the first two clauses of `Prop111 α` for `1 < α`, `α³ ≤ 201/200` (Tao's `α = 1.001` qualifies). Remaining:
+(1.20), the event-form `|P(Pass_x(N_{x^α}) ∈ E) − P(Pass_x(N_{x^{α²}}) ∈ E)| ≤ C log^{−c} x`. This is Prop 5.2, Lemma 5.3,
+(5.18)–(5.23) and `prop114`. Next session: read Prop 5.2's proof (tao.txt lines 1131–1350) and fix the formal statement of the
+approximate formula (5.8), including `I_y`, `E′` and `A^{(n′)}`.

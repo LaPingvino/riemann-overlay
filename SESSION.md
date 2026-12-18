@@ -24432,3 +24432,26 @@ pieces from 562–565 into the two halves of (1.19), at a fixed step count `n`.
 **Ledger.** Unchanged.
 
 **Might-mean:** (1.19) holds at each fixed `n`, subject to the stated conditions. `LEADS 566` lists the asymptotic choice of `n`.
+
+## 567 — Tao's (1.19)
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `566` was pushed as `5418639`. This session picks the step
+count and closes (1.19).
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* `rho17_le` (`ρ ≤ 2^{−1/100}`, from `ρ^{100} ≤ 1/2`), `eight_ninths_le`, `pow_le_P` (`r^n ≤ (2^n)^{−1/100}`), `three_pow_le_P`
+  (`3^n ≤ (2^n)^{8/5}`, from `3^{10} ≤ 2^{16}`), `three_div_two_le_P` (`3^n/2^κ ≤ 2(2^n)^{−1/10}` when `17n ≤ 10κ + 9`, from
+  `2·3^{10} ≤ 2^{17}`), `exists_n_119` (`2^n ≤ x^{1/10} ≤ 2·2^n`, `n ≥ 1`).
+* **`eq119_block`**: for `1 < α` and `α³ ≤ 201/200`, `∃ C x₀` with `Plog y y^α (¬Reach x) ≤ C x^{−1/1000}` for `x ≥ x₀` and
+  `x ≤ y ≤ x^{α²}`. The block mass is `≥ 1` (`class_sum_bounds` with `M = 2`), `κ = ⌊17n/10⌋`, the deterministic condition is checked
+  in `P = 2^n` with `P ≥ 2^{99}`, and each error is `≤ P^{−1/100}`.
+* **`eq119`**: the first two clauses of `Prop111 α`, with `c = 1/1000`.
+
+**Lean note.** With `2^1000 ≤ x` in the context, `linarith` failed on simple goals. The proof extracts what it needs from that
+hypothesis and then clears it.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** (1.19) holds for Tao's `α = 1.001`. `Prop111` still needs (1.20), as `LEADS 567` records.

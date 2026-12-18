@@ -509,3 +509,6 @@ import Riemann
 -- 566: (1.19) steps
 #print axioms Riemann.Collatz.Tao.First.reach_of_vsum
 #print axioms Riemann.Collatz.Tao.First.plog_small_le
+-- 567: Tao's (1.19)
+#print axioms Riemann.Collatz.Tao.First.eq119_block
+#print axioms Riemann.Collatz.Tao.First.eq119

@@ -37,6 +37,9 @@ Props 1.9 and 1.14, comes later.
 * `566`: **`reach_of_vsum`** (valuation sum `≥ κ`, `N ≤ b` and `3^n(b/2^κ + 1) ≤ x` give `Reach x N`) and **`plog_small_le`**
   (under `Plog a b`, `P(valuation sum < κ) ≤ ρ^n + 2·2^{3n}/(aW) + 2(8/9)^n` for `10κ ≤ 17n`, combining `sum_PN_eq`, `prop19`,
   `delta_le` and `Pr_vsum_lt_rho`).
+* `567`: `rho17_le`, `eight_ninths_le`, `pow_le_P`, `three_pow_le_P`, `three_div_two_le_P`, `exists_n_119`, **`eq119_block`**
+  (for `1 < α`, `α³ ≤ 201/200`, `x ≤ y ≤ x^{α²}`: `Plog y y^α (¬Reach x) ≤ 6x^{−1/1000}`) and **`eq119`** (Tao's (1.19), in the form
+  of the first two clauses of `Prop111`).
 -/
 
 open Finset
@@ -1263,5 +1266,284 @@ theorem plog_small_le {a b : ℝ} {n κ : ℕ} (hn : 1 ≤ n) (hκ : 10 * κ ≤
     rw [← sum_add_distrib]
     refine sum_le_sum fun b _ => by linarith [le_abs_self (PN μ S b - weight n b)]
   linarith
+
+/-! ## Tao's (1.19) (`SESSION 567`) -/
+
+theorem rho17_le : rho17 ≤ (2 : ℝ) ^ (-(1 / 100 : ℝ)) := by
+  set q : ℝ := (10 : ℝ) ^ 17 / (13 ^ 10 * 7 ^ 7) with hq
+  have hq0 : 0 ≤ q := by positivity
+  have hq10 : q ^ (10 : ℕ) ≤ 1 / 2 := by rw [hq]; norm_num
+  have hq' : q ≤ (1 / 2 : ℝ) ^ (1 / 10 : ℝ) := by
+    calc q = (q ^ (10 : ℕ)) ^ (1 / 10 : ℝ) := by
+          rw [← Real.rpow_natCast, ← Real.rpow_mul hq0]; norm_num
+      _ ≤ (1 / 2 : ℝ) ^ (1 / 10 : ℝ) := Real.rpow_le_rpow (by positivity) hq10 (by norm_num)
+  unfold rho17
+  rw [← hq]
+  calc q ^ (1 / 10 : ℝ) ≤ ((1 / 2 : ℝ) ^ (1 / 10 : ℝ)) ^ (1 / 10 : ℝ) := Real.rpow_le_rpow hq0 hq' (by norm_num)
+    _ = (2 : ℝ) ^ (-(1 / 100 : ℝ)) := by
+        rw [← Real.rpow_mul (by norm_num), one_div, Real.inv_rpow (by norm_num), ← Real.rpow_neg (by norm_num)]
+        norm_num
+
+theorem eight_ninths_le : (8 / 9 : ℝ) ≤ (2 : ℝ) ^ (-(1 / 100 : ℝ)) := by
+  have h : (8 / 9 : ℝ) ^ (100 : ℕ) ≤ 1 / 2 := by norm_num
+  calc (8 / 9 : ℝ) = ((8 / 9 : ℝ) ^ (100 : ℕ)) ^ (1 / 100 : ℝ) := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; norm_num
+    _ ≤ (1 / 2 : ℝ) ^ (1 / 100 : ℝ) := Real.rpow_le_rpow (by positivity) h (by norm_num)
+    _ = (2 : ℝ) ^ (-(1 / 100 : ℝ)) := by rw [one_div, Real.inv_rpow (by norm_num), ← Real.rpow_neg (by norm_num)]
+
+/-- `r^n ≤ (2^n)^{−1/100}` whenever `0 ≤ r ≤ 2^{−1/100}`. -/
+theorem pow_le_P {r : ℝ} (h0 : 0 ≤ r) (h : r ≤ (2 : ℝ) ^ (-(1 / 100 : ℝ))) (n : ℕ) :
+    r ^ n ≤ ((2 : ℝ) ^ n) ^ (-(1 / 100 : ℝ)) := by
+  calc r ^ n ≤ ((2 : ℝ) ^ (-(1 / 100 : ℝ))) ^ n := pow_le_pow_left₀ h0 h n
+    _ = ((2 : ℝ) ^ n) ^ (-(1 / 100 : ℝ)) := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num), ← Real.rpow_natCast 2 n, ← Real.rpow_mul (by norm_num),
+          mul_comm]
+
+/-- `3^n ≤ (2^n)^{8/5}`, from `3^{10} ≤ 2^{16}`. -/
+theorem three_pow_le_P (n : ℕ) : (3 : ℝ) ^ n ≤ ((2 : ℝ) ^ n) ^ (8 / 5 : ℝ) := by
+  have h : ((3 : ℝ) ^ n) ^ (10 : ℕ) ≤ ((2 : ℝ) ^ n) ^ (16 : ℕ) := by
+    rw [← pow_mul, ← pow_mul, mul_comm, pow_mul, mul_comm n 16, pow_mul]
+    refine pow_le_pow_left₀ (by norm_num) (by norm_num) n
+  calc (3 : ℝ) ^ n = (((3 : ℝ) ^ n) ^ (10 : ℕ)) ^ (1 / 10 : ℝ) := by
+        rw [← Real.rpow_natCast ((3 : ℝ) ^ n) 10, ← Real.rpow_mul (by positivity)]; norm_num
+    _ ≤ (((2 : ℝ) ^ n) ^ (16 : ℕ)) ^ (1 / 10 : ℝ) := Real.rpow_le_rpow (by positivity) h (by norm_num)
+    _ = ((2 : ℝ) ^ n) ^ (8 / 5 : ℝ) := by
+        rw [← Real.rpow_natCast ((2 : ℝ) ^ n) 16, ← Real.rpow_mul (by positivity)]; norm_num
+
+/-- `3^n / 2^κ ≤ 2·(2^n)^{−1/10}` when `17n ≤ 10κ + 9`, from `2·3^{10} ≤ 2^{17}`. -/
+theorem three_div_two_le_P {n κ : ℕ} (hκ : 17 * n ≤ 10 * κ + 9) :
+    (3 : ℝ) ^ n / 2 ^ κ ≤ 2 * ((2 : ℝ) ^ n) ^ (-(1 / 10 : ℝ)) := by
+  set P : ℝ := (2 : ℝ) ^ n with hP
+  have hP0 : 0 < P := by positivity
+  have h10 : ((3 : ℝ) ^ n / 2 ^ κ) ^ (10 : ℕ) ≤ 2 ^ 9 / P := by
+    rw [div_pow, ← pow_mul, ← pow_mul, div_le_div_iff₀ (by positivity) hP0]
+    have h1 : (3 : ℝ) ^ (n * 10) * 2 ^ n ≤ (2 : ℝ) ^ (17 * n) := by
+      rw [mul_comm n 10, pow_mul, mul_comm 17 n, pow_mul', ← mul_pow]
+      refine pow_le_pow_left₀ (by norm_num) (by norm_num) n
+    have h2 : (2 : ℝ) ^ (17 * n) ≤ 2 ^ 9 * 2 ^ (κ * 10) := by
+      rw [← pow_add]; refine pow_le_pow_right₀ (by norm_num) (by omega)
+    rw [hP]; linarith
+  calc (3 : ℝ) ^ n / 2 ^ κ = (((3 : ℝ) ^ n / 2 ^ κ) ^ (10 : ℕ)) ^ (1 / 10 : ℝ) := by
+        rw [← Real.rpow_natCast ((3 : ℝ) ^ n / 2 ^ κ) 10, ← Real.rpow_mul (by positivity)]; norm_num
+    _ ≤ (2 ^ 9 / P) ^ (1 / 10 : ℝ) := Real.rpow_le_rpow (by positivity) h10 (by norm_num)
+    _ = (2 : ℝ) ^ (9 / 10 : ℝ) * P ^ (-(1 / 10 : ℝ)) := by
+        rw [Real.div_rpow (by norm_num) hP0.le, Real.rpow_neg hP0.le, div_eq_mul_inv]
+        congr 1; rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; norm_num
+    _ ≤ 2 * P ^ (-(1 / 10 : ℝ)) := by
+        refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+        calc (2 : ℝ) ^ (9 / 10 : ℝ) ≤ 2 ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+          _ = 2 := Real.rpow_one 2
+
+/-- The step count of (1.19): for `x ≥ 2^{10}` there is `n ≥ 1` with `2^n ≤ x^{1/10} ≤ 2·2^n`. -/
+theorem exists_n_119 {x : ℝ} (hx : (2 : ℝ) ^ (10 : ℕ) ≤ x) :
+    ∃ n : ℕ, 1 ≤ n ∧ (2 : ℝ) ^ n ≤ x ^ (1 / 10 : ℝ) ∧ x ^ (1 / 10 : ℝ) ≤ 2 * 2 ^ n := by
+  have hx0 : 0 < x := lt_of_lt_of_le (by positivity) hx
+  set t := x ^ (1 / 10 : ℝ) with ht
+  have ht2 : 2 ≤ t := by
+    calc (2 : ℝ) = ((2 : ℝ) ^ (10 : ℕ)) ^ (1 / 10 : ℝ) := by
+          rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; norm_num
+      _ ≤ t := Real.rpow_le_rpow (by positivity) hx (by norm_num)
+  set n := ⌊Real.logb 2 t⌋₊ with hn
+  have hl1 : 1 ≤ Real.logb 2 t := by
+    rw [Real.le_logb_iff_rpow_le (by norm_num) (by linarith)]; simpa using ht2
+  refine ⟨n, Nat.le_floor (by simpa using hl1), ?_, ?_⟩
+  · calc (2 : ℝ) ^ n = (2 : ℝ) ^ (n : ℝ) := (Real.rpow_natCast 2 n).symm
+      _ ≤ 2 ^ (Real.logb 2 t) := Real.rpow_le_rpow_of_exponent_le (by norm_num) (Nat.floor_le (by linarith))
+      _ = t := Real.rpow_logb (by norm_num) (by norm_num) (by linarith)
+  · have hlt : Real.logb 2 t < n + 1 := Nat.lt_floor_add_one _
+    calc t = 2 ^ (Real.logb 2 t) := (Real.rpow_logb (by norm_num) (by norm_num) (by linarith)).symm
+      _ ≤ 2 ^ ((n : ℝ) + 1) := Real.rpow_le_rpow_of_exponent_le (by norm_num) hlt.le
+      _ = 2 * 2 ^ n := by rw [Real.rpow_add (by norm_num), Real.rpow_one, Real.rpow_natCast]; ring
+
+set_option maxHeartbeats 2000000 in
+/-- **Tao's (1.19)**, per block: for `1 < α` with `α³ ≤ 201/200`, the orbit of `N ~ Log(2ℕ+1 ∩ [y, y^α])` fails to reach
+`[1, x]` with probability `≤ C x^{−1/1000}`, uniformly for `x ≤ y ≤ x^{α²}`. -/
+theorem eq119_block {α : ℝ} (hα : 1 < α) (hα3 : α ^ 3 ≤ 201 / 200) : ∃ C x0 : ℝ, ∀ x ≥ x0, ∀ y : ℝ, x ≤ y →
+    y ≤ x ^ (α ^ 2) → Plog y (y ^ α) (fun N => ¬Reach x N) ≤ C * x ^ (-(1 / 1000 : ℝ)) := by
+  refine ⟨6, max (Real.exp (4 / (α - 1))) ((2 : ℝ) ^ (1000 : ℕ)), fun x hx y hxy hyx => ?_⟩
+  have hxe : Real.exp (4 / (α - 1)) ≤ x := le_trans (le_max_left _ _) hx
+  have hx2 : (2 : ℝ) ^ (1000 : ℕ) ≤ x := le_trans (le_max_right _ _) hx
+  have hx0 : 0 < x := lt_of_lt_of_le (by positivity) hx2
+  have hx1 : 1 ≤ x := le_trans (one_le_pow₀ (by norm_num)) hx2
+  obtain ⟨n, hn1, hP1, hP2⟩ := exists_n_119 (le_trans (pow_le_pow_right₀ (by norm_num) (by norm_num)) hx2)
+  have h100 : (2 : ℝ) ^ (100 : ℕ) ≤ x ^ (1 / 10 : ℝ) := by
+    calc (2 : ℝ) ^ (100 : ℕ) = ((2 : ℝ) ^ (1000 : ℕ)) ^ (1 / 10 : ℝ) := by
+          rw [← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; norm_num
+      _ ≤ x ^ (1 / 10 : ℝ) := Real.rpow_le_rpow (by positivity) hx2 (by norm_num)
+  clear hx hx2
+  have hy0 : 0 < y := lt_of_lt_of_le hx0 hxy
+  set P : ℝ := (2 : ℝ) ^ n with hP
+  have hP0 : 0 < P := by positivity
+  -- `P^{10} ≤ x ≤ 2^{10} P^{10}`
+  have hx10 : x = (x ^ (1 / 10 : ℝ)) ^ (10 : ℕ) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hx0.le]; norm_num
+  have hPx : P ^ (10 : ℕ) ≤ x := by rw [hx10]; refine pow_le_pow_left₀ hP0.le hP1 10
+  have hxP : x ≤ (2 * P) ^ (10 : ℕ) := by
+    rw [hx10]; refine pow_le_pow_left₀ (by positivity) hP2 10
+  -- `P ≥ 2^{99}`
+  have hPbig : (2 : ℝ) ^ (99 : ℕ) ≤ P := by
+    have h := h100.trans hP2
+    rw [show (2 : ℝ) ^ (100 : ℕ) = 2 * 2 ^ (99 : ℕ) by norm_num] at h
+    refine le_of_mul_le_mul_left h (by norm_num)
+  clear h100
+  have hP1' : 1 ≤ P := le_trans (one_le_pow₀ (by norm_num)) hPbig
+  -- the block
+  set b := y ^ α with hb
+  have hyb : Real.log (b / y) = (α - 1) * Real.log y := by
+    rw [hb, Real.log_div (by positivity) hy0.ne', Real.log_rpow hy0]; ring
+  have hlogy : 4 / (α - 1) ≤ Real.log y := by
+    rw [← Real.log_exp (4 / (α - 1))]; refine Real.log_le_log (Real.exp_pos _) (hxe.trans hxy)
+  have hlb : 4 ≤ Real.log (b / y) := by
+    rw [hyb]; have h := mul_le_mul_of_nonneg_left hlogy (by linarith : (0 : ℝ) ≤ α - 1)
+    rwa [mul_div_cancel₀ _ (by linarith)] at h
+  have hb2 : 2 * y ≤ b := by
+    have : (2 : ℝ) ≤ b / y := by
+      have h := Real.add_one_le_exp (Real.log (b / y))
+      rw [Real.exp_log (by positivity)] at h; linarith
+    rw [le_div_iff₀ hy0] at this; linarith
+  have hP3 : P ^ (3 : ℕ) ≤ y := by
+    have : P ^ (3 : ℕ) ≤ P ^ (10 : ℕ) := pow_le_pow_right₀ hP1' (by norm_num)
+    linarith
+  have h23 : (2 : ℝ) ^ (3 * n) = P ^ (3 : ℕ) := by rw [hP, ← pow_mul, mul_comm]
+  -- `W ≥ 1`
+  have hy2 : (2 : ℝ) ≤ y := by
+    have h2P : (2 : ℝ) ≤ P := le_trans (by norm_num) hPbig
+    have : P ≤ P ^ (3 : ℕ) := by
+      calc P = P ^ (1 : ℕ) := (pow_one P).symm
+        _ ≤ P ^ (3 : ℕ) := pow_le_pow_right₀ (by linarith) (by norm_num)
+    linarith
+  have hW : 1 ≤ ∑ N ∈ oddSet y b, 1 / (N : ℝ) := by
+    have hc := class_sum_bounds (M := 2) (c := 1) (by norm_num) (by norm_num) (by norm_num) (by exact_mod_cast hy2)
+      (show y + ((2 : ℕ) : ℝ) ≤ b by push_cast; linarith)
+    have hfil : (oddSet y b).filter (fun N => N % 2 = 1) = oddSet y b :=
+      filter_true_of_mem fun N hN => ((mem_oddSet (by linarith)).mp hN).1
+    rw [hfil, abs_le] at hc
+    have : 1 / y ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) hy2
+    push_cast at hc; linarith [hc.1]
+  -- the probabilistic bound
+  set κ := 17 * n / 10 with hκ
+  have hκ1 : 10 * κ ≤ 17 * n := by omega
+  have hκ2 : 17 * n ≤ 10 * κ + 9 := by omega
+  have hsmall := plog_small_le (a := y) (b := b) hn1 hκ1 (by rw [h23]; refine hP3) (by rw [h23]; linarith)
+  rw [h23] at hsmall
+  -- `¬Reach x` implies a small valuation sum
+  have hmono : Plog y b (fun N => ¬Reach x N) ≤ Plog y b (fun N => (vlist (vvec n N)).sum < κ) := by
+    classical
+    unfold Plog
+    refine div_le_div_of_nonneg_right (sum_le_sum fun N hN => ?_) (sum_nonneg fun _ _ => by positivity)
+    obtain ⟨hNo, -, hNb⟩ := (mem_oddSet (by linarith)).mp hN
+    by_cases hr : Reach x N
+    · rw [if_neg (not_not.mpr hr)]; split_ifs <;> positivity
+    · rw [if_pos hr, if_pos]
+      by_contra hk; push Not at hk
+      refine hr (reach_of_vsum hNo hNb hk ?_)
+      -- `3^n (b/2^κ + 1) ≤ x`
+      have h3 := three_pow_le_P n
+      have hd := three_div_two_le_P hκ2
+      rw [← hP] at h3 hd
+      have hbx : b ≤ x * (2 * P) ^ (1 / 20 : ℝ) := by
+        have h1 : b ≤ x ^ (α ^ 3) := by
+          rw [hb]
+          calc y ^ α ≤ (x ^ (α ^ 2)) ^ α := Real.rpow_le_rpow hy0.le hyx (by linarith)
+            _ = x ^ (α ^ 3) := by rw [← Real.rpow_mul hx0.le]; ring_nf
+        have h2 : x ^ (α ^ 3) ≤ x ^ (1 + 1 / 200 : ℝ) := Real.rpow_le_rpow_of_exponent_le hx1 (by linarith)
+        have h3 : x ^ (1 + 1 / 200 : ℝ) = x * x ^ (1 / 200 : ℝ) := by rw [Real.rpow_add hx0, Real.rpow_one]
+        have h4 : x ^ (1 / 200 : ℝ) ≤ (2 * P) ^ (1 / 20 : ℝ) := by
+          calc x ^ (1 / 200 : ℝ) ≤ ((2 * P) ^ (10 : ℕ)) ^ (1 / 200 : ℝ) := Real.rpow_le_rpow hx0.le hxP (by norm_num)
+            _ = (2 * P) ^ (1 / 20 : ℝ) := by
+                rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]; norm_num
+        calc b ≤ x ^ (α ^ 3) := h1
+          _ ≤ x * x ^ (1 / 200 : ℝ) := h3 ▸ h2
+          _ ≤ x * (2 * P) ^ (1 / 20 : ℝ) := mul_le_mul_of_nonneg_left h4 hx0.le
+      -- `(2P)^{1/20}·2·P^{−1/10} ≤ 1/2`
+      have hkey : (2 * P) ^ (1 / 20 : ℝ) * (2 * P ^ (-(1 / 10 : ℝ))) ≤ 1 / 2 := by
+        rw [Real.mul_rpow (by norm_num) hP0.le]
+        have e : (2 : ℝ) ^ (1 / 20 : ℝ) * P ^ (1 / 20 : ℝ) * (2 * P ^ (-(1 / 10 : ℝ))) =
+            2 * 2 ^ (1 / 20 : ℝ) * P ^ (-(1 / 20 : ℝ)) := by
+          rw [show (-(1 / 20 : ℝ)) = 1 / 20 + -(1 / 10) by norm_num, Real.rpow_add hP0]; ring
+        rw [e]
+        have h22 : (2 : ℝ) ^ (1 / 20 : ℝ) ≤ 2 := by
+          calc (2 : ℝ) ^ (1 / 20 : ℝ) ≤ 2 ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+            _ = 2 := Real.rpow_one 2
+        have hPn : P ^ (-(1 / 20 : ℝ)) ≤ 1 / 8 := by
+          calc P ^ (-(1 / 20 : ℝ)) ≤ ((2 : ℝ) ^ (99 : ℕ)) ^ (-(1 / 20 : ℝ)) :=
+                Real.rpow_le_rpow_of_nonpos (by positivity) hPbig (by norm_num)
+            _ ≤ ((2 : ℝ) ^ (60 : ℕ)) ^ (-(1 / 20 : ℝ)) :=
+                Real.rpow_le_rpow_of_nonpos (by positivity) (pow_le_pow_right₀ (by norm_num) (by norm_num)) (by norm_num)
+            _ = 1 / 8 := by
+                rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; norm_num
+        have : 0 ≤ P ^ (-(1 / 20 : ℝ)) := by positivity
+        nlinarith
+      have h3x : P ^ (8 / 5 : ℝ) ≤ x / 2 := by
+        have : P ^ (8 / 5 : ℝ) * 2 ≤ P ^ (10 : ℕ) := by
+          rw [← Real.rpow_natCast, show ((10 : ℕ) : ℝ) = 8 / 5 + 42 / 5 by norm_num, Real.rpow_add hP0]
+          refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+          calc (2 : ℝ) ≤ P := le_trans (by norm_num) hPbig
+            _ = P ^ (1 : ℝ) := (Real.rpow_one P).symm
+            _ ≤ P ^ (42 / 5 : ℝ) := Real.rpow_le_rpow_of_exponent_le hP1' (by norm_num)
+        linarith
+      have hb0 : 0 ≤ b := by linarith
+      calc (3 : ℝ) ^ n * (b / 2 ^ κ + 1) = b * ((3 : ℝ) ^ n / 2 ^ κ) + 3 ^ n := by ring
+        _ ≤ x * (2 * P) ^ (1 / 20 : ℝ) * (2 * P ^ (-(1 / 10 : ℝ))) + P ^ (8 / 5 : ℝ) := by
+            gcongr
+        _ ≤ x * (1 / 2) + x / 2 := by
+            rw [mul_assoc]; gcongr
+        _ = x := by ring
+  -- the error terms
+  have hρ := pow_le_P rho17_nonneg rho17_le n
+  have h89 := pow_le_P (by norm_num) eight_ninths_le n
+  rw [← hP] at hρ h89
+  have hmid : P ^ (3 : ℕ) / (y * ∑ N ∈ oddSet y b, 1 / (N : ℝ)) ≤ P ^ (-(1 / 100 : ℝ)) := by
+    rw [div_le_iff₀ (by positivity)]
+    have h1 : P ^ (3 : ℕ) * P ^ (1 / 100 : ℝ) ≤ y := by
+      have : P ^ (3 : ℕ) * P ^ (1 / 100 : ℝ) ≤ P ^ (10 : ℕ) := by
+        rw [← Real.rpow_natCast, ← Real.rpow_add hP0, ← Real.rpow_natCast P 10]
+        refine Real.rpow_le_rpow_of_exponent_le hP1' (by norm_num)
+      linarith
+    have h2 : P ^ (-(1 / 100 : ℝ)) * P ^ (1 / 100 : ℝ) = 1 := by rw [← Real.rpow_add hP0]; simp
+    calc P ^ (3 : ℕ) = P ^ (3 : ℕ) * P ^ (1 / 100 : ℝ) * P ^ (-(1 / 100 : ℝ)) := by
+          rw [mul_assoc, mul_comm (P ^ (1 / 100 : ℝ)), h2, mul_one]
+      _ ≤ y * P ^ (-(1 / 100 : ℝ)) := mul_le_mul_of_nonneg_right h1 (by positivity)
+      _ ≤ P ^ (-(1 / 100 : ℝ)) * (y * ∑ N ∈ oddSet y b, 1 / (N : ℝ)) := by
+          rw [mul_comm]; refine mul_le_mul_of_nonneg_left (le_mul_of_one_le_right hy0.le hW) (by positivity)
+  -- `P^{−1/100} ≤ 2^{1/100} x^{−1/1000}`
+  have hPx' : P ^ (-(1 / 100 : ℝ)) ≤ 2 ^ (1 / 100 : ℝ) * x ^ (-(1 / 1000 : ℝ)) := by
+    have hh : x ^ (1 / 10 : ℝ) / 2 ≤ P := by linarith
+    calc P ^ (-(1 / 100 : ℝ)) ≤ (x ^ (1 / 10 : ℝ) / 2) ^ (-(1 / 100 : ℝ)) :=
+          Real.rpow_le_rpow_of_nonpos (by positivity) hh (by norm_num)
+      _ = 2 ^ (1 / 100 : ℝ) * x ^ (-(1 / 1000 : ℝ)) := by
+          rw [Real.div_rpow (by positivity) (by norm_num), ← Real.rpow_mul hx0.le,
+            show (1 / 10 : ℝ) * -(1 / 100) = -(1 / 1000) by norm_num, div_eq_mul_inv,
+            ← Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 2), neg_neg, mul_comm]
+  have h2c : (2 : ℝ) ^ (1 / 100 : ℝ) ≤ 6 / 5 := by
+    have : ((2 : ℝ) ^ (1 / 100 : ℝ)) ^ (100 : ℕ) ≤ (6 / 5) ^ (100 : ℕ) := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; norm_num
+    exact_mod_cast (pow_le_pow_iff_left₀ (by positivity) (by norm_num) (by norm_num)).mp this
+  have hxc : 0 ≤ x ^ (-(1 / 1000 : ℝ)) := by positivity
+  calc Plog y b (fun N => ¬Reach x N) ≤ rho17 ^ n + 2 * (P ^ (3 : ℕ) / (y * ∑ N ∈ oddSet y b, 1 / (N : ℝ))) +
+        2 * (8 / 9 : ℝ) ^ n := hmono.trans hsmall
+    _ ≤ 5 * P ^ (-(1 / 100 : ℝ)) := by linarith
+    _ ≤ 5 * (2 ^ (1 / 100 : ℝ) * x ^ (-(1 / 1000 : ℝ))) := by linarith
+    _ ≤ 6 * x ^ (-(1 / 1000 : ℝ)) := by nlinarith
+
+/-- **Tao's (1.19)** in the form of `Prop111`: for `1 < α` with `α³ ≤ 201/200`, both blocks `[x^α, x^{α²}]` and
+`[x^{α²}, x^{α³}]` fail to reach `[1, x]` with probability `≤ C x^{−c}`. -/
+theorem eq119 {α : ℝ} (hα : 1 < α) (hα3 : α ^ 3 ≤ 201 / 200) : ∃ c : ℝ, 0 < c ∧ ∃ C x0 : ℝ, ∀ x ≥ x0,
+    Plog (x ^ α) (x ^ α ^ 2) (fun N => ¬Reach x N) ≤ C * x ^ (-c) ∧
+    Plog (x ^ α ^ 2) (x ^ α ^ 3) (fun N => ¬Reach x N) ≤ C * x ^ (-c) := by
+  obtain ⟨C, x0, h⟩ := eq119_block hα hα3
+  refine ⟨1 / 1000, by norm_num, C, max x0 1, fun x hx => ?_⟩
+  have hx0 : x0 ≤ x := le_trans (le_max_left _ _) hx
+  have hx1 : 1 ≤ x := le_trans (le_max_right _ _) hx
+  have hxpos : 0 ≤ x := by linarith
+  have hα1 : 1 ≤ α ^ 2 := one_le_pow₀ hα.le
+  have e1 : (x ^ α) ^ α = x ^ α ^ 2 := by rw [← Real.rpow_mul hxpos]; ring_nf
+  have e2 : (x ^ α ^ 2) ^ α = x ^ α ^ 3 := by rw [← Real.rpow_mul hxpos]; ring_nf
+  constructor
+  · have := h x hx0 (x ^ α) (Real.self_le_rpow_of_one_le hx1 hα.le)
+      (Real.rpow_le_rpow_of_exponent_le hx1 (by nlinarith))
+    rwa [e1] at this
+  · have := h x hx0 (x ^ α ^ 2) (Real.self_le_rpow_of_one_le hx1 hα1) le_rfl
+    rwa [e2] at this
 
 end Riemann.Collatz.Tao.First

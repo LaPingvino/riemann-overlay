@@ -24125,3 +24125,25 @@ attempts over a bare `F_l`; the first fix edited the wrong line). This session a
 
 **Might-mean:** Prop 1.14 now reduces to choosing parameters. `LEADS 551` records the arithmetic, including a thin margin on
 the Chernoff term.
+
+## 552 — Prop 1.14 near the top
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `551` was pushed as `7fd3ed2`. This session chooses the
+parameters and does the asymptotics.
+
+**Placed in `Riemann/CollatzTaoMix.lean`.** Standard three axioms each.
+* `uc = √2/2`, `uc_pos`, `uc_sq`, `uc_le_one`, `two_sub_uc_sq`.
+* `chern_sq_le`: `T² ≤ (3/10)^P·3^n` when `2^{L₀} ≤ 3^n`.
+* `chern_base_lt`, and `chern_pow_le`: `T^{100} ≤ ((3/10)^{49}3^{50})^n` when `98n ≤ 100P`.
+* `poly_mul_geom_bdd` (from `tendsto_pow_const_mul_const_pow_of_abs_lt_one`), `osc_law_le_two`, `le_max_one_of_pow_le`.
+* **`prop114_high`**: `∀ A, ∃ C, ∀ n m (hm : m ≤ n), 99n ≤ 100m → n^A·osc hm (glaw n True) ≤ C`. For `n < n₀` it uses
+  `osc ≤ 2`. Otherwise `osc_law_le` at exponent `A' = 2B + 2 + A` and `Pr_bad_le`, with `B = A + 2` and the parameters
+  `P = m − ⌊n/100⌋`, `L = 2n+1`, `L₀ = Nat.log 2 3^n`, `D = K = n^B`, `M = (P+1)D³`, `u = √2/2`. Here `M < 3^n` comes from
+  `n^{4B}(1/3)^n → 0`. The proof carries `set_option maxHeartbeats 1000000`. The parameters are introduced as opaque `obtain`
+  witnesses; with `set` the elaborator timed out.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Tao's (1.28) holds in the `0.99n ≤ m ≤ n` range. Telescoping to all `m` is next (`LEADS 552`).

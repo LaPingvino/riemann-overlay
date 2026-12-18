@@ -49,6 +49,10 @@ mixing of `Syrac(ℤ/3^n)`) from Proposition 1.17 (`syracFourierDecay`, `Collatz
 * `551`: **`osc_law_le`** (`∀ A, ∃ C ≥ 0`. Given `M < 3^n`, `(P+1)DK² ≤ M` and `0 < P ≤ m ≤ n`,
   `Osc_{m,n}(law) ≤ P·L·C·√M/(m − P + 1)^A + 2·P(bad)`) and **`Pr_bad_le`** (given `P ≤ n`, `K²3^n < M2^L` and
   `3^n ≤ M2^{L₀+1}`, `P(bad) ≤ P/D + 3P/K + (u/(2−u))^P/u^{L₀}`).
+* `552`: `uc = √2/2`, `chern_sq_le`, `chern_pow_le` (`T^{100} ≤ ((3/10)^{49}3^{50})^n` when `100P ≥ 98n`), `poly_mul_geom_bdd`,
+  `osc_law_le_two`, `le_max_one_of_pow_le`, and **`prop114_high`**: `∀ A, ∃ C, ∀ n m, m ≤ n → 99n ≤ 100m →
+  n^A·Osc_{m,n}(law of X_n) ≤ C`. This is Tao's (1.28) for `0.99n ≤ m ≤ n`, with parameters `P = m − ⌊n/100⌋`, `D = K = n^{A+2}`,
+  `M = (P+1)DK²`, `L = 2n+1`, `L₀ = ⌊log₂ 3^n⌋`, `u = √2/2`.
 -/
 
 open Finset
@@ -1503,5 +1507,215 @@ theorem Pr_bad_le (n P L L0 : ℕ) {M D K u : ℝ} (hPn : P ≤ n) (hP : 0 < P) 
   · have h := Pr_Ssum_le (n := n) (j := P - 1) (by omega) L0 hu0 hu1
     rw [Nat.sub_add_cancel hP] at h
     refine h
+
+/-! ## Prop 1.14 near the top: parameters and asymptotics (`SESSION 552`) -/
+
+/-- The Chernoff parameter `u = √2/2`. -/
+noncomputable def uc : ℝ := Real.sqrt 2 / 2
+
+theorem uc_pos : 0 < uc := by unfold uc; positivity
+
+theorem uc_sq : uc ^ 2 = 1 / 2 := by
+  unfold uc; rw [div_pow, Real.sq_sqrt (by norm_num)]; norm_num
+
+theorem uc_le_one : uc ≤ 1 := by
+  nlinarith [uc_sq, uc_pos]
+
+theorem two_sub_uc_sq : (5 / 3 : ℝ) ≤ (2 - uc) ^ 2 := by
+  have h1 : uc ≤ 709 / 1000 := by nlinarith [uc_sq, uc_pos]
+  nlinarith
+
+/-- **The no-crossing term, squared**: with `2^{L₀} ≤ 3^n`, `((u/(2−u))^P/u^{L₀})² ≤ (3/10)^P·3^n` at `u = √2/2`. -/
+theorem chern_sq_le (n P L0 : ℕ) (hL0 : (2 : ℝ) ^ L0 ≤ 3 ^ n) :
+    ((uc / (2 - uc)) ^ P / uc ^ L0) ^ 2 ≤ (3 / 10 : ℝ) ^ P * 3 ^ n := by
+  have hu := uc_pos
+  have h2u : 0 < 2 - uc := by linarith [uc_le_one]
+  have e : ((uc / (2 - uc)) ^ P / uc ^ L0) ^ 2 = ((1 / 2) / (2 - uc) ^ 2) ^ P * 2 ^ L0 := by
+    rw [div_pow, ← pow_mul, ← pow_mul, mul_comm P 2, mul_comm L0 2, pow_mul, pow_mul, div_pow, uc_sq]
+    field_simp
+    rw [← mul_pow]; norm_num
+  rw [e]
+  have hb : (1 / 2) / (2 - uc) ^ 2 ≤ (3 / 10 : ℝ) := by
+    rw [div_le_iff₀ (by positivity)]; nlinarith [two_sub_uc_sq]
+  refine mul_le_mul (pow_le_pow_left₀ (by positivity) hb P) hL0 (by positivity) (by positivity)
+
+/-- `c = (3/10)^{49}·3^{50} < 1`. -/
+theorem chern_base_lt : (3 / 10 : ℝ) ^ 49 * 3 ^ 50 < 1 := by norm_num
+
+/-- With `100P ≥ 98n`, the no-crossing term satisfies `T^{100} ≤ c^n`, `c = (3/10)^{49}·3^{50}`. -/
+theorem chern_pow_le (n P L0 : ℕ) (hL0 : (2 : ℝ) ^ L0 ≤ 3 ^ n) (hP : 98 * n ≤ 100 * P) :
+    ((uc / (2 - uc)) ^ P / uc ^ L0) ^ 100 ≤ ((3 / 10 : ℝ) ^ 49 * 3 ^ 50) ^ n := by
+  have h := chern_sq_le n P L0 hL0
+  calc ((uc / (2 - uc)) ^ P / uc ^ L0) ^ 100 = (((uc / (2 - uc)) ^ P / uc ^ L0) ^ 2) ^ 50 := by rw [← pow_mul]
+    _ ≤ ((3 / 10 : ℝ) ^ P * 3 ^ n) ^ 50 := pow_le_pow_left₀ (sq_nonneg _) h 50
+    _ = (3 / 10 : ℝ) ^ (50 * P) * 3 ^ (50 * n) := by rw [mul_pow, ← pow_mul, ← pow_mul, mul_comm P, mul_comm n]
+    _ ≤ (3 / 10 : ℝ) ^ (49 * n) * 3 ^ (50 * n) := by
+        refine mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)) (by positivity)
+    _ = ((3 / 10 : ℝ) ^ 49 * 3 ^ 50) ^ n := by rw [mul_pow, ← pow_mul, ← pow_mul]
+
+/-- Polynomial times a decaying exponential is bounded. -/
+theorem poly_mul_geom_bdd (k : ℕ) {c : ℝ} (h0 : 0 ≤ c) (h1 : c < 1) : ∃ C : ℝ, ∀ n : ℕ, (n : ℝ) ^ k * c ^ n ≤ C := by
+  have ht := tendsto_pow_const_mul_const_pow_of_abs_lt_one k (by rw [abs_of_nonneg h0]; refine h1)
+  obtain ⟨C, hC⟩ := ht.bddAbove_range
+  refine ⟨C, fun n => hC ⟨n, rfl⟩⟩
+
+theorem osc_law_le_two {m n : ℕ} (hm : m ≤ n) : osc hm (glaw n fun _ => True) ≤ 2 := by
+  refine (osc_le_two_sum hm _).trans ?_
+  have : ∑ Y : ZMod (3 ^ n), |glaw n (fun _ => True) Y| = Pr n fun _ => True := by
+    rw [← sum_glaw]; refine sum_congr rfl fun Y _ => abs_of_nonneg (glaw_nonneg n _ Y)
+  rw [this]; linarith [Pr_le_one n fun _ => True]
+
+theorem le_max_one_of_pow_le {x Y : ℝ} (h : x ^ 100 ≤ Y) : x ≤ max 1 Y := by
+  by_cases h1 : x ≤ 1
+  · refine h1.trans (le_max_left _ _)
+  · push Not at h1
+    refine le_trans ?_ (le_max_right _ _)
+    refine le_trans ?_ h
+    calc x = x ^ 1 := (pow_one x).symm
+      _ ≤ x ^ 100 := pow_le_pow_right₀ h1.le (by norm_num)
+
+set_option maxHeartbeats 1000000 in
+/-- **Tao's Proposition 1.14 near the top** (his (1.28) for `0.99n ≤ m ≤ n`): `Osc_{m,n}(Syrac(ℤ/3^n)) ≪_A n^{−A}`. -/
+theorem prop114_high (A : ℕ) : ∃ C : ℝ, ∀ (n m : ℕ) (hm : m ≤ n), 99 * n ≤ 100 * m →
+    (n : ℝ) ^ A * osc hm (glaw n fun _ => True) ≤ C := by
+  obtain ⟨B, hB⟩ : ∃ B, B = A + 2 := ⟨_, rfl⟩
+  obtain ⟨A', hA'⟩ : ∃ A', A' = 2 * B + 2 + A := ⟨_, rfl⟩
+  obtain ⟨C1, hC10, hC1⟩ := osc_law_le A'
+  obtain ⟨C2, hC2⟩ := poly_mul_geom_bdd (100 * A) (c := (3 / 10 : ℝ) ^ 49 * 3 ^ 50) (by positivity) chern_base_lt
+  have hev : ∀ᶠ n : ℕ in Filter.atTop, (n : ℝ) ^ (4 * B) * (1 / 3 : ℝ) ^ n < 1 / 2 :=
+    (tendsto_pow_const_mul_const_pow_of_abs_lt_one (4 * B) (by norm_num : |(1 / 3 : ℝ)| < 1)).eventually
+      (gt_mem_nhds (by norm_num))
+  obtain ⟨n1, hn1⟩ := Filter.eventually_atTop.mp hev
+  obtain ⟨n0, hn0⟩ : ∃ n0, n0 = max n1 1 := ⟨_, rfl⟩
+  refine ⟨max (2 * (n0 : ℝ) ^ A) (6 * C1 * 100 ^ A' + 2 + 6 + 2 * max 1 C2), fun n m hm h99 => ?_⟩
+  by_cases hsmall : n < n0
+  · refine le_trans ?_ (le_max_left _ _)
+    have hn : (n : ℝ) ^ A ≤ (n0 : ℝ) ^ A := pow_le_pow_left₀ (by positivity) (by exact_mod_cast hsmall.le) A
+    have := osc_law_le_two hm
+    have h0 := osc_nonneg hm (glaw n fun _ => True)
+    nlinarith [pow_nonneg (Nat.cast_nonneg (α := ℝ) n) A]
+  push Not at hsmall
+  refine le_trans ?_ (le_max_right _ _)
+  have hn1' : n1 ≤ n := by rw [hn0] at hsmall; omega
+  have hnpos : 1 ≤ n := by rw [hn0] at hsmall; omega
+  have hnR : (1 : ℝ) ≤ n := by exact_mod_cast hnpos
+  have hn0R : (0 : ℝ) < n := by linarith
+  -- parameters
+  obtain ⟨P, hPdef⟩ : ∃ P, P = m - n / 100 := ⟨_, rfl⟩
+  have hP100 : 98 * n ≤ 100 * P := by omega
+  have hPm : P ≤ m := by omega
+  have hPn : P ≤ n := by omega
+  have hP0 : 0 < P := by omega
+  obtain ⟨L, hL⟩ : ∃ L, L = 2 * n + 1 := ⟨_, rfl⟩
+  obtain ⟨L0, hL0⟩ : ∃ L0, L0 = Nat.log 2 (3 ^ n) := ⟨_, rfl⟩
+  obtain ⟨D, hD⟩ : ∃ D : ℝ, D = (n : ℝ) ^ B := ⟨_, rfl⟩
+  obtain ⟨M, hM⟩ : ∃ M : ℝ, M = (P + 1) * D * D ^ 2 := ⟨_, rfl⟩
+  have hD1 : 1 ≤ D := hD ▸ one_le_pow₀ hnR
+  have hPR : (P : ℝ) ≤ n := by exact_mod_cast hPn
+  have hP1R : (1 : ℝ) ≤ P := by exact_mod_cast hP0
+  have hM0 : 0 < M := by rw [hM]; positivity
+  have hMD : D ^ 2 ≤ M := by
+    have h1 : 1 ≤ ((P : ℝ) + 1) * D := by nlinarith
+    rw [hM]; nlinarith [mul_le_mul_of_nonneg_right h1 (sq_nonneg D)]
+  have hM1 : 1 ≤ M := le_trans (one_le_pow₀ hD1) hMD
+  have hMle : M ≤ 2 * (n : ℝ) ^ (4 * B) := by
+    have e : (n : ℝ) ^ (4 * B) = n * (n ^ B * (n ^ B) ^ 2) * n ^ (B - 1) := by
+      rw [show 4 * B = 1 + B + B * 2 + (B - 1) by omega, pow_add, pow_add, pow_add, pow_one, pow_mul]; ring
+    have hB1 : (1 : ℝ) ≤ (n : ℝ) ^ (B - 1) := one_le_pow₀ hnR
+    rw [hM, hD, e]
+    have hDp : (0 : ℝ) ≤ (n : ℝ) ^ B * ((n : ℝ) ^ B) ^ 2 := by positivity
+    have hP2 : (P : ℝ) + 1 ≤ 2 * n := by linarith
+    calc ((P : ℝ) + 1) * (n : ℝ) ^ B * ((n : ℝ) ^ B) ^ 2 = ((P : ℝ) + 1) * ((n : ℝ) ^ B * ((n : ℝ) ^ B) ^ 2) := by ring
+      _ ≤ (2 * n) * ((n : ℝ) ^ B * ((n : ℝ) ^ B) ^ 2) := mul_le_mul_of_nonneg_right hP2 hDp
+      _ = 2 * (n * ((n : ℝ) ^ B * ((n : ℝ) ^ B) ^ 2)) * 1 := by ring
+      _ ≤ 2 * (n * ((n : ℝ) ^ B * ((n : ℝ) ^ B) ^ 2)) * (n : ℝ) ^ (B - 1) :=
+          mul_le_mul_of_nonneg_left hB1 (by positivity)
+      _ = _ := by ring
+  have hM3 : M < 3 ^ n := by
+    have h := hn1 n hn1'
+    have h3 : (0 : ℝ) < 3 ^ n := by positivity
+    have e : (1 / 3 : ℝ) ^ n * 3 ^ n = 1 := by rw [← mul_pow]; norm_num
+    nlinarith [mul_lt_mul_of_pos_right h h3]
+  have h3L : (3 : ℝ) ^ n < 2 ^ L := by
+    have : (3 : ℝ) ^ n ≤ 4 ^ n := pow_le_pow_left₀ (by norm_num) (by norm_num) n
+    have e : (2 : ℝ) ^ L = 2 * 4 ^ n := by rw [hL, pow_succ, pow_mul]; norm_num; ring
+    rw [e]; have : (0 : ℝ) < 4 ^ n := by positivity
+    linarith
+  have hLc : D ^ 2 * 3 ^ n < M * 2 ^ L := by
+    calc D ^ 2 * 3 ^ n < D ^ 2 * 2 ^ L := mul_lt_mul_of_pos_left h3L (by positivity)
+      _ ≤ M * 2 ^ L := mul_le_mul_of_nonneg_right hMD (by positivity)
+  have hL0a : (2 : ℝ) ^ L0 ≤ 3 ^ n := by
+    rw [hL0]; exact_mod_cast Nat.pow_log_le_self 2 (pow_ne_zero n (by norm_num : (3 : ℕ) ≠ 0))
+  have hL0b : (3 : ℝ) ^ n ≤ M * 2 ^ (L0 + 1) := by
+    have : (3 : ℝ) ^ n < 2 ^ (L0 + 1) := by rw [hL0]; exact_mod_cast Nat.lt_pow_succ_log_self (by norm_num) _
+    have h2 : (0 : ℝ) < 2 ^ (L0 + 1) := by positivity
+    calc (3 : ℝ) ^ n ≤ 1 * 2 ^ (L0 + 1) := by linarith
+      _ ≤ M * 2 ^ (L0 + 1) := mul_le_mul_of_nonneg_right hM1 h2.le
+  -- the two bounds
+  have hosc := hC1 n m P L hm (M := M) (D := D) (K := D) hM0 (by linarith) hM3 (le_of_eq hM.symm) hP0 hPm
+  have hbad := Pr_bad_le n P L L0 (D := D) (K := D) hPn hP0 hM0 hM3 hLc (by linarith) (by linarith) hL0b uc_pos uc_le_one
+  obtain ⟨T, hT⟩ : ∃ T, T = (uc / (2 - uc)) ^ P / uc ^ L0 := ⟨_, rfl⟩
+  rw [← hT] at hbad
+  have hT0 : 0 ≤ T := by
+    have : 0 < 2 - uc := by linarith [uc_le_one]
+    have := uc_pos; rw [hT]; positivity
+  -- term (i)
+  have hgap : (n : ℝ) / 100 ≤ (m : ℝ) - P + 1 := by
+    have e : (m : ℝ) - P = ((n / 100 : ℕ) : ℝ) := by
+      rw [hPdef, Nat.cast_sub (by omega)]; ring
+    have : (n : ℝ) < 100 * (((n / 100 : ℕ) : ℝ) + 1) := by exact_mod_cast (by omega : n < 100 * (n / 100 + 1))
+    rw [e]; linarith
+  have hgap0 : (0 : ℝ) < (n : ℝ) / 100 := by positivity
+  have hsqrtM : Real.sqrt M ≤ 2 * (n : ℝ) ^ (2 * B) := by
+    have hMsq : M ≤ (2 * (n : ℝ) ^ (2 * B)) ^ 2 := by
+      have : (2 * (n : ℝ) ^ (2 * B)) ^ 2 = 4 * (n : ℝ) ^ (4 * B) := by rw [mul_pow, ← pow_mul]; ring_nf
+      rw [this]; nlinarith [pow_pos hn0R (4 * B)]
+    calc Real.sqrt M ≤ Real.sqrt ((2 * (n : ℝ) ^ (2 * B)) ^ 2) := Real.sqrt_le_sqrt hMsq
+      _ = 2 * (n : ℝ) ^ (2 * B) := Real.sqrt_sq (by positivity)
+  have hterm1 : (n : ℝ) ^ A * (P * L * (C1 / ((m : ℝ) - P + 1) ^ A' * Real.sqrt M)) ≤ 6 * C1 * 100 ^ A' := by
+    have hLR : (L : ℝ) ≤ 3 * n := by rw [hL]; push_cast; linarith
+    have hden : C1 / ((m : ℝ) - P + 1) ^ A' ≤ C1 * 100 ^ A' / (n : ℝ) ^ A' := by
+      rw [div_le_div_iff₀ (pow_pos (lt_of_lt_of_le hgap0 hgap) _) (pow_pos hn0R _)]
+      have := pow_le_pow_left₀ hgap0.le hgap A'
+      rw [div_pow] at this
+      have h100 : (0 : ℝ) < 100 ^ A' := by positivity
+      rw [div_le_iff₀ h100] at this
+      nlinarith [mul_le_mul_of_nonneg_left this hC10]
+    have hnA' : (n : ℝ) ^ A' = n ^ A * (n * n * (n : ℝ) ^ (2 * B)) := by
+      rw [hA', show 2 * B + 2 + A = A + (1 + 1 + 2 * B) by ring, pow_add, pow_add, pow_add, pow_one]
+    have hpos : 0 ≤ C1 / ((m : ℝ) - P + 1) ^ A' * Real.sqrt M :=
+      mul_nonneg (div_nonneg hC10 (pow_nonneg (by linarith) _)) (Real.sqrt_nonneg _)
+    calc (n : ℝ) ^ A * (P * L * (C1 / ((m : ℝ) - P + 1) ^ A' * Real.sqrt M))
+        ≤ (n : ℝ) ^ A * (n * (3 * n) * (C1 * 100 ^ A' / (n : ℝ) ^ A' * (2 * (n : ℝ) ^ (2 * B)))) := by
+          refine mul_le_mul_of_nonneg_left (mul_le_mul (mul_le_mul hPR hLR (by positivity) (by positivity))
+            (mul_le_mul hden hsqrtM (Real.sqrt_nonneg _) (by positivity)) hpos (by positivity)) (by positivity)
+      _ = 6 * C1 * 100 ^ A' := by
+          rw [hnA']
+          have hne : (n : ℝ) ^ A * (n * n * (n : ℝ) ^ (2 * B)) ≠ 0 := by positivity
+          field_simp
+          ring
+  -- bad terms
+  have hterm2 : (n : ℝ) ^ A * (2 * (P * (1 / D) + P * (3 / D) + T)) ≤ 2 + 6 + 2 * max 1 C2 := by
+    have hDn : (n : ℝ) ^ A * P / D ≤ 1 := by
+      rw [div_le_one (by linarith), hD, hB, pow_add, pow_two]
+      have : (P : ℝ) ≤ n * n := by nlinarith
+      have hA0 : (0 : ℝ) ≤ (n : ℝ) ^ A := by positivity
+      nlinarith [mul_le_mul_of_nonneg_left this hA0]
+    have hTn : (n : ℝ) ^ A * T ≤ max 1 C2 := by
+      refine le_max_one_of_pow_le ?_
+      rw [mul_pow, ← pow_mul]
+      calc (n : ℝ) ^ (A * 100) * T ^ 100 ≤ (n : ℝ) ^ (100 * A) * ((3 / 10 : ℝ) ^ 49 * 3 ^ 50) ^ n := by
+            rw [mul_comm A, hT]; refine mul_le_mul_of_nonneg_left (chern_pow_le n P L0 hL0a hP100) (by positivity)
+        _ ≤ C2 := hC2 n
+    have e : (n : ℝ) ^ A * (2 * (P * (1 / D) + P * (3 / D) + T)) =
+        2 * ((n : ℝ) ^ A * P / D) + 6 * ((n : ℝ) ^ A * P / D) + 2 * ((n : ℝ) ^ A * T) := by ring
+    rw [e]; linarith
+  have hfin : (n : ℝ) ^ A * osc hm (glaw n fun _ => True) ≤
+      (n : ℝ) ^ A * (P * L * (C1 / ((m : ℝ) - P + 1) ^ A' * Real.sqrt M)) +
+        (n : ℝ) ^ A * (2 * (P * (1 / D) + P * (3 / D) + T)) := by
+    rw [← mul_add]
+    refine mul_le_mul_of_nonneg_left (hosc.trans (add_le_add le_rfl ?_)) (by positivity)
+    linarith
+  linarith
 
 end Riemann.Collatz.Tao.Mix

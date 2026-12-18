@@ -3972,3 +3972,14 @@ All deterministic inputs are in place. The assembly (Prop 1.14 at `m ≥ 0.95n`,
 * Constants: `A' = A + 2 + (3A+4)/2` makes `PLC√M/(0.05n)^{A'} ≪ n^{−A}`.
 Getting these asymptotics into Lean is the next session. Plan: state the result for `n ≥ n₀(A)` with `m ≥ 0.95n` and fix the
 parameters as natural numbers.
+
+## `552` — Prop 1.14 for `0.99n ≤ m ≤ n` proved
+
+`prop114_high` covers the range `0.99n ≤ m ≤ n`; LEADS 551's margin worry is resolved by taking `P = m − ⌊n/100⌋` and
+`u = √2/2`, giving the base `(3/10)^{49}3^{50} ≈ 0.017` for the `T^{100}` bound. Next:
+* **Telescoping to all `m`** (Tao's step from (1.28) to Prop 1.14). Consistency (1.23): `Syrac(ℤ/3^n) mod 3^{n'}` has the law of
+  `Syrac(ℤ/3^{n'})`. Then `Osc_{m,n}` is controlled by a chain `m = n_0 < n_1 < … < n_k = n` with `99 n_{i+1} ≤ 100 n_i`. The
+  oscillations add along the chain (triangle inequality through pushforwards), and the geometric growth keeps the sum `≪ m^{−A}`.
+  Needed lemmas: (a) the pushforward of `glaw n True` under `redm` is `glaw n' True` (law consistency, a marginal statement on
+  `xsN`), and (b) `Osc_{m,n}(g) ≤ Osc_{m,n'}(push g) + Osc_{n',n}(g)`.
+* Then §5 (Prop 1.11) and §§3–4.

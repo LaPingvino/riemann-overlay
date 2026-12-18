@@ -468,3 +468,6 @@ import Riemann
 -- 551: Prop 1.14 parametric assembly
 #print axioms Riemann.Collatz.Tao.Mix.osc_law_le
 #print axioms Riemann.Collatz.Tao.Mix.Pr_bad_le
+-- 552: Prop 1.14 near the top
+#print axioms Riemann.Collatz.Tao.Mix.chern_pow_le
+#print axioms Riemann.Collatz.Tao.Mix.prop114_high

@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| **Tao's Prop 1.14 near the top**: `Osc_{m,n}(Syrac(ℤ/3^n)) ≪_A n^{−A}` for `0.99n ≤ m ≤ n` | proved (`552`) | `prop114_high` |
 | Prop 1.14 assembled with explicit parameters: `Osc ≤ PLC√M/(m−P+1)^A + 2P(bad)` and `P(bad) ≤ P/D + 3P/K + Chernoff` | proved (`551`) | `osc_law_le`, `Pr_bad_le` |
 | Crossing events `G_{p,l}`: disjoint, `F_l < 3^N`, `3^N 2^{−l} ≤ M`, complement in the bad events | proved (`550`) | `Gev`, `Gev_disjoint`, `Gev_Fsum_lt`, `Gev_mass_le`, `not_Gev_imp` |
 | One piece of Tao's §6 decomposition: `Osc ≤ C(q−(n−m)+1)^{−A}(3^n 2^{−l})^{1/2}` | proved (`549`) | `piece_osc_le` |

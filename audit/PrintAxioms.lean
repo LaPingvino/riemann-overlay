@@ -399,3 +399,7 @@ import Riemann
 -- 533: Case 3 of Prop 7.8
 #print axioms Riemann.Collatz.Tao.Walk.exists_exp_tail_le
 #print axioms Riemann.Collatz.Tao.Walk.Qt_case3
+-- 534: Case 3 with φ = taoθ
+#print axioms Riemann.Collatz.Tao.Walk.wcount_eq_cntW_self
+#print axioms Riemann.Collatz.Tao.Walk.case3_first_tao
+#print axioms Riemann.Collatz.Tao.Walk.Qt_case3_tao

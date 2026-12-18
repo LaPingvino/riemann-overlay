@@ -3771,3 +3771,13 @@ Next (P6), the induction on `m` that closes Prop 7.8 (Tao's (7.41)):
   - `φ` is Tao's in all three, using Case 2's `_tao` form;
   - the strip conditions `2(N−1) < n ≤ 2N`;
   - `R ≥ max R₀`, with `ε` small depending on `R` (`18^R ε ≤ 1/100`).
+
+## `534` — one convention for all three cases
+
+`tao_Qt_case2` uses `φ = taoθ` with θ-point `(N−m−1, l−3)`. `Qt_case3` (533) used the shifted `φ` with θ-point `(N−m, l)`. `Qt_case3_tao`
+restates Case 3 in Case 2's convention, and `Qt_case1_white` works for any `φ`. So all three cases now hold with `φ = taoθ n ξ`.
+For P6 at a black θ-point `y₀ = (N−m−1, l−3)` with `1 ≤ y₀.1 ≤ N`:
+* take `Δ` from `tao_black_triangle` (a `BlackTris` member containing `y₀`);
+* if depth `≤ m/log² m`, use Case 2 via `Qt_case2_large`, with `hw` from `window_near_tri` + `BlackTris`'s near-outside clause (as in
+  `exit_black_le_half`);
+* otherwise use `Qt_case3_tao`.

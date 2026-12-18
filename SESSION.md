@@ -23773,3 +23773,20 @@ remainder is next (`LEADS 532`).
 **Ledger.** Unchanged.
 
 **Might-mean:** all three cases of Tao's Prop 7.8 hold for large `m`. The induction on `m` remains (`LEADS 533`).
+
+## 534 — Case 3 with `φ = taoθ`, matching Case 2's convention
+
+**Piece (Joop, 2026-12-18).** "continue". `533` was pushed as `4f1e31c`. While preparing the induction, it turned out that
+`tao_Qt_case2` uses `φ = taoθ` with θ-point `(N−m−1, l−3)`, while `Qt_case3` used `φ = taoθ(·+1, ·+3)` with θ-point `(N−m, l)`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `wcount_eq_cntW_self`: `wcount ε θ K j l (R K ω) = cntW θ ε K (j−1, l−3) ω`, via `wcount_eq_cntW` at `θ(·−1, ·−3)`.
+* **`case3_first_tao`**: `case3_first` with `φ = taoθ n ξ`, the triangle containing `(N−m−1, l−3)`, `1 ≤ N−m−1`, and depth
+  `> m/log² m` measured from `l − 3`. `tao_tri_depth` gives `100s ≤ 317((m+1)+1)`, and `late_08_small` is applied at `m + 1`.
+* **`Qt_case3_tao`**: `Qt_case3` in the same convention, with `hM` for `Qt ε (taoθ n ξ)`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 122 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Cases 1–3 share one phase convention, so the induction can combine them (`LEADS 534`).

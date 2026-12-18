@@ -65,6 +65,9 @@ Props 1.9 and 1.14, comes later.
 * `575`: **`preimage_iff`** (Tao's (5.18): a preimage exists iff `M` reduces to `syracValue k v` mod `3^k` and
   `F(v) ≤ 2^{|v|}M`, both directions in `First.preimage_iff`), **`plog_point_le`** (mass `≤ [M ≡ syracValue] 3^k/(2^{|v|}M − F)`
   over the normaliser) and **`plog_point_eq`** (equality when the preimage lies in the block).
+* `576`: `weight_eq_vlist`, **`inv_affine_bounds`** (`3^k2^{−s}/M ≤ 3^k/(2^sM − F) ≤ (1 + 2·3^k/M)3^k2^{−s}/M`),
+  `sum_filter_product`, `cfun` (Tao's `c_n` over the finite range of `E'`), and **`plog_window_le`**
+  (`P(Syr^k ∈ E' ∧ ¬Dev_k) ≤ (1 + 2·3^k/M₋)W^{−1} Σ_{v∉Dev} weight(v)·c(syracValue k v)`).
 -/
 
 open Finset
@@ -2313,5 +2316,99 @@ theorem plog_point_eq {a b : ℝ} (hb : 0 ≤ b) {k : ℕ} (v : Fin k → ℕ) {
     · rw [← hNR] at hlo; refine le_of_mul_le_mul_left hlo h3
     · rw [← hNR] at hhi; refine le_of_mul_le_mul_left hhi h3
   rw [if_pos ⟨N, hmem, hN⟩]
+
+/-! ## (1.20): the `1/M` approximation and the upper half of (5.20) (`SESSION 576`) -/
+
+theorem weight_eq_vlist {k : ℕ} (v : Fin k → ℕ) : weight k v = 1 / (2 : ℝ) ^ (vlist v).sum := by
+  rw [weight, prod_pow_eq_pow_sum, vlist_sum, one_div_pow]
+
+/-- **The `1/M` approximation**: for `F ≤ 3^k 2^s` and `2·3^k ≤ M`,
+`3^k 2^{−s}/M ≤ 3^k/(2^s M − F) ≤ (1 + 2·3^k/M)·3^k 2^{−s}/M`. -/
+theorem inv_affine_bounds {k s : ℕ} {F M : ℝ} (hF0 : 0 ≤ F) (hF : F ≤ 3 ^ k * 2 ^ s) (hM : 2 * 3 ^ k ≤ M) :
+    1 / (2 : ℝ) ^ s * (3 ^ k / M) ≤ 3 ^ k / (2 ^ s * M - F) ∧
+      3 ^ k / (2 ^ s * M - F) ≤ (1 + 2 * 3 ^ k / M) * (1 / (2 : ℝ) ^ s * (3 ^ k / M)) := by
+  have h3 : (0 : ℝ) < 3 ^ k := by positivity
+  have h2 : (0 : ℝ) < 2 ^ s := by positivity
+  have hM0 : 0 < M := by linarith
+  have hD : 2 ^ s * M / 2 ≤ 2 ^ s * M - F := by nlinarith
+  have hD0 : 0 < 2 ^ s * M - F := by nlinarith
+  constructor
+  · rw [one_div_mul_eq_div, div_div, div_le_div_iff₀ (by positivity) hD0]; nlinarith
+  · rw [div_le_iff₀ hD0]
+    have e : (1 + 2 * 3 ^ k / M) * (1 / (2 : ℝ) ^ s * (3 ^ k / M)) * (2 ^ s * M - F) =
+        3 ^ k * (1 + 2 * 3 ^ k / M) * (1 - F / (2 ^ s * M)) := by field_simp
+    rw [e]
+    have hFM : F / (2 ^ s * M) ≤ 3 ^ k / M := by
+      rw [div_le_div_iff₀ (by positivity) hM0]; nlinarith
+    have hq : 3 ^ k / M ≤ 1 / 2 := by rw [div_le_iff₀ hM0]; linarith
+    have hq0 : 0 ≤ 3 ^ k / M := by positivity
+    have : 1 ≤ (1 + 2 * (3 ^ k / M)) * (1 - 3 ^ k / M) := by nlinarith
+    have : 1 ≤ (1 + 2 * 3 ^ k / M) * (1 - F / (2 ^ s * M)) := by
+      rw [mul_div_assoc]
+      nlinarith
+    nlinarith
+
+theorem sum_filter_product {α β : Type*} (s : Finset α) (t : Finset β) (P : α → Prop) (Q : β → Prop)
+    [DecidablePred P] [DecidablePred Q] [DecidablePred fun p : α × β => P p.1 ∧ Q p.2] (f : α × β → ℝ) :
+    ∑ p ∈ (s ×ˢ t).filter (fun p => P p.1 ∧ Q p.2), f p = ∑ v ∈ s.filter P, ∑ M ∈ t.filter Q, f (v, M) := by
+  rw [← sum_product]
+  refine sum_congr ?_ fun _ _ => rfl
+  ext p
+  simp only [mem_filter, mem_product]
+  tauto
+
+open Classical in
+/-- Tao's function c_n, restricted to the finite range of `E'`: `c(X) = Σ_{M ∈ E', M ≡ X (3^k)} 3^k/M`. -/
+noncomputable def cfun (x : ℝ) (m0 : ℕ) (Λ : ℝ) (E : Set ℕ) (k : ℕ) (X : ZMod (3 ^ k)) : ℝ :=
+  ∑ M ∈ (range (⌊Λ * ((4 / 3 : ℝ) ^ m0 * x)⌋₊ + 1)).filter (InE' x m0 Λ E),
+    if (M : ZMod (3 ^ k)) = X then (3 : ℝ) ^ k / M else 0
+
+open Classical in
+/-- **Tao's (5.20) bound, upper half**: if every `M ∈ E'` is at least `2·3^k`, then
+`P(Syr^k ∈ E' ∧ ¬Dev_k) ≤ (1 + 2·3^k/M₋) W^{−1} Σ_{v ∉ Dev} weight(v)·c(syracValue k v)`, with `M₋` a lower bound on `E'`. -/
+theorem plog_window_le {a b x Λ lam Mlo : ℝ} (hb : 0 ≤ b) {k m0 : ℕ} {E : Set ℕ}
+    (hMlo : 2 * 3 ^ k ≤ Mlo) (hE : ∀ M, InE' x m0 Λ E M → Mlo ≤ M) :
+    Plog a b (fun N => InE' x m0 Λ E (syr^[k] N) ∧ ¬DevEv lam (vvec k N)) ≤
+      (1 + 2 * 3 ^ k / Mlo) / (∑ N ∈ oddSet a b, 1 / (N : ℝ)) *
+        ∑ v ∈ (Fintype.piFinset fun _ : Fin k => range (⌈2 * (k : ℝ) + lam⌉₊ + 1)).filter (fun v => ¬DevEv lam v),
+          weight k v * cfun x m0 Λ E k (syracValue k v) := by
+  set W := ∑ N ∈ oddSet a b, 1 / (N : ℝ) with hW
+  have hW0 : 0 ≤ W := sum_nonneg fun N _ => by positivity
+  have hMlo0 : 0 < Mlo := lt_of_lt_of_le (by positivity) hMlo
+  have hs := sum_filter_product (Fintype.piFinset fun _ : Fin k => range (⌈2 * (k : ℝ) + lam⌉₊ + 1))
+    (range (⌊Λ * ((4 / 3 : ℝ) ^ m0 * x)⌋₊ + 1)) (fun v => ¬DevEv lam v) (InE' x m0 Λ E)
+    (fun p => Plog a b (fun N => vvec k N = p.1 ∧ syr^[k] N = p.2))
+  beta_reduce at hs
+  rw [plog_split_aM, hs]
+  rw [mul_sum]
+  refine sum_le_sum fun v hv => ?_
+  rw [cfun, mul_sum, mul_sum]
+  refine sum_le_sum fun M hM => ?_
+  rw [mem_filter] at hM
+  have hMge : Mlo ≤ M := hE M hM.2
+  have hMR : 2 * (3 : ℝ) ^ k ≤ M := hMlo.trans hMge
+  have hFle : (F (vlist v) : ℝ) ≤ 3 ^ k * 2 ^ (vlist v).sum := by
+    have := F_le (vlist v); rw [vlist_length] at this; exact_mod_cast this
+  have hFlt : F (vlist v) < 2 ^ (vlist v).sum * M := by
+    have h3 : (0 : ℝ) < 3 ^ k := by positivity
+    have : (F (vlist v) : ℝ) < 2 ^ (vlist v).sum * M := by
+      calc (F (vlist v) : ℝ) ≤ 3 ^ k * 2 ^ (vlist v).sum := hFle
+        _ < M * 2 ^ (vlist v).sum := by gcongr; linarith
+        _ = 2 ^ (vlist v).sum * M := by ring
+    exact_mod_cast this
+  refine (plog_point_le hb v hM.2.1 hFlt).trans ?_
+  obtain ⟨-, hup⟩ := inv_affine_bounds (k := k) (s := (vlist v).sum) (Nat.cast_nonneg (F (vlist v))) hFle hMR
+  have hmono : (1 + 2 * 3 ^ k / (M : ℝ)) ≤ 1 + 2 * 3 ^ k / Mlo := by
+    gcongr
+  rw [weight_eq_vlist]
+  split_ifs with hc
+  · rw [div_eq_mul_inv _ W, div_eq_mul_inv _ W]
+    have hWi : 0 ≤ W⁻¹ := inv_nonneg.mpr hW0
+    have hpos : 0 ≤ 1 / (2 : ℝ) ^ (vlist v).sum * ((3 : ℝ) ^ k / M) := by positivity
+    calc (3 : ℝ) ^ k / ((2 : ℝ) ^ (vlist v).sum * M - F (vlist v)) * W⁻¹
+        ≤ (1 + 2 * 3 ^ k / (M : ℝ)) * (1 / (2 : ℝ) ^ (vlist v).sum * (3 ^ k / M)) * W⁻¹ := by gcongr
+      _ ≤ (1 + 2 * 3 ^ k / Mlo) * (1 / (2 : ℝ) ^ (vlist v).sum * (3 ^ k / M)) * W⁻¹ := by gcongr
+      _ = (1 + 2 * 3 ^ k / Mlo) * W⁻¹ * (1 / 2 ^ (vlist v).sum * (3 ^ k / M)) := by ring
+  · rw [zero_div, mul_zero, mul_zero]
 
 end Riemann.Collatz.Tao.First

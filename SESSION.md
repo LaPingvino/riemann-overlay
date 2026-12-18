@@ -24607,3 +24607,24 @@ turned into Tao's congruence (5.18) together with a size window.
 
 **Might-mean:** Tao's (5.18)–(5.19) hold as an upper bound (`First.plog_point_le`) and as an equality inside the window (`First.plog_point_eq`). `LEADS 575` gives the `1/M` step and the orientation check
 before `prop114`.
+
+## 576 — (1.20): the `1/M` approximation and the upper half of (5.20)
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `575` was pushed as `fcf27f0`. The per-step mass is bounded by
+Tao's `c_n` sum.
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* `weight_eq_vlist`: `weight k v = 2^{−|v|}`.
+* **`inv_affine_bounds`**: for `F ≤ 3^k 2^s` and `2·3^k ≤ M`, `3^k 2^{−s}/M ≤ 3^k/(2^sM − F) ≤ (1 + 2·3^k/M)·3^k 2^{−s}/M`.
+* `sum_filter_product`: a filtered product sum as a double sum, generic in the decidability instances.
+* `cfun x m₀ Λ E k X`: Tao's `c_n(X) = Σ_{M∈E', M≡X} 3^k/M`, over the finite range of `E'`.
+* **`plog_window_le`**: when `E'` lies above `M₋ ≥ 2·3^k`,
+  `P(Syr^k ∈ E' ∧ ¬Dev_k) ≤ (1 + 2·3^k/M₋)W^{−1} Σ_{v∉Dev} weight(v)·c(syracValue k v)`, via `plog_split_aM`, `plog_point_le` and
+  `F_le`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the upper half of (5.20) holds (`First.plog_window_le`). `LEADS 576` gives the lower half, Lemma 5.3 and the
+orientation check.

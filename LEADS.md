@@ -4208,3 +4208,12 @@ Off `Dev`, tracking forces `T_x ∈ [m₀, n₀]` for the whole block, given `2^
 2. Then `Σ_v 2^{−|v|} c(syracValue k v)` with `c(X) = 3^k Σ_{M∈E', M≡X} 1/M`, where `2^{−|v|}` is the `Geom(2)` weight
    (`weight k v`). This is Tao's (5.22). Before `prop114` applies, the `glaw` orientation (`xsN` versus `syracValue`, `a ∘ rev`)
    must be aligned. `syracValue_eq_tval` and `xsN_eq_tval` do it, since `weight` is invariant under `rev`.
+
+## `576` — upper half of (5.20) in place; the lower half and the `glaw` orientation come next
+
+1. **Lower half**: for `n` with every preimage inside the block, `P_n ≥ W^{−1} Σ_{v∉Dev} weight(v) c(syracValue k v)`
+   (`plog_point_eq` with the left half of `inv_affine_bounds`). Window condition: `3^k a ≤ 2^{|v|}M − F` and
+   `2^{|v|}M ≤ 3^k b` for `v ∉ Dev` and `M ∈ E'`.
+2. **Dropping `¬Dev`**: `|Σ_{v∉Dev} − Σ_v| ≤ sup c · Pr(Dev_k)`, which needs Lemma 5.3 (`c ≪ 1`).
+3. **Orientation**: `Σ_v weight(v) c(syracValue k v) = Σ_X c(X) P(Syrac = X)`. `glaw` uses `xsN k k (ext a)` =
+   `tval k (a ∘ rev)` = `syracValue k (a ∘ rev)`, and `weight` is invariant under `rev`.

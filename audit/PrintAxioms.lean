@@ -538,3 +538,6 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.First.preimage_iff
 #print axioms Riemann.Collatz.Tao.First.plog_point_le
 #print axioms Riemann.Collatz.Tao.First.plog_point_eq
+-- 576: the 1/M approximation and the upper half of (5.20)
+#print axioms Riemann.Collatz.Tao.First.inv_affine_bounds
+#print axioms Riemann.Collatz.Tao.First.plog_window_le

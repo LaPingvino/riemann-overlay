@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| `1/M` approximation of `3^k/(2^sM − F)`; upper half of (5.20) via Tao's `c` (`cfun`) | proved (`576`) | `inv_affine_bounds`, `plog_window_le`, `cfun`, `weight_eq_vlist`, `sum_filter_product` |
 | Tao's (5.18): preimage exists ⟺ `M ≡ syracValue k v (mod 3^k)` ∧ `F ≤ 2^{|v|}M`; point mass `≤`/`=` `[M ≡ syracValue] 3^k/(2^{|v|}M − F)/W` | proved (`575`) | `preimage_iff`, `plog_point_le`, `plog_point_eq` |
 | Point mass `P(vvec k = v ∧ Syr^k = M) = 3^k/(2^{|v|}M − F(v))/W` (preimage in block); split of `P(Syr^k ∈ E' ∧ ¬Dev_k)` over `(v, M)` | proved (`574`) | `plog_point`, `plog_split_aM`, `mem_box_of_not_dev` |
 | `Plog(Pass ∈ E)` between `Σ_{m₀≤n≤n₀} Plog(Syr^{n−m₀} ∈ E' ∧ ¬Dev)` and that sum plus `Plog(Dev)`; disjoint unions split `Plog` | proved (`573`) | `plog_pass_window`, `pass_iff_window`, `Plog_eq_sum`, `Plog_congr`, `dev_prefix` |

@@ -24184,3 +24184,27 @@ attempt over a bare `X_n`; reworded). This session closes Prop 1.14.
 
 **Might-mean:** Tao's fine-scale mixing (Prop 1.14) holds for the law `glaw n True`. `LEADS 554` records the bridge to the
 project's `Syrac` distribution that §5 may need.
+
+## 555 — Tao §4: Lemma 2.1 at a finer modulus, and the ℓ¹ bound
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `554` was pushed as `5c665a5`, closing Prop 1.14. This
+session reads Tao's §4 (Prop 1.9) and begins it in a new file, `Riemann/CollatzTaoVal.lean`.
+
+**Placed in `Riemann/CollatzTaoVal.lean`** (namespace `Riemann.Collatz.Tao.Val`, imported in `Riemann.lean`). Standard three axioms
+each.
+* `card_filter_range_mul`: a predicate depending on `c mod M` holds on `Q` times as many `c < MQ` as `c < M`.
+* `card_matches_pow`: `#{c < 2^k : Matches l c} = 2^{k−Σl−1}` for `Σl + 1 ≤ k`.
+* `matches_odd`, `matches_unique` (two vectors of one length matching `N` are equal).
+* **`sum_abs_matches_le`**: for a weight `μ` on a finite `S` and a finite set `L` of vectors of one length with `Σl + 1 ≤ k`,
+  `Σ_{l∈L} |Σ_N μ N [Matches l N] − 2^{−Σl}| ≤ Σ_{c<2^k odd} |Σ_N μ N [N ≡ c] − 2^{−(k−1)}|`.
+
+This replaces Tao's counting-and-Stirling bound with an ℓ¹ argument: each vector is a union of residue classes, so the errors add
+up to at most the total-variation error.
+
+**Overclaim floor.** The new file is registered at `0` with `--update`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Prop 1.9 now needs two tails and a finite-set total-variation statement (`LEADS 555`).

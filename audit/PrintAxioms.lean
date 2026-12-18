@@ -477,3 +477,6 @@ import Riemann
 -- 554: Tao's Prop 1.14
 #print axioms Riemann.Collatz.Tao.Mix.osc_telescope
 #print axioms Riemann.Collatz.Tao.Mix.prop114
+-- 555: Tao §4 ℓ¹ step
+#print axioms Riemann.Collatz.Tao.Val.card_matches_pow
+#print axioms Riemann.Collatz.Tao.Val.sum_abs_matches_le

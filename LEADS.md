@@ -4004,3 +4004,14 @@ measure on `ℤ/3^n`, a bridge lemma `glaw n True Y = P(Syrac n = Y)` (via `tval
 
 Next is §5: Prop 1.11 from Prop 1.14 and Prop 1.9. That needs reading Tao's §5 and listing its steps, in the same way as
 `LEADS 538` did for §6.
+
+## `555` — Prop 1.9 plan (§4), ℓ¹ route
+
+`sum_abs_matches_le` is the main step. To finish Prop 1.9:
+* **Geometric tail**: `P(|Geom(2)^n| ≥ n') ≤ (3/3.375)^n` for `n' ≥ 3n` (Markov at `t = 3/2`: `E t^{S} = (t/(2−t))^n = 3^n`).
+  This is the upper-tail analogue of `Pr_Ssum_le`; Tao's `a_i` is our `b_i + 1`, so `|a| = Σ(b_i + 1)`.
+* **N-side tail**: `P_N(|a| ≥ n') = 1 − Σ_{|a|<n'} P_N(a) ≤ P_G(|a| ≥ n') + δ`, by `sum_abs_matches_le` and `Σ_a P_N(a) ≤ 1`.
+* **Total variation**: `Σ_a |P_N(a) − 2^{−|a|}| ≤ 2δ + 2·P_G(tail)`. This needs a finite-set formulation, for example summing over
+  `L = {vectors with |a| < n'}`, which is finite, plus the two tails.
+* Use in §5: `N_y` logarithmic on odd `[y, y^α]` has `N mod 2^{3n₀}` near uniform (integral test). That is still a separate
+  analytic lemma.

@@ -177,7 +177,8 @@
   "collatz.oscLaw": "Tao §6 assembled (parametric): Osc_{m,n}(law of X_n) ≤ P·L·C_A·√M/(m−P+1)^A + 2·(P/D + 3P/K + (u/(2−u))^P/u^{L₀}) under explicit parameter constraints",
   "collatz.prop114high": "Tao Prop 1.14 near the top ((1.28) for 0.99n ≤ m ≤ n): Osc_{m,n}(Syrac(ℤ/3^n)) ≪_A n^{−A}",
   "collatz.oscChain": "Oscillation chain inequality Osc_{m,n}(g) ≤ Osc_{n',n}(g) + Osc_{m,n'}(push g), and Tao's consistency (1.23): law of X_n mod 3^{n'} is the law of X_{n'}",
-  "collatz.prop114": "Tao Prop 1.14 (fine-scale mixing of Syrac): for every A, Osc_{m,n}(Syrac(ℤ/3^n)) ≪_A m^{−A} for 1 ≤ m ≤ n"
+  "collatz.prop114": "Tao Prop 1.14 (fine-scale mixing of Syrac): for every A, Osc_{m,n}(Syrac(ℤ/3^n)) ≪_A m^{−A} for 1 ≤ m ≤ n",
+  "collatz.valL1": "Tao §4 main step, ℓ¹ form: Σ over valuation vectors l (common length, Σl+1 ≤ k) of |P(vec(N)=l) − 2^{−Σl}| ≤ total-variation error of N mod 2^k against uniform odd residues"
  },
  "edges": [
   {
@@ -1191,6 +1192,11 @@
    ],
    "to": "collatz.prop114",
    "lean": "Riemann.CollatzTaoMix:prop114"
+  },
+  {
+   "from": [],
+   "to": "collatz.valL1",
+   "lean": "Riemann.CollatzTaoVal:sum_abs_matches_le"
   }
  ]
 }

@@ -3646,3 +3646,21 @@ starting at a black point of a large triangle. This is Tao's (7.68) together wit
 first black point or exit falls past the horizon. Outside Lemma 7.10's bad events, every triangle met has `s' ≤ s'_p`, so each exit
 takes at most `O(s'_p)` renewals. After that, finishing `R` trials needs only that renewals keep arriving (`P_N3_lt`, 508).
 [inferred] The gap: the `s'` bound must hold for every trial, not only the first. Tao handles this with the union over `p` in (7.68).
+
+## `524` — block plan for unfinished chains (correcting `LEADS 523`)
+
+A single size bound `s'` over the whole window does not work. In `lemma710_large` the near term is about
+`(a + τ)/(x + 1)` with `x ≈ 0.3(s' − a)`. The window has to be about `R·s'` long, because each exit takes about `s'/2` steps, so the near
+term stays of order `R`. Tao's growing `s'_p` is needed for this reason.
+Finite block version:
+* Blocks `p = 0..R`, window lengths `τ_0 < τ_1 < …` measured from the first passage time `j'`.
+* `τ_{p+1} = τ_p + (K₀+1)G + s'_p/2 + 1 + G`, from `firstBlackT_fast` + `fpT_fast`.
+* Each block gets its own `a_p ≥ b + c_p`, `c_p ≈ 6τ_p` (so that `(y²/(2−y)²)^{τ_p}/y^{c_p}` is small at `y = 3/2`), and `s'_p ≫ a_p + τ_p`
+  (so the near term is small).
+* `T`, `δ`, `b` are shared. `lemma710_large` is applied once per block, and `s₀` is the max over blocks.
+Bad events after `j'`:
+1. `lemma710_large`'s window event for some block `p`.
+2. `Gaps G` fails within `τ_R` steps: probability `≤ τ_R·(3/4)^G`, independent of the first-passage past.
+3. Late first passage.
+Off these, induction over trials gives `chainS` finished.
+[inferred] Restricting `hhalf` to the strip `y.1 ≤ J` may need a horizon-bounded variant of `lintegral_gL_chainS`.

@@ -23567,3 +23567,23 @@ bound on unfinished chains (`LEADS 522`).
 **Ledger.** Unchanged.
 
 **Might-mean:** P4 reduces to bounding the chance that the trial chain fails to finish in time (`LEADS 523`).
+
+## 524 — deterministic trial speed
+
+**Piece (Joop, 2026-12-18).** "continue". `523` was pushed as `08ede3c`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `Gaps G W ω := ∀ u, u + G ≤ W → ∃ t ∈ [u, u+G), ω t = 3`. `B_ge_two_mul`: on `G2`, `2c ≤ B_c`.
+* **`fpT_fast`**: on `G2` with `Gaps G n` and `L/2 + 1 + G < n`, `fpT L n ω = some e` with `e ≤ L/2 + 1 + G`. The first renewal after
+  `L/2 + 1` has `B > L`, and `Nat.find` over renewal times with `B > L` gives the `FP` witness.
+* `cntW_mono`, `cntW_ge_card` (if all renewal times in `[1, W]` are white, `cntW W ≥` the number of renewal steps), `card_renewals_ge`
+  (`Gaps G (kG)` gives `≥ k` renewal steps in `[0, kG)`).
+* **`firstBlackT_fast`**: with `Gaps G ((K₀+1)G)`, `cntW ((K₀+1)G) ≤ K₀` and `(K₀+1)G < n`, `firstBlackT = some t₁` with
+  `t₁ ≤ (K₀+1)G`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 112 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** each trial's duration is bounded by explicit deterministic quantities. `LEADS 524` replaces 523's single-`s'` sketch with
+a finite block plan.

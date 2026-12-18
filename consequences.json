@@ -147,7 +147,8 @@
   "collatz.exitMoment": "One trial's moment: if first passage over s from y lands black with mass ≤ 1/2, then weighting white landings by λ ≤ 1 and black ones by 1 has expectation ≤ λ + (1−λ)/2",
   "collatz.lemma79moment": "Lemma 7.9's moment bound: if first passage from each black point over its triangle's top lands black with mass ≤ 1/2, then E[λ^{#white landings among R trials}; finished] ≤ (λ + (1−λ)/2)^R",
   "collatz.lemma79tail": "Lemma 7.9, tail form: with triangles from BlackTris θ ε R (R ≥ R₀) containing each black point, P(R trials finish within n steps with ≤ K₀ white landings) ≤ 2^{K₀}(3/4)^R",
-  "collatz.wcountChain": "Few white renewal steps force an unfinished trial chain or a rare event: with φ(a,b) = θ(a+1,b+3), P(wcount_n ≤ K₀) ≤ P(chainS R n (j,l) = none) + 2^{K₀}(3/4)^R"
+  "collatz.wcountChain": "Few white renewal steps force an unfinished trial chain or a rare event: with φ(a,b) = θ(a+1,b+3), P(wcount_n ≤ K₀) ≤ P(chainS R n (j,l) = none) + 2^{K₀}(3/4)^R",
+  "collatz.trialSpeed": "Deterministic trial speed: with renewals every G steps and b ≥ 2, first passage over L comes by L/2+1+G; with ≤ K₀ white renewals in [1,(K₀+1)G], a black renewal comes by (K₀+1)G"
  },
  "edges": [
   {
@@ -951,6 +952,13 @@
    ],
    "to": "collatz.wcountChain",
    "lean": "Riemann.CollatzTaoWalk:P_wcount_le_chain"
+  },
+  {
+   "from": [
+    "collatz.wcountChain"
+   ],
+   "to": "collatz.trialSpeed",
+   "lean": "Riemann.CollatzTaoWalk:firstBlackT_fast"
   }
  ]
 }

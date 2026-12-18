@@ -154,6 +154,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Lemma 7.9's moment bound: if first passage from each black point over its triangle's top lands black with mass ≤ 1/2, then E[λ^{#white landings among R trials}; finished] ≤ (λ + (1−λ)/2)^R | `lintegral_gL_chainS` (CollatzTaoWalk) |
 | Lemma 7.9, tail form: with triangles from BlackTris θ ε R (R ≥ R₀) containing each black point, P(R trials finish within n steps with ≤ K₀ white landings) ≤ 2^{K₀}(3/4)^R | `P_chainS_few_white` (CollatzTaoWalk) |
 | Few white renewal steps force an unfinished trial chain or a rare event: with φ(a,b) = θ(a+1,b+3), P(wcount_n ≤ K₀) ≤ P(chainS R n (j,l) = none) + 2^{K₀}(3/4)^R | `P_wcount_le_chain` (CollatzTaoWalk) |
+| Deterministic trial speed: with renewals every G steps and b ≥ 2, first passage over L comes by L/2+1+G; with ≤ K₀ white renewals in [1,(K₀+1)G], a black renewal comes by (K₀+1)G | `firstBlackT_fast` (CollatzTaoWalk) |
 
 ## Proven in the literature, not formalised here
 

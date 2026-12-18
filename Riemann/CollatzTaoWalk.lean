@@ -118,6 +118,9 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `523`: `B_shift`, `cntW` (white renewal points of `θ` in `n` steps), `cntW_add`, `cntW_last`, `chainS_le_cntW` (a finished chain's count
   is `≤ cntW`), `wcount_eq_cntW` (`wcount` with `φ(a,b) = θ(a+1,b+3)` equals `cntW`), and **`P_wcount_le_chain`**:
   `P(wcount_n ≤ K₀) ≤ P(chainS R n (j,l) = none) + 2^{K₀}(3/4)^R`.
+* `524`: `Gaps G W ω` (a renewal in every `G` consecutive steps before `W`), `B_ge_two_mul`, **`fpT_fast`** (on `G2` with gaps `≤ G`,
+  first passage over `L` comes by time `L/2 + 1 + G`), `cntW_mono`, `cntW_ge_card`, `card_renewals_ge`, and **`firstBlackT_fast`** (with
+  `cntW ((K₀+1)G) ≤ K₀` and gaps `≤ G`, a black renewal time comes by `(K₀+1)G`).
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -4670,5 +4673,94 @@ theorem P_wcount_le_chain (θ φ : ℤ → ℤ → ℝ) (hφ : ∀ a b, φ a b =
     _ ≤ P {ω | chainS θ ε tri Rt n (j, l) ω = none} + P {ω | ∃ k ≤ K0, chainS θ ε tri Rt n (j, l) ω = some k} :=
         measure_union_le _ _
     _ ≤ _ := by gcongr; refine P_chainS_few_white θ ε tri hhalf Rt n (j, l) hj K0
+
+/-! ## Deterministic trial speed (`SESSION 524`) -/
+
+/-- Renewals arrive at least every `G` steps before time `W`. -/
+def Gaps (G W : ℕ) (ω : ℕ → ℕ) : Prop := ∀ u, u + G ≤ W → ∃ t, u ≤ t ∧ t < u + G ∧ ω t = 3
+
+theorem B_ge_two_mul {ω : ℕ → ℕ} (hω : ω ∈ G2) (c : ℕ) : 2 * c ≤ B c ω := by
+  have := B_add_le hω 0 c; simpa [B] using this
+
+/-- **Exit is fast.** On `G2`, with renewals every `G` steps, first passage over `L` happens at a time `e ≤ L/2 + 1 + G`. -/
+theorem fpT_fast {L G n : ℕ} {ω : ℕ → ℕ} (hω : ω ∈ G2) (hgap : Gaps G n ω) (hn : L / 2 + 1 + G < n) :
+    ∃ e, e ≤ L / 2 + 1 + G ∧ fpT L n ω = some e := by
+  classical
+  obtain ⟨t, ht1, ht2, ht3⟩ := hgap (L / 2 + 1) (by omega)
+  have hex : ∃ i, 1 ≤ i ∧ ω (i - 1) = 3 ∧ L < B i ω := ⟨t + 1, by omega, by simpa using ht3, by
+    have := B_ge_two_mul hω (t + 1); omega⟩
+  set i0 := Nat.find hex with hi0
+  obtain ⟨hi1, hi3, hiL⟩ := Nat.find_spec hex
+  have hle : i0 ≤ t + 1 := Nat.find_min' hex ⟨by omega, by simpa using ht3, by have := B_ge_two_mul hω (t + 1); omega⟩
+  have hFP : ω ∈ FP L i0 (B i0 ω) := ⟨hi1, hi3, rfl, hiL, fun i h1 h2 h3 => by
+    by_contra hc; push Not at hc
+    refine Nat.find_min hex h2 ⟨h1, h3, hc⟩⟩
+  refine ⟨i0, by omega, fpT_eq_some_iff.mpr ⟨by omega, hFP⟩⟩
+
+theorem cntW_mono (θ : ℤ → ℤ → ℝ) (ε : ℝ) {a b : ℕ} (hab : a ≤ b) (x : ℤ × ℤ) (ω : ℕ → ℕ) :
+    cntW θ ε a x ω ≤ cntW θ ε b x ω := by
+  unfold cntW
+  refine Finset.sum_le_sum_of_subset (Finset.range_subset_range.mpr hab)
+
+open Classical in
+/-- If renewal times `1 ≤ t ≤ W` are all white, `cntW W` counts each of them. -/
+theorem cntW_ge_card (θ : ℤ → ℤ → ℝ) (ε : ℝ) (W : ℕ) (x : ℤ × ℤ) (ω : ℕ → ℕ)
+    (hw : ∀ t, 1 ≤ t → t ≤ W → ω (t - 1) = 3 → ε < |θ (x.1 + t) (x.2 + B t ω)|) :
+    ((range W).filter fun i => ω i = 3).card ≤ cntW θ ε W x ω := by
+  unfold cntW
+  rw [Finset.card_filter]
+  refine Finset.sum_le_sum fun i hi => ?_
+  have hi' := Finset.mem_range.mp hi
+  by_cases h : ω i = 3
+  · rw [if_pos h, if_pos ⟨h, hw (i + 1) (by omega) (by omega) (by simpa using h)⟩]
+  · rw [if_neg h]; refine Nat.zero_le _
+
+open Classical in
+/-- With renewals every `G` steps, `[0, kG)` holds at least `k` renewal steps. -/
+theorem card_renewals_ge (G : ℕ) (ω : ℕ → ℕ) : ∀ k W, k * G ≤ W → Gaps G W ω →
+    k ≤ ((range (k * G)).filter fun i => ω i = 3).card
+  | 0, _, _, _ => Nat.zero_le _
+  | k + 1, W, hW, hgap => by
+    have ih := card_renewals_ge G ω k W (by nlinarith) hgap
+    obtain ⟨t, ht1, ht2, ht3⟩ := hgap (k * G) (by nlinarith)
+    have hsub : insert t ((range (k * G)).filter fun i => ω i = 3) ⊆ (range ((k + 1) * G)).filter fun i => ω i = 3 := by
+      intro i hi
+      rcases Finset.mem_insert.mp hi with rfl | hi
+      · refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by nlinarith), ht3⟩
+      · obtain ⟨h1, h2⟩ := Finset.mem_filter.mp hi
+        refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by have := Finset.mem_range.mp h1; nlinarith), h2⟩
+    have hnot : t ∉ (range (k * G)).filter fun i => ω i = 3 := fun h => by
+      have := Finset.mem_range.mp (Finset.mem_filter.mp h).1; omega
+    have := Finset.card_le_card hsub
+    rw [Finset.card_insert_of_notMem hnot] at this
+    omega
+
+/-- **A black renewal point comes soon.** With at most `K₀` white renewal points in `[1, (K₀+1)G]` and renewals every `G` steps,
+the first black renewal time is `≤ (K₀+1)G`. -/
+theorem firstBlackT_fast (θ : ℤ → ℤ → ℝ) (ε : ℝ) {K0 G n : ℕ} (x : ℤ × ℤ) {ω : ℕ → ℕ}
+    (hgap : Gaps G ((K0 + 1) * G) ω) (hw : cntW θ ε ((K0 + 1) * G) x ω ≤ K0) (hn : (K0 + 1) * G < n) :
+    ∃ t1, t1 ≤ (K0 + 1) * G ∧ firstBlackT θ ε n x ω = some t1 := by
+  classical
+  have hex : ∃ t, t < n ∧ (t = 0 ∨ ω (t - 1) = 3) ∧ |θ (x.1 + t) (x.2 + B t ω)| ≤ ε := by
+    by_contra hno
+    push Not at hno
+    have hall : ∀ t, 1 ≤ t → t ≤ (K0 + 1) * G → ω (t - 1) = 3 → ε < |θ (x.1 + t) (x.2 + B t ω)| :=
+      fun t h1 h2 h3 => hno t (by omega) (Or.inr h3)
+    have h1 := cntW_ge_card θ ε _ x ω hall
+    have h2 := card_renewals_ge G ω (K0 + 1) _ le_rfl hgap
+    omega
+  have hmin : Nat.find hex ≤ (K0 + 1) * G := by
+    by_contra hc
+    push Not at hc
+    have hall : ∀ t, 1 ≤ t → t ≤ (K0 + 1) * G → ω (t - 1) = 3 → ε < |θ (x.1 + t) (x.2 + B t ω)| := by
+      intro t h1 h2 h3
+      by_contra hb; push Not at hb
+      refine Nat.find_min hex (show t < Nat.find hex by omega) ⟨by omega, Or.inr h3, hb⟩
+    have h1 := cntW_ge_card θ ε _ x ω hall
+    have h2 := card_renewals_ge G ω (K0 + 1) _ le_rfl hgap
+    omega
+  refine ⟨Nat.find hex, hmin, ?_⟩
+  unfold firstBlackT
+  rw [dif_pos hex]
 
 end Riemann.Collatz.Tao.Walk

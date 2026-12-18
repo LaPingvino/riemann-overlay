@@ -363,3 +363,7 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.chainS_le_cntW
 #print axioms Riemann.Collatz.Tao.Walk.wcount_eq_cntW
 #print axioms Riemann.Collatz.Tao.Walk.P_wcount_le_chain
+-- 524: deterministic trial speed
+#print axioms Riemann.Collatz.Tao.Walk.fpT_fast
+#print axioms Riemann.Collatz.Tao.Walk.card_renewals_ge
+#print axioms Riemann.Collatz.Tao.Walk.firstBlackT_fast

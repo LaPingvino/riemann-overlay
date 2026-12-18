@@ -24688,3 +24688,23 @@ the last line of Tao's printed proof of Lemma 5.3, and that the route here does 
 
 **Might-mean:** the analytic content of (5.20) holds with explicit error terms (`First.notDev_sum_sub_Z`). `LEADS 579` lists the
 assembly steps for (1.20).
+
+## 580 — (1.20): assembly of Prop 5.2 and (5.20) over passage steps
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `579` was pushed as `e1d4931`. The per-step bounds are combined over
+the passage step, with abstract index sets for the steps that can carry mass and for those inside the preimage window.
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* `plog_dev_shift`: for `k ≤ n₀`, replacing `¬Dev_{n₀}` by `¬Dev_k` raises a window probability by at most `P(Dev_{n₀})`
+  (`dev_prefix`, `Plog_and_ge`).
+* **`pass_assembly`**: suppose `R ⊆ [2m₀, n₀]` holds the steps that can carry mass (mass zero off `R`, through `¬Dev_{n₀}`), and
+  `I ⊆ R` holds the steps whose preimages lie in the block. Then
+  `#I(W^{−1}(Z − ε) − P(Dev_{n₀})) ≤ P(Pass ∈ E) ≤ #R(1 + 2·3^{n₀}Λ/((4/3)^{m₀}x))W^{−1}(Z + ε) + P(Dev_{n₀})`. Here `ε` bounds
+  `B(P(Dev_k) + Osc_{m₀,k})` and `B` bounds `c`. Ingredients: `plog_pass_window`, `plog_window_le`, `plog_window_ge` and
+  `notDev_sum_sub_Z`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** (1.20) reduces to parameter estimates (`First.pass_assembly`). `LEADS 580` lists the five to discharge.

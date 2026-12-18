@@ -551,3 +551,6 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.First.sum_cfun_avgm
 #print axioms Riemann.Collatz.Tao.First.sum_cfun_glaw_sub_Z
 #print axioms Riemann.Collatz.Tao.First.notDev_sum_sub_Z
+-- 580: assembly of Prop 5.2 and (5.20)
+#print axioms Riemann.Collatz.Tao.First.pass_assembly
+#print axioms Riemann.Collatz.Tao.First.plog_dev_shift

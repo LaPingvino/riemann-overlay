@@ -75,6 +75,9 @@ Props 1.9 and 1.14, comes later.
 * `579`: `Zval` (Tao's `Z`), `cfun_nonneg`, **`sum_cfun_avgm`** (the `m₀`-average of the `c`-sum is `Z`, independent of `k`),
   **`sum_cfun_glaw_sub_Z`** (`|Σ_X c(X)P(X_k = X) − Z| ≤ B·Osc_{m₀,k}`), `notDev_sum_close`, and **`notDev_sum_sub_Z`**
   (`|Σ_{v∉Dev} weight(v)c(syracValue k v) − Z| ≤ B(P(Dev_k) + Osc_{m₀,k})`).
+* `580`: `plog_dev_shift` (moving `Dev` from `vvec n₀` to a prefix costs `≤ P(Dev_{n₀})`) and **`pass_assembly`** (with `R` the
+  steps that can carry mass and `I ⊆ R` those with preimages in the block: `#I(W^{−1}(Z − ε) − P(Dev)) ≤ P(Pass ∈ E) ≤
+  #R(1 + δ)W^{−1}(Z + ε) + P(Dev)`).
 -/
 
 open Finset
@@ -2693,5 +2696,131 @@ theorem notDev_sum_sub_Z {x Λ lam B : ℝ} {m0 k : ℕ} {E : Set ℕ} (h : m0 �
   rw [← tsum_weight_syrac] at h3
   rw [abs_le] at h3 ⊢
   constructor <;> nlinarith [h3.1, h3.2]
+
+/-! ## (1.20): assembly of Prop 5.2 and (5.20) over passage steps (`SESSION 580`) -/
+
+/-- Moving the deviation event from `vvec n₀` to the prefix `vvec k` (`k ≤ n₀`) costs at most `P(Dev_{n₀})`. -/
+theorem plog_dev_shift {a b lam : ℝ} {k n0 : ℕ} (hk : k ≤ n0) (A : ℕ → Prop) :
+    Plog a b (fun N => A N ∧ ¬DevEv lam (vvec n0 N)) ≤ Plog a b (fun N => A N ∧ ¬DevEv lam (vvec k N)) ∧
+      Plog a b (fun N => A N ∧ ¬DevEv lam (vvec k N)) - Plog a b (fun N => DevEv lam (vvec n0 N)) ≤
+        Plog a b (fun N => A N ∧ ¬DevEv lam (vvec n0 N)) := by
+  constructor
+  · refine Plog_mono a b fun N h => ⟨h.1, fun hd => h.2 (dev_prefix hk hd)⟩
+  · have h1 := Plog_and_ge a b (fun N => A N ∧ ¬DevEv lam (vvec k N)) (fun N => ¬DevEv lam (vvec n0 N))
+    have h2 : Plog a b (fun N => ¬¬DevEv lam (vvec n0 N)) ≤ Plog a b (fun N => DevEv lam (vvec n0 N)) :=
+      Plog_mono a b fun N h => not_not.mp h
+    have h3 : Plog a b (fun N => (A N ∧ ¬DevEv lam (vvec k N)) ∧ ¬DevEv lam (vvec n0 N)) ≤
+        Plog a b (fun N => A N ∧ ¬DevEv lam (vvec n0 N)) := Plog_mono a b fun N h => ⟨h.1.1, h.2⟩
+    linarith
+
+open Classical in
+/-- **Assembly of Prop 5.2 and (5.20)**: with `R ⊆ [2m₀, n₀]` the passage steps that can carry mass and `I ⊆ R` those whose
+affine preimages lie in the block, `P(Pass_x ∈ E)` lies between `#I·(W^{−1}(Z − ε) − P(Dev))` and
+`#R·(1 + δ)W^{−1}(Z + ε) + P(Dev)`, where `δ = 2·3^{n₀}Λ/((4/3)^{m₀}x)`. -/
+theorem pass_assembly {x lam Λ a b B ε : ℝ} {m0 n0 : ℕ} {E : Set ℕ} (I R : Finset ℕ)
+    (hx : 0 < x) (hlam : 0 ≤ lam) (hm0 : 1 ≤ m0)
+    (hΛ : 4 / 3 * ((2 : ℝ) ^ (lam + 1)) ^ 2 ≤ Λ) (hm : Λ * ((2 : ℝ) ^ (lam + 1)) ^ 2 < (4 / 3 : ℝ) ^ m0)
+    (ha4 : (4 : ℝ) ^ n0 ≤ a) (ha : (2 : ℝ) ^ (lam + 1) * ((4 / 3 : ℝ) ^ m0 * x) < a)
+    (hb : (2 : ℝ) ^ (lam + 1) * b ≤ (4 / 3 : ℝ) ^ n0 * x) (hab : a ≤ b)
+    (hMlo : 2 * 3 ^ n0 ≤ (4 / 3 : ℝ) ^ m0 * x / Λ)
+    (hR : R ⊆ Icc (2 * m0) n0) (hIR : I ⊆ R)
+    (hvan : ∀ n ∈ Icc m0 n0, n ∉ R → ∀ N ∈ oddSet a b, ¬DevEv lam (vvec n0 N) →
+      ¬InE' x m0 Λ E (syr^[n - m0] N))
+    (hwin : ∀ n ∈ I, ∀ v : Fin (n - m0) → ℕ, ¬DevEv lam v → ∀ M, InE' x m0 Λ E M →
+      (M : ZMod (3 ^ (n - m0))) = syracValue (n - m0) v →
+      (3 : ℝ) ^ (n - m0) * a ≤ (2 : ℝ) ^ (vlist v).sum * M - F (vlist v) ∧
+        (2 : ℝ) ^ (vlist v).sum * M - F (vlist v) ≤ (3 : ℝ) ^ (n - m0) * b)
+    (hB : ∀ k ≤ n0, ∀ X, cfun x m0 Λ E k X ≤ B)
+    (hε : ∀ k (h : m0 ≤ k), k ≤ n0 → B * (Pr k (DevEv lam) + osc h (glaw k fun _ => True)) ≤ ε) :
+    (I.card : ℝ) * ((∑ N ∈ oddSet a b, 1 / (N : ℝ))⁻¹ * (Zval x m0 Λ E - ε) -
+        Plog a b (fun N => DevEv lam (vvec n0 N))) ≤ Plog a b (fun N => Pass x N ∈ E) ∧
+      Plog a b (fun N => Pass x N ∈ E) ≤
+        (R.card : ℝ) * ((1 + 2 * 3 ^ n0 * Λ / ((4 / 3 : ℝ) ^ m0 * x)) * (∑ N ∈ oddSet a b, 1 / (N : ℝ))⁻¹ *
+          (Zval x m0 Λ E + ε)) + Plog a b (fun N => DevEv lam (vvec n0 N)) := by
+  set W := ∑ N ∈ oddSet a b, 1 / (N : ℝ) with hW
+  set Z := Zval x m0 Λ E with hZ
+  set Pd := Plog a b (fun N => DevEv lam (vvec n0 N)) with hPd
+  set u : ℝ := (4 / 3 : ℝ) ^ m0 with hu
+  have hu0 : 0 < u := by positivity
+  have hΛ1 : 1 ≤ Λ := by
+    have : (1 : ℝ) ≤ (2 : ℝ) ^ (lam + 1) := Real.one_le_rpow (by norm_num) (by linarith)
+    nlinarith
+  have hΛ0 : 0 < Λ := by linarith
+  have hb0 : 0 ≤ b := by linarith [lt_of_lt_of_le (by positivity : (0 : ℝ) < 4 ^ n0) ha4]
+  have hW0 : 0 ≤ W := sum_nonneg fun N _ => by positivity
+  set Mlo := u * x / Λ with hMlodef
+  have hE : ∀ M, InE' x m0 Λ E M → Mlo ≤ M := fun M hM => by
+    rw [hMlodef, div_le_iff₀ hΛ0]; linarith [hM.2.2.2.1, mul_comm Λ (M : ℝ)]
+  set Pn := fun n => Plog a b (fun N => InE' x m0 Λ E (syr^[n - m0] N) ∧ ¬DevEv lam (vvec n0 N)) with hPn
+  obtain ⟨hlow, hup⟩ := plog_pass_window (E := E) (Λ := Λ) hx hlam hm0 hΛ hm ha4 ha hb hab
+  -- per-step bounds
+  have hSk : ∀ n ∈ R, |∑ v ∈ (Fintype.piFinset fun _ : Fin (n - m0) => range (⌈2 * ((n - m0 : ℕ) : ℝ) + lam⌉₊ + 1)).filter
+      (fun v => ¬DevEv lam v), weight (n - m0) v * cfun x m0 Λ E (n - m0) (syracValue (n - m0) v) - Z| ≤ ε := by
+    intro n hn
+    have hn' := mem_Icc.mp (hR hn)
+    have hk : m0 ≤ n - m0 := by omega
+    refine (notDev_sum_sub_Z hk (hB (n - m0) (by omega))).trans (hε _ hk (by omega))
+  have hδ : ∀ n ∈ R, (1 + 2 * 3 ^ (n - m0) / Mlo) ≤ 1 + 2 * 3 ^ n0 * Λ / (u * x) := by
+    intro n hn
+    have hn' := mem_Icc.mp (hR hn)
+    have h3 : (3 : ℝ) ^ (n - m0) ≤ 3 ^ n0 := pow_le_pow_right₀ (by norm_num) (by omega)
+    have hM0 : 0 < Mlo := by positivity
+    rw [show 2 * 3 ^ n0 * Λ / (u * x) = 2 * 3 ^ n0 / Mlo by rw [hMlodef]; field_simp]
+    gcongr
+  have hup_n : ∀ n ∈ R, Pn n ≤ (1 + 2 * 3 ^ n0 * Λ / (u * x)) * W⁻¹ * (Z + ε) := by
+    intro n hn
+    have hn' := mem_Icc.mp (hR hn)
+    have hMk : 2 * 3 ^ (n - m0) ≤ Mlo :=
+      le_trans (by have : (3 : ℝ) ^ (n - m0) ≤ 3 ^ n0 := pow_le_pow_right₀ (by norm_num) (by omega); linarith) hMlo
+    have h1 := (plog_dev_shift (a := a) (b := b) (lam := lam) (show n - m0 ≤ n0 by omega)
+      (fun N => InE' x m0 Λ E (syr^[n - m0] N))).1
+    have h2 := plog_window_le (lam := lam) (k := n - m0) (E := E) (a := a) hb0 hMk hE
+    have h3 := (abs_le.mp (hSk n hn)).2
+    have hS0 : 0 ≤ ∑ v ∈ (Fintype.piFinset fun _ : Fin (n - m0) => range (⌈2 * ((n - m0 : ℕ) : ℝ) + lam⌉₊ + 1)).filter
+        (fun v => ¬DevEv lam v), weight (n - m0) v * cfun x m0 Λ E (n - m0) (syracValue (n - m0) v) :=
+      sum_nonneg fun v _ => mul_nonneg (weight_nonneg _ _) (cfun_nonneg _ _ _ _ _ _)
+    have hd := hδ n hn
+    have hc0 : 0 ≤ 1 + 2 * 3 ^ (n - m0) / Mlo := by positivity
+    calc Pn n ≤ _ := h1
+      _ ≤ _ := h2
+      _ = (1 + 2 * 3 ^ (n - m0) / Mlo) * W⁻¹ * _ := by rw [div_eq_mul_inv]
+      _ ≤ (1 + 2 * 3 ^ n0 * Λ / (u * x)) * W⁻¹ * (Z + ε) := by
+        gcongr
+        linarith
+  have hlow_n : ∀ n ∈ I, W⁻¹ * (Z - ε) - Pd ≤ Pn n := by
+    intro n hn
+    have hnR := hIR hn
+    have hn' := mem_Icc.mp (hR hnR)
+    have hMk : 2 * 3 ^ (n - m0) ≤ Mlo :=
+      le_trans (by have : (3 : ℝ) ^ (n - m0) ≤ 3 ^ n0 := pow_le_pow_right₀ (by norm_num) (by omega); linarith) hMlo
+    have h1 := (plog_dev_shift (a := a) (b := b) (lam := lam) (show n - m0 ≤ n0 by omega)
+      (fun N => InE' x m0 Λ E (syr^[n - m0] N))).2
+    have h2 := plog_window_ge (lam := lam) (k := n - m0) (E := E) hb0 hMk hE (hwin n hn)
+    have h3 := (abs_le.mp (hSk n hnR)).1
+    have : W⁻¹ * (Z - ε) ≤ W⁻¹ * ∑ v ∈ (Fintype.piFinset fun _ : Fin (n - m0) =>
+        range (⌈2 * ((n - m0 : ℕ) : ℝ) + lam⌉₊ + 1)).filter (fun v => ¬DevEv lam v),
+        weight (n - m0) v * cfun x m0 Λ E (n - m0) (syracValue (n - m0) v) :=
+      mul_le_mul_of_nonneg_left (by linarith) (inv_nonneg.mpr hW0)
+    linarith
+  -- vanishing off `R`
+  have hzero : ∀ n ∈ Icc m0 n0, n ∉ R → Pn n = 0 := fun n hn hnR =>
+    Plog_eq_zero fun N hN h => hvan n hn hnR N hN h.2 h.1
+  have hsumR : ∑ n ∈ Icc m0 n0, Pn n = ∑ n ∈ R, Pn n := by
+    refine (sum_subset (fun n hn => ?_) (fun n hn hnR => hzero n hn hnR)).symm
+    have := mem_Icc.mp (hR hn); refine mem_Icc.mpr ⟨by omega, this.2⟩
+  constructor
+  · have hIsub : ∑ n ∈ I, Pn n ≤ ∑ n ∈ Icc m0 n0, Pn n := by
+      rw [hsumR]
+      refine sum_le_sum_of_subset_of_nonneg hIR fun n _ _ => Plog_nonneg _ _ _
+    calc (I.card : ℝ) * (W⁻¹ * (Z - ε) - Pd) = ∑ _n ∈ I, (W⁻¹ * (Z - ε) - Pd) := by
+          rw [sum_const, nsmul_eq_mul]
+      _ ≤ ∑ n ∈ I, Pn n := sum_le_sum hlow_n
+      _ ≤ _ := hIsub
+      _ ≤ _ := hlow
+  · calc Plog a b (fun N => Pass x N ∈ E) ≤ ∑ n ∈ Icc m0 n0, Pn n + Pd := hup
+      _ = ∑ n ∈ R, Pn n + Pd := by rw [hsumR]
+      _ ≤ ∑ _n ∈ R, (1 + 2 * 3 ^ n0 * Λ / (u * x)) * W⁻¹ * (Z + ε) + Pd := by
+          gcongr with n hn; refine hup_n n hn
+      _ = _ := by rw [sum_const, nsmul_eq_mul]
 
 end Riemann.Collatz.Tao.First

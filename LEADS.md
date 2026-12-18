@@ -4254,3 +4254,16 @@ Then:
    number of edge `n` by `O(λ)`.
 3. **(1.20)**: both blocks give `P(Pass ∈ E) = (2/log(4/3))Z + O(log^{−c} x)`, hence their difference. Combined with `eq119`,
    this gives `Prop111`, and `tao_of_prop111` then gives `TaoAlmostBounded`.
+
+## `580` — the abstract assembly holds; the concrete parameters come next
+
+`pass_assembly` leaves these to discharge for `y ∈ {x^α, x^{α²}}`, `[a, b] = [y, y^α]`:
+1. Size: `4^{n₀} ≤ y`, `Γ(4/3)^{m₀}x < y`, `Γy^α ≤ (4/3)^{n₀}x`, `ΛΓ² < (4/3)^{m₀}`, `2·3^{n₀} ≤ (4/3)^{m₀}x/Λ`.
+2. `R := {n ∈ [2m₀, n₀] : y/(ΛΓ) ≤ (4/3)^n x ≤ ΛΓy^α}`. Vanishing off `R` comes from tracking plus the window of `E'`, with
+   `#R ≤ log(Λ²Γ²y^{α−1})/log(4/3) + 1`.
+3. `I := {n : ΛΓ'y ≤ (4/3)^n x ≤ y^α/(ΛΓ')}`, where `Γ'` absorbs `2^{±λ}` and `F ≤ 3^k2^s`. The preimage window then holds, and
+   `#I ≥ log(y^{α−1}/(Λ²Γ'²))/log(4/3) − 1`.
+4. `W = Σ_{odd N∈[y,y^α]} 1/N = ((α−1)/2) log y + O(1)` (`class_sum_bounds` or `oddSet_mass_le`), so
+   `#R/W, #I/W → 2/log(4/3)` with error `O(λ/log y)`.
+5. `ε`: `B ≤ 1 + 2 log Λ = O(λ)`, `Pr(Dev_k) ≤ 2k e^{−λ²/(32k)}` (`Pr_dev_uniform`), and `osc ≤ K m₀^{−A}` (`prop114`). So
+   `ε = O(λ(log x · e^{−c log^{0.2} x} + m₀^{−A}))`. `P(Dev_{n₀})` on the block comes from `plog_dev_le`.

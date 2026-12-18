@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| Prop 5.2 event identity: first passage at `n` into `E` ⟺ `Syr^{n−m₀} N ∈ E'` under tracking; Tao's (5.14) tracking within `2^{λ+1}` | proved (`572`) | `window_iff`, `track_of_not_dev`, `FirstAt`, `InE'`, `pass_of_firstAt` |
 | `vvec n N = a ∧ Syr^n N = M` ⟺ `3^n N + F(a) = 2^{|a|} M` (odd `N`, `M`); uniqueness of `N` | proved (`571`) | `vvec_syr_iff`, `matches_of_affine`, `vvec_syr_unique` |
 | Orbit tracking `(3^j/2^s)N ≤ Syr^j N ≤ (3^j/2^s)N + 3^j`; Tao's (5.12) on a block | proved (`570`) | `syr_track`, `vsum_eq_Ssum`, `plog_dev_le`, `DevEv` |
 | Uniform deviations `P(∃ j<n, |S_j − 2(j+1)| ≥ λ) ≤ 2n e^{−λ²/(32n)}`; event transfer model → `N_y` for finite-complement events | proved (`569`) | `Pr_dev_uniform`, `plog_event_le`, `Pr_add_compl` |

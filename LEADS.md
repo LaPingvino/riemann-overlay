@@ -4170,3 +4170,15 @@ identity of Prop 5.2 (steps 4–5).
 `vvec_syr_iff` turns the event into one linear equation, so under `Plog` its mass is `(1/N_{a,M})/W` when
 `N_{a,M} = (2^{|a|}M − F(a))/3^n` is an integer in the block, and `0` otherwise. Tao's (5.18) then sums this over `M ∈ E'` and
 compares with `2^{−|a|} 3^n ... /M`. The step-3 window (5.15)/(5.16) is still open and can go in either order.
+
+## `572` — the event identity is in place; Prop 5.2 now reduces to counting
+
+`window_iff` needs only `1 ≤ m₀ ≤ n` and tracking up to `n`. Tao's `n ∈ I_y` matters only for which `n` carry mass. With
+`Γ = 2^{λ+1}` from `track_of_not_dev` and `λ = log^{0.6} x`, take `Λ = (4/3)·Γ²`. Then `ΛΓ² = (4/3)·2^{4λ+4} < (4/3)^{m₀}` once
+`m₀ ≍ (α−1) log x` is large. Next:
+1. **Sum over `n`**: `Plog(Reach ∧ Pass ∈ E ∧ ¬Dev) = Σ_{m₀ ≤ n ≤ n₀} Plog(Syr^{n−m₀} ∈ E' ∧ ¬Dev)`, plus the masses of
+   `T_x < m₀` and `T_x > n₀` off `Dev`. Tracking makes these empty for `N ∈ [y, y^α]` away from the block ends.
+2. **Sum over `a`**: `{Syr^{n−m₀} N = M, vvec = a}` is one `N` (`vvec_syr_iff`), with mass `(1/N)/W`. Then Lemma 5.3 and
+   `prop114`.
+The `Dev` restriction in step 1 sits on `vvec n₀`, while step 2 wants `vvec (n−m₀)`. Tao drops to the weaker event at a cost
+of `O(log^{−10})` by (5.12). The same move works here, since both are deviation events on prefixes.

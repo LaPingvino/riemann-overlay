@@ -24527,3 +24527,23 @@ needs the event `{vvec = a, Syr^n = M}` as one linear equation.
 **Ledger.** Unchanged.
 
 **Might-mean:** the pointwise part of (5.18) holds. `LEADS 571` gives the mass computation as the next step.
+
+## 572 — (1.20): first passage, Tao's `E'` and the event identity of Prop 5.2
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `571` was pushed as `d438d92`. Rereading Prop 5.2 shows its event
+identity is deterministic once the orbit tracks `(3/4)^i N`. This session proves the identity and the tracking.
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* `FirstAt x N n` (first passage below `x` at step `n`), with `pass_of_firstAt`, `firstAt_find` and `firstAt_unique`.
+* `InE' x m₀ Λ E M`: Tao's `E'`, with the window `exp(±log^{0.7} x)` replaced by a factor `Λ`.
+* **`window_iff`**: under tracking within `Γ` up to step `n ≥ m₀ ≥ 1`, with `(4/3)Γ² ≤ Λ` and `ΛΓ² < (4/3)^{m₀}`, first passage
+  at `n` into `E` matches `Syr^{n−m₀} N ∈ E'` (both directions are proved in `First.window_iff`). Tao's condition `n ∈ I_y`
+  does not enter.
+* **`track_of_not_dev`**: Tao's (5.14). Off `DevEv λ (vvec n₀ N)` and for `N ≥ 4^{n₀}`, `Syr^i N` is within `2^{λ+1}` of
+  `(3/4)^i N` for `i ≤ n₀`, through `syr_track` and rpow comparisons.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the deterministic core of Prop 5.2 holds. `LEADS 572` lists the two summations left.

@@ -196,7 +196,9 @@
   "collatz.plogEvent": "Transfer to N_y: a valuation event with finite complement has Plog ≤ P_Geom + 2·2^k/(aW) + 2·3^n(2/3)^k",
   "collatz.eq512": "Tao (5.12) on a logarithmic block: P(some partial valuation sum of N deviates by ≥ λ) ≤ 2n e^{−λ²/(32n)} + 2·2^k/(aW) + 2·3^n(2/3)^k",
   "collatz.syrTrack": "Orbit tracking: for odd N, (3^j/2^s) N ≤ Syr^j N ≤ (3^j/2^s) N + 3^j with s the valuation sum of the first j steps",
-  "collatz.affineEvent": "Event identity behind Tao (5.18): for odd N, M, (vvec n N = a ∧ Syr^n N = M) ⟺ 3^n N + F(a) = 2^{|a|} M; at most one N per (a, M)"
+  "collatz.affineEvent": "Event identity behind Tao (5.18): for odd N, M, (vvec n N = a ∧ Syr^n N = M) ⟺ 3^n N + F(a) = 2^{|a|} M; at most one N per (a, M)",
+  "collatz.eq514": "Tao (5.14): off the deviation event, for odd N ≥ 4^{n0}, Syr^i N is within a factor 2^{λ+1} of (3/4)^i N for i ≤ n0",
+  "collatz.windowIff": "Prop 5.2 event identity (deterministic): under tracking within Γ up to n ≥ m0 ≥ 1, with (4/3)Γ² ≤ Λ and ΛΓ² < (4/3)^{m0}, first passage at step n into E ⟺ Syr^{n−m0} N ∈ E'"
  },
  "edges": [
   {
@@ -1333,6 +1335,18 @@
    "from": [],
    "to": "collatz.affineEvent",
    "lean": "Riemann.CollatzTaoPass:vvec_syr_iff"
+  },
+  {
+   "from": [
+    "collatz.syrTrack"
+   ],
+   "to": "collatz.eq514",
+   "lean": "Riemann.CollatzTaoPass:track_of_not_dev"
+  },
+  {
+   "from": [],
+   "to": "collatz.windowIff",
+   "lean": "Riemann.CollatzTaoPass:window_iff"
   }
  ]
 }

@@ -523,3 +523,7 @@ import Riemann
 -- 571: affine event identity
 #print axioms Riemann.Collatz.Tao.First.vvec_syr_iff
 #print axioms Riemann.Collatz.Tao.First.vvec_syr_unique
+-- 572: first passage and the event identity of Prop 5.2
+#print axioms Riemann.Collatz.Tao.First.window_iff
+#print axioms Riemann.Collatz.Tao.First.track_of_not_dev
+#print axioms Riemann.Collatz.Tao.First.pass_of_firstAt

@@ -51,6 +51,10 @@ Props 1.9 and 1.14, comes later.
 * `571`: `matches_of_affine`, **`vvec_syr_iff`** (for odd `N`, `M`: `vvec n N = a ∧ Syr^n N = M` iff
   `3^n N + F(a) = 2^{|a|} M`, both directions in `First.vvec_syr_iff`), and `vvec_syr_unique` (at most one `N` per pair
   `(a, M)`).
+* `572`: `FirstAt`, `pass_of_firstAt`, `firstAt_find`, `firstAt_unique`, `InE'` (Tao's `E'` with window factor `Λ`),
+  **`window_iff`** (Prop 5.2's event identity, deterministic: under tracking within `Γ` up to step `n ≥ m₀ ≥ 1` and
+  `(4/3)Γ² ≤ Λ`, `ΛΓ² < (4/3)^{m₀}`, first passage at `n` into `E` matches `Syr^{n−m₀} N ∈ E'`, both directions in
+  `First.window_iff`), and **`track_of_not_dev`** (Tao's (5.14): off `DevEv λ`, tracking within `2^{λ+1}` for `N ≥ 4^{n₀}`).
 -/
 
 open Finset
@@ -1889,5 +1893,163 @@ theorem vvec_syr_unique {n : ℕ} (a : Fin n → ℕ) {N N' M : ℕ} (hN : N % 2
   have e' := (vvec_syr_iff a hN' hM).mp h'
   have : 3 ^ n * N = 3 ^ n * N' := by omega
   exact_mod_cast Nat.eq_of_mul_eq_mul_left (by positivity) this
+
+/-! ## (1.20): first passage, Tao's `E'` and the event identity of Prop 5.2 (`SESSION 572`) -/
+
+/-- First passage of the Syracuse orbit of `N` below `x` happens at step `n`. -/
+def FirstAt (x : ℝ) (N n : ℕ) : Prop := (syr^[n] N : ℝ) ≤ x ∧ ∀ i < n, x < (syr^[i] N : ℝ)
+
+theorem pass_of_firstAt {x : ℝ} {N n : ℕ} (h : FirstAt x N n) : Reach x N ∧ Pass x N = syr^[n] N := by
+  classical
+  have hr : Reach x N := ⟨n, h.1⟩
+  refine ⟨hr, ?_⟩
+  unfold Pass
+  rw [dif_pos hr]
+  have : Nat.find hr = n := (Nat.find_eq_iff hr).mpr ⟨h.1, fun m hm => not_le.mpr (h.2 m hm)⟩
+  rw [this]
+
+theorem firstAt_find {x : ℝ} {N : ℕ} (h : Reach x N) : FirstAt x N (Nat.find h) :=
+  ⟨Nat.find_spec h, fun _ hi => not_le.mp (Nat.find_min h hi)⟩
+
+theorem firstAt_unique {x : ℝ} {N n n' : ℕ} (h : FirstAt x N n) (h' : FirstAt x N n') : n = n' := by
+  rcases lt_trichotomy n n' with hl | he | hg
+  · refine absurd h.1 (not_le.mpr (h'.2 n hl))
+  · refine he
+  · refine absurd h'.1 (not_le.mpr (h.2 n' hg))
+
+/-- Tao's set `E'` with window factor `Λ`: odd `M` whose first passage below `x` is at step `m₀`, lands in `E`, and
+`M` lies within a factor `Λ` of `(4/3)^{m₀} x`. -/
+def InE' (x : ℝ) (m0 : ℕ) (Λ : ℝ) (E : Set ℕ) (M : ℕ) : Prop :=
+  M % 2 = 1 ∧ FirstAt x M m0 ∧ syr^[m0] M ∈ E ∧ (4 / 3 : ℝ) ^ m0 * x ≤ Λ * M ∧ (M : ℝ) ≤ Λ * ((4 / 3 : ℝ) ^ m0 * x)
+
+/-- **Tao's event identity in Prop 5.2**, deterministic form: if the orbit of odd `N` stays within a factor `Γ` of
+`(3/4)^i N` up to step `n ≥ m₀ ≥ 1`, and `(4/3)Γ² ≤ Λ < (4/3)^{m₀}Γ^{−2}`, then first passage at step `n` into `E` holds iff
+`Syr^{n−m₀} N ∈ E'` (both directions in `First.window_iff`). -/
+theorem window_iff {x Γ Λ : ℝ} {N n m0 : ℕ} {E : Set ℕ} (hN : N % 2 = 1) (hx : 0 < x) (hΓ : 0 < Γ)
+    (hm0 : 1 ≤ m0) (hmn : m0 ≤ n)
+    (htr : ∀ i ≤ n, (3 / 4 : ℝ) ^ i * N ≤ Γ * syr^[i] N ∧ (syr^[i] N : ℝ) ≤ Γ * ((3 / 4 : ℝ) ^ i * N))
+    (hΛ : 4 / 3 * Γ ^ 2 ≤ Λ) (hm : Λ * Γ ^ 2 < (4 / 3 : ℝ) ^ m0) :
+    (FirstAt x N n ∧ syr^[n] N ∈ E) ↔ InE' x m0 Λ E (syr^[n - m0] N) := by
+  obtain ⟨k, hk⟩ : ∃ k, k = n - m0 := ⟨_, rfl⟩
+  rw [← hk]
+  have hkn : k + m0 = n := by omega
+  have hit : ∀ i, syr^[i] (syr^[k] N) = syr^[i + k] N := fun i => (Function.iterate_add_apply syr i k N).symm
+  set u : ℝ := (4 / 3 : ℝ) ^ m0 with hu
+  have hu0 : 0 < u := by positivity
+  have hpow : ∀ j, (3 / 4 : ℝ) ^ (j + m0) * u = (3 / 4 : ℝ) ^ j := fun j => by
+    rw [hu, pow_add, mul_assoc, ← mul_pow]; norm_num
+  have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg _
+  have hΓ2 : Γ ^ 2 ≤ Λ := by nlinarith
+  constructor
+  · rintro ⟨⟨hle, hgt⟩, hE⟩
+    refine ⟨syr_iterate_odd hN k, ⟨by rw [hit, show m0 + k = n by omega]; refine hle,
+      fun i hi => by rw [hit]; refine hgt _ (by omega)⟩, by rw [hit, show m0 + k = n by omega]; refine hE, ?_, ?_⟩
+    · -- lower window: `u x ≤ Λ M`
+      obtain ⟨n1, hn1⟩ : ∃ n1, n = n1 + 1 := ⟨n - 1, by omega⟩
+      have hx1 : x < syr^[n1] N := hgt n1 (by omega)
+      have h1 := (htr n1 (by omega)).2
+      have h2 := (htr k (by omega)).1
+      have e1 : (3 / 4 : ℝ) ^ k = (3 / 4 : ℝ) ^ n1 * (3 / 4) * u := by
+        rw [← pow_succ, ← hn1, ← hkn, hpow]
+      have : u * x ≤ 4 / 3 * Γ ^ 2 * syr^[k] N := by
+        have hs : (0 : ℝ) ≤ syr^[k] N := Nat.cast_nonneg _
+        calc u * x ≤ u * (Γ * ((3 / 4 : ℝ) ^ n1 * N)) := by nlinarith
+          _ = 4 / 3 * Γ * ((3 / 4 : ℝ) ^ k * N) := by rw [e1]; ring
+          _ ≤ 4 / 3 * Γ * (Γ * syr^[k] N) := by gcongr
+          _ = 4 / 3 * Γ ^ 2 * syr^[k] N := by ring
+      have hs : (0 : ℝ) ≤ syr^[k] N := Nat.cast_nonneg _
+      nlinarith
+    · -- upper window: `M ≤ Λ u x`
+      have h1 := (htr n le_rfl).1
+      have h2 := (htr k (by omega)).2
+      have e1 : (3 / 4 : ℝ) ^ k = (3 / 4 : ℝ) ^ n * u := by rw [← hkn, hpow]
+      have hb : (3 / 4 : ℝ) ^ n * N ≤ Γ * x := le_trans h1 (mul_le_mul_of_nonneg_left hle hΓ.le)
+      calc (syr^[k] N : ℝ) ≤ Γ * ((3 / 4 : ℝ) ^ n * N * u) := by rw [e1] at h2; linarith
+        _ ≤ Γ * (Γ * x * u) := by gcongr
+        _ = Γ ^ 2 * (u * x) := by ring
+        _ ≤ Λ * (u * x) := by gcongr
+  · rintro ⟨-, ⟨hleM, hgtM⟩, hEM, hlo, -⟩
+    rw [hit, show m0 + k = n by omega] at hleM hEM
+    refine ⟨⟨hleM, fun i hi => ?_⟩, hEM⟩
+    rcases lt_or_ge i k with hik | hik
+    · have h1 := (htr i (by omega)).1
+      have h2 := (htr k (by omega)).2
+      have hpk : (3 / 4 : ℝ) ^ k ≤ (3 / 4 : ℝ) ^ i := pow_le_pow_of_le_one (by norm_num) (by norm_num) hik.le
+      have hM : (syr^[k] N : ℝ) ≤ Γ ^ 2 * syr^[i] N := by
+        calc (syr^[k] N : ℝ) ≤ Γ * ((3 / 4 : ℝ) ^ k * N) := h2
+          _ ≤ Γ * ((3 / 4 : ℝ) ^ i * N) := by gcongr
+          _ ≤ Γ * (Γ * syr^[i] N) := by gcongr
+          _ = Γ ^ 2 * syr^[i] N := by ring
+      by_contra hc
+      push Not at hc
+      have hs : (0 : ℝ) ≤ syr^[i] N := Nat.cast_nonneg _
+      have hΛ0 : 0 ≤ Λ := le_trans (by positivity) hΛ
+      have : u * x ≤ Λ * Γ ^ 2 * x :=
+        calc u * x ≤ Λ * syr^[k] N := hlo
+          _ ≤ Λ * (Γ ^ 2 * syr^[i] N) := by gcongr
+          _ ≤ Λ * (Γ ^ 2 * x) := by gcongr
+          _ = Λ * Γ ^ 2 * x := by ring
+      nlinarith
+    · have := hgtM (i - k) (by omega)
+      rwa [hit, show i - k + k = i by omega] at this
+
+/-- **Tao's (5.14)**: off the deviation event, the orbit of odd `N ≥ 4^{n₀}` stays within a factor `2^{λ+1}` of
+`(3/4)^i N` for `i ≤ n₀`. -/
+theorem track_of_not_dev {N n0 : ℕ} (hN : N % 2 = 1) {lam : ℝ} (hlam : 0 ≤ lam) (hdev : ¬DevEv lam (vvec n0 N))
+    (hN4 : (4 : ℝ) ^ n0 ≤ N) :
+    ∀ i ≤ n0, (3 / 4 : ℝ) ^ i * N ≤ (2 : ℝ) ^ (lam + 1) * syr^[i] N ∧
+      (syr^[i] N : ℝ) ≤ (2 : ℝ) ^ (lam + 1) * ((3 / 4 : ℝ) ^ i * N) := by
+  have hA1 : (1 : ℝ) ≤ (2 : ℝ) ^ lam := Real.one_le_rpow (by norm_num) hlam
+  have hA2 : (2 : ℝ) ^ (lam + 1) = 2 * (2 : ℝ) ^ lam := by rw [Real.rpow_add (by norm_num), Real.rpow_one]; ring
+  have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg _
+  intro i hi
+  rcases Nat.eq_zero_or_pos i with rfl | hipos
+  · simp only [pow_zero, one_mul, Function.iterate_zero, id_eq]
+    constructor <;> nlinarith
+  obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
+  unfold DevEv at hdev
+  push Not at hdev
+  obtain ⟨hup, hdn⟩ := hdev j (mem_range.mpr (by omega))
+  rw [← vsum_eq_Ssum (N := N) hi] at hup hdn
+  set s := (vlist (vvec (j + 1) N)).sum with hs
+  obtain ⟨t1, t2⟩ := syr_track hN (j + 1)
+  rw [← hs] at t1 t2
+  set A := (2 : ℝ) ^ lam with hA
+  set B := (2 : ℝ) ^ s with hB
+  set F := (4 : ℝ) ^ (j + 1) with hF
+  have hB0 : 0 < B := by positivity
+  have hF0 : 0 < F := by positivity
+  have hrp : ∀ r : ℕ, (2 : ℝ) ^ r = (2 : ℝ) ^ (r : ℝ) := fun r => (Real.rpow_natCast 2 r).symm
+  have hF2 : F = (2 : ℝ) ^ ((2 * (j + 1) : ℕ) : ℝ) := by
+    rw [← hrp, hF, pow_mul]; norm_num
+  have hBAF : B ≤ A * F := by
+    rw [hB, hF2, hA, hrp, ← Real.rpow_add (by norm_num)]
+    refine Real.rpow_le_rpow_of_exponent_le (by norm_num) ?_
+    push_cast at hup ⊢; linarith
+  have hFAB : F ≤ A * B := by
+    rw [hB, hF2, hA, hrp, ← Real.rpow_add (by norm_num)]
+    refine Real.rpow_le_rpow_of_exponent_le (by norm_num) ?_
+    push_cast at hdn ⊢; linarith
+  have h34 : (3 / 4 : ℝ) ^ (j + 1) = 3 ^ (j + 1) / F := by rw [hF, div_pow]
+  have h3 : (0 : ℝ) < 3 ^ (j + 1) := by positivity
+  have hFN : F ≤ N := le_trans (pow_le_pow_right₀ (by norm_num) hi) hN4
+  constructor
+  · have : 3 ^ (j + 1) / F * N ≤ A * (3 ^ (j + 1) / B * N) := by
+      rw [← mul_assoc, ← mul_div_assoc]
+      refine mul_le_mul_of_nonneg_right ?_ hN0
+      rw [div_le_div_iff₀ hF0 hB0]; nlinarith
+    rw [h34, hA2]
+    have hs0 : (0 : ℝ) ≤ syr^[j + 1] N := Nat.cast_nonneg _
+    nlinarith
+  · have e1 : 3 ^ (j + 1) / B * N ≤ A * (3 ^ (j + 1) / F * N) := by
+      rw [← mul_assoc, ← mul_div_assoc]
+      refine mul_le_mul_of_nonneg_right ?_ hN0
+      rw [div_le_div_iff₀ hB0 hF0]; nlinarith
+    have e2 : (3 : ℝ) ^ (j + 1) ≤ A * (3 ^ (j + 1) / F * N) := by
+      have : (3 : ℝ) ^ (j + 1) ≤ 3 ^ (j + 1) / F * N := by
+        rw [div_mul_eq_mul_div, le_div_iff₀ hF0]; nlinarith
+      nlinarith [show (0 : ℝ) ≤ 3 ^ (j + 1) / F * N by positivity]
+    rw [h34, hA2]
+    linarith
 
 end Riemann.Collatz.Tao.First

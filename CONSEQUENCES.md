@@ -131,6 +131,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Case 3's late first passage: for m ≥ m₀(A,c) and 100s ≤ 317(m+1), Σ_{j ≥ ⌊4m/5⌋} P(FP s j ·) ≤ c·m^{−A} (Chernoff at y = 997/1000, ratio 3.989 < 4) | `late_08_small` (CollatzTaoWalk) |
 | Tao (7.53) as a recursion: QG(K,j,l) ≤ Vit(ss), first passage iterated over any list of levels ss with the penalty cw kept at each landing point (Vit monotone in its terminal function) | `QG_le_Vit` (CollatzTaoWalk) |
 | First passage is local in time (Tao (7.48), time half): P(renewal at step i, height l'') ≤ √2/√(i+1), hence Σ_l P(FP s j l) ≤ 185220·√2·C/√(j+1) for every level s | `tsum_FP_time_le` (CollatzTaoWalk) |
+| Lemma 7.4 uniqueness: two all-black triangles of a phase with white points within box distance R ≥ 1 outside them and corners at j ≥ 1 that share a point have the same corner (triangles are unit-step connected) | `tri_unique` (CollatzTaoBlack) |
 
 ## Proven in the literature, not formalised here
 

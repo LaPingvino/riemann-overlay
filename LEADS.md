@@ -3432,3 +3432,10 @@ bound the chance of landing near an `s'`-separated set. [inferred] Tao's sum ove
 over `j` of `s^{−1/2} G`). A sup bound times the number of separated points inside the `s^{0.6}` window gives `≪ D (1/s' + s^{−1/2}·…)`.
 Whether that suffices for `s' ≤ m^{0.4}`, `s > m/log² m` should be checked before formalizing Lemma 7.10. Here `s^{−1/2} ≤ (log m)/√m ≪ 1/s'`
 holds when `s' ≤ m^{0.4}`, so the sup bound appears enough.
+
+## `501` — triangle uniqueness is formal
+
+`tri_unique` closes item 1 of `LEADS 499`. With it, the family of triangles (one per black point via `tao_black_triangle`) is well defined:
+the corner `c(p)` of a black point's triangle does not depend on which black point of that triangle produced it. Next is Lemma 7.10's
+geometric core, Tao's "outside `E'`, a landing point inside a large triangle `Δ'` sits within `O(A²(1+p))` of `(j_{Δ'}, l_Δ)`, and those points are
+`≫ s'`-separated". That separation is the disjointness of `tri_unique` applied at the row `l_Δ + ⌊s'/2⌋`.

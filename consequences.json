@@ -124,7 +124,8 @@
   "collatz.triDepth": "Tao (7.52) for our triangles: |θ(j,l)| ≥ 9^{j−1}/3^n for 3∤ξ, 2(j−1)<n, so a point (j,l) in a triangle with top row ls satisfies 100(ls−l) ≤ 317(⌈n/2⌉+1−j)",
   "collatz.late08": "Case 3's late first passage: for m ≥ m₀(A,c) and 100s ≤ 317(m+1), Σ_{j ≥ ⌊4m/5⌋} P(FP s j ·) ≤ c·m^{−A} (Chernoff at y = 997/1000, ratio 3.989 < 4)",
   "collatz.iterFP": "Tao (7.53) as a recursion: QG(K,j,l) ≤ Vit(ss), first passage iterated over any list of levels ss with the penalty cw kept at each landing point (Vit monotone in its terminal function)",
-  "collatz.fpTimeLocal": "First passage is local in time (Tao (7.48), time half): P(renewal at step i, height l'') ≤ √2/√(i+1), hence Σ_l P(FP s j l) ≤ 185220·√2·C/√(j+1) for every level s"
+  "collatz.fpTimeLocal": "First passage is local in time (Tao (7.48), time half): P(renewal at step i, height l'') ≤ √2/√(i+1), hence Σ_l P(FP s j l) ≤ 185220·√2·C/√(j+1) for every level s",
+  "collatz.triUnique": "Lemma 7.4 uniqueness: two all-black triangles of a phase with white points within box distance R ≥ 1 outside them and corners at j ≥ 1 that share a point have the same corner (triangles are unit-step connected)"
  },
  "edges": [
   {
@@ -758,6 +759,13 @@
    ],
    "to": "collatz.fpTimeLocal",
    "lean": "Riemann.CollatzTaoWalk:tsum_FP_time_le"
+  },
+  {
+   "from": [
+    "collatz.blackTriangles"
+   ],
+   "to": "collatz.triUnique",
+   "lean": "Riemann.CollatzTaoBlack:tri_unique"
   }
  ]
 }

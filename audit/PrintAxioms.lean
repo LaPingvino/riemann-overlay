@@ -264,3 +264,9 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.hold_le_Chold
 #print axioms Riemann.Collatz.Tao.Walk.sum_succ_mul_pow_le
 #print axioms Riemann.Collatz.Tao.Walk.tsum_FP_time_le
+-- 501: triangle uniqueness
+#print axioms Riemann.Collatz.Tao.Black.InTri_mono
+#print axioms Riemann.Collatz.Tao.Black.seg_propagate
+#print axioms Riemann.Collatz.Tao.Black.tri_subset
+#print axioms Riemann.Collatz.Tao.Black.InTri_corner
+#print axioms Riemann.Collatz.Tao.Black.tri_unique

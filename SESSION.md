@@ -23152,3 +23152,21 @@ fetched again from arXiv and re-extracted. Case 3 was read again (`LEADS 496`).
 **Ledger.** Unchanged.
 
 **Might-mean:** the first-passage time does not concentrate on any single step. Lemma 7.10's probabilistic input is in place (`LEADS 500`).
+
+## 501 — Lemma 7.4's uniqueness: triangles that meet coincide
+
+**Piece (Joop, 2026-12-18).** "Keep iterating." `500` was pushed as `6158441`.
+
+**Placed in `Riemann/CollatzTaoBlack.lean`.** Standard three axioms each.
+* `InTri_mono`: a triangle (with `t ≥ 0`) is closed under moving toward its corner.
+* `seg_propagate`: if `S` absorbs each `T`-point adjacent to an `S`-point, then `S` spreads along unit-step segments of `T`.
+* **`tri_subset`**: `T₂` all black, white points just outside `T₁`, a shared point give `T₂ ⊆ T₁`. The proof walks in four legs, from the shared
+  point to `T₂`'s corner and on to any point of `T₂`. A step out of `T₁` would land on a point that is both white (outside `T₁`, adjacent)
+  and black (in `T₂`).
+* `InTri_corner`, and **`tri_unique`**: both inclusions give equal corners.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 89 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Tao's triangle family is well defined in our formalization. Lemma 7.10's separation step can use it (`LEADS 501`).

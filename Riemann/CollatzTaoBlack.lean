@@ -32,6 +32,9 @@ Not yet done: the disjoint-union bookkeeping. Prop 7.3 then needs Tao's Lemma 2.
 `489`: `nine_pow_le_two_pow`, `window_near_tri`, `tao_window_white` (Case 2's white window next to each triangle).
 `496`: **`taoθ_ge_pow`** (the sharper floor `|θ(j,l)| ≥ 9^{j−1}/3^n`), `depth_of_pow_le` (from `9^{100} ≤ 2^{317}`), and **`tao_tri_depth`**:
 a point `(j,l)` in a triangle with top row `ls` has `100 (ls − l) ≤ 317 (⌈n/2⌉ + 1 − j)`. This is Tao's (7.52) with `317/100 ≥ log 9/log 2`.
+`501`: `InTri_mono`, `seg_propagate`, **`tri_subset`**, `InTri_corner`, and **`tri_unique`**: two all-black triangles with white points just
+outside them (`R ≥ 1`), corners at `j ≥ 1`, that share a point have the same corner. This is Tao's "`Δ` and `Δ'` intersect forces `Δ = Δ'`".
+It applies to `tao_black_triangle`'s output.
 -/
 
 namespace Riemann.Collatz.Tao.Black
@@ -970,5 +973,112 @@ theorem tao_tri_depth {n : ℕ} {ξ : ZMod (3 ^ n)} (hξ : ¬ 3 ∣ ξ.val) {ε 
   have : ((100 * s : ℕ) : ℤ) ≤ ((317 * ((n + 1) / 2 - a) : ℕ) : ℤ) := by exact_mod_cast hd
   push_cast [Nat.cast_sub hak] at this
   omega
+
+/-! ## Lemma 7.4's uniqueness: triangles that meet coincide (`SESSION 501`) -/
+
+/-- Triangles are closed under moving toward the corner: `j` down to `js`, `l` up to `ls`. -/
+theorem InTri_mono {js ls : ℤ} {t ε : ℝ} (ht : 0 ≤ t) {j l j' l' : ℤ} (h : InTri js ls t ε (j, l))
+    (hj1 : js ≤ j') (hj2 : j' ≤ j) (hl1 : l ≤ l') (hl2 : l' ≤ ls) : InTri js ls t ε (j', l') := by
+  obtain ⟨-, -, hb⟩ := h
+  refine ⟨hj1, hl2, le_trans ?_ hb⟩
+  simp only
+  refine mul_le_mul_of_nonneg_right (mul_le_mul (zpow9_mono (by omega)) (zpow2_mono (by omega)) (by positivity)
+    (by positivity)) ht
+
+/-- **Propagation along a segment**: if `S` absorbs every `T`-point adjacent to it, then `S` spreads along any unit-step segment of
+`T`-points that starts in `S`. -/
+theorem seg_propagate {S T : ℤ × ℤ → Prop}
+    (H : ∀ q q0, T q → S q0 → |q.1 - q0.1| ≤ 1 → |q.2 - q0.2| ≤ 1 → S q)
+    (j l a b : ℤ) (ha : |a| ≤ 1) (hb : |b| ≤ 1) :
+    ∀ n : ℕ, S (j, l) → (∀ k : ℕ, k ≤ n → T (j + k * a, l + k * b)) → S (j + n * a, l + n * b)
+  | 0, hS, _ => by simpa using hS
+  | n + 1, hS, hT => by
+    have ih := seg_propagate H j l a b ha hb n hS (fun k hk => hT k (by omega))
+    refine H _ _ (hT (n + 1) le_rfl) ih ?_ ?_
+    · simp only; push_cast; rw [show j + (n + 1) * a - (j + n * a) = a by ring]; refine ha
+    · simp only; push_cast; rw [show l + (n + 1) * b - (l + n * b) = b by ring]; refine hb
+
+/-- **Lemma 7.4's uniqueness, one inclusion**: let `T₁`, `T₂` be triangles of a phase `θ` with corner values `|θ(corner)|`. Suppose
+`T₂` is all black with `js₂ ≥ 1`, points outside `T₁` within box distance `R ≥ 1` of it are white, and the two triangles share a point.
+Then `T₂ ⊆ T₁`. -/
+theorem tri_subset {θ : ℤ → ℤ → ℝ} {ε : ℝ} {R : ℕ} (hR : 1 ≤ R) {js₁ ls₁ js₂ ls₂ : ℤ} (hjs₂ : 1 ≤ js₂)
+    (hb₂ : ∀ q, InTri js₂ ls₂ |θ js₂ ls₂| ε q → |θ q.1 q.2| ≤ ε)
+    (hw₁ : ∀ q : ℤ × ℤ, 1 ≤ q.1 → ¬ InTri js₁ ls₁ |θ js₁ ls₁| ε q →
+      (∃ q0, InTri js₁ ls₁ |θ js₁ ls₁| ε q0 ∧ |q.1 - q0.1| ≤ R ∧ |q.2 - q0.2| ≤ R) → ε < |θ q.1 q.2|)
+    {p : ℤ × ℤ} (hp₁ : InTri js₁ ls₁ |θ js₁ ls₁| ε p) (hp₂ : InTri js₂ ls₂ |θ js₂ ls₂| ε p) :
+    ∀ q, InTri js₂ ls₂ |θ js₂ ls₂| ε q → InTri js₁ ls₁ |θ js₁ ls₁| ε q := by
+  set T₁ := InTri js₁ ls₁ |θ js₁ ls₁| ε
+  set T₂ := InTri js₂ ls₂ |θ js₂ ls₂| ε
+  have ht : 0 ≤ |θ js₂ ls₂| := abs_nonneg _
+  have H : ∀ q q0, T₂ q → T₁ q0 → |q.1 - q0.1| ≤ 1 → |q.2 - q0.2| ≤ 1 → T₁ q := by
+    intro q q0 hq hq0 h1 h2
+    by_contra hn
+    have hR' : (1 : ℤ) ≤ R := by exact_mod_cast hR
+    have hwq := hw₁ q (le_trans hjs₂ hq.1) hn ⟨q0, hq0, h1.trans hR', h2.trans hR'⟩
+    have := hb₂ q hq
+    linarith
+  obtain ⟨px, py⟩ := p
+  intro q hq
+  obtain ⟨qx, qy⟩ := q
+  have hq2 : T₂ (qx, qy) := hq
+  have hp2 := hp₂
+  obtain ⟨hpx, hpy, -⟩ := hp₂
+  obtain ⟨hqx, hqy, -⟩ := hq
+  simp only at hpx hpy hqx hqy
+  -- leg 1: `(px, py) → (js₂, py)`, decreasing `j`
+  have h1 : T₁ (js₂, py) := by
+    have := seg_propagate H px py (-1) 0 (by norm_num) (by norm_num) (px - js₂).toNat hp₁ (fun k hk => by
+      have hk' : (k : ℤ) ≤ px - js₂ := by omega
+      refine InTri_mono ht hp2 (by omega) (by omega) (by simp) (by simp; omega))
+    rw [show px + ((px - js₂).toNat : ℕ) * (-1 : ℤ) = js₂ by omega, show py + ((px - js₂).toNat : ℕ) * (0 : ℤ) = py by ring]
+      at this
+    refine this
+  -- leg 2: `(js₂, py) → (js₂, ls₂)`, increasing `l`
+  have h2 : T₁ (js₂, ls₂) := by
+    have := seg_propagate H js₂ py 0 1 (by norm_num) (by norm_num) (ls₂ - py).toNat h1 (fun k hk => by
+      have hk' : (k : ℤ) ≤ ls₂ - py := by omega
+      refine InTri_mono ht hp2 (by simp) (by simp; omega) (by omega) (by omega))
+    rw [show js₂ + ((ls₂ - py).toNat : ℕ) * (0 : ℤ) = js₂ by ring, show py + ((ls₂ - py).toNat : ℕ) * (1 : ℤ) = ls₂ by omega]
+      at this
+    refine this
+  -- leg 3: `(js₂, ls₂) → (js₂, qy)`, decreasing `l`
+  have h3 : T₁ (js₂, qy) := by
+    have := seg_propagate H js₂ ls₂ 0 (-1) (by norm_num) (by norm_num) (ls₂ - qy).toNat h2 (fun k hk => by
+      have hk' : (k : ℤ) ≤ ls₂ - qy := by omega
+      refine InTri_mono ht hq2 (by simp) (by simp; omega) (by omega) (by omega))
+    rw [show js₂ + ((ls₂ - qy).toNat : ℕ) * (0 : ℤ) = js₂ by ring, show ls₂ + ((ls₂ - qy).toNat : ℕ) * (-1 : ℤ) = qy by omega]
+      at this
+    refine this
+  -- leg 4: `(js₂, qy) → (qx, qy)`, increasing `j`
+  have := seg_propagate H js₂ qy 1 0 (by norm_num) (by norm_num) (qx - js₂).toNat h3 (fun k hk => by
+    have hk' : (k : ℤ) ≤ qx - js₂ := by omega
+    refine InTri_mono ht hq2 (by omega) (by omega) (by simp) (by simp; omega))
+  rw [show js₂ + ((qx - js₂).toNat : ℕ) * (1 : ℤ) = qx by omega, show qy + ((qx - js₂).toNat : ℕ) * (0 : ℤ) = qy by ring]
+    at this
+  refine this
+
+
+/-- A nonempty triangle with `t ≥ 0` contains its corner. -/
+theorem InTri_corner {js ls : ℤ} {t ε : ℝ} (ht : 0 ≤ t) {q : ℤ × ℤ} (h : InTri js ls t ε q) : InTri js ls t ε (js, ls) := by
+  obtain ⟨j, l⟩ := q
+  refine InTri_mono ht h le_rfl h.1 h.2.1 le_rfl
+
+/-- **Lemma 7.4's uniqueness**: two triangles of the phase `θ` that are each all black, each with white points just outside them
+(`R ≥ 1`), with corners in `j ≥ 1`, and sharing a point, have the same corner. -/
+theorem tri_unique {θ : ℤ → ℤ → ℝ} {ε : ℝ} {R : ℕ} (hR : 1 ≤ R) {js₁ ls₁ js₂ ls₂ : ℤ} (hjs₁ : 1 ≤ js₁) (hjs₂ : 1 ≤ js₂)
+    (hb₁ : ∀ q, InTri js₁ ls₁ |θ js₁ ls₁| ε q → |θ q.1 q.2| ≤ ε)
+    (hb₂ : ∀ q, InTri js₂ ls₂ |θ js₂ ls₂| ε q → |θ q.1 q.2| ≤ ε)
+    (hw₁ : ∀ q : ℤ × ℤ, 1 ≤ q.1 → ¬ InTri js₁ ls₁ |θ js₁ ls₁| ε q →
+      (∃ q0, InTri js₁ ls₁ |θ js₁ ls₁| ε q0 ∧ |q.1 - q0.1| ≤ R ∧ |q.2 - q0.2| ≤ R) → ε < |θ q.1 q.2|)
+    (hw₂ : ∀ q : ℤ × ℤ, 1 ≤ q.1 → ¬ InTri js₂ ls₂ |θ js₂ ls₂| ε q →
+      (∃ q0, InTri js₂ ls₂ |θ js₂ ls₂| ε q0 ∧ |q.1 - q0.1| ≤ R ∧ |q.2 - q0.2| ≤ R) → ε < |θ q.1 q.2|)
+    {p : ℤ × ℤ} (hp₁ : InTri js₁ ls₁ |θ js₁ ls₁| ε p) (hp₂ : InTri js₂ ls₂ |θ js₂ ls₂| ε p) :
+    js₁ = js₂ ∧ ls₁ = ls₂ := by
+  have s21 := tri_subset hR hjs₂ hb₂ hw₁ hp₁ hp₂
+  have s12 := tri_subset hR hjs₁ hb₁ hw₂ hp₂ hp₁
+  obtain ⟨h1, h2, -⟩ := s21 _ (InTri_corner (abs_nonneg _) hp₂)
+  obtain ⟨h3, h4, -⟩ := s12 _ (InTri_corner (abs_nonneg _) hp₁)
+  simp only at h1 h2 h3 h4
+  refine ⟨by omega, by omega⟩
 
 end Riemann.Collatz.Tao.Black

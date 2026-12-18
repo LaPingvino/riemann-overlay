@@ -3402,3 +3402,10 @@ This replaces the Case 3 sketch in `LEADS 495`. Tao counts white points, not pen
 Chernoff exponent per step is about `(2−c)log y − 2 log(2−y)`, which is negative for `c < 3.994`. Our depth ratio is
 `317/100 / (0.8 − 0.004) ≈ 3.982`. The other half is `P(j[k+1,k+P] ≥ 0.1m)`: `P` further renewal gaps, each geometric, so union-bound by
 `P · (3/4)^{0.1m/P}`. That needs the renewal times after first passage as a process, which `QG_le_FP` at level `0` iterated would give.
+
+## `498` — (7.53) as a recursion
+
+`QG_le_Vit` at `ss = s :: replicate P 0` is Tao's (7.53). `Vit_mono` lets the terminal `QG` be replaced by the inductive bound
+`M·max(N−j',1)^{−A}`, which is Tao's step to (7.54). Next: in `Vit`, bound each `cw` by `1 − 2ε²·1_W` and drop the white set at
+non-white points, then split the terminal on `j ≥ 0.9m` (from `late_08_small` plus a `P`-gap tail at level `0`). The (7.56) counting
+(Lemmas 7.9 and 7.10) is the remaining large piece.

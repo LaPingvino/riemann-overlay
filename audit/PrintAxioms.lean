@@ -256,3 +256,6 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.chernoff_3989
 #print axioms Riemann.Collatz.Tao.Walk.chernoff_ratio_le
 #print axioms Riemann.Collatz.Tao.Walk.late_08_small
+-- 498: iterated first passage (7.53)
+#print axioms Riemann.Collatz.Tao.Walk.Vit_mono
+#print axioms Riemann.Collatz.Tao.Walk.QG_le_Vit

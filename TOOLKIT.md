@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| Tao (7.53): `QG ≤ Vit ss`, first passage iterated over a list of levels, penalties kept | proved (`498`) | `Vit`, `Vit_mono`, `QG_le_Vit` |
 | Case 3 late tail: `Σ_{j ≥ ⌊4m/5⌋} P(FP s j ·) ≤ c m^{−A}` for `100s ≤ 317(m+1)`, `m ≥ m₀` | proved (`497`) | `chernoff_3989`, `chernoff_ratio_le`, `late_08_small` |
 | Tao (7.52): `|θ(j,l)| ≥ 9^{j−1}/3^n`; triangle depth `100(ls−l) ≤ 317(⌈n/2⌉+1−j)` | proved (`496`) | `taoθ_ge_pow`, `depth_of_pow_le`, `tao_tri_depth` |
 | Prop 7.8 Case 2 for large `m`, any phase (window white, `ls − (l−3) ≤ log² m`) and for `taoθ` | proved (`495`) | `Qt_case2_large`, `tao_Qt_case2` |

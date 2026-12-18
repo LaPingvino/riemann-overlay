@@ -129,6 +129,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Tao Prop 7.8 Case 2 for Tao's phase, large m: ∃ R₀, for R ≥ R₀, 1 ≤ R, 18^R ε ≤ 1/100, A, there is m₀ such that for m ≥ m₀ a black (N−m−1, l−3) of taoθ has a triangle top ls with ls−(l−3) ≤ log² m ⇒ Qt(N−m,l) ≤ m^{−A}·M | `tao_Qt_case2` (CollatzTaoWalk) |
 | Tao (7.52) for our triangles: \|θ(j,l)\| ≥ 9^{j−1}/3^n for 3∤ξ, 2(j−1)<n, so a point (j,l) in a triangle with top row ls satisfies 100(ls−l) ≤ 317(⌈n/2⌉+1−j) | `tao_tri_depth` (CollatzTaoBlack) |
 | Case 3's late first passage: for m ≥ m₀(A,c) and 100s ≤ 317(m+1), Σ_{j ≥ ⌊4m/5⌋} P(FP s j ·) ≤ c·m^{−A} (Chernoff at y = 997/1000, ratio 3.989 < 4) | `late_08_small` (CollatzTaoWalk) |
+| Tao (7.53) as a recursion: QG(K,j,l) ≤ Vit(ss), first passage iterated over any list of levels ss with the penalty cw kept at each landing point (Vit monotone in its terminal function) | `QG_le_Vit` (CollatzTaoWalk) |
 
 ## Proven in the literature, not formalised here
 

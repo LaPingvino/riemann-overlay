@@ -56,6 +56,8 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `497`: `chernoff_3989` (`ρ^{1000} < y^{3989}` at `y = 997/1000`, kernel-checked), `chernoff_ratio_le`, and **`late_08_small`**: for `m ≥ m₀(A, c)`
   and `100s ≤ 317(m+1)` (the depth bound `tao_tri_depth`), first passage over `s` at a step `≥ ⌊4m/5⌋` has mass `≤ c m^{−A}`. This is Tao's
   `P(j[1,k] ≥ 0.8m) ≪ e^{−cm}` in Case 3.
+* `498`: `Vit` (first passage iterated over a list of levels, with the penalty kept at each landing point and a terminal function `F`),
+  `Vit_mono`, and **`QG_le_Vit`**: `QG ≤ Vit` with terminal `QG`. At levels `s :: List.replicate P 0` this is Tao's (7.53).
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -2438,5 +2440,39 @@ theorem late_08_small (A : ℕ) {c : ℝ} (hc : 0 < c) :
   linarith
 
 end Late08
+
+/-! ## Iterated first passage, Tao's (7.53) (`SESSION 498`) -/
+
+/-- **Iterated first passage** (the recursion behind Tao's (7.53)): for a list of levels `s₁, s₂, …`, restart at the first passage over
+`s₁`, keep the penalty of the step into the landing point, then restart over `s₂` from there, and so on. Once the list is empty, use the
+terminal function `F`. Mass with no passage by the horizon `K` is counted as `1`. -/
+noncomputable def Vit (ε : ℝ) (φ : ℤ → ℤ → ℝ) (F : ℕ → ℤ → ℤ → ENNReal) : List ℕ → ℕ → ℤ → ℤ → ENNReal
+  | [], K, j, l => F K j l
+  | s :: ss, K, j, l =>
+      (∑ j' ∈ range (K + 1), ∑' l' : ℕ, P (FP s j' l') *
+        (ENNReal.ofReal (cw ε φ (j + j' - 1) (l + l' - 3)) * Vit ε φ F ss (K - j') (j + j') (l + l'))) +
+      P (⋃ j' ∈ range (K + 1), ⋃ l' : ℕ, FP s j' l')ᶜ
+
+/-- `Vit` is monotone in the terminal function. -/
+theorem Vit_mono {ε : ℝ} {φ : ℤ → ℤ → ℝ} {F G : ℕ → ℤ → ℤ → ENNReal} (h : ∀ K j l, F K j l ≤ G K j l) :
+    ∀ (ss : List ℕ) (K : ℕ) (j l : ℤ), Vit ε φ F ss K j l ≤ Vit ε φ G ss K j l
+  | [], K, j, l => h K j l
+  | s :: ss, K, j, l => by
+    simp only [Vit]
+    gcongr with j' hj' l'
+    refine Vit_mono h ss _ _ _
+
+/-- **(7.53)**: `QG` is bounded by the iterated first-passage recursion with terminal `QG`, for any list of levels. -/
+theorem QG_le_Vit {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) :
+    ∀ (ss : List ℕ) (K : ℕ) (j l : ℤ),
+      ENNReal.ofReal (QG ε φ K j l) ≤ Vit ε φ (fun K j l => ENNReal.ofReal (QG ε φ K j l)) ss K j l
+  | [], K, j, l => le_rfl
+  | s :: ss, K, j, l => by
+    refine (QG_le_FP hε hε1 φ K j l s).trans ?_
+    simp only [Vit]
+    gcongr with j' hj' l'
+    rw [ENNReal.ofReal_mul (cw_bounds hε hε1 φ _ _).1]
+    gcongr
+    refine QG_le_Vit hε hε1 φ ss _ _ _
 
 end Riemann.Collatz.Tao.Walk

@@ -23101,3 +23101,21 @@ fetched again from arXiv and re-extracted. Case 3 was read again (`LEADS 496`).
 **Ledger.** Unchanged.
 
 **Might-mean:** the first-passage half of Case 3's `0.9m` split is formal at Tao's depth bound (`LEADS 497`).
+
+## 498 — iterated first passage, Tao's (7.53)
+
+**Piece (Joop, 2026-12-18).** The cycle continued. `497` was pushed as `d70be3f`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `Vit ε φ F ss K j l`: recursion over a list of levels `ss`. At level `s`, it sums `P(FP s j' l') · cw(landing step) · Vit` (rest) from the
+  landing point, over `j' ≤ K`, and adds the no-passage mass. With the list empty, it returns the terminal `F K j l`.
+* `Vit_mono`: monotone in `F`.
+* **`QG_le_Vit`**: `ofReal(QG K j l) ≤ Vit` with terminal `QG`, for every list. The proof is induction on the list via `QG_le_FP`
+  (`cw ≥ 0` splits `ofReal` of the product).
+* [inferred] `ss = s :: replicate P 0` is Tao's (7.53): first passage over `s`, then `P` single renewals.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 87 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Case 3's main inequality has its recursive skeleton (`LEADS 498`).

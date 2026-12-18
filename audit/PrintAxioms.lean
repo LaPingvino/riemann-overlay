@@ -313,3 +313,6 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Black.land_near_corner
 #print axioms Riemann.Collatz.Tao.Black.corner_times_sep
 #print axioms Riemann.Collatz.Tao.Black.sameCorner_blackTris
+-- 510: Lemma 7.10 window split
+#print axioms Riemann.Collatz.Tao.Walk.window_core
+#print axioms Riemann.Collatz.Tao.Walk.window_split

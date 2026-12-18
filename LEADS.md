@@ -3509,3 +3509,12 @@ At each such time, `land_near_corner` gives a corner time `σ` with `σ ≤ j + 
 That set is separated by `corner_times_sep`. Not yet checked: that `tao_black_triangle`'s output lies in `BlackTris (taoθ n ξ) ε R`. Its
 statement has the same black and white clauses, but the coordinate match needs a look. Next is the window event's probability, with
 `sum_FP_near_sep`, `fp_conc_early`/`fp_conc_late`, `tsum_FP_overshoot_le`, and `P_FP_inc_ge`.
+
+## `510` — the window split
+
+`window_split` reduces the window event to five sums. Four are already bounded: early (`fp_conc_early`), late (`fp_conc_late`),
+overshoot (`tsum_FP_overshoot_le`), and increment (`P_FP_inc_ge` with `tsum_FP_eq_one`). The fifth is the near term. Its condition depends
+only on `j'`, and the set of `j'` satisfying it is the `τ + a` neighbourhood of the shifted `BigNear` corner times. `corner_times_sep` makes
+those times `x`-separated, so `card_near_sep` and `tsum_FP_time_le` bound it as in `sum_FP_near_sep`. Next: convert the near term to
+`sum_FP_near_sep`'s form. The corner times are integers `js' − j`; the near condition forces `js' − j ≥ j' − a > J₀ − a ≥ 0`, so they are
+natural numbers there.

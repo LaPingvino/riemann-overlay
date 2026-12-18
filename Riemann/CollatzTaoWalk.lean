@@ -79,6 +79,9 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `508`: `N3` (the number of `b = 3` steps among the first `τ`), `N3_succ`, `P_eq_three` (`P(b = 3) = 1/4`), **`lintegral_half_pow_N3`**
   (`E(1/2)^{N₃(τ)} = (7/8)^τ`, by induction with `indepFun_R_Rb`), and **`P_N3_lt`**: `P(N₃(τ) < p) ≤ (7/8)^τ 2^p`. So `p` renewal blocks
   end by time `τ` except with probability `(7/8)^τ 2^p`, which is small for `τ ≥ 8p`.
+* `510`: `window_core` and **`window_split`**: for a `SameCorner` family, `P`(the walk from `(j,l) ∈ Δ` visits a member of size `≥ s'`
+  within `τ` steps after first passage) is at most early + late + overshoot + increment terms, plus the passage times near the corner time of a
+  `BigNear` member. This is Lemma 7.10's reduction to `sum_FP_near_sep`, in window form.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -3363,5 +3366,65 @@ theorem P_N3_lt (τ p : ℕ) : P {ω | N3 τ ω < p} ≤ ENNReal.ofReal ((7 / 8 
   rw [← ENNReal.ofReal_div_of_pos (by positivity)]
   congr 1
   rw [div_eq_mul_inv, ← inv_pow, show (1 / 2 : ℝ)⁻¹ = 2 by norm_num]
+
+/-! ## Lemma 7.10's window split (`SESSION 510`) -/
+
+/-- **Deterministic core of the window split**: after first passage over `s` at `(j', l')` with `J₀ < j' < J₁`, overshoot `l' ≤ s + b`, and
+increment `< c` over the next `τ` steps, a visit at time `i ∈ [j', j'+τ]` to a member of size `≥ s'` of a `SameCorner` family puts `j + j'`
+within `a` before, and `τ` after, the corner time of a `BigNear` member. -/
+theorem window_core {ε : ℝ} {𝒯 : Set (ℤ × ℤ × ℝ)} (h𝒯 : SameCorner ε 𝒯) {Δ : ℤ × ℤ × ℝ} (hΔ : Δ ∈ 𝒯) {j l : ℤ}
+    (h0 : InTri Δ.1 Δ.2.1 Δ.2.2 ε (j, l)) {s : ℕ} (hs : (s : ℤ) = Δ.2.1 - l) {s' : ℤ} {a b c τ J0 J1 : ℕ}
+    (hbc : b + c ≤ a) (haJ : a ≤ J0) (hJ : 10 * (J1 + τ) ≤ 3 * s) {j' l' : ℕ} {ω : ℕ → ℕ} (hω : ω ∈ FP s j' l')
+    (hj0 : J0 < j') (hj1 : j' < J1) (hl' : l' ≤ s + b) (hinc : ¬ (B j' ω + c ≤ B (j' + τ) ω)) {i : ℕ} (hi1 : j' ≤ i)
+    (hi2 : i ≤ j' + τ) {Δ' : ℤ × ℤ × ℝ} (hΔ' : Δ' ∈ 𝒯) (hbig : (2 : ℝ) ^ s' * Δ'.2.2 ≤ ε)
+    (hin : InTri Δ'.1 Δ'.2.1 Δ'.2.2 ε (j + i, l + B i ω)) :
+    BigNear ε Δ.2.1 a s' Δ' ∧ j + j' < Δ'.1 + a ∧ Δ'.1 ≤ j + j' + τ := by
+  obtain ⟨-, -, hBl, hsl, -⟩ := hω
+  have hBi := B_mono ω hi1
+  have hBi2 := B_mono ω hi2
+  have h9 : (9 : ℝ) ^ (j + i - j) ≤ (2 : ℝ) ^ (Δ.2.1 - l) := by
+    rw [show j + i - j = ((i : ℕ) : ℤ) by ring, ← hs, zpow_natCast, zpow_natCast]
+    have hi3 : i ≤ 3 * s / 10 := by rw [Nat.le_div_iff_mul_le (by norm_num)]; omega
+    refine (pow_le_pow_right₀ (by norm_num) hi3).trans (nine_pow_le_two_pow s)
+  obtain ⟨hA, hB, hC⟩ := land_near_corner h𝒯 hΔ hΔ' (a := a) h0 hin (by omega) (by omega)
+    (by have := h0.1; simp only at this; omega) h9 hbig
+  refine ⟨hC, by omega, by omega⟩
+
+open Classical in
+/-- **Window split for Lemma 7.10.** For a `SameCorner` family, the probability that the walk from `(j, l) ∈ Δ` visits a member of size
+`≥ s'` at some time within `τ` after first passage over `s = ls − l` is at most: an early term (`j_FP ≤ J₀`), a late term (`j_FP ≥ J₁`), an
+overshoot term (`l_FP > s + b`), an increment term (`B` grows by `≥ c` in `τ` steps after first passage), and a near term (`j + j_FP` is within
+`a` before, and `τ` after, the corner time of a `BigNear` member). -/
+theorem window_split {ε : ℝ} {𝒯 : Set (ℤ × ℤ × ℝ)} (h𝒯 : SameCorner ε 𝒯) {Δ : ℤ × ℤ × ℝ} (hΔ : Δ ∈ 𝒯) {j l : ℤ}
+    (h0 : InTri Δ.1 Δ.2.1 Δ.2.2 ε (j, l)) {s : ℕ} (hs : (s : ℤ) = Δ.2.1 - l) (s' : ℤ) {a b c τ J0 J1 : ℕ}
+    (hbc : b + c ≤ a) (haJ : a ≤ J0) (hJ : 10 * (J1 + τ) ≤ 3 * s) :
+    ∑' j', ∑' l', P (FP s j' l' ∩ {ω | ∃ i, j' ≤ i ∧ i ≤ j' + τ ∧ ∃ Δ' ∈ 𝒯, (2 : ℝ) ^ s' * Δ'.2.2 ≤ ε ∧
+        InTri Δ'.1 Δ'.2.1 Δ'.2.2 ε (j + i, l + B i ω)}) ≤
+      ∑' j', ∑' l', (if j' ≤ J0 then P (FP s j' l') else 0) +
+      ∑' j', ∑' l', (if J1 ≤ j' then P (FP s j' l') else 0) +
+      ∑' j', ∑' l', (if s + b < l' then P (FP s j' l') else 0) +
+      ∑' j', ∑' l', P (FP s j' l' ∩ {ω | B j' ω + c ≤ B (j' + τ) ω}) +
+      ∑' j', ∑' l', (if J0 < j' ∧ j' < J1 ∧ ∃ Δ' ∈ 𝒯, BigNear ε Δ.2.1 a s' Δ' ∧ j + j' < Δ'.1 + a ∧ Δ'.1 ≤ j + j' + τ
+        then P (FP s j' l') else 0) := by
+  simp only [← ENNReal.tsum_add]
+  refine ENNReal.tsum_le_tsum fun j' => ENNReal.tsum_le_tsum fun l' => ?_
+  set G := FP s j' l' ∩ {ω | ∃ i, j' ≤ i ∧ i ≤ j' + τ ∧ ∃ Δ' ∈ 𝒯, (2 : ℝ) ^ s' * Δ'.2.2 ≤ ε ∧
+        InTri Δ'.1 Δ'.2.1 Δ'.2.2 ε (j + i, l + B i ω)}
+  have hGF : P G ≤ P (FP s j' l') := measure_mono Set.inter_subset_left
+  by_cases e1 : j' ≤ J0
+  · rw [if_pos e1]; refine hGF.trans (le_trans le_self_add (le_trans le_self_add (le_trans le_self_add le_self_add)))
+  by_cases e2 : J1 ≤ j'
+  · rw [if_pos e2]; refine hGF.trans (le_trans le_add_self (le_trans le_self_add (le_trans le_self_add le_self_add)))
+  by_cases e3 : s + b < l'
+  · rw [if_pos e3]; refine hGF.trans (le_trans le_add_self (le_trans le_self_add le_self_add))
+  by_cases e5 : J0 < j' ∧ j' < J1 ∧ ∃ Δ' ∈ 𝒯, BigNear ε Δ.2.1 a s' Δ' ∧ j + j' < Δ'.1 + a ∧ Δ'.1 ≤ j + j' + τ
+  · rw [if_pos e5]; refine hGF.trans le_add_self
+  rw [if_neg e1, if_neg e2, if_neg e3, if_neg e5]
+  simp only [zero_add, add_zero]
+  refine measure_mono fun ω hω => ⟨hω.1, ?_⟩
+  by_contra hinc
+  obtain ⟨hF, i, hi1, hi2, Δ', hΔ', hbig, hin⟩ := hω
+  refine e5 ⟨by omega, by omega, Δ', hΔ', window_core h𝒯 hΔ h0 hs hbc haJ hJ hF (by omega) (by omega) (by omega) hinc hi1 hi2
+    hΔ' hbig hin⟩
 
 end Riemann.Collatz.Tao.Walk

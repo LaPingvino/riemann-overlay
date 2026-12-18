@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| Lemma 7.10 window split: visit to a large member ≤ early + late + overshoot + increment + near-corner terms | proved (`510`) | `window_core`, `window_split` |
 | Few renewals is rare: `E(1/2)^{N₃(τ)} = (7/8)^τ`, `P(N₃(τ) < p) ≤ (7/8)^τ 2^p` | proved (`508`) | `N3`, `N3_succ`, `P_eq_three`, `lintegral_half_pow_N3`, `P_N3_lt` |
 | Fresh walk after first passage: `P(FP ∩ {b_{j+1..j+n} ∈ E}) = P(FP)·P(b_{1..n} ∈ E)`; increment tail | proved (`507`) | `P_Rb_preimage`, `P_FP_inter_Rb`, `B_add`, `B_eq_Rb`, `P_FP_inc_ge` |
 | First passage near a separated set: `≤ ((J₁+2D−J₀)/s'+1)(2D+1)·C'/√(J₀+2)` + early + late tails | proved (`505`) | `card_sep_le`, `card_near_sep`, `sum_FP_on_le`, `sum_FP_near_sep` |

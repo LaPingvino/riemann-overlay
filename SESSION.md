@@ -23317,3 +23317,21 @@ bounded `p` and `s' = 4^A(1+p)³`. That allows a window form of the lemma (`LEAD
 **Ledger.** Unchanged.
 
 **Might-mean:** Lemma 7.10's geometry now speaks about the family as a whole. The window probability is next (`LEADS 509`).
+
+## 510 — Lemma 7.10's window split
+
+**Piece (Joop, 2026-12-18).** "Keep iterating." `509` was pushed as `ccb56d9`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* **`window_core`**: the deterministic step. After first passage at `(j', l')` with `J₀ < j' < J₁`, `l' ≤ s + b`, and increment `< c` over `τ`
+  steps, a visit at `i ∈ [j', j'+τ]` to a size-`≥ s'` member gives a `BigNear` member with `j + j' < js' + a` and `js' ≤ j + j' + τ`. It
+  uses `land_near_corner`. The hypothesis `10(J₁ + τ) ≤ 3s` gives `9^i ≤ 2^s` (`nine_pow_le_two_pow`), `a ≤ J₀` keeps `js ≤ j + i − a`, and
+  `B_mono` sandwiches `l + B_i` in `(ls, ls + a]`.
+* **`window_split`**: a pointwise case split over the first-passage point (early, late, overshoot, near), where the remaining case lies in the
+  increment event by `window_core`. Then `ENNReal.tsum_add` sums the cases.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 98 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Lemma 7.10 is reduced to five sums. Four have bounds already, and the near term is next (`LEADS 510`).

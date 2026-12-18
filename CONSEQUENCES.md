@@ -140,6 +140,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Fresh walk after first passage: P(FP s j l ∩ {b_{j+1..j+n} ∈ E}) = P(FP s j l)·P(b_{1..n} ∈ E) for any E (blocks are stationary; R_j ⟂ Rb_j); increment tail P(FP ∧ B_{j+n} − B_j ≥ x) ≤ P(FP)·(y²/(2−y)²)^n/y^x | `P_FP_inter_Rb` (CollatzTaoWalk) |
 | Few renewals is rare: E(1/2)^{N₃(τ)} = (7/8)^τ for N₃(τ) the number of b = 3 steps among the first τ, hence P(N₃(τ) < p) ≤ (7/8)^τ·2^p (p renewal blocks end by time τ) | `P_N3_lt` (CollatzTaoWalk) |
 | Triangle families: in a same-corner family (Tao's black triangles, via tri_unique), landing just above Δ's top in a member of size ≥ s' puts the time within a after its corner time, and corner times of such members are x-separated (9^x ≤ 2^{h−a}, a ≤ h ≤ s') | `land_near_corner` (CollatzTaoBlack) |
+| Lemma 7.10 window split: for a SameCorner family, P(walk visits a member of size ≥ s' within τ steps after first passage over s) ≤ early + late + overshoot + increment terms + P(j + j_FP within a before / τ after a BigNear corner time) | `window_split` (CollatzTaoWalk) |
 
 ## Proven in the literature, not formalised here
 

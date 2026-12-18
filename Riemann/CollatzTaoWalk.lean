@@ -85,6 +85,9 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `511`: **`near_term_le`**: `window_split`'s near term is `≤ ((J₁ + 2D − J₀)/(x+1) + 1)(2D+1) · C'/√(J₀+2)` with `D = a + τ`, for
   `a ≤ h ≤ s'`, `9^x ≤ 2^{h−a}`. The shifted `BigNear` corner times form an `(x+1)`-separated `Finset ℕ` (`corner_times_sep`), and
   `card_near_sep` and `tsum_FP_time_le` finish.
+* `512`: **`lemma710_window`**: Tao's Lemma 7.10 in window form with explicit parameters. For a `SameCorner` family, `P`(a visit to a member
+  of size `≥ s'` within `τ` steps after first passage over `s`) is bounded by the two concentration tails, the overshoot tail, the increment tail,
+  and the near term.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -3483,5 +3486,48 @@ theorem near_term_le {ε : ℝ} {𝒯 : Set (ℤ × ℤ × ℝ)} (h𝒯 : SameCo
         rw [nsmul_eq_mul]
         gcongr
         refine card_near_sep S (by omega) hsep J0 J1 D
+
+/-! ## Tao's Lemma 7.10, window form (`SESSION 512`) -/
+
+/-- **Tao's Lemma 7.10, window form, explicit.** Let `𝒯` be a `SameCorner` family and `(j,l) ∈ Δ ∈ 𝒯` with `s = ls − l`. Assume
+`b + c ≤ a ≤ J₀`, `10(J₁ + τ) ≤ 3s`, `4J₀ ≤ s + 1`, `i₀ ≤ J₁`, `a ≤ h ≤ s'`, `0 ≤ x`, `9^x ≤ 2^{h−a}`, `0 < u, u' ≤ 1/2`, `1 ≤ y < 2`.
+Then the probability that the walk visits a member of size `≥ s'` within `τ` steps after first passage over `s` is at most
+`e^{−u(s+1−4J₀)+2(s+1)u²} + e^{−u'(4i₀−s)+2su'²} + i₀(3/4)^{J₁−i₀} + 441 C (20/21)^{b+1} + (y²/(2−y)²)^τ/y^c`
+` + ((J₁+2D−J₀)/(x+1)+1)(2D+1)·C'/√(J₀+2)`, with `D = a + τ`. -/
+theorem lemma710_window {ε : ℝ} {𝒯 : Set (ℤ × ℤ × ℝ)} (h𝒯 : SameCorner ε 𝒯) {Δ : ℤ × ℤ × ℝ} (hΔ : Δ ∈ 𝒯) {j l : ℤ}
+    (h0 : InTri Δ.1 Δ.2.1 Δ.2.2 ε (j, l)) {s : ℕ} (hs : (s : ℤ) = Δ.2.1 - l) (s' : ℤ) {a b c τ J0 J1 i0 : ℕ}
+    (hbc : b + c ≤ a) (haJ : a ≤ J0) (hJ : 10 * (J1 + τ) ≤ 3 * s) (hJ0 : 4 * J0 ≤ s + 1) (hi0 : i0 ≤ J1)
+    {h x : ℤ} (hah : (a : ℤ) ≤ h) (hhs : h ≤ s') (hx0 : 0 ≤ x) (hx : (9 : ℝ) ^ x ≤ (2 : ℝ) ^ (h - a))
+    {u u' y : ℝ} (hu0 : 0 ≤ u) (hu : u ≤ 1 / 2) (hu0' : 0 < u') (hu' : u' ≤ 1 / 2) (hy1 : 1 ≤ y) (hy2 : y < 2) :
+    ∑' j', ∑' l', P (FP s j' l' ∩ {ω | ∃ i, j' ≤ i ∧ i ≤ j' + τ ∧ ∃ Δ' ∈ 𝒯, (2 : ℝ) ^ s' * Δ'.2.2 ≤ ε ∧
+        InTri Δ'.1 Δ'.2.1 Δ'.2.2 ε (j + i, l + B i ω)}) ≤
+      ENNReal.ofReal (Real.exp (-(u * ((s : ℝ) + 1 - 4 * J0)) + 2 * ((s : ℝ) + 1) * u ^ 2)) +
+      ENNReal.ofReal (Real.exp (-(u' * (4 * i0 - s)) + 2 * s * u' ^ 2) + i0 * (3 / 4) ^ (J1 - i0)) +
+      ENNReal.ofReal (441 * Chold * (20 / 21) ^ (b + 1)) +
+      ENNReal.ofReal ((y ^ 2 / (2 - y) ^ 2) ^ τ / y ^ c) +
+      ((((J1 + 2 * (a + τ) - J0) / (x.toNat + 1) + 1) * (2 * (a + τ) + 1) : ℕ) : ENNReal) *
+        ENNReal.ofReal (185220 * Real.sqrt 2 * Chold / Real.sqrt (J0 + 2)) := by
+  classical
+  refine (window_split h𝒯 hΔ h0 hs s' hbc haJ hJ).trans ?_
+  gcongr ?_ + ?_ + ?_ + ?_ + ?_
+  · -- early
+    have e : ∑' j', ∑' l', (if j' ≤ J0 then P (FP s j' l') else 0) = ∑ j' ∈ range (J0 + 1), ∑' l', P (FP s j' l') := by
+      rw [tsum_eq_sum (s := range (J0 + 1)) fun j' hj' => by
+        rw [Finset.mem_range] at hj'; simp only [if_neg (show ¬ j' ≤ J0 by omega), tsum_zero]]
+      refine Finset.sum_congr rfl fun j' hj' => tsum_congr fun l' => if_pos (by rw [Finset.mem_range] at hj'; omega)
+    rw [e]; refine fp_conc_early s J0 hJ0 hu0 hu
+  · refine fp_conc_late s J1 i0 hi0 hu0' hu'
+  · -- overshoot
+    rw [ENNReal.tsum_comm]
+    refine le_trans (le_of_eq (tsum_congr fun l' => ?_)) (tsum_FP_overshoot_le s b)
+    split_ifs <;> simp
+  · -- increment
+    calc ∑' j', ∑' l', P (FP s j' l' ∩ {ω | B j' ω + c ≤ B (j' + τ) ω})
+        ≤ ∑' j', ∑' l', P (FP s j' l') * ENNReal.ofReal ((y ^ 2 / (2 - y) ^ 2) ^ τ / y ^ c) :=
+          ENNReal.tsum_le_tsum fun j' => ENNReal.tsum_le_tsum fun l' => P_FP_inc_ge s j' l' τ c hy1 hy2
+      _ = ENNReal.ofReal ((y ^ 2 / (2 - y) ^ 2) ^ τ / y ^ c) := by
+          simp only [ENNReal.tsum_mul_right]
+          rw [← ENNReal.tsum_prod (f := fun j' l' => P (FP s j' l')), tsum_FP_eq_one, one_mul]
+  · refine near_term_le h𝒯 Δ.2.1 j s' hah hhs hx0 hx haJ s
 
 end Riemann.Collatz.Tao.Walk

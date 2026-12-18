@@ -23351,3 +23351,22 @@ bounded `p` and `s' = 4^A(1+p)³`. That allows a window form of the lemma (`LEAD
 **Ledger.** Unchanged.
 
 **Might-mean:** every term of Lemma 7.10's window split now has a bound. Assembly with explicit parameters is next (`LEADS 511`).
+
+## 512 — Tao's Lemma 7.10, window form
+
+**Piece (Joop, 2026-12-18).** "Keep iterating." `511` was pushed as `6e43975`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms.
+* **`lemma710_window`**: `window_split` followed by five bounds.
+  1. Early: `tsum_eq_sum` to `fp_conc_early`.
+  2. Late: `fp_conc_late`.
+  3. Overshoot: `ENNReal.tsum_comm` to `tsum_FP_overshoot_le`.
+  4. Increment: `P_FP_inc_ge`, summed against `tsum_FP_eq_one` via `ENNReal.tsum_prod`.
+  5. Near: `near_term_le`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 100 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** "large triangles are rarely encountered shortly after a lengthy crossing" is formal, for any `SameCorner` family and in
+window form. The asymptotic parameter choice is next (`LEADS 512`).

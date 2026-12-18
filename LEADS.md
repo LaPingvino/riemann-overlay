@@ -3526,3 +3526,11 @@ Lemma 7.10 in window form follows by adding `fp_conc_early`, `fp_conc_late`, `ts
 `tsum_FP_eq_one`). Two conversions remain. `window_split` writes the early and late terms as `tsum`s of `ite`, while `fp_conc_*` use a
 `range` sum and an `if J ≤ j` `tsum`. The overshoot term needs `tsum_comm` to match `tsum_FP_overshoot_le`. Next is that assembly, with
 explicit parameters.
+
+## `512` — Lemma 7.10 (window form) is proved with explicit parameters
+
+[inferred] Parameter choice for the endgame (`p < P`, `s' = 4^A(1+p)³`, `s > m/log² m`): `a = A²(1+p)`, `b = c = a/2`, `τ = 8p + a`,
+`h = ⌊s'/2⌋`, `x = ⌊(h−a)/3.17⌋`, `J₀ = ⌊(s+1)/4 − T√s⌋`, `J₁ = ⌈s/4 + T√s⌉`, `i₀ = J₁ − ⌈T√s⌉`, `u = u' = T/√s`, `y = 1 + 1/10`.
+The tails are then `2e^{−cT²} + (overshoot e^{−ca}) + (increment e^{−ca})`, and the near term is `≲ D(T/s' + 1/√s)`. As `m → ∞`, `s → ∞`,
+leaving `≲ A²(1+p)·T/s' + e^{−cA²(1+p)}` plus `e^{−cT²}`. With `T = A`, this is Tao's bound up to the factor `T`, and still summable over `p`
+against `s' = 4^A(1+p)³`. Next: an asymptotic corollary (∃ m₀, ∀ s ≥ s₀, …) with these choices. Then Lemma 7.9, and the deterministic (7.68).

@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| **Tao's Lemma 7.10** (window form, explicit parameters) | proved (`512`) | `lemma710_window` |
 | Lemma 7.10 near term: `≤ ((J₁+2D−J₀)/(x+1)+1)(2D+1)·C'/√(J₀+2)` | proved (`511`) | `near_term_le` |
 | Lemma 7.10 window split: visit to a large member ≤ early + late + overshoot + increment + near-corner terms | proved (`510`) | `window_core`, `window_split` |
 | Few renewals is rare: `E(1/2)^{N₃(τ)} = (7/8)^τ`, `P(N₃(τ) < p) ≤ (7/8)^τ 2^p` | proved (`508`) | `N3`, `N3_succ`, `P_eq_three`, `lintegral_half_pow_N3`, `P_N3_lt` |

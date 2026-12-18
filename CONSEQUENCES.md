@@ -142,6 +142,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Triangle families: in a same-corner family (Tao's black triangles, via tri_unique), landing just above Δ's top in a member of size ≥ s' puts the time within a after its corner time, and corner times of such members are x-separated (9^x ≤ 2^{h−a}, a ≤ h ≤ s') | `land_near_corner` (CollatzTaoBlack) |
 | Lemma 7.10 window split: for a SameCorner family, P(walk visits a member of size ≥ s' within τ steps after first passage over s) ≤ early + late + overshoot + increment terms + P(j + j_FP within a before / τ after a BigNear corner time) | `window_split` (CollatzTaoWalk) |
 | Lemma 7.10 near term: P(j_FP ∈ (J₀,J₁) near a BigNear corner time) ≤ ((J₁+2D−J₀)/(x+1)+1)(2D+1)·C'/√(J₀+2), D = a + τ, 9^x ≤ 2^{h−a}, a ≤ h ≤ s' | `near_term_le` (CollatzTaoWalk) |
+| Tao Lemma 7.10 (window form, explicit): for a SameCorner family, P(visit to a member of size ≥ s' within τ steps after first passage over s) ≤ e^{−u(s+1−4J₀)+2(s+1)u²} + e^{−u'(4i₀−s)+2su'²} + i₀(3/4)^{J₁−i₀} + 441C(20/21)^{b+1} + (y²/(2−y)²)^τ/y^c + ((J₁+2D−J₀)/(x+1)+1)(2D+1)C'/√(J₀+2) | `lemma710_window` (CollatzTaoWalk) |
 
 ## Proven in the literature, not formalised here
 

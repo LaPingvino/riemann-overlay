@@ -520,3 +520,6 @@ import Riemann
 -- 570: orbit tracking and (5.12)
 #print axioms Riemann.Collatz.Tao.First.syr_track
 #print axioms Riemann.Collatz.Tao.First.plog_dev_le
+-- 571: affine event identity
+#print axioms Riemann.Collatz.Tao.First.vvec_syr_iff
+#print axioms Riemann.Collatz.Tao.First.vvec_syr_unique

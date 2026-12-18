@@ -24510,3 +24510,20 @@ deterministic tracking estimate and instantiates (5.12) on a logarithmic block.
 **Ledger.** Unchanged.
 
 **Might-mean:** steps 1–2 of the `LEADS 568` plan are in place. `LEADS 570` turns to the first-passage window.
+
+## 571 — (1.20): the affine event identity behind (5.18)
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `570` was pushed as `e0aeca2`. Step 5 of the `LEADS 568` plan
+needs the event `{vvec = a, Syr^n = M}` as one linear equation.
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* `matches_of_affine`: for odd `M`, `3^n N + F(a) = 2^{|a|} M` gives `Matches (vlist a) N` and `Syr^n N = M`, through
+  `matches_iff` and `affine_of_matches`.
+* **`vvec_syr_iff`**: for odd `N` and `M`, the event holds iff that equation holds (both directions are proved in `First.vvec_syr_iff`).
+* `vvec_syr_unique`: at most one `N` per pair `(a, M)`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the pointwise part of (5.18) holds. `LEADS 571` gives the mass computation as the next step.

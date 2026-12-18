@@ -48,6 +48,9 @@ Props 1.9 and 1.14, comes later.
   finite set has `Plog ≤ P_{Geom} + 2·2^k/(aW) + 2·3^n(2/3)^k`).
 * `570`: `syr_iterate_ge` (`3^n N ≤ 2^{|a|} Syr^n N`), `vsum_eq_Ssum`, **`syr_track`**
   (`(3^j/2^s) N ≤ Syr^j N ≤ (3^j/2^s) N + 3^j`), `DevEv`, and **`plog_dev_le`** (Tao's (5.12) on a logarithmic block).
+* `571`: `matches_of_affine`, **`vvec_syr_iff`** (for odd `N`, `M`: `vvec n N = a ∧ Syr^n N = M` iff
+  `3^n N + F(a) = 2^{|a|} M`, both directions in `First.vvec_syr_iff`), and `vvec_syr_unique` (at most one `N` per pair
+  `(a, M)`).
 -/
 
 open Finset
@@ -1849,5 +1852,42 @@ theorem plog_dev_le {n k : ℕ} (hk : 1 ≤ k) {a b : ℝ} (ha : (2 : ℝ) ^ k �
   have := Pr_dev_uniform (n := n) hlam hlamn
   unfold DevEv
   linarith
+
+/-! ## (1.20): the affine event identity behind (5.18) (`SESSION 571`) -/
+
+/-- **Lemma 2.1 in affine form**: for odd `M`, the equation `3^n N + F(a) = 2^{|a|} M` forces `N` to match `a` and
+`Syr^n N = M`. -/
+theorem matches_of_affine {n : ℕ} (a : Fin n → ℕ) {N M : ℕ} (hM : M % 2 = 1)
+    (h : 3 ^ n * N + F (vlist a) = 2 ^ (vlist a).sum * M) : Matches (vlist a) N ∧ syr^[n] N = M := by
+  have hm : Matches (vlist a) N := by
+    rw [matches_iff _ (vlist_pos a), vlist_length, h]
+    obtain ⟨q, rfl⟩ : ∃ q, M = 2 * q + 1 := ⟨M / 2, by omega⟩
+    rw [show 2 ^ (vlist a).sum * (2 * q + 1) = 2 ^ ((vlist a).sum + 1) * q + 2 ^ (vlist a).sum by ring,
+      Nat.mul_add_mod, Nat.mod_eq_of_lt (Nat.pow_lt_pow_right (by norm_num) (by omega))]
+  refine ⟨hm, ?_⟩
+  have e := affine_of_matches _ N hm
+  rw [vlist_length, h] at e
+  exact_mod_cast Nat.eq_of_mul_eq_mul_left (by positivity) e
+
+/-- **The event `vvec = a ∧ Syr^n = M`, pointwise**: for odd `N` and `M`, it holds iff `3^n N + F(a) = 2^{|a|} M`; the reverse direction is
+`First.matches_of_affine`. -/
+theorem vvec_syr_iff {n : ℕ} (a : Fin n → ℕ) {N M : ℕ} (hN : N % 2 = 1) (hM : M % 2 = 1) :
+    (vvec n N = a ∧ syr^[n] N = M) ↔ 3 ^ n * N + F (vlist a) = 2 ^ (vlist a).sum * M := by
+  constructor
+  · rintro ⟨rfl, rfl⟩
+    have e := affine_of_matches _ N (matches_vvec n hN)
+    rw [vlist_length] at e
+    rw [← e, mul_comm]
+  · intro h
+    obtain ⟨hm, hs⟩ := matches_of_affine a hM h
+    refine ⟨(vvec_eq_of_matches hm).symm, hs⟩
+
+/-- Uniqueness: for given `a` and `M`, at most one `N` has `vvec n N = a` and `Syr^n N = M`. -/
+theorem vvec_syr_unique {n : ℕ} (a : Fin n → ℕ) {N N' M : ℕ} (hN : N % 2 = 1) (hN' : N' % 2 = 1) (hM : M % 2 = 1)
+    (h : vvec n N = a ∧ syr^[n] N = M) (h' : vvec n N' = a ∧ syr^[n] N' = M) : N = N' := by
+  have e := (vvec_syr_iff a hN hM).mp h
+  have e' := (vvec_syr_iff a hN' hM).mp h'
+  have : 3 ^ n * N = 3 ^ n * N' := by omega
+  exact_mod_cast Nat.eq_of_mul_eq_mul_left (by positivity) this
 
 end Riemann.Collatz.Tao.First

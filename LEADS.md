@@ -4164,3 +4164,9 @@ On `¬DevEv λ (vvec n₀ N)` with `j + 1 ≤ n₀`: `s_{j+1} = Ssum j ∈ (2(j+
 `|T_x(N) − log(N/x)/log(4/3)| ≤ O(λ)` once `3^{n₀} ≪ x 2^{−λ}`. (5.16) needs `T_x(N) ∈ I_y` for `N` away from the ends of
 `[y, y^α]` by a factor `2^{O(λ)}`, plus the logarithmic mass of those ends: `≤ log(2^{O(λ)})/W ≪ λ/log y`. Then comes the event
 identity of Prop 5.2 (steps 4–5).
+
+## `571` — step 5 (pointwise) done; the mass `P(vvec = a, Syr^n = M)` comes next
+
+`vvec_syr_iff` turns the event into one linear equation, so under `Plog` its mass is `(1/N_{a,M})/W` when
+`N_{a,M} = (2^{|a|}M − F(a))/3^n` is an integer in the block, and `0` otherwise. Tao's (5.18) then sums this over `M ∈ E'` and
+compares with `2^{−|a|} 3^n ... /M`. The step-3 window (5.15)/(5.16) is still open and can go in either order.

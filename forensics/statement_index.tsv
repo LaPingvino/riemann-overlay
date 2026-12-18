@@ -458,6 +458,8 @@ ours	Riemann.CollatzTaoMix	theorem	redm_trans	{k m n : ℕ} (h1 : k ≤ m) (h2 :
 ours	Riemann.CollatzTaoMix	theorem	push_push	{k m n : ℕ} (h1 : k ≤ m) (h2 : m ≤ n) (g : ZMod (3 ^ n) → ℝ) : push h1 (push h2 g) = push (h1.trans h2) g	-	
 ours	Riemann.CollatzTaoMix	theorem	osc_chain	{m n' n : ℕ} (h1 : m ≤ n') (h2 : n' ≤ n) (g : ZMod (3 ^ n) → ℝ) : osc (h1.trans h2) g ≤ osc h2 g + osc h1 (push h2 g)	-	**The chain inequality for oscillations**: `Osc_{m,n}(g) ≤ Osc_{n',n}(g) + Osc_{m,n'}(push g)` for `m ≤ n' ≤ n`.
 ours	Riemann.CollatzTaoMix	theorem	push_glaw	{n' n : ℕ} (h : n' ≤ n) : push h (glaw n fun _ => True) = glaw n' fun _ => True	-	**Consistency of the laws** (Tao's (1.23)): pushing the law of `xsN n n` down to `ℤ/3^{n'}` gives the law of `xsN n' n'`.
+ours	Riemann.CollatzTaoMix	theorem	osc_telescope	{A : ℕ} (hA : 1 ≤ A) {C : ℝ} (hC0 : 0 ≤ C) (hC : ∀ (n m : ℕ) (hm : m ≤ n), 99 * n ≤ 100 * m → (n : ℝ) ^ A * osc hm (glaw n fun _ => True) ≤ C) : ∀ (n m : ℕ) (hm : m ≤ n), 1 ≤ m → osc hm (glaw n fun _ => True) ≤ (C + 199 * C + 2 * 200 ^ A) / (m : ℝ) ^ A - 199 * C / (n : ℝ) ^ A	-	The telescoping induction: from the bound near the top (`99n ≤ 100m`) to `Osc_{m,n} ≤ K/m^A − K'/n^A` for all `1 ≤ m ≤ n`.
+ours	Riemann.CollatzTaoMix	theorem	prop114	(A : ℕ) : ∃ K : ℝ, ∀ (n m : ℕ) (hm : m ≤ n), 1 ≤ m → (m : ℝ) ^ A * osc hm (glaw n fun _ => True) ≤ K	-	**Tao's Proposition 1.14** (fine-scale mixing): for every `A` there is `C` with `Osc_{m,n}(Syrac(ℤ/3^n)) ≤ C·m^{−A}` for all `1 ≤ m ≤ n`.
 ours	Riemann.CollatzTaoWalk	theorem	indep	: iIndepFun (fun j (ω : ℕ → ℕ) => ω j) P	-	
 ours	Riemann.CollatzTaoWalk	theorem	law_b	(j s : ℕ) : P {ω | ω j = s} = ENNReal.ofReal (pascal s)	-	
 ours	Riemann.CollatzTaoWalk	theorem	measurable_B	(m : ℕ) : Measurable (B m)	-	

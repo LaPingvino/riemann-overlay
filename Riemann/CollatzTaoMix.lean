@@ -56,6 +56,8 @@ mixing of `Syrac(ℤ/3^n)`) from Proposition 1.17 (`syracFourierDecay`, `Collatz
 * `553`: `push` (fiber sums), `avgm_eq_push`, `sum_comp_redm`, `redm_trans`, `push_push`, **`osc_chain`**
   (`Osc_{m,n}(g) ≤ Osc_{n',n}(g) + Osc_{m,n'}(push g)` for `m ≤ n' ≤ n`), and **`push_glaw`** (Tao's consistency (1.23): the law of
   `X_n` pushed to `ℤ/3^{n'}` is the law of `X_{n'}`).
+* `554`: `osc_telescope` (strong induction on `n`, stepping `n → n − ⌊n/100⌋`) and **`prop114`**: Tao's Proposition 1.14,
+  `∀ A, ∃ K, ∀ 1 ≤ m ≤ n, m^A·Osc_{m,n}(Syrac(ℤ/3^n)) ≤ K`.
 -/
 
 open Finset
@@ -1825,5 +1827,95 @@ theorem push_glaw {n' n : ℕ} (h : n' ≤ n) : push h (glaw n fun _ => True) = 
   have := Pr_castAdd n' j (fun u => xsN n' n' (ext u) = c)
   unfold Pr at this
   convert this using 1 <;> refine tsum_congr fun u => ?_ <;> congr 1 <;> split_ifs <;> simp_all
+
+/-! ## Telescoping: Tao's Proposition 1.14 (`SESSION 554`) -/
+
+/-- The telescoping induction: from the bound near the top (`99n ≤ 100m`) to `Osc_{m,n} ≤ K/m^A − K'/n^A` for all `1 ≤ m ≤ n`. -/
+theorem osc_telescope {A : ℕ} (hA : 1 ≤ A) {C : ℝ} (hC0 : 0 ≤ C)
+    (hC : ∀ (n m : ℕ) (hm : m ≤ n), 99 * n ≤ 100 * m → (n : ℝ) ^ A * osc hm (glaw n fun _ => True) ≤ C) :
+    ∀ (n m : ℕ) (hm : m ≤ n), 1 ≤ m →
+      osc hm (glaw n fun _ => True) ≤ (C + 199 * C + 2 * 200 ^ A) / (m : ℝ) ^ A - 199 * C / (n : ℝ) ^ A := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+  intro m hm hm1
+  have hmR : (1 : ℝ) ≤ m := by exact_mod_cast hm1
+  have hnR : (1 : ℝ) ≤ n := by exact_mod_cast hm1.trans hm
+  have hmA : (0 : ℝ) < (m : ℝ) ^ A := by positivity
+  have hnA : (0 : ℝ) < (n : ℝ) ^ A := by positivity
+  have hmn : (m : ℝ) ^ A ≤ (n : ℝ) ^ A := pow_le_pow_left₀ (by linarith) (by exact_mod_cast hm) A
+  -- `K/m^A − K'/n^A ≥ (K − K')/n^A`
+  have hlow : (C + 2 * 200 ^ A) / (n : ℝ) ^ A ≤
+      (C + 199 * C + 2 * 200 ^ A) / (m : ℝ) ^ A - 199 * C / (n : ℝ) ^ A := by
+    have : (C + 199 * C + 2 * 200 ^ A) / (n : ℝ) ^ A ≤ (C + 199 * C + 2 * 200 ^ A) / (m : ℝ) ^ A :=
+      div_le_div_of_nonneg_left (by positivity) hmA hmn
+    have e : (C + 2 * 200 ^ A) / (n : ℝ) ^ A = (C + 199 * C + 2 * 200 ^ A) / (n : ℝ) ^ A - 199 * C / (n : ℝ) ^ A := by
+      field_simp; ring
+    linarith
+  by_cases htop : 99 * n ≤ 100 * m
+  · refine le_trans ?_ hlow
+    have h := hC n m hm htop
+    rw [le_div_iff₀ hnA]
+    have : (0 : ℝ) ≤ 2 * 200 ^ A := by positivity
+    nlinarith
+  by_cases hsmall : n < 200
+  · refine le_trans ?_ hlow
+    rw [le_div_iff₀ hnA]
+    have h200 : (n : ℝ) ^ A ≤ 200 ^ A := pow_le_pow_left₀ (by linarith) (by exact_mod_cast hsmall.le) A
+    have h2 := osc_law_le_two hm
+    have h0 := osc_nonneg hm (glaw n fun _ => True)
+    nlinarith
+  push Not at htop hsmall
+  -- the step `n' = n − ⌊n/100⌋`
+  obtain ⟨n', hn'⟩ : ∃ n', n' = n - n / 100 := ⟨_, rfl⟩
+  have h1 : m ≤ n' := by omega
+  have h2 : n' ≤ n := by omega
+  have hlt : n' < n := by omega
+  have h99 : 99 * n ≤ 100 * n' := by omega
+  have h199 : 200 * n' ≤ 199 * n := by omega
+  have hchain := osc_chain h1 h2 (glaw n fun _ => True)
+  rw [push_glaw h2] at hchain
+  have hstep := hC n n' h2 h99
+  have hrec := ih n' hlt m h1 hm1
+  have hn'R : (1 : ℝ) ≤ n' := by exact_mod_cast hm1.trans h1
+  have hn'A : (0 : ℝ) < (n' : ℝ) ^ A := by positivity
+  -- `199·C·(1/n'^A − 1/n^A) ≥ C/n^A`
+  have hratio : (200 : ℝ) * (n' : ℝ) ^ A ≤ 199 * (n : ℝ) ^ A := by
+    have hr : (200 : ℝ) * n' ≤ 199 * n := by exact_mod_cast h199
+    obtain ⟨k, rfl⟩ : ∃ k, A = k + 1 := ⟨A - 1, by omega⟩
+    rw [pow_succ, pow_succ]
+    have hk : (n' : ℝ) ^ k ≤ (n : ℝ) ^ k := pow_le_pow_left₀ (by linarith) (by exact_mod_cast h2) k
+    have hk0 : (0 : ℝ) ≤ (n' : ℝ) ^ k := by positivity
+    nlinarith [mul_le_mul_of_nonneg_left hr hk0, mul_le_mul_of_nonneg_left hk (by linarith : (0 : ℝ) ≤ 199 * n)]
+  have hgain : C / (n : ℝ) ^ A ≤ 199 * C / (n' : ℝ) ^ A - 199 * C / (n : ℝ) ^ A := by
+    rw [div_sub_div _ _ hn'A.ne' hnA.ne', div_le_div_iff₀ hnA (by positivity)]
+    nlinarith [mul_le_mul_of_nonneg_left hratio (mul_nonneg hC0 hnA.le)]
+  have hstep' : osc h2 (glaw n fun _ => True) ≤ C / (n : ℝ) ^ A := by
+    rw [le_div_iff₀ hnA]; linarith
+  calc osc hm (glaw n fun _ => True) = osc (h1.trans h2) (glaw n fun _ => True) := rfl
+    _ ≤ osc h2 (glaw n fun _ => True) + osc h1 (glaw n' fun _ => True) := hchain
+    _ ≤ C / (n : ℝ) ^ A + ((C + 199 * C + 2 * 200 ^ A) / (m : ℝ) ^ A - 199 * C / (n' : ℝ) ^ A) := add_le_add hstep' hrec
+    _ ≤ (C + 199 * C + 2 * 200 ^ A) / (m : ℝ) ^ A - 199 * C / (n : ℝ) ^ A := by linarith
+
+/-- **Tao's Proposition 1.14** (fine-scale mixing): for every `A` there is `C` with `Osc_{m,n}(Syrac(ℤ/3^n)) ≤ C·m^{−A}` for all
+`1 ≤ m ≤ n`. -/
+theorem prop114 (A : ℕ) : ∃ K : ℝ, ∀ (n m : ℕ) (hm : m ≤ n), 1 ≤ m →
+    (m : ℝ) ^ A * osc hm (glaw n fun _ => True) ≤ K := by
+  obtain ⟨C, hC⟩ := prop114_high (A + 1)
+  have hC0 : 0 ≤ C := by
+    have := hC 0 0 le_rfl (by norm_num)
+    simp only [Nat.cast_zero, zero_pow (Nat.succ_ne_zero A), zero_mul] at this
+    refine this
+  have ht := osc_telescope (A := A + 1) (by omega) hC0 hC
+  refine ⟨C + 199 * C + 2 * 200 ^ (A + 1), fun n m hm hm1 => ?_⟩
+  have hmR : (1 : ℝ) ≤ m := by exact_mod_cast hm1
+  have hmA : (0 : ℝ) < (m : ℝ) ^ (A + 1) := by positivity
+  have h := ht n m hm hm1
+  have hn0 : (0 : ℝ) ≤ 199 * C / (n : ℝ) ^ (A + 1) := by positivity
+  have h' : osc hm (glaw n fun _ => True) ≤ (C + 199 * C + 2 * 200 ^ (A + 1)) / (m : ℝ) ^ (A + 1) := by linarith
+  rw [le_div_iff₀ hmA] at h'
+  have h0 := osc_nonneg hm (glaw n fun _ => True)
+  have hle : (m : ℝ) ^ A ≤ (m : ℝ) ^ (A + 1) := pow_le_pow_right₀ hmR (by omega)
+  nlinarith [mul_le_mul_of_nonneg_right hle h0]
 
 end Riemann.Collatz.Tao.Mix

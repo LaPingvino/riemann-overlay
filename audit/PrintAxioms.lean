@@ -474,3 +474,6 @@ import Riemann
 -- 553: chain inequality and law consistency
 #print axioms Riemann.Collatz.Tao.Mix.osc_chain
 #print axioms Riemann.Collatz.Tao.Mix.push_glaw
+-- 554: Tao's Prop 1.14
+#print axioms Riemann.Collatz.Tao.Mix.osc_telescope
+#print axioms Riemann.Collatz.Tao.Mix.prop114

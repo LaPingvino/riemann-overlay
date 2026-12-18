@@ -184,6 +184,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Tao §6 per-piece bound: an event on a_0..a_p pinned to S_p = l with F_l < 3^n has Osc_{m,n} ≤ C_A·(q−(n−m)+1)^{−A}·(3^n 2^{−l})^{1/2}, n = p+1+q | `piece_osc_le` (CollatzTaoMix) |
 | Tao §6 assembled (parametric): Osc_{m,n}(law of X_n) ≤ P·L·C_A·√M/(m−P+1)^A + 2·(P/D + 3P/K + (u/(2−u))^P/u^{L₀}) under explicit parameter constraints | `osc_law_le` (CollatzTaoMix) |
 | Tao Prop 1.14 near the top ((1.28) for 0.99n ≤ m ≤ n): Osc_{m,n}(Syrac(ℤ/3^n)) ≪_A n^{−A} | `prop114_high` (CollatzTaoMix) |
+| Tao Prop 1.14 (fine-scale mixing of Syrac): for every A, Osc_{m,n}(Syrac(ℤ/3^n)) ≪_A m^{−A} for 1 ≤ m ≤ n | `prop114` (CollatzTaoMix) |
 
 ## Proven in the literature, not formalised here
 

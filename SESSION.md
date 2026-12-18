@@ -24166,3 +24166,21 @@ a misplaced `open Filter in`; qualified names fixed it). This session adds the i
 **Ledger.** Unchanged.
 
 **Might-mean:** `LEADS 553` gives the induction for Prop 1.14 at all `m`.
+
+## 554 — telescoping: Tao's Proposition 1.14
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `553` was pushed as `355c56d` (the gate refused the first
+attempt over a bare `X_n`; reworded). This session closes Prop 1.14.
+
+**Placed in `Riemann/CollatzTaoMix.lean`.** Standard three axioms each.
+* `osc_telescope`: for `A ≥ 1`, `C ≥ 0` and the bound near the top, `osc ≤ K/m^A − K'/n^A` with `K' = 199C` and
+  `K = C + K' + 2·200^A`. The proof is strong induction on `n` with three cases: `99n ≤ 100m` (direct), `n < 200` (`osc ≤ 2`),
+  and otherwise `n' = n − ⌊n/100⌋` via `osc_chain` and `push_glaw`, with `200n' ≤ 199n` giving `K'(1/n'^A − 1/n^A) ≥ C/n^A`.
+* **`prop114`**: `∀ A, ∃ K, ∀ n m (hm : m ≤ n), 1 ≤ m → m^A·osc hm (glaw n True) ≤ K`, from `prop114_high (A+1)`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Tao's fine-scale mixing (Prop 1.14) holds for the law `glaw n True`. `LEADS 554` records the bridge to the
+project's `Syrac` distribution that §5 may need.

@@ -3994,3 +3994,13 @@ parameters as natural numbers.
   `K' ≥ 199C` (`A ≥ 1`).
 * For `n < 200`, use `Φ ≤ 2` directly.
 State it as `m^A Φ(m,n) ≤ C'` to avoid negative exponents.
+
+## `554` — Tao's Prop 1.14 proved
+
+`prop114` is stated for `glaw n True`, the law of `xsN n n (ext a)` on `Geom(2)` tuples. By `xsN_eq_tval` and
+`syracChar_eq_chiT` this is Tao's `Syrac(ℤ/3^n)`, read with reversed indices. One check before the §5 step: is `glaw n True`
+literally the pushforward of the project's `Syrac` distribution, or only equal through the Fourier side? If §5 needs it as a
+measure on `ℤ/3^n`, a bridge lemma `glaw n True Y = P(Syrac n = Y)` (via `tval` and `Fin.rev`) is required.
+
+Next is §5: Prop 1.11 from Prop 1.14 and Prop 1.9. That needs reading Tao's §5 and listing its steps, in the same way as
+`LEADS 538` did for §6.

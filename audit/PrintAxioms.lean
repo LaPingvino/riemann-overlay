@@ -502,3 +502,5 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.First.sum_PN_eq
 -- 563: Chernoff tail below 1.7n
 #print axioms Riemann.Collatz.Tao.First.Pr_vsum_lt_rho
+-- 564: residue classes of a log block
+#print axioms Riemann.Collatz.Tao.First.class_sum_bounds

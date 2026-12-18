@@ -24377,3 +24377,21 @@ bound and still fits `α = 1.001` (`LEADS 562`).
 **Ledger.** Unchanged.
 
 **Might-mean:** the probabilistic tail of (1.19) holds. `LEADS 563` lists the `N_y mod 2^k` estimate.
+
+## 564 — (1.19): residue classes of a logarithmic block
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `563` was pushed as `aaed1e4`. Prop 1.9 needs `N_y mod 2^k`
+close to uniform. This session bounds each residue class sum.
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* `prog_sum_bounds`: `(1/M) log((r+M(m+1))/r) ≤ Σ_{i≤m} 1/(r+Mi) ≤ 1/r + (1/M) log((r+Mm)/r)`, by induction with
+  `M/t ≤ log(t/(t−M))` and `log((t+M)/t) ≤ M/t`.
+* **`class_sum_bounds`**: for odd `c < M` with `M` even, `M ≤ a` and `a + M ≤ b`,
+  `|Σ_{N∈oddSet a b, N % M = c} 1/N − log(b/a)/M| ≤ 1/a`. The class is the image of `t ↦ c + Mt` over `[⌈(a−c)/M⌉, ⌊(b−c)/M⌋]`.
+  Its first element lies in `[a, a+M)` and its last in `(b−M, b]`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the per-class estimate behind `δ` holds. `LEADS 564` lists the `δ` and (1.19) assembly.

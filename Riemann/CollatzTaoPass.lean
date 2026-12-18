@@ -30,6 +30,8 @@ Props 1.9 and 1.14, comes later.
   `vvec_eq_of_matches`, `sum_PN_eq` (valuation events as sums of `PN`).
 * `563`: `Pr_vsum_lt` (`P(Σ(b_i+1) < k) ≤ (7/13)^n(10/7)^k`), `rho17`, `rho17_nonneg`, `rho17_lt_one`, and **`Pr_vsum_lt_rho`**:
   `10k ≤ 17n` gives `P(Σ(b_i+1) < k) ≤ ρ^n` with `ρ = (10^{17}/(13^{10}·7^7))^{1/10} < 1`.
+* `564`: `prog_sum_bounds` (telescoping bounds for `Σ_{i≤m} 1/(r+Mi)`), and **`class_sum_bounds`**: for odd `c < M`, `M` even,
+  `M ≤ a` and `a + M ≤ b`, the odd `N ∈ [a,b]` with `N ≡ c (mod M)` satisfy `|Σ 1/N − log(b/a)/M| ≤ 1/a`.
 -/
 
 open Finset
@@ -949,5 +951,154 @@ theorem Pr_vsum_lt_rho (n k : ℕ) (hk : 10 * k ≤ 17 * n) : Pr n (fun b => ∑
   calc P = (P ^ 10) ^ (1 / 10 : ℝ) := by
         rw [← Real.rpow_natCast, ← Real.rpow_mul hP0]; norm_num
     _ ≤ (q ^ n) ^ (1 / 10 : ℝ) := Real.rpow_le_rpow (by positivity) h10 (by norm_num)
+
+/-! ## (1.19): residue classes of a logarithmic block (`SESSION 564`) -/
+
+/-- Telescoping bounds for an arithmetic progression of reciprocals:
+`(1/M) log((r+M(m+1))/r) ≤ Σ_{i≤m} 1/(r+Mi) ≤ 1/r + (1/M) log((r+Mm)/r)`. -/
+theorem prog_sum_bounds {r M : ℝ} (hr : 0 < r) (hM : 0 < M) : ∀ m : ℕ,
+    (1 / M) * Real.log ((r + M * (m + 1)) / r) ≤ ∑ i ∈ range (m + 1), 1 / (r + M * i) ∧
+      ∑ i ∈ range (m + 1), 1 / (r + M * i) ≤ 1 / r + (1 / M) * Real.log ((r + M * m) / r)
+  | 0 => by
+    simp only [zero_add, range_one, sum_singleton, Nat.cast_zero, mul_zero, add_zero, div_self hr.ne', Real.log_one,
+      mul_one]
+    refine ⟨?_, le_rfl⟩
+    have := Real.log_le_sub_one_of_pos (show 0 < (r + M) / r by positivity)
+    rw [div_sub_one hr.ne', add_sub_cancel_left] at this
+    have h := mul_le_mul_of_nonneg_left this (by positivity : (0 : ℝ) ≤ 1 / M)
+    have e : 1 / M * (M / r) = 1 / r := by field_simp
+    linarith
+  | m + 1 => by
+    obtain ⟨ih1, ih2⟩ := prog_sum_bounds hr hM m
+    rw [sum_range_succ]
+    set t := r + M * ((m + 1 : ℕ) : ℝ) with ht
+    have ht0 : 0 < t := by positivity
+    have htprev : r + M * (m : ℝ) = t - M := by rw [ht]; push_cast; ring
+    have htnext : r + M * (((m + 1 : ℕ) : ℝ) + 1) = t + M := by rw [ht]; ring
+    have hprev0 : 0 < t - M := by rw [← htprev]; positivity
+    -- `log((t+M)/t) ≤ M/t` and `M/t ≤ log(t/(t−M))`
+    have hup : Real.log ((t + M) / t) ≤ M / t := by
+      have := Real.log_le_sub_one_of_pos (show 0 < (t + M) / t by positivity)
+      rwa [div_sub_one ht0.ne', add_sub_cancel_left] at this
+    have hlo : M / t ≤ Real.log (t / (t - M)) := by
+      have := Real.one_sub_inv_le_log_of_pos (show 0 < t / (t - M) by positivity)
+      rwa [inv_div, one_sub_div ht0.ne', sub_sub_cancel] at this
+    have hsplit1 : Real.log ((t + M) / r) = Real.log ((t + M) / t) + Real.log (t / r) := by
+      rw [← Real.log_mul (by positivity) (by positivity)]; congr 1; field_simp
+    have hsplit2 : Real.log (t / r) = Real.log (t / (t - M)) + Real.log ((t - M) / r) := by
+      rw [← Real.log_mul (by positivity) (by positivity)]; congr 1; field_simp
+    have e1 : ((m + 1 : ℕ) : ℝ) = (m : ℝ) + 1 := by push_cast; ring
+    rw [htprev] at ih2
+    rw [show r + M * ((m : ℝ) + 1) = t by rw [ht, e1]] at ih1
+    rw [htnext, hsplit1]
+    have hMt : 1 / M * (M / t) = 1 / t := by field_simp
+    constructor
+    · have := mul_le_mul_of_nonneg_left hup (by positivity : (0 : ℝ) ≤ 1 / M)
+      rw [hMt] at this
+      rw [mul_add]; linarith
+    · have := mul_le_mul_of_nonneg_left hlo (by positivity : (0 : ℝ) ≤ 1 / M)
+      rw [hMt] at this
+      rw [hsplit2, mul_add]; linarith
+
+open Classical in
+/-- **One residue class of a block**: for odd `c < M` with `M` even, `M ≤ a` and `a + M ≤ b`,
+`|Σ_{N ∈ [a,b] odd, N ≡ c (M)} 1/N − log(b/a)/M| ≤ 1/a`. -/
+theorem class_sum_bounds {M c : ℕ} (hc : c < M) (hco : c % 2 = 1) (hM2 : M % 2 = 0) {a b : ℝ} (ha : (M : ℝ) ≤ a)
+    (hab : a + M ≤ b) :
+    |∑ N ∈ (oddSet a b).filter (fun N => N % M = c), 1 / (N : ℝ) - Real.log (b / a) / M| ≤ 1 / a := by
+  have hM0 : 0 < M := by omega
+  have hMR : (0 : ℝ) < M := by exact_mod_cast hM0
+  have hcR : (c : ℝ) < M := by exact_mod_cast hc
+  have ha0 : 0 < a := lt_of_lt_of_le hMR ha
+  have hb0 : 0 < b := by linarith
+  set t0 := ⌈(a - c) / M⌉₊ with ht0
+  set t1 := ⌊(b - c) / M⌋₊ with ht1
+  have hac : 0 < a - c := by linarith
+  have ht0a : (a - c) / M ≤ t0 := Nat.le_ceil _
+  have ht0b : (t0 : ℝ) < (a - c) / M + 1 := Nat.ceil_lt_add_one (by positivity)
+  have ht1a : (t1 : ℝ) ≤ (b - c) / M := Nat.floor_le (by
+    have : 0 ≤ b - c := by linarith
+    positivity)
+  have ht1b : (b - c) / M < t1 + 1 := Nat.lt_floor_add_one _
+  have hr_lo : a ≤ c + M * t0 := by
+    have := mul_le_mul_of_nonneg_left ht0a hMR.le; rw [mul_div_cancel₀ _ hMR.ne'] at this; linarith
+  have hr_hi : (c : ℝ) + M * t0 < a + M := by
+    have := mul_lt_mul_of_pos_left ht0b hMR; rw [mul_add, mul_div_cancel₀ _ hMR.ne'] at this; linarith
+  have hl_hi : (c : ℝ) + M * t1 ≤ b := by
+    have := mul_le_mul_of_nonneg_left ht1a hMR.le; rw [mul_div_cancel₀ _ hMR.ne'] at this; linarith
+  have hl_lo : b < (c : ℝ) + M * (t1 + 1) := by
+    have := mul_lt_mul_of_pos_left ht1b hMR; rw [mul_div_cancel₀ _ hMR.ne'] at this; linarith
+  have htt : t0 ≤ t1 := by
+    have : (t0 : ℝ) < t1 + 1 := by
+      have h1 : (c : ℝ) + M * t0 < c + M * (t1 + 1) := by linarith
+      have := lt_of_add_lt_add_left h1
+      refine lt_of_mul_lt_mul_left this hMR.le
+    exact_mod_cast Nat.lt_succ_iff.mp (by exact_mod_cast this)
+  -- the class as an image
+  have hset : (oddSet a b).filter (fun N => N % M = c) = (Icc t0 t1).image (fun t => c + M * t) := by
+    ext N
+    simp only [mem_filter, mem_oddSet hb0.le, mem_image, mem_Icc]
+    constructor
+    · rintro ⟨⟨-, hNa, hNb⟩, hNc⟩
+      refine ⟨N / M, ⟨?_, ?_⟩, ?_⟩
+      · have e : (N : ℝ) = c + M * ((N / M : ℕ) : ℝ) := by
+          have := Nat.mod_add_div N M; rw [hNc] at this; exact_mod_cast this.symm
+        have : (a - c) / M ≤ ((N / M : ℕ) : ℝ) := by
+          rw [div_le_iff₀ hMR]; linarith
+        exact_mod_cast Nat.ceil_le.mpr this
+      · have e : (N : ℝ) = c + M * ((N / M : ℕ) : ℝ) := by
+          have := Nat.mod_add_div N M; rw [hNc] at this; exact_mod_cast this.symm
+        refine Nat.le_floor ?_
+        rw [le_div_iff₀ hMR]; linarith
+      · have := Nat.mod_add_div N M; rw [hNc] at this; omega
+    · rintro ⟨t, ⟨h0, h1⟩, rfl⟩
+      have h0R : (t0 : ℝ) ≤ t := by exact_mod_cast h0
+      have h1R : (t : ℝ) ≤ t1 := by exact_mod_cast h1
+      refine ⟨⟨by rw [Nat.add_mod, Nat.mul_mod, hM2]; simp [hco], ?_, ?_⟩, ?_⟩
+      · push_cast; nlinarith
+      · push_cast; nlinarith
+      · rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hc]
+  have hinj : Set.InjOn (fun t => c + M * t) (Icc t0 t1 : Set ℕ) := by
+    intro t _ t' _ h; simp only at h
+    exact_mod_cast Nat.eq_of_mul_eq_mul_left hM0 (by omega)
+  rw [hset, sum_image hinj]
+  -- reindex to a progression
+  have hre : ∑ t ∈ Icc t0 t1, 1 / (((c + M * t : ℕ)) : ℝ) =
+      ∑ i ∈ range (t1 - t0 + 1), 1 / (((c : ℝ) + M * t0) + M * i) := by
+    rw [show Icc t0 t1 = Ico t0 (t1 + 1) by ext; simp, sum_Ico_eq_sum_range,
+      show t1 + 1 - t0 = t1 - t0 + 1 by omega]
+    refine sum_congr rfl fun i _ => by push_cast; ring_nf
+  rw [hre]
+  set r := (c : ℝ) + M * t0 with hr
+  have hr0 : 0 < r := by linarith
+  obtain ⟨hlo, hhi⟩ := prog_sum_bounds hr0 hMR (t1 - t0)
+  have hcast : ((t1 - t0 : ℕ) : ℝ) = t1 - t0 := by rw [Nat.cast_sub htt]
+  have hend : r + M * ((t1 - t0 : ℕ) : ℝ) = c + M * t1 := by rw [hcast, hr]; ring
+  have hend1 : r + M * (((t1 - t0 : ℕ) : ℝ) + 1) = c + M * (t1 + 1) := by rw [hcast, hr]; ring
+  rw [hend] at hhi; rw [hend1] at hlo
+  -- compare logs
+  have hlogab : Real.log ((a + M) / a) ≤ M / a := by
+    have := Real.log_le_sub_one_of_pos (show 0 < (a + M) / a by positivity)
+    rwa [div_sub_one ha0.ne', add_sub_cancel_left] at this
+  have hl0 : (0 : ℝ) < c + M * t1 := by
+    have : (0 : ℝ) ≤ M * t1 := by positivity
+    linarith
+  have hu : Real.log ((c + M * t1) / r) ≤ Real.log (b / a) :=
+    Real.log_le_log (by positivity) (div_le_div₀ hb0.le hl_hi ha0 hr_lo)
+  have hl : Real.log (b / a) - M / a ≤ Real.log ((c + M * (t1 + 1)) / r) := by
+    have h1 : Real.log (b / (a + M)) ≤ Real.log ((c + M * (t1 + 1)) / r) :=
+      Real.log_le_log (by positivity) (div_le_div₀ (by positivity) hl_lo.le hr0 hr_hi.le)
+    have h2 : Real.log (b / a) = Real.log (b / (a + M)) + Real.log ((a + M) / a) := by
+      rw [← Real.log_mul (by positivity) (by positivity)]; congr 1; field_simp
+    linarith
+  have hiM : 0 ≤ 1 / (M : ℝ) := by positivity
+  have hra : 1 / r ≤ 1 / a := one_div_le_one_div_of_le ha0 hr_lo
+  have eM : 1 / (M : ℝ) * (M / a) = 1 / a := by field_simp
+  rw [abs_le, div_eq_mul_one_div (Real.log (b / a)), mul_comm (Real.log (b / a))]
+  constructor
+  · have := mul_le_mul_of_nonneg_left hl hiM
+    rw [mul_sub, eM] at this; linarith
+  · have := mul_le_mul_of_nonneg_left hu hiM
+    linarith
 
 end Riemann.Collatz.Tao.First

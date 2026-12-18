@@ -4103,3 +4103,9 @@ event `E`, the two event probabilities differ from Tao's by at most the (1.19) t
 most `≪ 1/y`: consecutive terms of a progression interlace with the full odd sum. Divide by the block mass `W ≥ c log y`:
 `δ ≪ 2^k/(y log y)`. With `k = 3n₀` and `2^{n₀} ≤ x^{0.1}`, `δ ≪ x^{0.3−α} → 0`. A cruder route may suffice: compare each class sum
 with `(1/2^{k−1})·W` through `Σ_{N∈[a,b], N≡c (2^k)} 1/N ∈ [W_lo, W_hi]`, using monotonicity of `1/N`.
+
+## `564` — class sums done; next is `δ` and (1.19)
+
+With `M = 2^k`, `L = log(b/a)`, `s_c` the class sum, and `W = Σ_{odd c} s_c`: `|M s_c − L| ≤ M/a` and `|2W − L| ≤ M/a`, so
+`|s_c/W − 2/M| ≤ 2/(aW)` and `δ ≤ M/(aW)`. For (1.19), take `a = x^α`, `b = x^{α²}`, `M = 2^{3n₀} ≤ x^{0.3}`. Then `W ≥ L/2 − M/(2a)`
+is about `(α²−α) log x/2`, and `δ ≪ x^{0.3−α}`.

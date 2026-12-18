@@ -158,6 +158,8 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
   `18^R ε ≤ 1/100`, `∃ C`, for all `n, ξ` with `3 ∤ ξ.val`, `N` with `2(N−1) < n ≤ 2N`, `2 ≤ j ≤ N`, and `l`:
   `max(N − j, 1)^A·Qt ε (taoθ n ξ) N j l ≤ C`. The proof is induction on `m = N − j`: `Qt ≤ 1` for `m < m₀`, and `Qt_step_tao` for
   `m ≥ m₀`, with `C = (m₀+1)^A`.
+* `537`: `Qt_row_one` (`Qt(N,1,l) ≤ 2·c` whenever `Qt(N,2,·) ≤ c`, by one step of (7.35) and `cw ≥ 1/2`) and **`prop78_tao_all`**:
+  the bound of `prop78_tao` for `1 ≤ j ≤ N`, with constant `2^{A+1}·C + 1`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -5851,5 +5853,110 @@ theorem prop78_tao : ∃ R0 : ℕ, ∀ R, R0 ≤ R → 1 ≤ R → ∀ (A : ℕ)
             rw [← mul_assoc, ← mul_pow, mul_one_div_cancel (by positivity), one_pow, one_mul]
   intro j hj2 hjN l
   refine key (N - j + 1) (by omega) j l (by omega) hjN
+
+/-! ## Tao's (7.37) on the full strip, row `1` included (`SESSION 537`) -/
+
+/-- Row `1` from row `2`: `Qt(N, 1, l) ≤ 2·sup_{l'} Qt(N, 2, l')`, one step of Tao's (7.35). -/
+theorem Qt_row_one {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) {N : ℕ} (hN : 2 ≤ N) {c : ℝ}
+    (hc : ∀ l' : ℤ, Qt ε φ N 2 l' ≤ c) (l : ℤ) : Qt ε φ N 1 l ≤ 2 * c := by
+  have hcw := cw_bounds hε hε1 φ (((1 : ℕ) : ℤ) - 1) (l - 3)
+  have hQG1 := QG_bounds hε hε1 φ (N - 1) ((1 : ℕ) : ℤ) l
+  have hc0 : 0 ≤ c := le_trans (Qt_bounds hε hε1 φ N 2 0).1 (hc 0)
+  have h1 : Qt ε φ N 1 l ≤ QG ε φ (N - 1) ((1 : ℕ) : ℤ) l := by
+    unfold Qt; nlinarith
+  refine h1.trans ?_
+  have hK : N - 1 = (N - 2) + 1 := by omega
+  rw [hK, QG_succ_pascal hε hε1]
+  -- each `QG` on row 2 is at most `2·Qt`, since `cw ≥ 1 − 2ε² ≥ 1/2`
+  have hrow : ∀ b : ℕ, QG ε φ (N - 2) (((1 : ℕ) : ℤ) + 1) (l + b) ≤ 2 * c := by
+    intro b
+    have e : (((1 : ℕ) : ℤ) + 1) = ((2 : ℕ) : ℤ) := by norm_num
+    have hQ := QG_bounds hε hε1 φ (N - 2) ((2 : ℕ) : ℤ) (l + b)
+    have hq := hc (l + b)
+    have hcw2 : 1 / 2 ≤ cw ε φ (((2 : ℕ) : ℤ) - 1) (l + b - 3) := by
+      unfold cw; split_ifs <;> nlinarith
+    unfold Qt at hq
+    rw [e]
+    have key : cw ε φ (((2 : ℕ) : ℤ) - 1) (l + b - 3) * QG ε φ (N - 2) ((2 : ℕ) : ℤ) (l + b) ≤ c := hq
+    have hm := mul_le_mul_of_nonneg_right hcw2 hQ.1
+    show QG ε φ (N - 2) ((2 : ℕ) : ℤ) (l + b) ≤ 2 * c
+    calc QG ε φ (N - 2) ((2 : ℕ) : ℤ) (l + b) = 2 * (1 / 2 * QG ε φ (N - 2) ((2 : ℕ) : ℤ) (l + b)) := by ring
+      _ ≤ 2 * (cw ε φ (((2 : ℕ) : ℤ) - 1) (l + b - 3) * QG ε φ (N - 2) ((2 : ℕ) : ℤ) (l + b)) := by gcongr
+      _ ≤ 2 * c := by gcongr
+  have hterm : ∀ b : ℕ, pascal b * cwb ε φ ((1 : ℕ) : ℤ) l b * QG ε φ (N - 2) (((1 : ℕ) : ℤ) + 1) (l + b) ≤
+      pascal b * (2 * c) := by
+    intro b
+    have hw := cwb_bounds hε hε1 φ ((1 : ℕ) : ℤ) l b
+    have hQ := QG_bounds hε hε1 φ (N - 2) (((1 : ℕ) : ℤ) + 1) (l + b)
+    have hr := hrow b
+    have hp := pascal_nonneg b
+    have : cwb ε φ ((1 : ℕ) : ℤ) l b * QG ε φ (N - 2) (((1 : ℕ) : ℤ) + 1) (l + b) ≤ 2 * c := by nlinarith
+    calc pascal b * cwb ε φ ((1 : ℕ) : ℤ) l b * QG ε φ (N - 2) (((1 : ℕ) : ℤ) + 1) (l + b)
+        = pascal b * (cwb ε φ ((1 : ℕ) : ℤ) l b * QG ε φ (N - 2) (((1 : ℕ) : ℤ) + 1) (l + b)) := by ring
+      _ ≤ pascal b * (2 * c) := by gcongr
+  have hg := Riemann.Collatz.Tao.Hold.hasSum_pascal.mul_right (2 * c)
+  have hnn : ∀ b : ℕ, 0 ≤ pascal b * cwb ε φ ((1 : ℕ) : ℤ) l b * QG ε φ (N - 2) (((1 : ℕ) : ℤ) + 1) (l + b) := by
+    intro b
+    have hw := cwb_bounds hε hε1 φ ((1 : ℕ) : ℤ) l b
+    have hQ := QG_bounds hε hε1 φ (N - 2) (((1 : ℕ) : ℤ) + 1) (l + b)
+    have hp := pascal_nonneg b
+    refine mul_nonneg (mul_nonneg hp hw.1) hQ.1
+  have hS := Summable.of_nonneg_of_le hnn hterm hg.summable
+  refine (Summable.tsum_le_tsum hterm hS hg.summable).trans (le_of_eq ?_)
+  rw [hg.tsum_eq, one_mul]
+
+/-- **Tao's (7.37) on the full strip** for his phase: `max(N − j, 1)^A·Qt ε (taoθ n ξ) N j l ≤ C` for `1 ≤ j ≤ N`. Row `1` comes
+from row `2` by `Qt_row_one`, at the cost of `2^{A+1}`. -/
+theorem prop78_tao_all : ∃ R0 : ℕ, ∀ R, R0 ≤ R → 1 ≤ R → ∀ (A : ℕ) {ε : ℝ}, 0 < ε → ε ≤ 1 / 2 → (18 : ℝ) ^ R * ε ≤ 1 / 100 →
+    ∃ C : ℝ, ∀ {n : ℕ} {ξ : ZMod (3 ^ n)}, ¬ 3 ∣ ξ.val → ∀ N : ℕ, 2 * ((N : ℤ) - 1) < n → (n + 1) / 2 ≤ N →
+      ∀ j : ℕ, 1 ≤ j → j ≤ N → ∀ l : ℤ, (max ((N : ℝ) - j) 1) ^ A * Qt ε (taoθ n ξ) N j l ≤ C := by
+  obtain ⟨R0, hP⟩ := prop78_tao
+  refine ⟨R0, fun Rp hR hR1 A ε hε hε1 hRε => ?_⟩
+  obtain ⟨C, hC⟩ := hP Rp hR hR1 A hε hε1 hRε
+  have hC0 : 0 ≤ C := by
+    have h := hC (n := 3) (ξ := 1) (by decide) 2 (by norm_num) (by norm_num) 2 le_rfl le_rfl 0
+    have hQ := Qt_bounds hε.le hε1 (taoθ 3 1) 2 2 0
+    have : 0 ≤ (max ((2 : ℕ) - ((2 : ℕ) : ℝ)) 1) ^ A := by positivity
+    nlinarith
+  refine ⟨2 ^ (A + 1) * C + 1, ?_⟩
+  intro n ξ hξ N hJ hnN j hj1 hjN l
+  have hQ := Qt_bounds hε.le hε1 (taoθ n ξ) N j l
+  by_cases hj2 : 2 ≤ j
+  · have := hC hξ N hJ hnN j hj2 hjN l
+    have : 0 ≤ 2 ^ (A + 1) * C := by positivity
+    have h2C : C ≤ 2 ^ (A + 1) * C := le_mul_of_one_le_left hC0 (one_le_pow₀ (by norm_num))
+    linarith
+  have hj : j = 1 := by omega
+  subst hj
+  by_cases hN : N ≤ 1
+  · have hN1 : N = 1 := by omega
+    subst hN1
+    simp only [Nat.cast_one, sub_self, zero_lt_one, max_eq_right_of_lt, one_pow, one_mul]
+    have : 0 ≤ 2 ^ (A + 1) * C := by positivity
+    linarith [hQ.2]
+  push Not at hN
+  set D : ℝ := (max ((N : ℝ) - 2) 1) ^ A with hD
+  have hDpos : 0 < D := by positivity
+  have hrow2 : ∀ l' : ℤ, Qt ε (taoθ n ξ) N 2 l' ≤ C / D := by
+    intro l'
+    have h := hC hξ N hJ hnN 2 le_rfl (by omega) l'
+    push_cast at h
+    rw [le_div_iff₀ hDpos, mul_comm]; refine h
+  have h1 := Qt_row_one hε.le hε1 (taoθ n ξ) (by omega) hrow2 l
+  have hmax : max ((N : ℝ) - ((1 : ℕ) : ℝ)) 1 ≤ 2 * max ((N : ℝ) - 2) 1 := by
+    push_cast
+    refine max_le ?_ ?_
+    · have := le_max_left ((N : ℝ) - 2) 1
+      have := le_max_right ((N : ℝ) - 2) 1
+      linarith
+    · have := le_max_right ((N : ℝ) - 2) 1
+      linarith
+  have hpow : (max ((N : ℝ) - ((1 : ℕ) : ℝ)) 1) ^ A ≤ 2 ^ A * D := by
+    rw [hD, ← mul_pow]; gcongr
+  calc (max ((N : ℝ) - ((1 : ℕ) : ℝ)) 1) ^ A * Qt ε (taoθ n ξ) N 1 l ≤ (2 ^ A * D) * (2 * (C / D)) := by
+        gcongr
+        · refine hQ.1
+    _ = 2 ^ (A + 1) * C := by field_simp; ring
+    _ ≤ 2 ^ (A + 1) * C + 1 := by linarith
 
 end Riemann.Collatz.Tao.Walk

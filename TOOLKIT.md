@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| Tao's (7.37) on the full strip (row `1` included) | proved (`537`) | `prop78_tao_all`, `Qt_row_one` |
 | **Tao's Prop 7.8, (7.41)**, for Tao's phase | proved (`536`) | `prop78_tao`, `Qt_bounds` |
 | **Step of Prop 7.8** (Cases 1–3 combined) | proved (`535`) | `Qt_step_tao`, `blackTris_window_white` |
 | Case 3 with `φ = taoθ` (Case 2's convention) | proved (`534`) | `Qt_case3_tao`, `case3_first_tao`, `wcount_eq_cntW_self` |

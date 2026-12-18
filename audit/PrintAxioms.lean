@@ -409,3 +409,6 @@ import Riemann
 -- 536: Prop 7.8 (7.41) for Tao's phase
 #print axioms Riemann.Collatz.Tao.Walk.Qt_bounds
 #print axioms Riemann.Collatz.Tao.Walk.prop78_tao
+-- 537: (7.37) on the full strip
+#print axioms Riemann.Collatz.Tao.Walk.Qt_row_one
+#print axioms Riemann.Collatz.Tao.Walk.prop78_tao_all

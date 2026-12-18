@@ -23829,3 +23829,22 @@ remainder is next (`LEADS 532`).
 
 **Might-mean:** Tao's Prop 7.8 holds for his phase on the rows `2 ≤ j ≤ N` of the strip `2(N−1) < n ≤ 2N`. `LEADS 536` lists the
 next checks against Tao's text and the route to Prop 7.3.
+
+## 537 — Tao's (7.37) on the full strip, row `1` included
+
+**Piece (Joop, 2026-12-18).** "continue :)". `536` was pushed as `55374c3`; the row `j = 1` sat outside `prop78_tao`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `Qt_row_one`: for `2 ≤ N` and `Qt(N, 2, l') ≤ c` at all `l'`, `Qt(N, 1, l) ≤ 2c`. One step of `QG_succ_pascal`, with
+  `QG(N−2, 2, l') ≤ 2·Qt(N, 2, l')` from `cw ≥ 1/2`, and `Σ pascal = 1`.
+* **`prop78_tao_all`**: `prop78_tao` for `1 ≤ j ≤ N`, constant `2^{A+1}C + 1`. Row `1` uses `max(N−1, 1) ≤ 2·max(N−2, 1)`; `N = 1`
+  uses `Qt ≤ 1`.
+
+**Duplication floor 35 → 36.** `prop78_tao_all` shares its conclusion with `prop78_tao`: it extends the hypothesis `2 ≤ j` to
+`1 ≤ j`, and its proof calls `prop78_tao`. It is another route to a wider row, so the floor is raised with `--update`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 125 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** (7.37) holds on rows `1 ≤ j ≤ N` of the strip. `LEADS 537` lists the link to (7.36) as the next piece.

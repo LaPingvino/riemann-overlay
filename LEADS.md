@@ -3803,3 +3803,13 @@ Next:
 1. Compare with Tao's own statement of Prop 7.8: his (7.41) quantifies over `j ∈ [1, n/2]`, his `Q` normalization, and the role of `A`.
 2. Derive the Fourier decay bound (Prop 7.3/7.1) from (7.41), as in Tao §7.1. That step connects back to the characteristic-function
    decay work earlier in this project.
+
+## `537` — row `1`
+
+`prop78_tao_all` covers `1 ≤ j ≤ N`; row `1` costs a factor `2^{A+1}` (`Qt_row_one`). Next:
+1. (7.36): `E Q(Hold) ≪ n^{−A}`. Tao takes `j ~ Geom(4)` and uses `max(⌊n/2⌋ − j, 1)^{−A} ≪ n^{−A} j^A` with the exponential tail of
+   `j`. In our grid, the first step's `j`-coordinate is fixed at `+1`, so the matching quantity is `QG ε (taoθ n ξ) N 1 l` at
+   `N = ⌈n/2⌉`. The question to settle first is how Tao's `Hold` (with its own first coordinate) maps to our grid's `cw`/`QG`
+   recursion, which was set up in `CollatzTaoHold` (sessions ~455–470).
+2. Weights: our white factor `1 − 2ε²` against Tao's `exp(−ε³)`. Since `1 − 2ε² ≤ exp(−ε³)` for `0 ≤ ε ≤ 1/2`, our `Qt` dominates
+   Tao's `Q` termwise only in the other direction, so the comparison must be read off the CollatzTaoHold derivation of (7.10).

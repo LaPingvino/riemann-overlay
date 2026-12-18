@@ -167,6 +167,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Case 3 of Tao's Prop 7.8 in the φ = taoθ convention of Case 2: at a black point whose θ-point (N−m−1, l−3) lies in Tao's family with depth > m/log² m, Qt ε (taoθ n ξ) N (N−m) l ≤ m^{−A}·M for all large m | `Qt_case3_tao` (CollatzTaoWalk) |
 | The step of Tao's Prop 7.8: for Tao's phase, the bound max(N−j',1)^A·Qt ≤ M on (N−m, N] gives Qt(N−m, l) ≤ m^{−A}·M at every l (N−m ≥ 2) for all large m, combining Cases 1, 2, 3 | `Qt_step_tao` (CollatzTaoWalk) |
 | Tao's Proposition 7.8, (7.41), for Tao's phase: for R large, every A and ε small (18^R ε ≤ 1/100), there is C with max(N−j,1)^A·Qt ε (taoθ n ξ) N j l ≤ C for all n, ξ with 3 ∤ ξ, 2(N−1) < n ≤ 2N, 2 ≤ j ≤ N, and all l | `prop78_tao` (CollatzTaoWalk) |
+| Tao's (7.37) for his phase on the full strip: max(N−j,1)^A·Qt ε (taoθ n ξ) N j l ≤ C for 1 ≤ j ≤ N, 2(N−1) < n ≤ 2N, all l | `prop78_tao_all` (CollatzTaoWalk) |
 
 ## Proven in the literature, not formalised here
 

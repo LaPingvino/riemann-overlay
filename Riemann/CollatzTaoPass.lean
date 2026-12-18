@@ -34,6 +34,9 @@ Props 1.9 and 1.14, comes later.
   `M ≤ a` and `a + M ≤ b`, the odd `N ∈ [a,b]` with `N ≡ c (mod M)` satisfy `|Σ 1/N − log(b/a)/M| ≤ 1/a`.
 * `565`: `card_odd_range_two_mul`, and **`delta_le`**: the total-variation error of `N mod 2^k` under the logarithmic weight on
   `[a, b]` (Prop 1.9's `δ`) is at most `2^k/(a·W)`, `W` the block mass, for `k ≥ 1`, `2^k ≤ a` and `a + 2^k ≤ b`.
+* `566`: **`reach_of_vsum`** (valuation sum `≥ κ`, `N ≤ b` and `3^n(b/2^κ + 1) ≤ x` give `Reach x N`) and **`plog_small_le`**
+  (under `Plog a b`, `P(valuation sum < κ) ≤ ρ^n + 2·2^{3n}/(aW) + 2(8/9)^n` for `10κ ≤ 17n`, combining `sum_PN_eq`, `prop19`,
+  `delta_le` and `Pr_vsum_lt_rho`).
 -/
 
 open Finset
@@ -1178,5 +1181,87 @@ theorem delta_le {k : ℕ} (hk : 1 ≤ k) {a b : ℝ} (ha : ((2 : ℝ) ^ k) ≤ 
   calc ∑ c ∈ T, |(∑ N ∈ oddSet a b, if N % 2 ^ k = c then (1 / (N : ℝ)) / W else 0) - (1 / 2 : ℝ) ^ (k - 1)|
       ≤ ∑ c ∈ T, 2 / (a * W) := sum_le_sum hper
     _ = 2 ^ k / (a * W) := by rw [sum_const, nsmul_eq_mul, hcardT, hMR]; field_simp
+
+/-! ## (1.19): the deterministic and probabilistic steps (`SESSION 566`) -/
+
+/-- **The deterministic step of (1.19)**, real form: a large valuation sum brings the orbit below `x`. -/
+theorem reach_of_vsum {x b : ℝ} {N n κ : ℕ} (hN : N % 2 = 1) (hNb : (N : ℝ) ≤ b) (hκ : κ ≤ (vlist (vvec n N)).sum)
+    (hx : 3 ^ n * (b / 2 ^ κ + 1) ≤ x) : Reach x N := by
+  refine ⟨n, ?_⟩
+  set s := (vlist (vvec n N)).sum with hs
+  have h := syr_iterate_le hN n
+  rw [← hs] at h
+  have hR : (2 : ℝ) ^ s * (syr^[n] N : ℝ) ≤ 3 ^ n * (N + 2 ^ s) := by exact_mod_cast h
+  have h2s : (0 : ℝ) < 2 ^ s := by positivity
+  have hκs : (2 : ℝ) ^ κ ≤ 2 ^ s := pow_le_pow_right₀ (by norm_num) hκ
+  have hb0 : 0 ≤ b := le_trans (Nat.cast_nonneg N) hNb
+  have h1 : (syr^[n] N : ℝ) ≤ 3 ^ n * (N / 2 ^ s + 1) := by
+    have e : (2 : ℝ) ^ s * (3 ^ n * (N / 2 ^ s + 1)) = 3 ^ n * (N + 2 ^ s) := by field_simp
+    rw [← e] at hR
+    refine le_of_mul_le_mul_left hR h2s
+  have h2 : (N : ℝ) / 2 ^ s ≤ b / 2 ^ κ :=
+    div_le_div₀ hb0 hNb (by positivity) hκs
+  calc (syr^[n] N : ℝ) ≤ 3 ^ n * (N / 2 ^ s + 1) := h1
+    _ ≤ 3 ^ n * (b / 2 ^ κ + 1) := by gcongr
+    _ ≤ x := hx
+
+open Classical in
+/-- **The probabilistic step of (1.19)**: under the logarithmic law on `[a, b]`, a valuation sum below `κ` over `n` steps
+(`10κ ≤ 17n`) has probability at most `ρ^n + 2·2^{3n}/(aW) + 2(8/9)^n`. -/
+theorem plog_small_le {a b : ℝ} {n κ : ℕ} (hn : 1 ≤ n) (hκ : 10 * κ ≤ 17 * n) (ha : (2 : ℝ) ^ (3 * n) ≤ a)
+    (hab : a + 2 ^ (3 * n) ≤ b) :
+    Plog a b (fun N => (vlist (vvec n N)).sum < κ) ≤
+      rho17 ^ n + 2 * ((2 : ℝ) ^ (3 * n) / (a * ∑ N ∈ oddSet a b, 1 / (N : ℝ))) + 2 * (8 / 9 : ℝ) ^ n := by
+  set S := oddSet a b with hS
+  set W := ∑ N ∈ S, 1 / (N : ℝ) with hW
+  have ha0 : 0 < a := lt_of_lt_of_le (by positivity) ha
+  have hb0 : 0 ≤ b := by have : (0 : ℝ) < 2 ^ (3 * n) := by positivity
+                         linarith
+  have hSodd : ∀ N ∈ S, N % 2 = 1 := fun N hN => ((mem_oddSet hb0).mp hN).1
+  have hW0 : 0 < W := by
+    have h8 : (2 : ℝ) ≤ 2 ^ (3 * n) := by
+      calc (2 : ℝ) = 2 ^ 1 := by norm_num
+        _ ≤ 2 ^ (3 * n) := pow_le_pow_right₀ (by norm_num) (by omega)
+    obtain ⟨N0, hN0⟩ := oddSet_nonempty ha0.le (show a + 2 ≤ b by linarith)
+    refine sum_pos (fun N hN => ?_) ⟨N0, hN0⟩
+    have : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by have := hSodd N hN; omega)
+    positivity
+  set μ : ℕ → ℝ := fun N => 1 / (N : ℝ) / W with hμ
+  have hμ0 : ∀ N, 0 ≤ μ N := fun N => by positivity
+  have hμ1 : ∑ N ∈ S, μ N = 1 := by rw [hμ, ← sum_div, div_self hW0.ne']
+  -- the event as a sum of `PN`
+  have hev : Plog a b (fun N => (vlist (vvec n N)).sum < κ) = ∑ b ∈ smallSet n κ, PN μ S b := by
+    rw [sum_PN_eq hSodd]
+    unfold Plog
+    rw [← hS, ← hW, sum_div]
+    refine sum_congr rfl fun N _ => ?_
+    have : (vlist (vvec n N)).sum < κ ↔ vvec n N ∈ smallSet n κ := by rw [mem_smallSet, vlist_sum]
+    by_cases h : (vlist (vvec n N)).sum < κ
+    · rw [if_pos h, if_pos (this.mp h)]
+    · rw [if_neg h, if_neg (fun h' => h (this.mpr h')), zero_div]
+  rw [hev]
+  -- weights of the small set
+  have hwt : ∑ b ∈ smallSet n κ, weight n b ≤ rho17 ^ n := by
+    have h1 : ∑ b ∈ smallSet n κ, weight n b = ∑ b ∈ smallSet n κ,
+        weight n b * (if ∑ i, (b i + 1) < κ then (1 : ℝ) else 0) :=
+      sum_congr rfl fun b hb => by rw [if_pos ((mem_smallSet b).mp hb), mul_one]
+    have h2 : ∑ b ∈ smallSet n κ, weight n b * (if ∑ i, (b i + 1) < κ then (1 : ℝ) else 0) ≤
+        Pr n (fun b => ∑ i, (b i + 1) < κ) := by
+      rw [Pr_eq_tsum]
+      refine (summable_weight_ite _).sum_le_tsum _ fun b _ => mul_nonneg (weight_nonneg n b) (by split_ifs <;> norm_num)
+    rw [h1]; refine h2.trans (Pr_vsum_lt_rho n κ hκ)
+  -- Prop 1.9 with `k = 3n`
+  have h19 := prop19 μ S hμ0 hμ1 n (3 * n) (smallSet n κ)
+  have hδ := delta_le (k := 3 * n) (by omega) ha hab hW0
+  have e89 : (3 : ℝ) ^ n * (2 / 3) ^ (3 * n) = (8 / 9) ^ n := by
+    rw [pow_mul, ← mul_pow]; norm_num
+  rw [e89] at h19
+  have hδ' : ∑ c ∈ (range (2 ^ (3 * n))).filter (fun c => c % 2 = 1),
+      |(∑ N ∈ S, if N % 2 ^ (3 * n) = c then μ N else 0) - (1 / 2 : ℝ) ^ (3 * n - 1)| ≤ 2 ^ (3 * n) / (a * W) := hδ
+  have hsplit : ∑ b ∈ smallSet n κ, PN μ S b ≤ ∑ b ∈ smallSet n κ, weight n b +
+      ∑ b ∈ smallSet n κ, |PN μ S b - weight n b| := by
+    rw [← sum_add_distrib]
+    refine sum_le_sum fun b _ => by linarith [le_abs_self (PN μ S b - weight n b)]
+  linarith
 
 end Riemann.Collatz.Tao.First

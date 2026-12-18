@@ -506,3 +506,6 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.First.class_sum_bounds
 -- 565: δ for N_y mod 2^k
 #print axioms Riemann.Collatz.Tao.First.delta_le
+-- 566: (1.19) steps
+#print axioms Riemann.Collatz.Tao.First.reach_of_vsum
+#print axioms Riemann.Collatz.Tao.First.plog_small_le

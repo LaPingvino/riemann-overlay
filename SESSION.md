@@ -24412,3 +24412,23 @@ bounds into Prop 1.9's `δ`.
 **Ledger.** Unchanged.
 
 **Might-mean:** the inputs of (1.19) are all in place. `LEADS 565` lists the assembly.
+
+## 566 — (1.19): the deterministic and probabilistic steps
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `565` was pushed as `bb86bb6`. This session combines the
+pieces from 562–565 into the two halves of (1.19), at a fixed step count `n`.
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* **`reach_of_vsum`**: odd `N ≤ b` with valuation sum `≥ κ` over `n` steps and `3^n(b/2^κ + 1) ≤ x` reaches `[1, x]` by step `n`
+  (from `syr_iterate_le`).
+* **`plog_small_le`**: for `n ≥ 1`, `10κ ≤ 17n`, `2^{3n} ≤ a` and `a + 2^{3n} ≤ b`,
+  `Plog a b (valuation sum < κ) ≤ rho17^n + 2·2^{3n}/(aW) + 2(8/9)^n`. The event is `Σ_{b ∈ smallSet} PN` (`sum_PN_eq`). The weights
+  give `≤ Pr(< κ) ≤ ρ^n`. `prop19` at `k = 3n` with `delta_le` bounds the difference.
+
+**Duplication.** `reach_of_vsum` shares its conclusion `Reach x N` with `reach_of_le` (`557`). They are two routes: `reach_of_le` from `N ≤ x`, `reach_of_vsum` from a large valuation sum. The floor is raised 38→39 with `--update`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** (1.19) holds at each fixed `n`, subject to the stated conditions. `LEADS 566` lists the asymptotic choice of `n`.

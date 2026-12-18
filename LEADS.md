@@ -4118,3 +4118,12 @@ Inputs: `syr_iterate_le` (562), `sum_PN_eq` (562), `Pr_vsum_lt_rho` (563), `prop
 `Plog(¬Reach x) ≤ Plog(|vvec| < κ) = Σ_{b∈smallSet n₀ κ} PN ≤ Σ weight + Σ|PN − weight| ≤ ρ^{n₀} + 2δ + 2(8/9)^{n₀}`.
 On `|vvec| ≥ κ`: `Syr^{n₀} N ≤ 3^{n₀}(N 2^{−κ} + 1) ≤ x`. Needs `x^{α³}·3^{n₀}2^{−κ} + 3^{n₀} ≤ x` for large `x`. Parametrize
 `n₀ = ⌊log x/(10 log 2)⌋`. Then convert `ρ^{n₀}`, `(8/9)^{n₀}` and `δ` to `C x^{−c}`, which needs `n₀ ≥ log x/(10 log 2) − 1`.
+
+## `566` — (1.19) steps done; next is the asymptotic choice of `n`
+
+`W` lower bound: `class_sum_bounds` with `M = 2`, `c = 1` (every odd `N` is in the class) gives `W ≥ log(b/a)/2 − 1/a`. For blocks
+`[y, y^α]` with `y ≥ x`, `log(b/a) = (α−1) log y`. Asymptotics in `P = 2^n`, with `n = ⌊log₂ x/10⌋` (so `x^{0.1}/2 < P ≤ x^{0.1}`):
+* `3^n ≤ P^{1.6}`, from `3^{10} ≤ 2^{16}`.
+* `3^n 2^{−κ} ≤ 2^{0.9} P^{−0.115}`, from `3^{10}/2^{17} ≤ 2^{−1.15}`.
+Condition `α³ − 1 < 0.0115·`(margin); `α = 1.001` has `α³ − 1 ≈ 0.003`. Errors: `ρ^n`, `(8/9)^n` are `≤ P^{−c'}`, and
+`2^{3n}/(aW) ≤ x^{0.3}/x`.

@@ -190,6 +190,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Lower tail of the Geom(2)^n valuation sum below 1.7n: P(Σ(b_i+1) < k) ≤ ρ^n with ρ = (10^17/(13^10·7^7))^{1/10} < 1 when 10k ≤ 17n | `Pr_vsum_lt_rho` (CollatzTaoPass) |
 | Residue classes of a logarithmic block: for odd c < M (M even, M ≤ a, a+M ≤ b), \|Σ_{N∈[a,b], N≡c mod M} 1/N − log(b/a)/M\| ≤ 1/a | `class_sum_bounds` (CollatzTaoPass) |
 | N_y mod 2^k is close to uniform: the TV error δ of Prop 1.9 under the logarithmic weight on [a,b] is ≤ 2^k/(a·W) | `delta_le` (CollatzTaoPass) |
+| (1.19) probabilistic step: under Log(odd ∩ [a,b]), P(valuation sum over n steps < κ) ≤ ρ^n + 2·2^{3n}/(aW) + 2(8/9)^n for 10κ ≤ 17n | `plog_small_le` (CollatzTaoPass) |
 | Tao's Fourier decay: \|E e(ξ·Syrac(ℤ/3^n)/3^n)\| ≪_A n^(−A) for 3 ∤ ξ (Prop. SyracFourierDecay) | `syracFourierDecay` (CollatzTaoWalk) |
 | High-frequency bound in Tao §6: ξ·3^m ≠ 0 and n−m ≤ q ≤ n give (q−(n−m)+1)^A·\|χ_q((ξ mod 3^q)·2^{−l})\| ≤ C_A, via χ_{r+j}(3^j y) = χ_r(y mod 3^r) and Prop 1.17 | `chi_high_le` (CollatzTaoMix) |
 | Tao §6 per-piece bound: an event on a_0..a_p pinned to S_p = l with F_l < 3^n has Osc_{m,n} ≤ C_A·(q−(n−m)+1)^{−A}·(3^n 2^{−l})^{1/2}, n = p+1+q | `piece_osc_le` (CollatzTaoMix) |

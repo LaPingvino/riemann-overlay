@@ -39,6 +39,10 @@ It applies to `tao_black_triangle`'s output.
 point of `Δ`, is within `l₁ − ls` of `Δ'`'s corner time, and `Δ'`'s lower tip lies above `ls`), `tip_low`, `tip_height`, and **`tri_corner_sep`**
 (corner times of such triangles are `x`-separated, where `9^x ≤ 2^{h−a}`). These are the deterministic steps of Tao's Lemma 7.10, stated
 over any family of triangles with the same-corner property of `tri_unique`.
+`509`: `SameCorner` (a triangle family whose members share a point only if they have the same corner), `BigNear` (size `≥ s'`, lower tip in
+`(ls, ls+a]`), **`land_near_corner`** (landing just above `Δ`'s top in a member of size `≥ s'` puts the time within `a` after its corner time, and
+the member is `BigNear`), **`corner_times_sep`** (corner times of `BigNear` members are `x`-separated), `BlackTris`, and **`sameCorner_blackTris`**
+(Tao's black triangles with white near-outsides form a `SameCorner` family, via `tri_unique`).
 -/
 
 namespace Riemann.Collatz.Tao.Black
@@ -1177,5 +1181,54 @@ theorem tri_corner_sep {js1 ls1 js2 ls2 : ℤ} {t1 t2 ε : ℝ} (ht1 : 0 ≤ t1)
   · simp only [sub_self, zpow_zero, one_mul]
     refine le_trans ?_ hlow2
     refine mul_le_mul_of_nonneg_right (zpow2_mono (by omega)) ht2
+
+/-! ## Triangle families: landing near a corner time, separated corner times (`SESSION 509`) -/
+/-- A triangle family with the same-corner property: `Δ = (js, ls, t)`, all `t ≥ 0`, and two members sharing a point have the
+same corner. `tri_unique` gives this for Tao's black triangles. -/
+def SameCorner (ε : ℝ) (𝒯 : Set (ℤ × ℤ × ℝ)) : Prop :=
+  (∀ Δ ∈ 𝒯, 0 ≤ Δ.2.2) ∧ ∀ Δ₁ ∈ 𝒯, ∀ Δ₂ ∈ 𝒯, ∀ q, InTri Δ₁.1 Δ₁.2.1 Δ₁.2.2 ε q → InTri Δ₂.1 Δ₂.2.1 Δ₂.2.2 ε q →
+    Δ₁.1 = Δ₂.1 ∧ Δ₁.2.1 = Δ₂.2.1
+
+/-- `Δ'` is a large triangle sitting just above row `ls`: size `≥ s'` (`2^{s'} t' ≤ ε`), and lower tip in `(ls, ls + a]`
+(`2^{ls'−ls−a} t' ≤ ε < 2^{ls'−ls} t'`). -/
+def BigNear (ε : ℝ) (ls a s' : ℤ) (Δ' : ℤ × ℤ × ℝ) : Prop :=
+  (2 : ℝ) ^ s' * Δ'.2.2 ≤ ε ∧ (2 : ℝ) ^ (Δ'.2.1 - ls - a) * Δ'.2.2 ≤ ε ∧ ε < (2 : ℝ) ^ (Δ'.2.1 - ls) * Δ'.2.2
+
+/-- **Landing in a large triangle puts the time near its corner** (Tao's Lemma 7.10, deterministic part, for a family). Let
+`(j₀,l₀) ∈ Δ ∈ 𝒯` and `(j₁,l₁) ∈ Δ' ∈ 𝒯` with `ls < l₁ ≤ ls + a`, `js ≤ j₁ − a`, `9^{j₁−j₀} ≤ 2^{ls−l₀}`, and `2^{s'} t' ≤ ε`. Then
+`j₁ − a < js' ≤ j₁` and `Δ'` is `BigNear`. -/
+theorem land_near_corner {ε : ℝ} {𝒯 : Set (ℤ × ℤ × ℝ)} (h𝒯 : SameCorner ε 𝒯) {Δ Δ' : ℤ × ℤ × ℝ} (hΔ : Δ ∈ 𝒯) (hΔ' : Δ' ∈ 𝒯)
+    {j0 l0 j1 l1 a s' : ℤ} (h0 : InTri Δ.1 Δ.2.1 Δ.2.2 ε (j0, l0)) (h1 : InTri Δ'.1 Δ'.2.1 Δ'.2.2 ε (j1, l1))
+    (hl : Δ.2.1 < l1) (hla : l1 ≤ Δ.2.1 + a) (hd : Δ.1 ≤ j1 - a)
+    (hj : (9 : ℝ) ^ (j1 - j0) ≤ (2 : ℝ) ^ (Δ.2.1 - l0)) (hbig : (2 : ℝ) ^ s' * Δ'.2.2 ≤ ε) :
+    j1 - a < Δ'.1 ∧ Δ'.1 ≤ j1 ∧ BigNear ε Δ.2.1 a s' Δ' := by
+  obtain ⟨hA, hB⟩ := tri_land_corner (h𝒯.1 Δ hΔ) (h𝒯.1 Δ' hΔ') (h𝒯.2 Δ hΔ Δ' hΔ') h0 h1 hl (by omega) hj
+  refine ⟨by omega, h1.1, hbig, tip_low (h𝒯.1 Δ' hΔ') h1 hla, hB⟩
+
+/-- **Corner times of large near triangles are separated**: for `Δ₁, Δ₂ ∈ 𝒯` both `BigNear`, with `a ≤ h ≤ s'` and `9^x ≤ 2^{h−a}`,
+`js₁ < js₂` forces `js₁ + x < js₂`. -/
+theorem corner_times_sep {ε : ℝ} {𝒯 : Set (ℤ × ℤ × ℝ)} (h𝒯 : SameCorner ε 𝒯) {Δ₁ Δ₂ : ℤ × ℤ × ℝ} (h₁ : Δ₁ ∈ 𝒯) (h₂ : Δ₂ ∈ 𝒯)
+    {ls a s' h x : ℤ} (hb₁ : BigNear ε ls a s' Δ₁) (hb₂ : BigNear ε ls a s' Δ₂) (hah : a ≤ h) (hhs : h ≤ s')
+    (hx : (9 : ℝ) ^ x ≤ (2 : ℝ) ^ (h - a)) (hlt : Δ₁.1 < Δ₂.1) : Δ₁.1 + x < Δ₂.1 := by
+  have hs₁ := tip_height (h𝒯.1 Δ₁ h₁) hb₁.1 hb₁.2.2
+  have hs₂ := tip_height (h𝒯.1 Δ₂ h₂) hb₂.1 hb₂.2.2
+  refine tri_corner_sep (h𝒯.1 Δ₁ h₁) (h𝒯.1 Δ₂ h₂) (h𝒯.2 Δ₁ h₁ Δ₂ h₂) (fun h => by omega) hah hx hb₁.2.1 hb₂.2.1
+    (by omega) (by omega) hlt.le
+
+/-- Tao's triangle family for a phase `θ`: corners at `j ≥ 1`, `t = |θ(corner)|`, all points black, white points within box distance
+`R` outside. -/
+def BlackTris (θ : ℤ → ℤ → ℝ) (ε : ℝ) (R : ℕ) : Set (ℤ × ℤ × ℝ) :=
+  {Δ | 1 ≤ Δ.1 ∧ Δ.2.2 = |θ Δ.1 Δ.2.1| ∧ (∀ q, InTri Δ.1 Δ.2.1 Δ.2.2 ε q → |θ q.1 q.2| ≤ ε) ∧
+    ∀ q : ℤ × ℤ, 1 ≤ q.1 → ¬ InTri Δ.1 Δ.2.1 Δ.2.2 ε q →
+      (∃ q0, InTri Δ.1 Δ.2.1 Δ.2.2 ε q0 ∧ |q.1 - q0.1| ≤ R ∧ |q.2 - q0.2| ≤ R) → ε < |θ q.1 q.2|}
+
+/-- **Tao's triangles have the same-corner property** (from `tri_unique`). -/
+theorem sameCorner_blackTris (θ : ℤ → ℤ → ℝ) (ε : ℝ) {R : ℕ} (hR : 1 ≤ R) : SameCorner ε (BlackTris θ ε R) := by
+  refine ⟨fun Δ hΔ => by rw [hΔ.2.1]; refine abs_nonneg _, fun Δ₁ h₁ Δ₂ h₂ q hq₁ hq₂ => ?_⟩
+  obtain ⟨hj₁, ht₁, hb₁, hw₁⟩ := h₁
+  obtain ⟨hj₂, ht₂, hb₂, hw₂⟩ := h₂
+  rw [ht₁] at hb₁ hw₁ hq₁
+  rw [ht₂] at hb₂ hw₂ hq₂
+  refine tri_unique hR hj₁ hj₂ hb₁ hb₂ hw₁ hw₂ hq₁ hq₂
 
 end Riemann.Collatz.Tao.Black

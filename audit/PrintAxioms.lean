@@ -309,3 +309,7 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.P_eq_three
 #print axioms Riemann.Collatz.Tao.Walk.lintegral_half_pow_N3
 #print axioms Riemann.Collatz.Tao.Walk.P_N3_lt
+-- 509: triangle families
+#print axioms Riemann.Collatz.Tao.Black.land_near_corner
+#print axioms Riemann.Collatz.Tao.Black.corner_times_sep
+#print axioms Riemann.Collatz.Tao.Black.sameCorner_blackTris

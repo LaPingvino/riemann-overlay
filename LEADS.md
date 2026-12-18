@@ -3500,3 +3500,12 @@ span `≤ τ` steps and add `≤ x` to `l` except with probability `0.955^τ + (
 `τ = 8p + A²(1+p)` and `x ≍ A²(1+p)`. Then the landing point is `(j + j_FP + τ', l + l_FP + x')` with `τ' ≤ τ` and `x' ≤ x`, which
 meets `tri_land_corner`'s hypotheses with `a = l_FP − s + x`. Next is Lemma 7.10's event assembled. The landing set is
 `{(j₁,l₁) ∈ ⋃ Δ' of size ≥ s'}`, and its probability is bounded by `sum_FP_near_sep` over the corner times plus the tails above.
+
+## `509` — the triangle family as an object
+
+Tao applies Lemma 7.10 only with `p < P = O_{A,ε}(1)` and `s' = 4^A(1+p)³`. A window version therefore suffices: "the walk is in a member of
+size `≥ s'` at some time in `[j_FP, j_FP + τ]`" contains Tao's `E_{p,s'}` whenever the `p` blocks end within `τ` steps (`P_N3_lt`).
+At each such time, `land_near_corner` gives a corner time `σ` with `σ ≤ j + i < σ + a`, so `j_FP` is within `D = τ + a` of the shifted corner set.
+That set is separated by `corner_times_sep`. Not yet checked: that `tao_black_triangle`'s output lies in `BlackTris (taoθ n ξ) ε R`. Its
+statement has the same black and white clauses, but the coordinate match needs a look. Next is the window event's probability, with
+`sum_FP_near_sep`, `fp_conc_early`/`fp_conc_late`, `tsum_FP_overshoot_le`, and `P_FP_inc_ge`.

@@ -23299,3 +23299,21 @@ sup bound (`LEADS 504`).
 **Ledger.** Unchanged.
 
 **Might-mean:** Tao's `p` extra renewal blocks have a controlled duration (`LEADS 508`).
+
+## 509 — triangle families: landing near a corner time, separated corner times
+
+**Piece (Joop, 2026-12-18).** "Keep iterating." `508` was pushed as `0b8f292`. Tao's final count (7.67)–(7.68) uses Lemma 7.10 only for
+bounded `p` and `s' = 4^A(1+p)³`. That allows a window form of the lemma (`LEADS 509`).
+
+**Placed in `Riemann/CollatzTaoBlack.lean`.** Standard three axioms each.
+* `SameCorner ε 𝒯`: members `(js, ls, t)` have `t ≥ 0`, and two members sharing a point have the same corner.
+* `BigNear ε ls a s' Δ'`: `2^{s'} t' ≤ ε`, `2^{ls'−ls−a} t' ≤ ε`, `ε < 2^{ls'−ls} t'`.
+* **`land_near_corner`**: `tri_land_corner` plus `tip_low`, for members of a `SameCorner` family. The conclusion is `j₁ − a < js' ≤ j₁` and `BigNear`.
+* **`corner_times_sep`**: `tri_corner_sep` plus `tip_height`. Two `BigNear` members with `js₁ < js₂` have `js₁ + x < js₂`.
+* `BlackTris θ ε R`, and **`sameCorner_blackTris`** (for `R ≥ 1`), by `tri_unique`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 97 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Lemma 7.10's geometry now speaks about the family as a whole. The window probability is next (`LEADS 509`).

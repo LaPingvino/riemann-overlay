@@ -32,6 +32,8 @@ Props 1.9 and 1.14, comes later.
   `10k ≤ 17n` gives `P(Σ(b_i+1) < k) ≤ ρ^n` with `ρ = (10^{17}/(13^{10}·7^7))^{1/10} < 1`.
 * `564`: `prog_sum_bounds` (telescoping bounds for `Σ_{i≤m} 1/(r+Mi)`), and **`class_sum_bounds`**: for odd `c < M`, `M` even,
   `M ≤ a` and `a + M ≤ b`, the odd `N ∈ [a,b]` with `N ≡ c (mod M)` satisfy `|Σ 1/N − log(b/a)/M| ≤ 1/a`.
+* `565`: `card_odd_range_two_mul`, and **`delta_le`**: the total-variation error of `N mod 2^k` under the logarithmic weight on
+  `[a, b]` (Prop 1.9's `δ`) is at most `2^k/(a·W)`, `W` the block mass, for `k ≥ 1`, `2^k ≤ a` and `a + 2^k ≤ b`.
 -/
 
 open Finset
@@ -1100,5 +1102,81 @@ theorem class_sum_bounds {M c : ℕ} (hc : c < M) (hco : c % 2 = 1) (hM2 : M % 2
     rw [mul_sub, eM] at this; linarith
   · have := mul_le_mul_of_nonneg_left hu hiM
     linarith
+
+/-! ## (1.19): `N_y mod 2^k` is close to uniform (`SESSION 565`) -/
+
+theorem card_odd_range_two_mul : ∀ m : ℕ, ((range (2 * m)).filter fun c => c % 2 = 1).card = m
+  | 0 => by simp
+  | m + 1 => by
+    rw [show 2 * (m + 1) = 2 * m + 1 + 1 by ring, range_add_one, filter_insert, range_add_one, filter_insert,
+      if_pos (by omega), if_neg (by omega), card_insert_of_notMem (by simp), card_odd_range_two_mul m]
+
+open Classical in
+/-- **`N_y mod 2^k` is close to uniform**: with `W` the block mass and `M = 2^k` (`k ≥ 1`, `M ≤ a`, `a + M ≤ b`), the
+total-variation error of Prop 1.9 is at most `M/(aW)`. -/
+theorem delta_le {k : ℕ} (hk : 1 ≤ k) {a b : ℝ} (ha : ((2 : ℝ) ^ k) ≤ a) (hab : a + 2 ^ k ≤ b)
+    (hW : 0 < ∑ N ∈ oddSet a b, 1 / (N : ℝ)) :
+    ∑ c ∈ (range (2 ^ k)).filter (fun c => c % 2 = 1),
+        |(∑ N ∈ oddSet a b, if N % 2 ^ k = c then (1 / (N : ℝ)) / ∑ N ∈ oddSet a b, 1 / (N : ℝ) else 0) -
+          (1 / 2 : ℝ) ^ (k - 1)| ≤ 2 ^ k / (a * ∑ N ∈ oddSet a b, 1 / (N : ℝ)) := by
+  set W := ∑ N ∈ oddSet a b, 1 / (N : ℝ) with hWdef
+  set M : ℕ := 2 ^ k with hMdef
+  have hM2 : M % 2 = 0 := by
+    rw [hMdef]; obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+    rw [pow_succ]; simp
+  have hM0 : 0 < M := by positivity
+  have hMR : ((M : ℕ) : ℝ) = 2 ^ k := by rw [hMdef]; push_cast; ring
+  have hMpos : (0 : ℝ) < M := by rw [hMR]; positivity
+  have ha0 : 0 < a := lt_of_lt_of_le (by positivity) ha
+  have haM : (M : ℝ) ≤ a := by rw [hMR]; refine ha
+  have habM : a + M ≤ b := by rw [hMR]; refine hab
+  set T := (range M).filter (fun c => c % 2 = 1) with hT
+  have hcardT : (T.card : ℝ) = M / 2 := by
+    have : M = 2 * 2 ^ (k - 1) := by rw [hMdef, ← pow_succ']; congr 1; omega
+    rw [hT, this, card_odd_range_two_mul]; push_cast; ring
+  set s : ℕ → ℝ := fun c => ∑ N ∈ (oddSet a b).filter (fun N => N % M = c), 1 / (N : ℝ) with hs
+  set L := Real.log (b / a) with hL
+  have hcls : ∀ c ∈ T, |s c - L / M| ≤ 1 / a := fun c hc => by
+    have hc' := mem_filter.mp hc
+    refine class_sum_bounds (mem_range.mp hc'.1) hc'.2 hM2 haM habM
+  -- `W = Σ_c s c`
+  have hWs : W = ∑ c ∈ T, s c := by
+    rw [hWdef]
+    refine (sum_fiberwise_of_maps_to (g := fun N => N % M) (fun N hN => ?_) _).symm
+    have hNo := (mem_filter.mp hN).2.1
+    refine mem_filter.mpr ⟨mem_range.mpr (Nat.mod_lt _ hM0), ?_⟩
+    rw [Nat.mod_mod_of_dvd _ (Nat.dvd_of_mod_eq_zero hM2)]; refine hNo
+  have h2W : |2 * W - L| ≤ M / a := by
+    have e : 2 * W - L = ∑ c ∈ T, (2 * (s c - L / M)) := by
+      rw [hWs, sum_congr rfl fun c _ => show 2 * (s c - L / M) = 2 * s c - 2 * L / M by ring, sum_sub_distrib,
+        ← mul_sum, sum_const, nsmul_eq_mul, hcardT]
+      field_simp
+    rw [e]
+    calc |∑ c ∈ T, 2 * (s c - L / M)| ≤ ∑ c ∈ T, |2 * (s c - L / M)| := abs_sum_le_sum_abs _ _
+      _ ≤ ∑ c ∈ T, 2 * (1 / a) := sum_le_sum fun c hc => by rw [abs_mul, abs_two]; linarith [hcls c hc]
+      _ = M / a := by rw [sum_const, nsmul_eq_mul, hcardT]; field_simp
+  have hper : ∀ c ∈ T, |(∑ N ∈ oddSet a b, if N % 2 ^ k = c then (1 / (N : ℝ)) / W else 0) - (1 / 2 : ℝ) ^ (k - 1)| ≤
+      2 / (a * W) := by
+    intro c hc
+    have e1 : (∑ N ∈ oddSet a b, if N % 2 ^ k = c then (1 / (N : ℝ)) / W else 0) = s c / W := by
+      rw [hs, ← sum_filter, sum_div]
+    have e2 : (1 / 2 : ℝ) ^ (k - 1) = 2 / M := by
+      rw [hMR, one_div_pow, show (2 : ℝ) ^ k = 2 * 2 ^ (k - 1) by rw [← pow_succ']; congr 1; omega]; field_simp
+    rw [e1, e2]
+    have e3 : s c / W - 2 / M = ((M * s c - L) - (2 * W - L)) / (M * W) := by field_simp; ring
+    rw [e3, abs_div, abs_of_pos (mul_pos hMpos hW)]
+    have hMs : |M * s c - L| ≤ M / a := by
+      have : M * s c - L = M * (s c - L / M) := by field_simp
+      rw [this, abs_mul, abs_of_pos hMpos]
+      calc (M : ℝ) * |s c - L / M| ≤ M * (1 / a) := mul_le_mul_of_nonneg_left (hcls c hc) hMpos.le
+        _ = M / a := by ring
+    rw [div_le_div_iff₀ (mul_pos hMpos hW) (mul_pos ha0 hW)]
+    have := abs_sub (M * s c - L) (2 * W - L)
+    calc |M * s c - L - (2 * W - L)| * (a * W) ≤ (M / a + M / a) * (a * W) :=
+          mul_le_mul_of_nonneg_right (this.trans (add_le_add hMs h2W)) (mul_pos ha0 hW).le
+      _ = 2 * (M * W) := by field_simp; ring
+  calc ∑ c ∈ T, |(∑ N ∈ oddSet a b, if N % 2 ^ k = c then (1 / (N : ℝ)) / W else 0) - (1 / 2 : ℝ) ^ (k - 1)|
+      ≤ ∑ c ∈ T, 2 / (a * W) := sum_le_sum hper
+    _ = 2 ^ k / (a * W) := by rw [sum_const, nsmul_eq_mul, hcardT, hMR]; field_simp
 
 end Riemann.Collatz.Tao.First

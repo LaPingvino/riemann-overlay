@@ -187,7 +187,8 @@
   "collatz.taoOfProp111": "Tao Thm 1.3 (TaoAlmostBounded) from Prop 1.11: for any α > 1, Prop111 α → almost all N (log density) have a Collatz iterate ≤ f(N)",
   "collatz.syrIterLe": "Tao (1.19) deterministic step: for odd N with valuation sum |a| over n Syracuse steps, 2^{|a|} Syr^n N ≤ 3^n (N + 2^{|a|})",
   "collatz.chern17": "Lower tail of the Geom(2)^n valuation sum below 1.7n: P(Σ(b_i+1) < k) ≤ ρ^n with ρ = (10^17/(13^10·7^7))^{1/10} < 1 when 10k ≤ 17n",
-  "collatz.classSum": "Residue classes of a logarithmic block: for odd c < M (M even, M ≤ a, a+M ≤ b), |Σ_{N∈[a,b], N≡c mod M} 1/N − log(b/a)/M| ≤ 1/a"
+  "collatz.classSum": "Residue classes of a logarithmic block: for odd c < M (M even, M ≤ a, a+M ≤ b), |Σ_{N∈[a,b], N≡c mod M} 1/N − log(b/a)/M| ≤ 1/a",
+  "collatz.deltaLe": "N_y mod 2^k is close to uniform: the TV error δ of Prop 1.9 under the logarithmic weight on [a,b] is ≤ 2^k/(a·W)"
  },
  "edges": [
   {
@@ -1262,6 +1263,13 @@
    "from": [],
    "to": "collatz.classSum",
    "lean": "Riemann.CollatzTaoPass:class_sum_bounds"
+  },
+  {
+   "from": [
+    "collatz.classSum"
+   ],
+   "to": "collatz.deltaLe",
+   "lean": "Riemann.CollatzTaoPass:delta_le"
   }
  ]
 }

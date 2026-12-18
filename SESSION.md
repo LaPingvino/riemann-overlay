@@ -24395,3 +24395,20 @@ close to uniform. This session bounds each residue class sum.
 **Ledger.** Unchanged.
 
 **Might-mean:** the per-class estimate behind `δ` holds. `LEADS 564` lists the `δ` and (1.19) assembly.
+
+## 565 — (1.19): `N_y mod 2^k` is close to uniform
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `564` was pushed as `e7f7def`. This session sums the class
+bounds into Prop 1.9's `δ`.
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* `card_odd_range_two_mul`: `#{c < 2m odd} = m`.
+* **`delta_le`**: for `k ≥ 1`, `2^k ≤ a`, `a + 2^k ≤ b` and `W = Σ_{odd N∈[a,b]} 1/N > 0`,
+  `Σ_{odd c<2^k} |Σ_N [N ≡ c] (1/N)/W − 2^{1−k}| ≤ 2^k/(aW)`. With `M = 2^k`: `|M s_c − L| ≤ M/a` (`class_sum_bounds`),
+  `W = Σ_c s_c` (`sum_fiberwise_of_maps_to`), `|2W − L| ≤ M/a`, so each class is within `2/(aW)`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the inputs of (1.19) are all in place. `LEADS 565` lists the assembly.

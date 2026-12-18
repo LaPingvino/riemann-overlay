@@ -504,3 +504,5 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.First.Pr_vsum_lt_rho
 -- 564: residue classes of a log block
 #print axioms Riemann.Collatz.Tao.First.class_sum_bounds
+-- 565: δ for N_y mod 2^k
+#print axioms Riemann.Collatz.Tao.First.delta_le

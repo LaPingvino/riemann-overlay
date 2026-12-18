@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| `N_y mod 2^k` near uniform: Prop 1.9's `δ ≤ 2^k/(a·W)` | proved (`565`) | `delta_le`, `card_odd_range_two_mul` |
 | Residue class of a log block: `|Σ_{N≡c (M), N∈[a,b]} 1/N − log(b/a)/M| ≤ 1/a`; progression telescoping | proved (`564`) | `class_sum_bounds`, `prog_sum_bounds` |
 | Lower Chernoff tail: `P(Σ(b_i+1) < k) ≤ ρ^n`, `ρ < 1`, when `10k ≤ 17n` | proved (`563`) | `Pr_vsum_lt`, `Pr_vsum_lt_rho`, `rho17_lt_one` |
 | Valuation vector `vvec n N`, `F l ≤ 3^{|l|}2^{Σl}`, `2^{|a|}Syr^n N ≤ 3^n(N+2^{|a|})`, valuation events as `Σ PN` | proved (`562`) | `vvec`, `matches_vvec`, `F_le`, `syr_iterate_le`, `sum_PN_eq` |

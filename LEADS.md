@@ -4109,3 +4109,12 @@ with `(1/2^{k−1})·W` through `Σ_{N∈[a,b], N≡c (2^k)} 1/N ∈ [W_lo, W_hi
 With `M = 2^k`, `L = log(b/a)`, `s_c` the class sum, and `W = Σ_{odd c} s_c`: `|M s_c − L| ≤ M/a` and `|2W − L| ≤ M/a`, so
 `|s_c/W − 2/M| ≤ 2/(aW)` and `δ ≤ M/(aW)`. For (1.19), take `a = x^α`, `b = x^{α²}`, `M = 2^{3n₀} ≤ x^{0.3}`. Then `W ≥ L/2 − M/(2a)`
 is about `(α²−α) log x/2`, and `δ ≪ x^{0.3−α}`.
+
+## `565` — `δ` done; next is the (1.19) assembly
+
+Inputs: `syr_iterate_le` (562), `sum_PN_eq` (562), `Pr_vsum_lt_rho` (563), `prop19` with `μ N = (1/N)/W` and `S = oddSet a b`,
+`sum_smallSet_weight` (`Σ_{smallSet} weight = 1 − Pr(≥)`, so `= Pr(<)`), and `delta_le`. With `n = n₀`, `k = 3n₀` and threshold
+`κ = ⌈17n₀/10⌉`... (take `10κ ≤ 17n₀`, e.g. `κ = 17n₀/10` in ℕ):
+`Plog(¬Reach x) ≤ Plog(|vvec| < κ) = Σ_{b∈smallSet n₀ κ} PN ≤ Σ weight + Σ|PN − weight| ≤ ρ^{n₀} + 2δ + 2(8/9)^{n₀}`.
+On `|vvec| ≥ κ`: `Syr^{n₀} N ≤ 3^{n₀}(N 2^{−κ} + 1) ≤ x`. Needs `x^{α³}·3^{n₀}2^{−κ} + 3^{n₀} ≤ x` for large `x`. Parametrize
+`n₀ = ⌊log x/(10 log 2)⌋`. Then convert `ρ^{n₀}`, `(8/9)^{n₀}` and `δ` to `C x^{−c}`, which needs `n₀ ≥ log x/(10 log 2) − 1`.

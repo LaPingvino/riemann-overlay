@@ -23455,3 +23455,23 @@ window form. The asymptotic parameter choice is next (`LEADS 512`).
 **Ledger.** Unchanged.
 
 **Might-mean:** the probabilistic input of Lemma 7.9 holds uniformly over Tao's triangle family (`LEADS 517`).
+
+## 518 — Lemma 7.9's trial chain
+
+**Piece (Joop, 2026-12-18).** "continue". `517` was pushed as `7a56d31`. Following the plan reported at `517`, the trial chain is defined on paths
+with a finite horizon.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `shiftω k ω = ω (k + ·)`, and `FP_congr` (FP membership at time `j` depends on the first `j` steps, via `FP_eq_preimage`).
+* `firstBlackT θ ε n x ω`: the least renewal time `t < n` with `|θ(x + (t, B_t))| ≤ ε`, via `Nat.find`. `fpT s n ω`: the least `t < n` with
+  `ω ∈ FP s t B_t`.
+* **`chainS θ ε tri R n x ω : Option ℕ`**: `R` trials. Each goes to the first black renewal point `y`, makes a first passage over
+  `(tri y).ls − y.l` on the shifted walk, and lands at `z`. A white `z` counts `1`. The recursion restarts at `z` on `shiftω (t₁+e) ω` with
+  `n − t₁ − e` steps left.
+* `firstBlackT_congr`, `fpT_congr`, **`chainS_congr`**: each depends only on `ω` below `n`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 106 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Lemma 7.9's random structure exists as a function on finite paths. Its exponential moment is next (`LEADS 518`).

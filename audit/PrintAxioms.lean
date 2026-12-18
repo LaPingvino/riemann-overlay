@@ -336,3 +336,8 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.QG_rest_le
 -- 517: uniform (7.51)
 #print axioms Riemann.Collatz.Tao.Walk.exit_black_le_half
+-- 518: Lemma 7.9's trial chain
+#print axioms Riemann.Collatz.Tao.Walk.FP_congr
+#print axioms Riemann.Collatz.Tao.Walk.firstBlackT_congr
+#print axioms Riemann.Collatz.Tao.Walk.fpT_congr
+#print axioms Riemann.Collatz.Tao.Walk.chainS_congr

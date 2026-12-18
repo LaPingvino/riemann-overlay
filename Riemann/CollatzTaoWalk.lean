@@ -101,6 +101,9 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `517`: **`exit_black_le_half`**: for `R ≥ R₀`, any phase `θ`, any member of `BlackTris θ ε R` containing `(j, l)` (`j ≥ 1`), first passage
   over its top lands black with probability `≤ 1/2`. Black landings fall outside Case 2's window (`window_near_tri` and `BlackTris`'s white
   near-outside), and `window_half` bounds that mass.
+* `518`: `shiftω`, `FP_congr`, `firstBlackT` (the first black renewal time), `fpT` (the first-passage time), **`chainS`** (Lemma 7.9's trial
+  chain: the number of white landings among `R` trials, each a first black renewal point followed by a first passage over its triangle's top),
+  and the locality lemmas `firstBlackT_congr`, `fpT_congr`, `chainS_congr` (each depends only on the first `n` steps).
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -3997,5 +4000,110 @@ theorem exit_black_le_half : ∃ R0 : ℕ, ∀ R, R0 ≤ R → ∀ (θ : ℤ →
         linarith
       · rw [measure_mono_null (fun ω hω => absurd hω.2.2.2.1 (by omega)) measure_empty]; refine zero_le
   · rw [if_neg hb]; refine zero_le
+
+/-! ## Lemma 7.9's trial chain (`SESSION 518`) -/
+
+/-- The walk seen from step `k`: `b_{k+1}, b_{k+2}, …`. -/
+def shiftω (k : ℕ) (ω : ℕ → ℕ) : ℕ → ℕ := fun t => ω (k + t)
+
+theorem FP_congr {s j l : ℕ} {ω ω' : ℕ → ℕ} (h : ∀ k < j, ω k = ω' k) : ω ∈ FP s j l ↔ ω' ∈ FP s j l := by
+  have hR : R j ω = R j ω' := funext fun t => h t t.2
+  constructor
+  · intro hω; rw [FP_eq_preimage] at hω ⊢; simp only [Set.mem_preimage] at hω ⊢; rw [← hR]; refine hω
+  · intro hω; rw [FP_eq_preimage] at hω ⊢; simp only [Set.mem_preimage] at hω ⊢; rw [hR]; refine hω
+
+open Classical in
+/-- The first renewal time `t < n` (`t = 0` or `b_t = 3`) at which the walk from `x` stands on a black point of `θ`. -/
+noncomputable def firstBlackT (θ : ℤ → ℤ → ℝ) (ε : ℝ) (n : ℕ) (x : ℤ × ℤ) (ω : ℕ → ℕ) : Option ℕ :=
+  if h : ∃ t, t < n ∧ (t = 0 ∨ ω (t - 1) = 3) ∧ |θ (x.1 + t) (x.2 + B t ω)| ≤ ε then some (Nat.find h) else none
+
+open Classical in
+/-- The first-passage time over level `s` if it is `< n`. -/
+noncomputable def fpT (s n : ℕ) (ω : ℕ → ℕ) : Option ℕ :=
+  if h : ∃ t, t < n ∧ ω ∈ FP s t (B t ω) then some (Nat.find h) else none
+
+theorem firstBlackT_congr (θ : ℤ → ℤ → ℝ) (ε : ℝ) (n : ℕ) (x : ℤ × ℤ) {ω ω' : ℕ → ℕ} (h : ∀ k < n, ω k = ω' k) :
+    firstBlackT θ ε n x ω = firstBlackT θ ε n x ω' := by
+  classical
+  have key : ∀ t, t < n → (((t = 0 ∨ ω (t - 1) = 3) ∧ |θ (x.1 + t) (x.2 + B t ω)| ≤ ε) ↔
+      ((t = 0 ∨ ω' (t - 1) = 3) ∧ |θ (x.1 + t) (x.2 + B t ω')| ≤ ε)) := by
+    intro t ht
+    rw [B_congr fun k hk => h k (by omega)]
+    rcases Nat.eq_zero_or_pos t with h0 | hp
+    · simp [h0]
+    · rw [h (t - 1) (by omega)]
+  have hex : (∃ t, t < n ∧ (t = 0 ∨ ω (t - 1) = 3) ∧ |θ (x.1 + t) (x.2 + B t ω)| ≤ ε) ↔
+      (∃ t, t < n ∧ (t = 0 ∨ ω' (t - 1) = 3) ∧ |θ (x.1 + t) (x.2 + B t ω')| ≤ ε) :=
+    ⟨fun ⟨t, ht, hp⟩ => ⟨t, ht, (key t ht).mp hp⟩, fun ⟨t, ht, hp⟩ => ⟨t, ht, (key t ht).mpr hp⟩⟩
+  unfold firstBlackT
+  by_cases h1 : ∃ t, t < n ∧ (t = 0 ∨ ω (t - 1) = 3) ∧ |θ (x.1 + t) (x.2 + B t ω)| ≤ ε
+  · have h2 := hex.mp h1
+    rw [dif_pos h1, dif_pos h2]
+    congr 1
+    refine le_antisymm (Nat.find_mono fun t ⟨ht, hp⟩ => ⟨ht, (key t ht).mpr hp⟩)
+      (Nat.find_mono fun t ⟨ht, hp⟩ => ⟨ht, (key t ht).mp hp⟩)
+  · rw [dif_neg h1, dif_neg (fun h2 => h1 (hex.mpr h2))]
+
+theorem fpT_congr (s n : ℕ) {ω ω' : ℕ → ℕ} (h : ∀ k < n, ω k = ω' k) : fpT s n ω = fpT s n ω' := by
+  classical
+  have key : ∀ t, t < n → (ω ∈ FP s t (B t ω) ↔ ω' ∈ FP s t (B t ω')) := by
+    intro t ht
+    rw [B_congr fun k hk => h k (by omega)]
+    refine FP_congr fun k hk => h k (by omega)
+  have hex : (∃ t, t < n ∧ ω ∈ FP s t (B t ω)) ↔ (∃ t, t < n ∧ ω' ∈ FP s t (B t ω')) :=
+    ⟨fun ⟨t, ht, hp⟩ => ⟨t, ht, (key t ht).mp hp⟩, fun ⟨t, ht, hp⟩ => ⟨t, ht, (key t ht).mpr hp⟩⟩
+  unfold fpT
+  by_cases h1 : ∃ t, t < n ∧ ω ∈ FP s t (B t ω)
+  · rw [dif_pos h1, dif_pos (hex.mp h1)]
+    congr 1
+    refine le_antisymm (Nat.find_mono fun t ⟨ht, hp⟩ => ⟨ht, (key t ht).mpr hp⟩)
+      (Nat.find_mono fun t ⟨ht, hp⟩ => ⟨ht, (key t ht).mp hp⟩)
+  · rw [dif_neg h1, dif_neg (fun h2 => h1 (hex.mpr h2))]
+
+/-- **The trial chain of Lemma 7.9.** From `x`, with `n` steps left, a trial goes to the first black renewal point `y`, then makes a first passage
+over the top of `y`'s triangle `tri y`, landing at `z`. The trial succeeds if `z` is white. The chain then restarts from `z`. The value is the
+number of successes among `R` trials, or `none` if they do not finish within `n` steps. -/
+noncomputable def chainS (θ : ℤ → ℤ → ℝ) (ε : ℝ) (tri : ℤ × ℤ → ℤ × ℤ × ℝ) :
+    ℕ → ℕ → ℤ × ℤ → (ℕ → ℕ) → Option ℕ
+  | 0, _, _, _ => some 0
+  | R + 1, n, x, ω =>
+    match firstBlackT θ ε n x ω with
+    | none => none
+    | some t1 =>
+      match fpT ((tri (x.1 + t1, x.2 + B t1 ω)).2.1 - (x.2 + B t1 ω)).toNat (n - t1) (shiftω t1 ω) with
+      | none => none
+      | some e =>
+        (chainS θ ε tri R (n - t1 - e) (x.1 + t1 + e, x.2 + B t1 ω + B e (shiftω t1 ω)) (shiftω (t1 + e) ω)).map
+          fun k => k + if |θ (x.1 + t1 + e) (x.2 + B t1 ω + B e (shiftω t1 ω))| ≤ ε then 0 else 1
+
+/-- The trial chain depends only on the first `n` steps. -/
+theorem chainS_congr (θ : ℤ → ℤ → ℝ) (ε : ℝ) (tri : ℤ × ℤ → ℤ × ℤ × ℝ) :
+    ∀ (R n : ℕ) (x : ℤ × ℤ) {ω ω' : ℕ → ℕ}, (∀ k < n, ω k = ω' k) → chainS θ ε tri R n x ω = chainS θ ε tri R n x ω'
+  | 0, _, _, _, _, _ => rfl
+  | R + 1, n, x, ω, ω', h => by
+    classical
+    simp only [chainS]
+    rw [firstBlackT_congr θ ε n x h]
+    rcases hfb : firstBlackT θ ε n x ω' with _ | t1
+    · rfl
+    · have ht1 : t1 < n := by
+        unfold firstBlackT at hfb
+        split_ifs at hfb with hh
+        simp only [Option.some.injEq] at hfb
+        rw [← hfb]; refine (Nat.find_spec hh).1
+      have hB : B t1 ω = B t1 ω' := B_congr fun k hk => h k (by omega)
+      have hsh : ∀ k < n - t1, shiftω t1 ω k = shiftω t1 ω' k := fun k hk => h (t1 + k) (by omega)
+      simp only
+      rw [hB, fpT_congr _ _ hsh]
+      rcases hfp : fpT ((tri (x.1 + t1, x.2 + B t1 ω')).2.1 - (x.2 + B t1 ω')).toNat (n - t1) (shiftω t1 ω') with _ | e
+      · rfl
+      · have he : e < n - t1 := by
+          unfold fpT at hfp
+          split_ifs at hfp with hh
+          simp only [Option.some.injEq] at hfp
+          rw [← hfp]; refine (Nat.find_spec hh).1
+        have hBe : B e (shiftω t1 ω) = B e (shiftω t1 ω') := B_congr fun k hk => hsh k (by omega)
+        simp only
+        rw [hBe, chainS_congr θ ε tri R (n - t1 - e) _ (ω := shiftω (t1 + e) ω) (ω' := shiftω (t1 + e) ω') fun k hk => h (t1 + e + k) (by omega)]
 
 end Riemann.Collatz.Tao.Walk

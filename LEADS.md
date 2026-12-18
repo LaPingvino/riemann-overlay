@@ -3594,3 +3594,12 @@ from `(j+t, l+B_t)` is θ's test at the renewal point `(j+t+1, l+B_t+3)`, so whi
 * The event "fewer than `R` trials within the first `P` renewals" is the deterministic (7.68) part. Outside Lemma 7.10's events, each black
   point sits in a triangle of size `< s'_p`, and `l` rises by `≥ 3` per renewal, so each exit takes `O(s'_p)` renewals.
 Next is the trial structure on `ω`.
+
+## `518` — the trial chain
+
+`chainS θ ε tri R n x ω` builds the shift into its recursion. After the first trial ends at `t₁ + e`, the remaining trials run on
+`shiftω (t₁+e) ω` from the landing point. With `chainS_congr`, that part is a function of `Rb (t₁+e) (n−t₁−e) ω`. The first trial's data
+`(t₁, B_{t₁}, e, B_e ∘ shift)` is determined by `R (t₁+e) ω`. Next is the exponential moment
+`∫ λ^{chainS}·1(finished) ≤ ((1+λ)/2)^R`, by induction on `R`. Each step decomposes over the first trial's data (`indepFun_R_Rb`,
+`P_Rb_preimage`/`lintegral_Rb`) and uses `exit_black_le_half` for the first passage from the black point `y`. Its hypothesis on `tri` is
+`tri y ∈ BlackTris θ ε R`, `y ∈ tri y`, and `1 ≤ y.1` for every black `y` reached.

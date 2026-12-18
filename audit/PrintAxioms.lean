@@ -563,3 +563,8 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.First.card_ge_of_Icc_real
 #print axioms Riemann.Collatz.Tao.First.le_pow43_iff
 #print axioms Riemann.Collatz.Tao.First.pow43_le_iff
+-- 583: normaliser, step counts, approximation
+#print axioms Riemann.Collatz.Tao.First.oddSet_mass_near
+#print axioms Riemann.Collatz.Tao.First.card_inner_ge
+#print axioms Riemann.Collatz.Tao.First.card_outer_le
+#print axioms Riemann.Collatz.Tao.First.approx_of_sandwich

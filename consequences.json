@@ -210,7 +210,8 @@
   "collatz.eq520Z": "Tao (5.20)–(5.21) with explicit errors: for m0 ≤ k and c ≤ B, |Σ_{v∉Dev} weight(v) c(syracValue k v) − Z| ≤ B (P(Dev_k) + Osc_{m0,k}(Syrac(Z/3^k))), Z = Σ_{M∈E'} 3^{m0} P(Syrac_{m0} ≡ M)/M",
   "collatz.passAssembly": "Assembly of Prop 5.2 and (5.20): for R ⊆ [2m0, n0] the steps carrying mass and I ⊆ R those with preimages in the block, #I (W^{−1}(Z − ε) − P(Dev)) ≤ P(Pass_x ∈ E) ≤ #R (1 + δ) W^{−1}(Z + ε) + P(Dev)",
   "collatz.windowLoc": "Window location: off Dev_{n0} with N ≥ 4^{n0}, Syr^{n−m0}N ∈ E' forces N ≤ ΓΛ(4/3)^n x and (4/3)^n x ≤ ΓΛN; and for ΓΛa ≤ (4/3)^n x ≤ b/(ΓΛ) the affine preimages of (v ∉ Dev, M ∈ E') lie in [a, b]",
-  "collatz.passBlock": "P(Pass_x ∈ E) on a block [a,b] between #I(W^{−1}(Z−ε) − P(Dev)) and #R(1+δ)W^{−1}(Z+ε) + P(Dev), with R, I the steps n ∈ [2m0, n0] where (4/3)^n x lies within ΓΛ of the block; only size and error hypotheses remain"
+  "collatz.passBlock": "P(Pass_x ∈ E) on a block [a,b] between #I(W^{−1}(Z−ε) − P(Dev)) and #R(1+δ)W^{−1}(Z+ε) + P(Dev), with R, I the steps n ∈ [2m0, n0] where (4/3)^n x lies within ΓΛ of the block; only size and error hypotheses remain",
+  "collatz.passApprox": "Approximation from the block sandwich: with both step counts within D of κW (κ = 2/log(4/3), W ≈ log(b/a)/2 ± 1/a, counts ≈ log(b/a)/log(4/3) ± (2 log G/log(4/3) + 1)), |P(Pass ∈ E) − κZ| ≤ κ(ε + δ(B+ε)) + D(1+δ)(B+ε)/W + (1 + R_max)P(Dev)"
  },
  "edges": [
   {
@@ -1445,6 +1446,13 @@
    ],
    "to": "collatz.passBlock",
    "lean": "Riemann.CollatzTaoPass:pass_block"
+  },
+  {
+   "from": [
+    "collatz.passBlock"
+   ],
+   "to": "collatz.passApprox",
+   "lean": "Riemann.CollatzTaoPass:approx_of_sandwich"
   }
  ]
 }

@@ -84,6 +84,9 @@ Props 1.9 and 1.14, comes later.
 * `582`: **`pass_block`** (`pass_assembly` with `R`, `I` the passage steps `n ∈ [2m₀, n₀]` where `(4/3)^n x` lies in the block
   up to `ΓΛ`, hypotheses `hvan` and `hwin` discharged), `card_le_of_mem_Icc_real`, `card_ge_of_Icc_real`, `le_pow43_iff` and
   `pow43_le_iff` (counting naturals in a real interval, and turning `(4/3)^n x` bounds into bounds on `n`).
+* `583`: `oddSet_mass_near` (`|W − log(b/a)/2| ≤ 1/a`), `card_inner_ge` and `card_outer_le` (the two step counts within
+  `(2 log G)/log(4/3) + 1` of `log(b/a)/log(4/3)`), and **`approx_of_sandwich`** (the bounds of `pass_block` give
+  `|P − κZ| ≤ κ(ε + δ(B + ε)) + D(1 + δ)(B + ε)/W + (1 + R_max)P(Dev)` when both counts are within `D` of `κW`).
 -/
 
 open Finset
@@ -3072,5 +3075,117 @@ theorem pow43_le_iff {B x : ℝ} (hB : 0 < B) (hx : 0 < x) (n : ℕ) :
     (4 / 3 : ℝ) ^ n * x ≤ B ↔ (n : ℝ) ≤ Real.log (B / x) / Real.log (4 / 3) := by
   have hl : 0 < Real.log (4 / 3 : ℝ) := Real.log_pos (by norm_num)
   rw [le_div_iff₀ hl, ← Real.log_pow, Real.log_le_log_iff (by positivity) (by positivity), le_div_iff₀ hx]
+
+/-! ## (1.20): normaliser, step counts, and the approximation `P ≈ κZ` (`SESSION 583`) -/
+
+/-- **The normaliser of a block**: `|Σ_{odd N ∈ [a,b]} 1/N − log(b/a)/2| ≤ 1/a` for `2 ≤ a`, `a + 2 ≤ b`. -/
+theorem oddSet_mass_near {a b : ℝ} (ha : 2 ≤ a) (hab : a + 2 ≤ b) :
+    |∑ N ∈ oddSet a b, 1 / (N : ℝ) - Real.log (b / a) / 2| ≤ 1 / a := by
+  have h := class_sum_bounds (M := 2) (c := 1) (by norm_num) (by norm_num) (by norm_num)
+    (a := a) (b := b) (by norm_num; linarith) (by norm_num; linarith)
+  have hb0 : 0 ≤ b := by linarith
+  have e : (oddSet a b).filter (fun N => N % 2 = 1) = oddSet a b :=
+    filter_true_of_mem fun N hN => ((mem_oddSet hb0).mp hN).1
+  rw [e] at h
+  norm_num at h ⊢
+  refine h
+
+/-- The passage steps whose `(4/3)^n x` lies inside the block up to the factor `G ≥ 1` number at least
+`(log(b/a) − 2 log G)/log(4/3) − 1`, when that real range of steps lies in `[lo, hi]`. -/
+theorem card_inner_ge {x G a b : ℝ} {lo hi : ℕ} (hx : 0 < x) (hG : 0 < G) (ha : 0 < a) (hb : 0 < b)
+    (hlo : (lo : ℝ) ≤ Real.log (G * a / x) / Real.log (4 / 3))
+    (hhi : Real.log (b / G / x) / Real.log (4 / 3) ≤ hi) :
+    (Real.log (b / a) - 2 * Real.log G) / Real.log (4 / 3) - 1 ≤
+      (((Icc lo hi).filter fun n : ℕ => G * a ≤ (4 / 3 : ℝ) ^ n * x ∧ G * ((4 / 3 : ℝ) ^ n * x) ≤ b).card : ℝ) := by
+  classical
+  have hL : 0 < Real.log (4 / 3 : ℝ) := Real.log_pos (by norm_num)
+  have e : ((Icc lo hi).filter fun n : ℕ => G * a ≤ (4 / 3 : ℝ) ^ n * x ∧ G * ((4 / 3 : ℝ) ^ n * x) ≤ b) =
+      (Icc lo hi).filter fun n : ℕ => Real.log (G * a / x) / Real.log (4 / 3) ≤ n ∧
+        (n : ℝ) ≤ Real.log (b / G / x) / Real.log (4 / 3) := by
+    refine filter_congr fun n _ => ?_
+    rw [le_pow43_iff (by positivity) hx, ← pow43_le_iff (by positivity) hx, le_div_iff₀ hG, mul_comm ((4 / 3 : ℝ) ^ n * x) G]
+  rw [e]
+  refine le_trans (le_of_eq ?_) (card_ge_of_Icc_real hlo hhi)
+  rw [Real.log_div (by positivity) hx.ne', Real.log_div (by positivity) hx.ne', Real.log_div hb.ne' hG.ne',
+    Real.log_mul hG.ne' ha.ne', Real.log_div hb.ne' ha.ne']
+  field_simp
+  ring
+
+/-- The passage steps whose `(4/3)^n x` meets the block up to the factor `G ≥ 1` number at most
+`(log(b/a) + 2 log G)/log(4/3) + 1`. -/
+theorem card_outer_le {x G a b : ℝ} (S : Finset ℕ) (hx : 0 < x) (hG : 1 ≤ G) (ha : 0 < a) (hab : a ≤ b) :
+    ((S.filter fun n : ℕ => a ≤ G * ((4 / 3 : ℝ) ^ n * x) ∧ (4 / 3 : ℝ) ^ n * x ≤ G * b).card : ℝ) ≤
+      (Real.log (b / a) + 2 * Real.log G) / Real.log (4 / 3) + 1 := by
+  have hL : 0 < Real.log (4 / 3 : ℝ) := Real.log_pos (by norm_num)
+  have hG0 : 0 < G := by linarith
+  have hb : 0 < b := by linarith
+  set p := Real.log (a / G / x) / Real.log (4 / 3)
+  set q := Real.log (G * b / x) / Real.log (4 / 3)
+  have hpq : p ≤ q := by
+    refine div_le_div_of_nonneg_right (Real.log_le_log (by positivity) ?_) hL.le
+    refine div_le_div_of_nonneg_right ?_ hx.le
+    calc a / G ≤ a := div_le_self ha.le hG
+      _ ≤ b := hab
+      _ ≤ G * b := le_mul_of_one_le_left hb.le hG
+  have h := card_le_of_mem_Icc_real (S.filter fun n : ℕ => a ≤ G * ((4 / 3 : ℝ) ^ n * x) ∧
+      (4 / 3 : ℝ) ^ n * x ≤ G * b) hpq fun n hn => by
+    obtain ⟨-, h1, h2⟩ := mem_filter.mp hn
+    refine ⟨(le_pow43_iff (by positivity) hx n).mp ?_, (pow43_le_iff (by positivity) hx n).mp h2⟩
+    rw [div_le_iff₀ hG0, mul_comm]; refine h1
+  refine h.trans (le_of_eq ?_)
+  simp only [p, q]
+  rw [Real.log_div (by positivity) hx.ne', Real.log_div (by positivity) hx.ne', Real.log_div ha.ne' hG0.ne',
+    Real.log_mul hG0.ne' hb.ne', Real.log_div hb.ne' ha.ne']
+  field_simp
+  ring
+
+/-- **From the sandwich to an approximation**: if `0 ≤ P`, `#I ≤ #R ≤ Rmax`, `|#I − κW|, |#R − κW| ≤ D`, `0 ≤ Z ≤ B`, and
+`#I(W^{−1}(Z − ε) − Pd) ≤ P ≤ #R(1 + δ)W^{−1}(Z + ε) + Pd`, then
+`|P − κZ| ≤ κ(ε + δ(B + ε)) + D(1 + δ)(B + ε)/W + (1 + Rmax)Pd`. -/
+theorem approx_of_sandwich {P κ W Z B ε δ Pd D cI cR Rmax : ℝ} (hP : 0 ≤ P) (hκ : 0 ≤ κ) (hW : 0 < W)
+    (hZ : 0 ≤ Z) (hZB : Z ≤ B) (hε : 0 ≤ ε) (hδ : 0 ≤ δ) (hPd : 0 ≤ Pd) (hcI : 0 ≤ cI) (hIR : cI ≤ cR)
+    (hR : cR ≤ Rmax) (hDI : |cI - κ * W| ≤ D) (hDR : |cR - κ * W| ≤ D)
+    (hlow : cI * (W⁻¹ * (Z - ε) - Pd) ≤ P) (hup : P ≤ cR * ((1 + δ) * W⁻¹ * (Z + ε)) + Pd) :
+    |P - κ * Z| ≤ κ * (ε + δ * (B + ε)) + D * (1 + δ) * (B + ε) / W + (1 + Rmax) * Pd := by
+  have hDI' := abs_le.mp hDI
+  have hDR' := abs_le.mp hDR
+  have hD0 : 0 ≤ D := (abs_nonneg _).trans hDI
+  have hWi : 0 < W⁻¹ := inv_pos.mpr hW
+  have hRP : 0 ≤ Rmax * Pd := mul_nonneg (hcI.trans (hIR.trans hR)) hPd
+  have hBε : 0 ≤ B + ε := by linarith
+  rw [abs_le]
+  constructor
+  · -- lower side
+    have hIPd : cI * Pd ≤ Rmax * Pd := mul_le_mul_of_nonneg_right (hIR.trans hR) hPd
+    rcases le_or_gt ε Z with hZε | hZε
+    · have h1 : (κ * W - D) * (W⁻¹ * (Z - ε)) ≤ cI * (W⁻¹ * (Z - ε)) :=
+        mul_le_mul_of_nonneg_right (by linarith) (mul_nonneg hWi.le (by linarith))
+      have h2 : (κ * W - D) * (W⁻¹ * (Z - ε)) = κ * (Z - ε) - D * (Z - ε) / W := by
+        field_simp
+      have h3 : D * (Z - ε) / W ≤ D * (1 + δ) * (B + ε) / W := by
+        refine div_le_div_of_nonneg_right ?_ hW.le
+        have : Z - ε ≤ (1 + δ) * (B + ε) := by nlinarith
+        calc D * (Z - ε) ≤ D * ((1 + δ) * (B + ε)) := mul_le_mul_of_nonneg_left this hD0
+          _ = D * (1 + δ) * (B + ε) := by ring
+      have h4 : 0 ≤ κ * (δ * (B + ε)) := mul_nonneg hκ (mul_nonneg hδ hBε)
+      nlinarith
+    · have h4 : 0 ≤ κ * (δ * (B + ε)) := mul_nonneg hκ (mul_nonneg hδ hBε)
+      have h5 : 0 ≤ D * (1 + δ) * (B + ε) / W := by positivity
+      have h6 : κ * Z ≤ κ * ε := mul_le_mul_of_nonneg_left hZε.le hκ
+      nlinarith
+  · -- upper side
+    have hZε : 0 ≤ (1 + δ) * W⁻¹ * (Z + ε) := by positivity
+    have h1 : cR * ((1 + δ) * W⁻¹ * (Z + ε)) ≤ (κ * W + D) * ((1 + δ) * W⁻¹ * (Z + ε)) :=
+      mul_le_mul_of_nonneg_right (by linarith) hZε
+    have h2 : (κ * W + D) * ((1 + δ) * W⁻¹ * (Z + ε)) = κ * (1 + δ) * (Z + ε) + D * (1 + δ) * (Z + ε) / W := by
+      field_simp
+    have h3 : D * (1 + δ) * (Z + ε) / W ≤ D * (1 + δ) * (B + ε) / W := by
+      refine div_le_div_of_nonneg_right ?_ hW.le
+      refine mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+    have h4 : κ * (1 + δ) * (Z + ε) ≤ κ * Z + κ * (ε + δ * (B + ε)) := by
+      have : δ * (Z + ε) ≤ δ * (B + ε) := mul_le_mul_of_nonneg_left (by linarith) hδ
+      nlinarith
+    have h5 : Pd ≤ (1 + Rmax) * Pd := by nlinarith
+    linarith
 
 end Riemann.Collatz.Tao.First

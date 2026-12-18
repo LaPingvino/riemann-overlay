@@ -4286,3 +4286,11 @@ Next:
    harmonic-sum lemma in `CollatzTaoPass` gives this (`oddSet` mass bounds were used in `eq119`).
 2. The block comparison for `y = x^α` and `y = x^{α²}`: both give `(2/log(4/3))Z + O((λ + log Λ)/log x + ε log x + P(Dev))`.
 3. Instantiate `λ`, `Λ`, `m₀`, `n₀` and check every size hypothesis of `pass_block`.
+
+## `583` — every piece of the per-block approximation is in place
+
+With `κ = 2/log(4/3)` and `G = ΓΛ`, `oddSet_mass_near` together with `card_inner_ge` and `card_outer_le` give
+`D = (2 log G)/log(4/3) + 1 + κ/a`. `Z ≤ B` holds because `Z = Σ_X c(X)·avgm(X)` with `Σ avgm = 1` (`sum_cfun_avgm` and
+`cfun_le`). Next, one theorem per block, `|P_block(Pass ∈ E) − κZ| ≤ err(x)`, with `Z` independent of the block. Then (1.20)
+follows from the triangle inequality, once the parameters are chosen so that `err(x) ≤ C log^{−c} x`:
+`λ ≍ log^{0.6} x`, `Λ = (4/3)Γ²·2`, `m₀ ≍ (α−1) log x/100`, `n₀ = ⌊log x/(10 log 2)⌋`.

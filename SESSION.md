@@ -24748,3 +24748,24 @@ the passage step, with abstract index sets for the steps that can carry mass and
 
 **Might-mean:** `First.pass_block` leaves size hypotheses and the error bound `ε`. `LEADS 582` lists the normaliser `W`, the
 comparison of the two blocks and the parameter choice.
+
+## 583 — (1.20): normaliser, step counts, and the approximation `P ≈ κZ`
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `582` was pushed as `a1a5cff`. The two-sided bound of
+`pass_block` is turned into an approximation of `P(Pass ∈ E)` by `κZ`, with `κ = 2/log(4/3)`.
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* `oddSet_mass_near`: `|Σ_{odd N ∈ [a,b]} 1/N − log(b/a)/2| ≤ 1/a` for `2 ≤ a` and `a + 2 ≤ b`. This is
+  `First.class_sum_bounds` at modulus `2`.
+* `card_inner_ge` and `card_outer_le`: the index sets of `First.pass_block` hold at least
+  `(log(b/a) − 2 log G)/log(4/3) − 1` and at most `(log(b/a) + 2 log G)/log(4/3) + 1` steps.
+* **`approx_of_sandwich`**: suppose `#I ≤ #R ≤ R_max`, both counts are within `D` of `κW`, and `0 ≤ Z ≤ B`. Then the bounds of
+  `First.pass_block` give `|P − κZ| ≤ κ(ε + δ(B + ε)) + D(1 + δ)(B + ε)/W + (1 + R_max)P(Dev)`. The lower side splits on the
+  sign of `Z − ε`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** each block gives `κZ` up to an explicit error (`First.approx_of_sandwich`). `LEADS 583` covers the per-block
+theorem and the parameter choice.

@@ -436,3 +436,7 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Mix.xsN_eq_sum
 #print axioms Riemann.Collatz.Tao.Mix.Fsum_inj
 #print axioms Riemann.Collatz.Tao.Mix.xsN_inj
+-- 544: collision bound and (6.11)
+#print axioms Riemann.Collatz.Tao.Mix.glawP_le
+#print axioms Riemann.Collatz.Tao.Mix.sum_norm_fhat_glawP_le
+#print axioms Riemann.Collatz.Tao.Mix.high_mass_le

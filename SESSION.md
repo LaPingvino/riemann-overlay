@@ -23970,3 +23970,21 @@ forward indexing. `tval` (`462`) peels from the last coordinate, which suits the
 
 **Might-mean:** Tao's number-theoretic input to §6 holds in Lean, with the size condition `F_l < 3^N` as an explicit hypothesis
 (`LEADS 543`).
+
+## 544 — the collision bound and Tao's (6.11)
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `543` was pushed as `7215d0a`. This is M6, the collision half.
+
+**Placed in `Riemann/CollatzTaoMix.lean`.** Standard three axioms each.
+* `glawP N p Ev Y = Σ'_u w(u)·[X_p(ext u) = Y in ℤ/3^N ∧ Ev u]`. `summable_weight_ite`, `fhat_glawP`, `glawP_nonneg`, `sum_glawP_le` (`Σ_Y ≤ 1`).
+* `weight_eq_pow`: `w(u) = 2^{−S_p(ext u)}` for `u : Fin (p+1) → ℕ`.
+* **`glawP_le`**: on `Ev ⊆ {S_p = l, F_l < 3^N}`, `glawP ≤ 2^{−l}`. The tsum has one term at most (`tsum_eq_single` and `xsN_inj`).
+* **`sum_norm_fhat_glawP_le`**: `Σ_ξ ‖ĥ(ξ)‖² ≤ 3^N·2^{−l}`, from `plancherel`, `h² ≤ 2^{−l} h` and `Σ h ≤ 1`.
+* **`high_mass_le`**: assume `‖χ_q(redm ξ·2^{−l})‖ ≤ B` at the high frequencies `ξ·3^m ≠ 0`. Then
+  `Σ_ξ [ξ·3^m ≠ 0]·‖ĝ(ξ)‖² ≤ B²·3^{p+1+q}·2^{−l}` for `g = glaw (p+1+q) (Ev ∘ castAdd)`. Proof: `fhat_glaw_split` and the collision bound.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Tao's `L²` estimate (6.11) holds for each restricted law. `LEADS 544` lists the remaining inputs to Prop 1.14.

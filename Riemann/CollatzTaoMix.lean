@@ -22,6 +22,10 @@ mixing of `Syrac(ℤ/3^n)`) from Proposition 1.17 (`syracFourierDecay`, `Collatz
   `two_pow_mul_xsN` (`2^l X_p = F_l` in `ℤ/3^N`), `Fsum_factor`, `Fsum_odd`, `two_pow_mul_odd_inj`, **`Fsum_inj`** (Tao's Lemma 6.2:
   `S_p(a) = S_p(b) = l` and `F_l(a) = F_l(b)` give `a_i = b_i` for `i ≤ p`, by peeling the last gap through its 2-adic valuation), and
   **`xsN_inj`** (Corollary 6.3, abstract: with `F_l < 3^N` on both sides, equal residues of `X_{p+1}` mod `3^N` give equal tuples).
+* `544`: `glawP` (law of `X_p` in `ℤ/3^N` on an event), `fhat_glawP`, `weight_eq_pow` (`w(u) = 2^{−S_p}`), `sum_glawP_le`,
+  **`glawP_le`** (on `Ev ⊆ {S_p = l, F_l < 3^N}`, `P(X_{p+1} = Y ∧ Ev) ≤ 2^{−l}`, by `xsN_inj`), **`sum_norm_fhat_glawP_le`**
+  (collision bound `Σ_ξ |ĥ|² ≤ 3^N 2^{−l}`), and **`high_mass_le`** (Tao's (6.11): high-frequency mass `≤ B²·3^n·2^{−l}` when
+  `|χ_q| ≤ B` at the high frequencies).
 -/
 
 open Finset
@@ -616,5 +620,146 @@ theorem xsN_inj (N p : ℕ) {a b : ℕ → ℕ} {l : ℕ} (ha : Ssum a p = l) (h
   rw [two_pow_mul_xsN N (p + 1) a l (hle a ha), two_pow_mul_xsN N (p + 1) b l (hle b hb),
     ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt hFa, Nat.mod_eq_of_lt hFb] at e
   refine Fsum_inj p ha hb e
+
+/-! ## The collision bound and Tao's (6.11) (`SESSION 544`) -/
+
+open Classical in
+/-- The law of the `p`-coordinate offset `xsN N p` in `ℤ/3^N`, restricted to `Ev`. -/
+noncomputable def glawP (N p : ℕ) (Ev : (Fin p → ℕ) → Prop) (Y : ZMod (3 ^ N)) : ℝ :=
+  ∑' u : Fin p → ℕ, weight p u * if xsN N p (ext u) = Y ∧ Ev u then 1 else 0
+
+theorem summable_weight_ite {p : ℕ} (P : (Fin p → ℕ) → Prop) [DecidablePred P] :
+    Summable fun u : Fin p → ℕ => weight p u * if P u then (1 : ℝ) else 0 :=
+  Summable.of_nonneg_of_le (fun u => mul_nonneg (weight_nonneg p u) (by split_ifs <;> norm_num))
+    (fun u => by have := weight_nonneg p u; split_ifs <;> simp [this]) (hasSum_weight p).summable
+
+open Classical in
+theorem fhat_glawP (N p : ℕ) (Ev : (Fin p → ℕ) → Prop) (ξ : ZMod (3 ^ N)) :
+    fhat N (glawP N p Ev) ξ = ∑' u : Fin p → ℕ, (weight p u : ℂ) * if Ev u then eChar N (ξ * xsN N p (ext u)) else 0 := by
+  unfold fhat glawP
+  have hS : ∀ Y : ZMod (3 ^ N), Summable fun u : Fin p → ℕ =>
+      (weight p u : ℂ) * ((if xsN N p (ext u) = Y ∧ Ev u then (1 : ℂ) else 0) * eChar N (ξ * Y)) := by
+    intro Y
+    refine summable_weight_mul fun u => ?_
+    split_ifs <;> simp [norm_eChar]
+  have e1 : ∀ Y : ZMod (3 ^ N), (((∑' u : Fin p → ℕ, weight p u * if xsN N p (ext u) = Y ∧ Ev u then (1 : ℝ) else 0) : ℝ) : ℂ) *
+      eChar N (ξ * Y) = ∑' u : Fin p → ℕ,
+        (weight p u : ℂ) * ((if xsN N p (ext u) = Y ∧ Ev u then (1 : ℂ) else 0) * eChar N (ξ * Y)) := by
+    intro Y
+    rw [Complex.ofReal_tsum, ← tsum_mul_right]
+    refine tsum_congr fun u => ?_
+    split_ifs <;> push_cast <;> ring
+  rw [sum_congr rfl fun Y _ => e1 Y, ← Summable.tsum_finsetSum fun Y _ => hS Y]
+  refine tsum_congr fun u => ?_
+  rw [← mul_sum]
+  congr 1
+  by_cases hE : Ev u
+  · simp only [hE, and_true, if_true, ite_mul, one_mul, zero_mul, sum_ite_eq, mem_univ]
+  · simp [hE]
+
+theorem weight_eq_pow (p : ℕ) (u : Fin (p + 1) → ℕ) : weight (p + 1) u = (1 / 2 : ℝ) ^ Ssum (ext u) p := by
+  unfold weight Ssum
+  rw [prod_pow_eq_pow_sum, sum_ext]
+
+open Classical in
+theorem glawP_nonneg (N p : ℕ) (Ev : (Fin p → ℕ) → Prop) (Y : ZMod (3 ^ N)) : 0 ≤ glawP N p Ev Y :=
+  tsum_nonneg fun u => mul_nonneg (weight_nonneg p u) (by split_ifs <;> norm_num)
+
+open Classical in
+theorem sum_glawP_le (N p : ℕ) (Ev : (Fin p → ℕ) → Prop) : ∑ Y : ZMod (3 ^ N), glawP N p Ev Y ≤ 1 := by
+  unfold glawP
+  rw [← Summable.tsum_finsetSum fun Y _ => summable_weight_ite _]
+  calc ∑' u : Fin p → ℕ, ∑ Y : ZMod (3 ^ N), weight p u * (if xsN N p (ext u) = Y ∧ Ev u then (1 : ℝ) else 0)
+      ≤ ∑' u : Fin p → ℕ, weight p u := by
+        refine Summable.tsum_le_tsum (fun u => ?_)
+          (Summable.of_nonneg_of_le (fun u => sum_nonneg fun Y _ =>
+            mul_nonneg (weight_nonneg p u) (by split_ifs <;> norm_num)) (fun u => ?_) (hasSum_weight p).summable)
+          (hasSum_weight p).summable
+        · rw [← mul_sum]
+          have hw := weight_nonneg p u
+          have : ∑ Y : ZMod (3 ^ N), (if xsN N p (ext u) = Y ∧ Ev u then (1 : ℝ) else 0) ≤ 1 := by
+            by_cases hE : Ev u
+            · simp [hE]
+            · simp [hE]
+          nlinarith
+        · rw [← mul_sum]
+          have hw := weight_nonneg p u
+          have : ∑ Y : ZMod (3 ^ N), (if xsN N p (ext u) = Y ∧ Ev u then (1 : ℝ) else 0) ≤ 1 := by
+            by_cases hE : Ev u
+            · simp [hE]
+            · simp [hE]
+          nlinarith
+    _ = 1 := (hasSum_weight p).tsum_eq
+
+open Classical in
+/-- **Each residue carries at most one admissible tuple** (Tao, after Corollary 6.3): on `Ev ⊆ {S_p = l, F_l < 3^N}`,
+`P(X_{p+1} = Y ∧ Ev) ≤ 2^{−l}`. -/
+theorem glawP_le (N p l : ℕ) (Ev : (Fin (p + 1) → ℕ) → Prop)
+    (hEv : ∀ u, Ev u → Ssum (ext u) p = l ∧ Fsum (p + 1) (ext u) l < 3 ^ N) (Y : ZMod (3 ^ N)) :
+    glawP N (p + 1) Ev Y ≤ (1 / 2 : ℝ) ^ l := by
+  unfold glawP
+  by_cases hex : ∃ u0, xsN N (p + 1) (ext u0) = Y ∧ Ev u0
+  · obtain ⟨u0, hu0⟩ := hex
+    rw [tsum_eq_single u0]
+    · rw [if_pos hu0, mul_one, weight_eq_pow, (hEv u0 hu0.2).1]
+    · intro u hu
+      rw [if_neg, mul_zero]
+      intro hY
+      refine hu ?_
+      obtain ⟨hs, hF⟩ := hEv u hY.2
+      obtain ⟨hs0, hF0⟩ := hEv u0 hu0.2
+      have hag := xsN_inj N p hs hs0 hF hF0 (hY.1.trans hu0.1.symm)
+      funext i
+      have := hag i (by omega)
+      simpa [ext, i.isLt] using this
+  · push Not at hex
+    have hz : (fun u : Fin (p + 1) → ℕ => weight (p + 1) u * if xsN N (p + 1) (ext u) = Y ∧ Ev u then (1 : ℝ) else 0) =
+        fun _ => 0 := by
+      funext u; rw [if_neg (fun h => hex u h.1 h.2), mul_zero]
+    rw [hz, tsum_zero]; positivity
+
+open Classical in
+/-- **The collision bound**: `Σ_ξ |ĥ(ξ)|² = 3^N Σ_Y h(Y)² ≤ 3^N 2^{−l}` for `h = P(X_{p+1} = · ∧ Ev)`. -/
+theorem sum_norm_fhat_glawP_le (N p l : ℕ) (Ev : (Fin (p + 1) → ℕ) → Prop)
+    (hEv : ∀ u, Ev u → Ssum (ext u) p = l ∧ Fsum (p + 1) (ext u) l < 3 ^ N) :
+    ∑ ξ : ZMod (3 ^ N), ‖fhat N (glawP N (p + 1) Ev) ξ‖ ^ 2 ≤ 3 ^ N * (1 / 2 : ℝ) ^ l := by
+  rw [plancherel]
+  have h3 : (0 : ℝ) ≤ 3 ^ N := by positivity
+  refine mul_le_mul_of_nonneg_left ?_ h3
+  calc ∑ Y : ZMod (3 ^ N), glawP N (p + 1) Ev Y ^ 2 ≤ ∑ Y : ZMod (3 ^ N), (1 / 2 : ℝ) ^ l * glawP N (p + 1) Ev Y := by
+        refine sum_le_sum fun Y _ => ?_
+        have h0 := glawP_nonneg N (p + 1) Ev Y
+        have h1 := glawP_le N p l Ev hEv Y
+        nlinarith
+    _ = (1 / 2 : ℝ) ^ l * ∑ Y : ZMod (3 ^ N), glawP N (p + 1) Ev Y := by rw [mul_sum]
+    _ ≤ (1 / 2 : ℝ) ^ l * 1 := by gcongr; refine sum_glawP_le N (p + 1) Ev
+    _ = (1 / 2 : ℝ) ^ l := mul_one _
+
+open Classical in
+/-- **Tao's (6.11) bound**: for an event on `a_1..a_{p+1}` inside `{S_p = l, F_l < 3^n}`, and `|χ_q| ≤ B` at the high frequencies,
+the high-frequency mass of the restricted law of `X_{p+1+q}` is at most `B²·3^{p+1+q}·2^{−l}`. -/
+theorem high_mass_le (p q l m : ℕ) (Ev : (Fin (p + 1) → ℕ) → Prop)
+    (hEv : ∀ u, Ev u → Ssum (ext u) p = l ∧ Fsum (p + 1) (ext u) l < 3 ^ (p + 1 + q)) {B : ℝ}
+    (hB : ∀ ξ : ZMod (3 ^ (p + 1 + q)), ξ * 3 ^ m ≠ 0 → ‖chiT q (redm (Nat.le_add_left q (p + 1)) ξ * twoInv q ^ l)‖ ≤ B) :
+    ∑ ξ : ZMod (3 ^ (p + 1 + q)), (if ξ * 3 ^ m = 0 then 0 else
+      ‖fhat (p + 1 + q) (glaw (p + 1 + q) fun a => Ev fun i => a (Fin.castAdd q i)) ξ‖ ^ 2) ≤
+      B ^ 2 * (3 ^ (p + 1 + q) * (1 / 2 : ℝ) ^ l) := by
+  have hl : ∀ u, Ev u → ∑ i : Fin (p + 1), (u i + 1) = l := by
+    intro u hu; rw [← sum_ext]; refine (hEv u hu).1
+  have hsplit := fun ξ => fhat_glaw_split (p + 1) q l Ev hl ξ
+  rw [mul_comm]
+  have key := sum_norm_fhat_glawP_le (p + 1 + q) p l Ev hEv
+  calc ∑ ξ : ZMod (3 ^ (p + 1 + q)), (if ξ * 3 ^ m = 0 then 0 else
+        ‖fhat (p + 1 + q) (glaw (p + 1 + q) fun a => Ev fun i => a (Fin.castAdd q i)) ξ‖ ^ 2)
+      ≤ ∑ ξ : ZMod (3 ^ (p + 1 + q)), ‖fhat (p + 1 + q) (glawP (p + 1 + q) (p + 1) Ev) ξ‖ ^ 2 * B ^ 2 := by
+        refine sum_le_sum fun ξ _ => ?_
+        split_ifs with hξ
+        · positivity
+        · rw [hsplit ξ, ← fhat_glawP, norm_mul, mul_pow]
+          gcongr
+          refine hB ξ hξ
+    _ = (∑ ξ : ZMod (3 ^ (p + 1 + q)), ‖fhat (p + 1 + q) (glawP (p + 1 + q) (p + 1) Ev) ξ‖ ^ 2) * B ^ 2 := by
+        rw [sum_mul]
+    _ ≤ 3 ^ (p + 1 + q) * (1 / 2 : ℝ) ^ l * B ^ 2 := by gcongr
 
 end Riemann.Collatz.Tao.Mix

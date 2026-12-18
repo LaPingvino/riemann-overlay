@@ -3874,3 +3874,14 @@ law of `X_n` jointly with an event on `a_1..a_{k+1}`.
 belongs with M4 (Chernoff), where the event `E_k` is defined. With `xsN_inj`, the collision sum
 `Σ_Y P(X_{k+1} = Y ∧ Ev)² ≤ 2^{−l}·P(Ev)` on `Ev ⊆ {S_k = l, F_l < 3^n}` follows: each `Y` has at most one tuple, of weight `2^{−l}`.
 Next: that collision bound (Plancherel on `u ↦ X_{k+1}(u)` restricted to `Ev`), then the high-frequency `χ_q` bound from `chiT_decay`.
+
+## `544` — (6.11) in Lean; the remaining §6 inputs
+
+`high_mass_le` with `osc_sq_le` gives `Osc(g)² ≤ B²·3^n·2^{−l}` for each restricted law `g = P(X_n = · ∧ E_k ∧ B_k ∧ C_{k,l})`.
+Still needed for Prop 1.14:
+* **B (high-frequency χ bound).** For `ξ·3^m ≠ 0`, `ξ mod 3^q = 3^j ξ'` with `3 ∤ ξ'` and `j < n − m`. Then
+  `χ_q(3^j y) = χ_{q−j}(y mod 3^{q−j})` by consistency: `X_q ≡ X_{q−j}` mod `3^{q−j}` (from `xsN_add`), plus marginalising the last
+  `j` coordinates. `chiT_decay` then gives `B ≤ C (q − j + 1)^{−A}`.
+* **Numbers.** `3^n 2^{−l} ≤ n^{O(C_A²)}` from (6.8); `F_l < 3^n` from (6.12); `q − j ≫ n` from (6.5) and `m ≥ 0.9n`.
+* **Chernoff (M4)** for `E^c`, and the decomposition over `k, l`, with `osc` subadditive (`osc(g₁+g₂) ≤ osc g₁ + osc g₂`).
+* **Telescoping** from `0.9n ≤ m ≤ n` to all `m`, via consistency (1.23).

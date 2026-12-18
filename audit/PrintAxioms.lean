@@ -252,3 +252,7 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Black.taoθ_ge_pow
 #print axioms Riemann.Collatz.Tao.Black.depth_of_pow_le
 #print axioms Riemann.Collatz.Tao.Black.tao_tri_depth
+-- 497: Case 3 late first passage
+#print axioms Riemann.Collatz.Tao.Walk.chernoff_3989
+#print axioms Riemann.Collatz.Tao.Walk.chernoff_ratio_le
+#print axioms Riemann.Collatz.Tao.Walk.late_08_small

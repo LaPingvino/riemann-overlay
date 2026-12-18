@@ -53,6 +53,9 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `495`: **`Qt_case2_large`** (Case 2 with only the window's whiteness and `ls − (l−3) ≤ log² m` as hypotheses, for `m ≥ m₀`) and
   **`tao_Qt_case2`** (for `taoθ n ξ`: a black `(N−m−1, l−3)` gets a triangle top `ls` from `tao_window_white`, and Case 2 applies when
   `ls − (l−3) ≤ log² m`).
+* `497`: `chernoff_3989` (`ρ^{1000} < y^{3989}` at `y = 997/1000`, kernel-checked), `chernoff_ratio_le`, and **`late_08_small`**: for `m ≥ m₀(A, c)`
+  and `100s ≤ 317(m+1)` (the depth bound `tao_tri_depth`), first passage over `s` at a step `≥ ⌊4m/5⌋` has mass `≤ c m^{−A}`. This is Tao's
+  `P(j[1,k] ≥ 0.8m) ≪ e^{−cm}` in Case 3.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -2317,5 +2320,123 @@ theorem tao_Qt_case2 : ∃ R0 : ℕ, ∀ R, R0 ≤ R → 1 ≤ R → ∀ (A : �
   refine ⟨m0, fun m hm n ξ hξ J hJ N hmN M hM l hj1 hjJ hb => ?_⟩
   obtain ⟨ls, hls, hw⟩ := tao_window_white hξ hε h18 hR1 hJ hj1 hjJ hb
   refine ⟨ls, hls, fun hs => hm0 m hm (taoθ n ξ) N hmN hM l ls hls hs hw⟩
+
+/-! ## Case 3's late first passage at ratio `3.989` (`SESSION 497`) -/
+
+section Late08
+open Filter Topology
+
+/-- The Chernoff constant at ratio `3.989`: with `y = 997/1000` and `ρ = y²/(2−y)²`, `ρ^{1000} < y^{3989}`. -/
+theorem chernoff_3989 : ((997 / 1000 : ℝ) ^ 2 / (2 - 997 / 1000) ^ 2) ^ 1000 < (997 / 1000) ^ 3989 := by
+  rw [show (997 / 1000 : ℝ) ^ 2 / (2 - 997 / 1000) ^ 2 = (997 / 1003) ^ 2 by norm_num, ← pow_mul, div_pow, div_pow,
+    div_lt_div_iff₀ (by positivity) (by positivity)]
+  have h : (997 : ℕ) ^ (2 * 1000) * 1000 ^ 3989 < 997 ^ 3989 * 1003 ^ (2 * 1000) := by decide +kernel
+  exact_mod_cast h
+
+/-- **The late tail at Tao's ratio**: for `1000 s ≤ 3989 i₀`, `(ρ^{i₀}/y^s)^{1000} ≤ K^{i₀}` with `K = ρ^{1000}/y^{3989} < 1`. -/
+theorem chernoff_ratio_le {s i0 : ℕ} (h : 1000 * s ≤ 3989 * i0) :
+    (((997 / 1000 : ℝ) ^ 2 / (2 - 997 / 1000) ^ 2) ^ i0 / (997 / 1000) ^ s) ^ 1000 ≤
+      (((997 / 1000 : ℝ) ^ 2 / (2 - 997 / 1000) ^ 2) ^ 1000 / (997 / 1000) ^ 3989) ^ i0 := by
+  have key : ∀ ρ y : ℝ, 0 ≤ ρ → 0 < y → y ≤ 1 → (ρ ^ i0 / y ^ s) ^ 1000 ≤ (ρ ^ 1000 / y ^ 3989) ^ i0 := by
+    intro ρ y hρ hy hy1
+    rw [div_pow, div_pow, ← pow_mul, ← pow_mul, ← pow_mul, ← pow_mul, mul_comm i0 1000, mul_comm s 1000]
+    refine div_le_div_of_nonneg_left (by positivity) (by positivity) (pow_le_pow_of_le_one hy.le hy1 ?_)
+    omega
+  refine key _ _ (by positivity) (by norm_num) (by norm_num)
+
+/-- **Case 3's late first passage**: for `A` and `c > 0` there is `m₀` such that for `m ≥ m₀` and `100 s ≤ 317(m+1)` (the depth bound
+(7.52)), first passage over `s` at a step `≥ ⌊4m/5⌋` has mass `≤ c m^{−A}`. -/
+theorem late_08_small (A : ℕ) {c : ℝ} (hc : 0 < c) :
+    ∃ m0 : ℕ, ∀ m, m0 ≤ m → ∀ s, 100 * s ≤ 317 * (m + 1) →
+      ∑' j, ∑' l, (if 4 * m / 5 ≤ j then P (FP s j l) else 0) ≤ ENNReal.ofReal (c * (1 / m) ^ A) := by
+  set ρ : ℝ := (997 / 1000 : ℝ) ^ 2 / (2 - 997 / 1000) ^ 2 with hρdef
+  set K : ℝ := ρ ^ 1000 / (997 / 1000) ^ 3989
+  have hρ0 : 0 < ρ := by positivity
+  have hρ1 : ρ < 1 := by rw [hρdef]; norm_num
+  have hK0 : 0 ≤ K := by positivity
+  have hK1 : K < 1 := by
+    rw [div_lt_one (by positivity)]; refine chernoff_3989
+  set r : ℝ := 9989 / 10000
+  have hr : (3 / 4 : ℝ) ≤ r ^ 250 := by
+    have h : 3 * (10000 : ℕ) ^ 250 ≤ 4 * 9989 ^ 250 := by decide +kernel
+    have h' : (3 : ℝ) * 10000 ^ 250 ≤ 4 * 9989 ^ 250 := by exact_mod_cast h
+    rw [show r ^ 250 = (9989 : ℝ) ^ 250 / 10000 ^ 250 by rw [div_pow]]
+    rw [le_div_iff₀ (by positivity)]; linarith
+  -- the two decaying sequences
+  set c1 : ℝ := c * (1 - ρ) / 2
+  have hc1 : 0 < c1 := by have : 0 < 1 - ρ := by linarith
+                          positivity
+  have t1 := tendsto_pow_const_mul_const_pow_of_abs_lt_one (2000 * A) (r := K) (by rw [abs_of_nonneg hK0]; refine hK1)
+  have t2 := (tendsto_pow_const_mul_const_pow_of_abs_lt_one (A + 1) (r := r) (by norm_num [r, abs_of_pos])).const_mul 10
+  rw [mul_zero] at t2
+  obtain ⟨a, ha⟩ := eventually_atTop.mp (t1.eventually (gt_mem_nhds (pow_pos hc1 2000)))
+  obtain ⟨b, hb⟩ := eventually_atTop.mp (t2.eventually (gt_mem_nhds (by positivity : (0 : ℝ) < c / 4)))
+  refine ⟨a + b + 2000, fun m hm s hs => ?_⟩
+  set i0 := 4 * m / 5 - m / 250
+  have hi0 : i0 ≤ 4 * m / 5 := Nat.sub_le _ _
+  have h := tsum_FP_late_le s (4 * m / 5) i0 hi0 (y := 997 / 1000) (by norm_num) (by norm_num) hρ1
+  refine h.trans (ENNReal.ofReal_le_ofReal ?_)
+  have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast (by omega : 1 ≤ m)
+  have hmA : (0 : ℝ) < (m : ℝ) ^ A := by positivity
+  have hx : (1 / (m : ℝ)) ^ A * (m : ℝ) ^ A = 1 := by
+    rw [← mul_pow, one_div_mul_cancel (by positivity), one_pow]
+  have hxpos : (0 : ℝ) < (1 / (m : ℝ)) ^ A := by positivity
+  -- first term
+  set Y : ℝ := ρ ^ i0 / (997 / 1000) ^ s
+  have hY0 : 0 ≤ Y := by positivity
+  have hY : Y ≤ c1 * (1 / m) ^ A := by
+    have h1 : Y ^ 1000 ≤ K ^ i0 := chernoff_ratio_le (by omega)
+    have h2 : Y ^ 2000 ≤ K ^ m := by
+      calc Y ^ 2000 = (Y ^ 1000) ^ 2 := by rw [← pow_mul]
+        _ ≤ (K ^ i0) ^ 2 := by gcongr
+        _ = K ^ (2 * i0) := by rw [← pow_mul, mul_comm]
+        _ ≤ K ^ m := pow_le_pow_of_le_one hK0 hK1.le (by omega)
+    have h3 : K ^ m ≤ (c1 * (1 / m) ^ A) ^ 2000 := by
+      have := (ha m (by omega)).le
+      rw [mul_pow, ← pow_mul, mul_comm A 2000]
+      have hm2 : (0 : ℝ) < (m : ℝ) ^ (2000 * A) := by positivity
+      have hinv : (1 / (m : ℝ)) ^ (2000 * A) * (m : ℝ) ^ (2000 * A) = 1 := by
+        rw [← mul_pow, one_div_mul_cancel (by positivity), one_pow]
+      calc K ^ m = (m : ℝ) ^ (2000 * A) * K ^ m * (1 / (m : ℝ)) ^ (2000 * A) := by
+            rw [mul_comm ((m : ℝ) ^ (2000 * A)), mul_assoc, mul_comm ((m : ℝ) ^ (2000 * A)), hinv, mul_one]
+        _ ≤ c1 ^ 2000 * (1 / (m : ℝ)) ^ (2000 * A) := mul_le_mul_of_nonneg_right this (by positivity)
+    refine (pow_le_pow_iff_left₀ hY0 (by positivity) (by norm_num : (2000 : ℕ) ≠ 0)).mp (h2.trans h3)
+  have hT1 : ρ ^ i0 / (1 - ρ) / (997 / 1000) ^ s ≤ c / 2 * (1 / m) ^ A := by
+    have e : ρ ^ i0 / (1 - ρ) / (997 / 1000) ^ s = Y / (1 - ρ) := by simp only [Y]; ring
+    rw [e, div_le_iff₀ (by linarith)]
+    calc Y ≤ c1 * (1 / m) ^ A := hY
+      _ = c / 2 * (1 / m) ^ A * (1 - ρ) := by simp only [c1]; ring
+  -- second term
+  have hT2 : ((s : ℝ) + 1) * (3 / 4) ^ (4 * m / 5 - i0) ≤ c / 2 * (1 / m) ^ A := by
+    have hJ : 4 * m / 5 - i0 = m / 250 := by omega
+    rw [hJ]
+    have hs1 : (s : ℝ) + 1 ≤ 10 * m := by
+      have : s + 1 ≤ 10 * m := by omega
+      exact_mod_cast this
+    have hp : (3 / 4 : ℝ) ^ (m / 250) ≤ r ^ m * 2 := by
+      have hr0 : (0 : ℝ) ≤ r := by norm_num [r]
+      have hr1 : r ≤ 1 := by norm_num [r]
+      have e : r ^ m = r ^ (250 * (m / 250)) * r ^ (m % 250) := by rw [← pow_add, Nat.div_add_mod]
+      have hmod : (1 : ℝ) / 2 ≤ r ^ (m % 250) := by
+        have : r ^ 250 ≤ r ^ (m % 250) := pow_le_pow_of_le_one hr0 hr1 (Nat.mod_lt _ (by norm_num)).le
+        refine le_trans (by norm_num) (hr.trans this)
+      have h1 : (3 / 4 : ℝ) ^ (m / 250) ≤ r ^ (250 * (m / 250)) := by
+        rw [pow_mul]; gcongr
+      have hX : (0 : ℝ) ≤ r ^ (250 * (m / 250)) := by positivity
+      rw [e]; nlinarith
+    have hb' := hb m (by omega)
+    have hr0 : (0 : ℝ) ≤ r ^ m := by positivity
+    have key : ((s : ℝ) + 1) * (3 / 4) ^ (m / 250) * (m : ℝ) ^ A ≤ c / 2 := by
+      calc ((s : ℝ) + 1) * (3 / 4) ^ (m / 250) * (m : ℝ) ^ A ≤ 10 * m * (r ^ m * 2) * (m : ℝ) ^ A := by
+            gcongr
+        _ = 2 * (10 * ((m : ℝ) ^ (A + 1) * r ^ m)) := by ring
+        _ ≤ c / 2 := by nlinarith
+    calc ((s : ℝ) + 1) * (3 / 4) ^ (m / 250)
+        = ((s : ℝ) + 1) * (3 / 4) ^ (m / 250) * (m : ℝ) ^ A * (1 / (m : ℝ)) ^ A := by
+          rw [mul_assoc _ ((m : ℝ) ^ A), mul_comm ((m : ℝ) ^ A), hx, mul_one]
+      _ ≤ c / 2 * (1 / m) ^ A := mul_le_mul_of_nonneg_right key hxpos.le
+  linarith
+
+end Late08
 
 end Riemann.Collatz.Tao.Walk

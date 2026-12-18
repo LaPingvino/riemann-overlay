@@ -23083,3 +23083,21 @@ fetched again from arXiv and re-extracted. Case 3 was read again (`LEADS 496`).
 **Ledger.** Unchanged.
 
 **Might-mean:** Case 3's input on depth is formal. Its three layers are listed in `LEADS 496`.
+
+## 497 — Case 3's late first passage
+
+**Piece (Joop, 2026-12-18).** The cycle continued. `496` was pushed as `d125f96`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`** (section `Late08`). Standard three axioms each.
+* `chernoff_3989`: `((997/1000)²/(1003/1000)²)^{1000} < (997/1000)^{3989}`. It reduces to `997^{2000}·1000^{3989} < 997^{3989}·1003^{2000}` in `ℕ`,
+  checked by `decide +kernel`, which takes seconds.
+* `chernoff_ratio_le`: for `1000s ≤ 3989 i₀`, `(ρ^{i₀}/y^s)^{1000} ≤ (ρ^{1000}/y^{3989})^{i₀}`.
+* **`late_08_small`**: `∀ A, c > 0, ∃ m₀, ∀ m ≥ m₀, ∀ s, 100s ≤ 317(m+1) →` the first-passage mass at steps `≥ ⌊4m/5⌋` is `≤ c m^{−A}`. The proof
+  feeds `tsum_FP_late_le` with `i₀ = ⌊4m/5⌋ − ⌊m/250⌋`. The first term is controlled through `2000`th powers, and the second via
+  `(9989/10000)^{250} ≥ 3/4` (also kernel-checked).
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 86 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the first-passage half of Case 3's `0.9m` split is formal at Tao's depth bound (`LEADS 497`).

@@ -3395,3 +3395,10 @@ per-step penalty `cw`.
   imply many white points: induction on `R`, using (7.51) at each triangle exit) and Lemma 7.10 (large triangles are rare shortly after a long
   crossing).
 This replaces the Case 3 sketch in `LEADS 495`. Tao counts white points, not penalties inside the black region.
+
+## `497` — the first half of (7.54)'s split
+
+`late_08_small` is Tao's `P(j[1,k] ≥ 0.8m) ≪ e^{−cm}`, in "beats every power" form. The margin is real but thin. At `y = 997/1000` the
+Chernoff exponent per step is about `(2−c)log y − 2 log(2−y)`, which is negative for `c < 3.994`. Our depth ratio is
+`317/100 / (0.8 − 0.004) ≈ 3.982`. The other half is `P(j[k+1,k+P] ≥ 0.1m)`: `P` further renewal gaps, each geometric, so union-bound by
+`P · (3/4)^{0.1m/P}`. That needs the renewal times after first passage as a process, which `QG_le_FP` at level `0` iterated would give.

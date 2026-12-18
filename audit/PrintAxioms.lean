@@ -346,3 +346,6 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.fpT_eq_some_iff
 #print axioms Riemann.Collatz.Tao.Walk.firstBlackT_eq_some_iff
 #print axioms Riemann.Collatz.Tao.Walk.lintegral_local_markov
+-- 520: one trial's moment
+#print axioms Riemann.Collatz.Tao.Walk.measurableSet_fpT_B
+#print axioms Riemann.Collatz.Tao.Walk.lintegral_exit_moment

@@ -3612,3 +3612,9 @@ applies it twice:
    `chainS_congr`. The IH bounds `∫ G ≤ ((1+λ)/2)^R`.
 2. With `D = (t₁, B_{t₁})`, `τ = t₁`, `G = Σ_{e,b} 1[fpT … = some e, B_e = b]·λ^{1[z white]}`. Here `∫ G ≤ λ·1 + (1−λ)·(1/2)` by
    `fpT_eq_some_iff`, `tsum_FP_eq_one` and `exit_black_le_half`.
+
+## `520` — one trial's moment
+
+`lintegral_exit_moment` takes the black-mass bound as a hypothesis `hhalf`. `exit_black_le_half` supplies it at each black renewal point `y`
+with `tri y ∈ BlackTris θ ε R`, `y ∈ tri y`, `1 ≤ y.1`. Next is `chainS`'s moment `∫ gλ(chainS R n x) ≤ (λ + (1−λ)/2)^R`, by induction
+on `R` using `lintegral_local_markov` twice.

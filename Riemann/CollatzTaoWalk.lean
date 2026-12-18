@@ -107,6 +107,8 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `519`: `eq_preimage_of_local`, `measurableSet_of_local`, `extP`, `extP_Rb`, `lintegral_indicator_mul_Rb` (cylinder past and block future
   factor), `fpT_eq_some_iff`, `firstBlackT_eq_some_iff`, and **`lintegral_local_markov`**: for data `D` with `{D = some d}` determined by
   the first `τ d` steps and `G d` by the first `m d` steps, `∫ Σ_d 1[D = some d]·F d·G d(shiftω (τ d) ω) = Σ_d F d·P(D = some d)·∫ G d`.
+* `520`: `measurableSet_fpT_B` and **`lintegral_exit_moment`**: if first passage over `s` from `y` lands black with mass `≤ 1/2`, then
+  weighting white landings by `λ ≤ 1` and black ones by `1` gives `∫ ≤ λ + (1 − λ)·(1/2)`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -4214,5 +4216,47 @@ theorem lintegral_local_markov {α : Type*} [Countable α] (D : (ℕ → ℕ) �
   refine lintegral_congr fun ω => ?_
   refine hG d _ _ fun t ht => ?_
   rw [extP_Rb 0 (m d) ω t ht]; simp [shiftω]
+
+/-! ## One trial's moment (`SESSION 520`) -/
+
+theorem measurableSet_fpT_B (s M e b : ℕ) : MeasurableSet {ω : ℕ → ℕ | fpT s M ω = some e ∧ B e ω = b} := by
+  refine measurableSet_of_local (k := M + e) fun ω ω' h hω => ⟨?_, ?_⟩
+  · rw [← fpT_congr s M fun t ht => h t (by omega)]; refine hω.1
+  · rw [← B_congr fun t ht => h t (by omega)]; refine hω.2
+
+open Classical in
+/-- **One trial's moment.** From a point `y` whose first passage over `s` lands black with probability `≤ 1/2`, weighting a white landing by
+`λ ≤ 1` and a black one by `1` has expectation `≤ λ + (1 − λ)/2`. -/
+theorem lintegral_exit_moment (θ : ℤ → ℤ → ℝ) (ε : ℝ) (y : ℤ × ℤ) (s M : ℕ) {lam : ENNReal} (hlam : lam ≤ 1)
+    (hhalf : ∑' p : ℕ × ℕ, (if |θ (y.1 + p.1) (y.2 + p.2)| ≤ ε then P (FP s p.1 p.2) else 0) ≤ 1 / 2) :
+    ∫⁻ ω, (∑' p : ℕ × ℕ, if fpT s M ω = some p.1 ∧ B p.1 ω = p.2 then
+      (if |θ (y.1 + p.1) (y.2 + p.2)| ≤ ε then 1 else lam) else 0) ∂P ≤ lam + (1 - lam) * (1 / 2) := by
+  set c : ℕ × ℕ → ENNReal := fun p => if |θ (y.1 + p.1) (y.2 + p.2)| ≤ ε then 1 else lam with hc
+  have hterm : ∀ p : ℕ × ℕ, (fun ω => if fpT s M ω = some p.1 ∧ B p.1 ω = p.2 then c p else 0) =
+      {ω | fpT s M ω = some p.1 ∧ B p.1 ω = p.2}.indicator (fun _ => c p) := by
+    intro p; funext ω; simp only [Set.indicator, Set.mem_ofPred_eq]
+  have hsub : ∀ p : ℕ × ℕ, {ω | fpT s M ω = some p.1 ∧ B p.1 ω = p.2} ⊆ FP s p.1 p.2 := by
+    intro p ω ⟨h1, h2⟩
+    have := (fpT_eq_some_iff.mp h1).2
+    rw [h2] at this; refine this
+  calc ∫⁻ ω, (∑' p : ℕ × ℕ, if fpT s M ω = some p.1 ∧ B p.1 ω = p.2 then c p else 0) ∂P
+      = ∑' p : ℕ × ℕ, c p * P {ω | fpT s M ω = some p.1 ∧ B p.1 ω = p.2} := by
+        rw [lintegral_tsum fun p => by
+          rw [hterm p]; refine (measurable_const.indicator (measurableSet_fpT_B s M p.1 p.2)).aemeasurable]
+        refine tsum_congr fun p => ?_
+        rw [hterm p, lintegral_indicator_const (measurableSet_fpT_B s M p.1 p.2)]
+    _ ≤ ∑' p : ℕ × ℕ, c p * P (FP s p.1 p.2) := ENNReal.tsum_le_tsum fun p => by gcongr; refine hsub p
+    _ = ∑' p : ℕ × ℕ, (lam * P (FP s p.1 p.2) +
+          (1 - lam) * (if |θ (y.1 + p.1) (y.2 + p.2)| ≤ ε then P (FP s p.1 p.2) else 0)) := by
+        refine tsum_congr fun p => ?_
+        simp only [hc]
+        split_ifs
+        · rw [← add_mul, add_tsub_cancel_of_le hlam]
+        · rw [mul_zero, add_zero, mul_comm]
+    _ = lam * ∑' p : ℕ × ℕ, P (FP s p.1 p.2) +
+          (1 - lam) * ∑' p : ℕ × ℕ, (if |θ (y.1 + p.1) (y.2 + p.2)| ≤ ε then P (FP s p.1 p.2) else 0) := by
+        rw [ENNReal.tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left]
+    _ ≤ lam + (1 - lam) * (1 / 2) := by
+        rw [tsum_FP_eq_one, mul_one]; gcongr
 
 end Riemann.Collatz.Tao.Walk

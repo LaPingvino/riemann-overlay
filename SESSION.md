@@ -23493,3 +23493,19 @@ with a finite horizon.
 **Ledger.** Unchanged.
 
 **Might-mean:** each step of `chainS`'s exponential moment can be handled by two applications of one identity (`LEADS 519`).
+
+## 520 — one trial's moment
+
+**Piece (Joop, 2026-12-18).** "continue". `519` was pushed as `38d44c3`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `measurableSet_fpT_B`: `{fpT s M = some e ∧ B_e = b}` is measurable (determined by the first `M + e` steps).
+* **`lintegral_exit_moment`**: given `hhalf : Σ_p 1[black at y + p]·P(FP s p) ≤ 1/2` and `λ ≤ 1`,
+  `∫ Σ_p 1[fpT s M = some p₁ ∧ B_{p₁} = p₂]·(1 if black, λ if white) ≤ λ + (1 − λ)·(1/2)`. Each landing set is a subset of `FP s p₁ p₂`. The
+  weight splits as `λ + (1−λ)·1[black]`, and `tsum_FP_eq_one` handles the `λ` part.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 108 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** each trial of Lemma 7.9 contributes a factor `≤ (1+λ)/2` (`LEADS 520`).

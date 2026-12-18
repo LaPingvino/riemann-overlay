@@ -143,7 +143,8 @@
   "collatz.QGrest": "Remainder bound from the induction hypothesis: if (max(N−j',1))^A·Qt(N,j',l') ≤ M on (N−m, N], then QG(K, j'', l'') ≤ M(2/K)^A + M(3/4)^{K/2} + (3/4)^K for N − m ≤ j'', K = N − j'' ≥ 2, uniformly in l''",
   "collatz.exitHalf": "Uniform (7.51): for R ≥ R₀, any phase θ and any member of BlackTris θ ε R containing (j,l) with j ≥ 1, first passage over the triangle's top lands on a black point with probability ≤ 1/2",
   "collatz.trialChain": "Lemma 7.9's trial chain on paths: chainS counts white landings among R trials (first black renewal point, then first passage over its triangle's top), restarting from each landing; it depends only on the first n steps",
-  "collatz.localMarkov": "Strong Markov for locally determined data: if {D = some d} depends on the first τ(d) steps and G d on the first m(d) steps, then ∫ Σ_d 1[D=some d]·F d·G d(shift by τ d) = Σ_d F d·P(D=some d)·∫ G d"
+  "collatz.localMarkov": "Strong Markov for locally determined data: if {D = some d} depends on the first τ(d) steps and G d on the first m(d) steps, then ∫ Σ_d 1[D=some d]·F d·G d(shift by τ d) = Σ_d F d·P(D=some d)·∫ G d",
+  "collatz.exitMoment": "One trial's moment: if first passage over s from y lands black with mass ≤ 1/2, then weighting white landings by λ ≤ 1 and black ones by 1 has expectation ≤ λ + (1−λ)/2"
  },
  "edges": [
   {
@@ -915,6 +916,14 @@
    ],
    "to": "collatz.localMarkov",
    "lean": "Riemann.CollatzTaoWalk:lintegral_local_markov"
+  },
+  {
+   "from": [
+    "collatz.exitHalf",
+    "collatz.localMarkov"
+   ],
+   "to": "collatz.exitMoment",
+   "lean": "Riemann.CollatzTaoWalk:lintegral_exit_moment"
   }
  ]
 }

@@ -4027,3 +4027,15 @@ Tao's (1.12) with `c₁ = log₂(9/8)`. §5 needs:
 3. **Prop 5.2 and Lemma 5.3**, then (1.19) and (1.20), then Prop 1.11.
 4. **§3**: Thm 1.6 ⇒ Thm 1.3 (`TaoAlmostBounded`).
 Next session: read Prop 5.2 in full and decide the formal shape of `Pass_x` and `N_y`.
+
+## `557` — §3 from Prop 1.11 (hypothesis form); route to `TaoAlmostBounded`
+
+Strategy: carry out §3 against the hypothesis `Prop111 α`, then prove `Prop111` (§5) separately. Steps for §3:
+1. **Telescoping (Thm 3.1, first part).** `B_step` iterated along `y α^j`, starting from `y ≈ N₀^{1/α²}`, where the start has
+   `B ≥ 1 − O(y^{−c})` because `N_y ≤ y^α ≤ N₀`. Up to `x^{1/α}`, this gives `P(Syr_min(N_x) > N₀) ≪ log^{−c} N₀`. The error sum
+   `Σ_j (α^j log y)^{−c}` is geometric in `j`, `≪ log^{−c} y`.
+2. **Covering**: `Σ_{N≤x odd, Syr_min(N)>N₀} 1/N ≪ log x/log^c N₀` by covering `[1,x]` with `[y, y^α]` blocks. Each block has
+   logarithmic mass `≍ (α−1) log y`.
+3. **Thm 1.6 ⇒ Thm 1.3 (`TaoAlmostBounded`)**. Use `f̃(x) = inf_{N≥x} f(N)`, the zero-density conclusion, and then Collatz versus
+   Syracuse (`syr_eq_iterate_collatz`), including even `N` via their odd parts.
+The harmonic-sum estimates (`Σ_{odd N∈[a,b]} 1/N = ½ log(b/a) + O(1/a)`) are needed in steps 1–2 and in §5.

@@ -24228,3 +24228,29 @@ up to at most the total-variation error.
 **Ledger.** Unchanged.
 
 **Might-mean:** Tao's §4 holds in finite form. `LEADS 556` lists what §5 needs.
+
+## 557 — Tao §3 setup: first passage, logarithmic laws, and the one-step inequality
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `556` was pushed as `30a9683`, closing Prop 1.9. After
+reading §5 (Prop 5.2, Lemma 5.3) and §3, this session takes §3 first. §3 uses Prop 1.11 only through (1.19) and (1.20), so those are
+stated as a hypothesis.
+
+**Placed in `Riemann/CollatzTaoPass.lean`** (new; namespace `Riemann.Collatz.Tao.First`, imported in `Riemann.lean`). Standard
+three axioms each.
+* `Reach x N`, `Pass x N` (first orbit point `≤ x`, else `1`), `Low N₀ N` (`Syr_min(N) ≤ N₀`), `reach_mono`, `low_of_le`,
+  `reach_of_le`.
+* **`pass_low_mono`**: `x ≤ x'`, `Reach x N` and `Low N₀ (Pass x N)` give `Reach x' N` and `Low N₀ (Pass x' N)`. The first passage
+  below `x'` comes no later, so its orbit contains `Pass x N`.
+* `oddSet a b`, `mem_oddSet`, `Plog a b P` (mass `1/N` on odd `N ∈ [a,b]`, normalised), `Plog_nonneg`, `Plog_mono`, `Plog_le_one`,
+  `Plog_and_ge`.
+* `Prop111 α`: (1.19) at `y = x^α, x^{α²}` with `C x^{−c}`, and (1.20) in event form with `C log^{−c} x`, for `x ≥ x₀`.
+* **`B_step`**: from `Prop111 α` and `1 ≤ α`, `B(x) − C(x^{−c} + log^{−c} x) ≤ B(x^α)` for all `N₀`.
+
+**Overclaim floor.** The new file is registered at `0` with `--update`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** §3 is set up against an explicit Prop 1.11 hypothesis. `LEADS 557` lists the telescoping, covering, and Thm 1.3
+steps.

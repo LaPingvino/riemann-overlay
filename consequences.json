@@ -179,7 +179,8 @@
   "collatz.oscChain": "Oscillation chain inequality Osc_{m,n}(g) ≤ Osc_{n',n}(g) + Osc_{m,n'}(push g), and Tao's consistency (1.23): law of X_n mod 3^{n'} is the law of X_{n'}",
   "collatz.prop114": "Tao Prop 1.14 (fine-scale mixing of Syrac): for every A, Osc_{m,n}(Syrac(ℤ/3^n)) ≪_A m^{−A} for 1 ≤ m ≤ n",
   "collatz.valL1": "Tao §4 main step, ℓ¹ form: Σ over valuation vectors l (common length, Σl+1 ≤ k) of |P(vec(N)=l) − 2^{−Σl}| ≤ total-variation error of N mod 2^k against uniform odd residues",
-  "collatz.prop19": "Tao Prop 1.9 (finite TV form): Σ_b |P(vec_n(N)=b) − 2^{−|b|}| ≤ 2δ + 2·3^n(2/3)^k, δ the TV error of N mod 2^k against uniform odd residues"
+  "collatz.prop19": "Tao Prop 1.9 (finite TV form): Σ_b |P(vec_n(N)=b) − 2^{−|b|}| ≤ 2δ + 2·3^n(2/3)^k, δ the TV error of N mod 2^k against uniform odd residues",
+  "collatz.Bstep": "Tao §3 one-step inequality: under Prop 1.11, P(orbit of N_{x^{α²}} reaches x^α then N₀) ≥ P(orbit of N_{x^α} reaches x then N₀) − C(x^{−c} + log^{−c} x)"
  },
  "edges": [
   {
@@ -1206,6 +1207,11 @@
    ],
    "to": "collatz.prop19",
    "lean": "Riemann.CollatzTaoVal:prop19"
+  },
+  {
+   "from": [],
+   "to": "collatz.Bstep",
+   "lean": "Riemann.CollatzTaoPass:B_step"
   }
  ]
 }

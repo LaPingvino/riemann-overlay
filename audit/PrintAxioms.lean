@@ -483,3 +483,6 @@ import Riemann
 -- 556: Tao's Prop 1.9
 #print axioms Riemann.Collatz.Tao.Val.Pr_vsum_ge
 #print axioms Riemann.Collatz.Tao.Val.prop19
+-- 557: Tao §3 setup
+#print axioms Riemann.Collatz.Tao.First.pass_low_mono
+#print axioms Riemann.Collatz.Tao.First.B_step

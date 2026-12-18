@@ -527,3 +527,7 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.First.window_iff
 #print axioms Riemann.Collatz.Tao.First.track_of_not_dev
 #print axioms Riemann.Collatz.Tao.First.pass_of_firstAt
+-- 573: first passage summed over passage steps
+#print axioms Riemann.Collatz.Tao.First.plog_pass_window
+#print axioms Riemann.Collatz.Tao.First.pass_iff_window
+#print axioms Riemann.Collatz.Tao.First.Plog_eq_sum

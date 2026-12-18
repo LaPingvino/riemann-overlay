@@ -4182,3 +4182,11 @@ compares with `2^{−|a|} 3^n ... /M`. The step-3 window (5.15)/(5.16) is still 
    `prop114`.
 The `Dev` restriction in step 1 sits on `vvec n₀`, while step 2 wants `vvec (n−m₀)`. Tao drops to the weaker event at a cost
 of `O(log^{−10})` by (5.12). The same move works here, since both are deviation events on prefixes.
+
+## `573` — step 1 of `LEADS 572` done; the block-end issue goes away
+
+Off `Dev`, tracking forces `T_x ∈ [m₀, n₀]` for the whole block, given `2^{λ+1}(4/3)^{m₀}x < y` and
+`2^{λ+1} y^α ≤ (4/3)^{n₀}x`. So Tao's (5.16) is not needed as a separate step. Its role moves into the sum over `n`: for
+`n` near the ends of `[log(y/x), log(y^α/x)]/log(4/3)`, the per-`n` mass is bounded above, not evaluated. Next is the sum over
+`a` for a fixed `n`. Write `Plog(Syr^{k} ∈ E' ∧ ¬Dev_{n₀})`, `k = n − m₀`, and drop to `¬Dev_k` (`dev_prefix`, error
+`≤ Plog(Dev_{n₀})` per `n`). Then use `vvec_syr_iff` and split over `(a, M)` with `Plog_eq_sum`.

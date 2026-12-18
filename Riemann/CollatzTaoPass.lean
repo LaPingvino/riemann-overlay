@@ -55,6 +55,10 @@ Props 1.9 and 1.14, comes later.
   **`window_iff`** (Prop 5.2's event identity, deterministic: under tracking within `Γ` up to step `n ≥ m₀ ≥ 1` and
   `(4/3)Γ² ≤ Λ`, `ΛΓ² < (4/3)^{m₀}`, first passage at `n` into `E` matches `Syr^{n−m₀} N ∈ E'`, both directions in
   `First.window_iff`), and **`track_of_not_dev`** (Tao's (5.14): off `DevEv λ`, tracking within `2^{λ+1}` for `N ≥ 4^{n₀}`).
+* `573`: `Plog_congr`, `Plog_eq_sum` (a disjoint union splits `Plog`), `dev_prefix`, `pass_iff_window` (deterministic: under
+  tracking and `Γ(4/3)^{m₀}x < N ≤ (4/3)^{n₀}x/Γ`, `Pass ∈ E` is a unique window event over `n ∈ [m₀, n₀]`, both directions in
+  `First.pass_iff_window`), and **`plog_pass_window`** (Prop 5.2 before the sum over `a`: `Plog(Pass ∈ E)` lies between
+  `Σ_n Plog(Syr^{n−m₀} ∈ E' ∧ ¬Dev)` and that sum plus `Plog(Dev)`).
 -/
 
 open Finset
@@ -2050,6 +2054,131 @@ theorem track_of_not_dev {N n0 : ℕ} (hN : N % 2 = 1) {lam : ℝ} (hlam : 0 ≤
         rw [div_mul_eq_mul_div, le_div_iff₀ hF0]; nlinarith
       nlinarith [show (0 : ℝ) ≤ 3 ^ (j + 1) / F * N by positivity]
     rw [h34, hA2]
+    linarith
+
+/-! ## (1.20): first passage summed over passage steps (`SESSION 573`) -/
+
+theorem Plog_congr (a b : ℝ) {P Q : ℕ → Prop} (h : ∀ N ∈ oddSet a b, P N ↔ Q N) : Plog a b P = Plog a b Q := by
+  classical
+  unfold Plog
+  congr 1
+  refine sum_congr rfl fun N hN => ?_
+  by_cases hP : P N
+  · rw [if_pos hP, if_pos ((h N hN).mp hP)]
+  · rw [if_neg hP, if_neg (fun hq => hP ((h N hN).mpr hq))]
+
+/-- **A disjoint union splits `Plog`**: if on the block `P` is the union over `n ∈ s` of pairwise exclusive `Q n`, then
+`Plog P = Σ_n Plog (Q n)`. -/
+theorem Plog_eq_sum (a b : ℝ) (s : Finset ℕ) {P : ℕ → Prop} {Q : ℕ → ℕ → Prop}
+    (h : ∀ N ∈ oddSet a b, P N ↔ ∃ n ∈ s, Q n N)
+    (hu : ∀ N ∈ oddSet a b, ∀ n ∈ s, ∀ n' ∈ s, Q n N → Q n' N → n = n') :
+    Plog a b P = ∑ n ∈ s, Plog a b (Q n) := by
+  classical
+  unfold Plog
+  rw [← sum_div, sum_comm]
+  congr 1
+  refine sum_congr rfl fun N hN => ?_
+  by_cases hP : P N
+  · obtain ⟨n, hn, hq⟩ := (h N hN).mp hP
+    rw [if_pos hP, sum_eq_single_of_mem n hn fun n' hn' hne => if_neg fun hq' => hne (hu N hN n' hn' n hn hq' hq),
+      if_pos hq]
+  · rw [if_neg hP, sum_eq_zero fun n hn => if_neg fun hq => hP ((h N hN).mpr ⟨n, hn, hq⟩)]
+
+/-- A deviation in a prefix is a deviation of the longer vector. -/
+theorem dev_prefix {lam : ℝ} {N k n : ℕ} (hkn : k ≤ n) (h : DevEv lam (vvec k N)) : DevEv lam (vvec n N) := by
+  obtain ⟨j, hj, hd⟩ := h
+  have hj' := mem_range.mp hj
+  refine ⟨j, mem_range.mpr (by omega), ?_⟩
+  rwa [← vsum_eq_Ssum (N := N) (show j + 1 ≤ k by omega), vsum_eq_Ssum (N := N) (show j + 1 ≤ n by omega)] at hd
+
+/-- **First passage into `E` as a sum over passage steps** (deterministic): under tracking within `Γ` up to `n₀`, with the
+orbit start `N` above `Γ(4/3)^{m₀}x` and below `(4/3)^{n₀}x/Γ`, `Pass_x N ∈ E` holds iff `Syr^{n−m₀} N ∈ E'` for some
+`n ∈ [m₀, n₀]`, and that `n` is unique (both directions in `First.pass_iff_window`). -/
+theorem pass_iff_window {x Γ Λ : ℝ} {N m0 n0 : ℕ} {E : Set ℕ} (hN : N % 2 = 1) (hx : 0 < x) (hΓ : 0 < Γ)
+    (hm0 : 1 ≤ m0)
+    (htr : ∀ i ≤ n0, (3 / 4 : ℝ) ^ i * N ≤ Γ * syr^[i] N ∧ (syr^[i] N : ℝ) ≤ Γ * ((3 / 4 : ℝ) ^ i * N))
+    (hΛ : 4 / 3 * Γ ^ 2 ≤ Λ) (hm : Λ * Γ ^ 2 < (4 / 3 : ℝ) ^ m0)
+    (hlow : Γ * ((4 / 3 : ℝ) ^ m0 * x) < N) (hhigh : Γ * N ≤ (4 / 3 : ℝ) ^ n0 * x) :
+    (Pass x N ∈ E ↔ ∃ n ∈ Icc m0 n0, InE' x m0 Λ E (syr^[n - m0] N)) ∧
+      ∀ n ∈ Icc m0 n0, ∀ n' ∈ Icc m0 n0, InE' x m0 Λ E (syr^[n - m0] N) → InE' x m0 Λ E (syr^[n' - m0] N) →
+        n = n' := by
+  classical
+  have hwin : ∀ n ∈ Icc m0 n0, ((FirstAt x N n ∧ syr^[n] N ∈ E) ↔ InE' x m0 Λ E (syr^[n - m0] N)) :=
+    fun n hn => window_iff hN hx hΓ hm0 (mem_Icc.mp hn).1 (fun i hi => htr i (hi.trans (mem_Icc.mp hn).2)) hΛ hm
+  have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg _
+  have hsn0 : (syr^[n0] N : ℝ) ≤ x := by
+    have h1 := (htr n0 le_rfl).2
+    have e : (4 / 3 : ℝ) ^ n0 * (3 / 4 : ℝ) ^ n0 = 1 := by rw [← mul_pow]; norm_num
+    have h2 : Γ * ((3 / 4 : ℝ) ^ n0 * N) ≤ x := by
+      calc Γ * ((3 / 4 : ℝ) ^ n0 * N) = (3 / 4 : ℝ) ^ n0 * (Γ * N) := by ring
+        _ ≤ (3 / 4 : ℝ) ^ n0 * ((4 / 3 : ℝ) ^ n0 * x) := by gcongr
+        _ = x := by rw [← mul_assoc, mul_comm ((3 / 4 : ℝ) ^ n0), e, one_mul]
+    linarith
+  have hreach : Reach x N := ⟨n0, hsn0⟩
+  set T := Nat.find hreach with hT
+  have hfa : FirstAt x N T := firstAt_find hreach
+  have hTn0 : T ≤ n0 := Nat.find_min' hreach hsn0
+  have hTm0 : m0 ≤ T := by
+    by_contra hc
+    push Not at hc
+    have h1 := (htr T hTn0).1
+    have hp : (3 / 4 : ℝ) ^ m0 ≤ (3 / 4 : ℝ) ^ T := pow_le_pow_of_le_one (by norm_num) (by norm_num) hc.le
+    have e : (4 / 3 : ℝ) ^ m0 * (3 / 4 : ℝ) ^ m0 = 1 := by rw [← mul_pow]; norm_num
+    have hs : (syr^[T] N : ℝ) ≤ x := hfa.1
+    have : (3 / 4 : ℝ) ^ m0 * N ≤ Γ * x := by
+      calc (3 / 4 : ℝ) ^ m0 * N ≤ (3 / 4 : ℝ) ^ T * N := by gcongr
+        _ ≤ Γ * syr^[T] N := h1
+        _ ≤ Γ * x := by gcongr
+    have : (N : ℝ) ≤ Γ * ((4 / 3 : ℝ) ^ m0 * x) := by
+      calc (N : ℝ) = (4 / 3 : ℝ) ^ m0 * ((3 / 4 : ℝ) ^ m0 * N) := by rw [← mul_assoc, e, one_mul]
+        _ ≤ (4 / 3 : ℝ) ^ m0 * (Γ * x) := by gcongr
+        _ = Γ * ((4 / 3 : ℝ) ^ m0 * x) := by ring
+    linarith
+  have hTI : T ∈ Icc m0 n0 := mem_Icc.mpr ⟨hTm0, hTn0⟩
+  have hpass : Pass x N = syr^[T] N := (pass_of_firstAt hfa).2
+  refine ⟨⟨fun hE => ⟨T, hTI, (hwin T hTI).mp ⟨hfa, hpass ▸ hE⟩⟩, fun ⟨n, hn, hin⟩ => ?_⟩, fun n hn n' hn' h h' => ?_⟩
+  · obtain ⟨hf, hE⟩ := (hwin n hn).mpr hin
+    rw [(pass_of_firstAt hf).2]; refine hE
+  · refine firstAt_unique ((hwin n hn).mpr h).1 ((hwin n' hn').mpr h').1
+
+/-- **Prop 5.2 before the sum over `a`**: on a block `[a, b]` with `4^{n₀} ≤ a`, `2^{λ+1}(4/3)^{m₀}x < a` and
+`2^{λ+1} b ≤ (4/3)^{n₀}x`, the probability of `Pass_x ∈ E` lies between `Σ_{m₀ ≤ n ≤ n₀} P(Syr^{n−m₀} ∈ E' ∧ ¬Dev)` and that
+sum plus `P(Dev)`. -/
+theorem plog_pass_window {x lam Λ a b : ℝ} {m0 n0 : ℕ} {E : Set ℕ} (hx : 0 < x) (hlam : 0 ≤ lam) (hm0 : 1 ≤ m0)
+    (hΛ : 4 / 3 * ((2 : ℝ) ^ (lam + 1)) ^ 2 ≤ Λ) (hm : Λ * ((2 : ℝ) ^ (lam + 1)) ^ 2 < (4 / 3 : ℝ) ^ m0)
+    (ha4 : (4 : ℝ) ^ n0 ≤ a) (ha : (2 : ℝ) ^ (lam + 1) * ((4 / 3 : ℝ) ^ m0 * x) < a)
+    (hb : (2 : ℝ) ^ (lam + 1) * b ≤ (4 / 3 : ℝ) ^ n0 * x) (hab : a ≤ b) :
+    ∑ n ∈ Icc m0 n0, Plog a b (fun N => InE' x m0 Λ E (syr^[n - m0] N) ∧ ¬DevEv lam (vvec n0 N)) ≤
+        Plog a b (fun N => Pass x N ∈ E) ∧
+      Plog a b (fun N => Pass x N ∈ E) ≤
+        ∑ n ∈ Icc m0 n0, Plog a b (fun N => InE' x m0 Λ E (syr^[n - m0] N) ∧ ¬DevEv lam (vvec n0 N)) +
+          Plog a b (fun N => DevEv lam (vvec n0 N)) := by
+  set Γ := (2 : ℝ) ^ (lam + 1) with hΓdef
+  have hΓ : 0 < Γ := by positivity
+  have ha0 : 0 < a := lt_of_lt_of_le (by positivity) ha4
+  have hb0 : 0 ≤ b := ha0.le.trans hab
+  have hsplit : Plog a b (fun N => Pass x N ∈ E ∧ ¬DevEv lam (vvec n0 N)) =
+      ∑ n ∈ Icc m0 n0, Plog a b (fun N => InE' x m0 Λ E (syr^[n - m0] N) ∧ ¬DevEv lam (vvec n0 N)) := by
+    refine Plog_eq_sum a b _ (fun N hN => ?_) (fun N hN n hn n' hn' h h' => ?_)
+    · obtain ⟨hodd, haN, hNb⟩ := (mem_oddSet hb0).mp hN
+      by_cases hd : DevEv lam (vvec n0 N)
+      · simp only [hd, not_true_eq_false, and_false, false_iff]
+        rintro ⟨n, -, -, h⟩
+      · have htr := track_of_not_dev hodd hlam hd (ha4.trans haN)
+        have hw := (pass_iff_window (E := E) hodd hx hΓ hm0 htr hΛ hm (lt_of_lt_of_le ha haN)
+          (le_trans (mul_le_mul_of_nonneg_left hNb hΓ.le) hb)).1
+        simp only [hd, not_false_eq_true, and_true]
+        refine hw
+    · obtain ⟨hodd, haN, hNb⟩ := (mem_oddSet hb0).mp hN
+      have htr := track_of_not_dev hodd hlam h.2 (ha4.trans haN)
+      refine (pass_iff_window (E := E) hodd hx hΓ hm0 htr hΛ hm (lt_of_lt_of_le ha haN)
+        (le_trans (mul_le_mul_of_nonneg_left hNb hΓ.le) hb)).2 n hn n' hn' h.1 h'.1
+  rw [← hsplit]
+  constructor
+  · refine Plog_mono a b fun N h => h.1
+  · have h1 := Plog_and_ge a b (fun N => Pass x N ∈ E) (fun N => ¬DevEv lam (vvec n0 N))
+    have h2 : Plog a b (fun N => ¬¬DevEv lam (vvec n0 N)) ≤ Plog a b (fun N => DevEv lam (vvec n0 N)) :=
+      Plog_mono a b fun N h => not_not.mp h
     linarith
 
 end Riemann.Collatz.Tao.First

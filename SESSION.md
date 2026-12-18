@@ -24547,3 +24547,23 @@ identity is deterministic once the orbit tracks `(3/4)^i N`. This session proves
 **Ledger.** Unchanged.
 
 **Might-mean:** the deterministic core of Prop 5.2 holds. `LEADS 572` lists the two summations left.
+
+## 573 — (1.20): first passage summed over passage steps
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `572` was pushed as `e637fca`. Step 1 of `LEADS 572` sums the event
+identity over the passage step.
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* `Plog_congr` and **`Plog_eq_sum`**: if on the block `P` is a union of pairwise exclusive `Q n` over `n ∈ s`, then
+  `Plog P = Σ_n Plog (Q n)`.
+* `dev_prefix`: a deviation of `vvec k N` is a deviation of `vvec n N` for `k ≤ n`, via `vsum_eq_Ssum`.
+* **`pass_iff_window`**: under tracking and `Γ(4/3)^{m₀}x < N`, `ΓN ≤ (4/3)^{n₀}x`, the passage time lies in `[m₀, n₀]`, and
+  `Pass ∈ E` holds iff `Syr^{n−m₀} N ∈ E'` for a unique `n` there (both directions are proved in `First.pass_iff_window`).
+* **`plog_pass_window`**: on a block meeting those size conditions, `Plog(Pass ∈ E)` lies between
+  `Σ_{m₀≤n≤n₀} Plog(Syr^{n−m₀} ∈ E' ∧ ¬Dev_{n₀})` and that sum plus `Plog(Dev_{n₀})`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Prop 5.2 is reduced to the per-`n` sum over `(a, M)`. Tao's (5.16) is absorbed (`LEADS 573`).

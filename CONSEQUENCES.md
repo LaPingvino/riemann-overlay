@@ -200,6 +200,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Event identity behind Tao (5.18): for odd N, M, (vvec n N = a ∧ Syr^n N = M) ⟺ 3^n N + F(a) = 2^{\|a\|} M; at most one N per (a, M) | `vvec_syr_iff` (CollatzTaoPass) |
 | Tao (5.14): off the deviation event, for odd N ≥ 4^{n0}, Syr^i N is within a factor 2^{λ+1} of (3/4)^i N for i ≤ n0 | `track_of_not_dev` (CollatzTaoPass) |
 | Prop 5.2 event identity (deterministic): under tracking within Γ up to n ≥ m0 ≥ 1, with (4/3)Γ² ≤ Λ and ΛΓ² < (4/3)^{m0}, first passage at step n into E ⟺ Syr^{n−m0} N ∈ E' | `window_iff` (CollatzTaoPass) |
+| Prop 5.2 before the sum over a: on a block above Γ(4/3)^{m0}x and below (4/3)^{n0}x/Γ, Σ_{m0≤n≤n0} P(Syr^{n−m0} ∈ E' ∧ ¬Dev) ≤ P(Pass_x ∈ E) ≤ that sum + P(Dev) | `plog_pass_window` (CollatzTaoPass) |
 | Tao's Fourier decay: \|E e(ξ·Syrac(ℤ/3^n)/3^n)\| ≪_A n^(−A) for 3 ∤ ξ (Prop. SyracFourierDecay) | `syracFourierDecay` (CollatzTaoWalk) |
 | High-frequency bound in Tao §6: ξ·3^m ≠ 0 and n−m ≤ q ≤ n give (q−(n−m)+1)^A·\|χ_q((ξ mod 3^q)·2^{−l})\| ≤ C_A, via χ_{r+j}(3^j y) = χ_r(y mod 3^r) and Prop 1.17 | `chi_high_le` (CollatzTaoMix) |
 | Tao §6 per-piece bound: an event on a_0..a_p pinned to S_p = l with F_l < 3^n has Osc_{m,n} ≤ C_A·(q−(n−m)+1)^{−A}·(3^n 2^{−l})^{1/2}, n = p+1+q | `piece_osc_le` (CollatzTaoMix) |

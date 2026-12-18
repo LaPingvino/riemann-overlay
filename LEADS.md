@@ -3857,3 +3857,13 @@ law of `X_n` jointly with an event on `a_1..a_{k+1}`.
   (the swap of `Σ_Y` and `Σ'_a` needs summability, from `hasSum_weight`);
 * the factorization over `a = append u v` for `Ev` depending on `u` only: `ĝ(ξ) = (Σ'_u w(u) 1_{Ev}(u) e(ξ X_{k+1}(u)) …)` times
   `χ_{n−k−1}` at a reduced frequency. That uses `xsN_add`, `redm_xsN`, and `eChar_three_mul` iterated `k + 1` times.
+
+## `542` — M3 done; M5/M6 next
+
+`fhat_glaw_split` is Tao's factorization with `p = k + 1`, `q = n − k − 1`. For M6:
+* **High frequencies hit `χ_q` at a nonzero argument coprime to 3 after removing powers of 3.** For `ξ·3^m ≠ 0` with `m ≥ 0.9n`, write
+  `ξ mod 3^q = 3^j ξ'` with `3 ∤ ξ'` and `j < n − m`. Then `χ_q(3^j ξ' 2^{−l}) = χ_{q−j}(ξ' 2^{−l} mod 3^{q−j})` (through
+  `eChar_pow_mul` and `xsN` consistency), and `chiT_decay` bounds it by `C (q − j + 1)^{−A}`. Here `q − j ≥ 0.9n − (k+1) ≫ n` needs
+  `k ≈ n log 3/(2 log 2) ≈ 0.79n`. This is why `0.9 > 0.7925`.
+* **Collision bound (M5):** `Σ_ξ |Σ_u w(u) 1_{Ev}(u) e(ξX_p(u))|² = 3^n Σ_Y (Σ_{u: X_p(u)=Y, Ev} w(u))²` (`plancherel` applied to
+  `Y ↦ P(X_p(u) = Y ∧ Ev)` on `ℤ/3^n`), and injectivity on `Ev` (Cor 6.3) makes each inner sum a single term `2^{−l}`.

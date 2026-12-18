@@ -367,6 +367,14 @@ ours	Riemann.CollatzTaoMix	theorem	redm_eq_red	(n : ℕ) : redm (Nat.le_succ n) 
 ours	Riemann.CollatzTaoMix	theorem	xsN_eq_tval	: ∀ (n : ℕ) (a : Fin n → ℕ), xsN n n (ext a) = tval n (a ∘ Fin.rev) | 0, _ => by simp [xsN, tval] | n + 1, a => by rw [xsN, tval] have hl : (a ∘ Fin.rev) (Fin.last n) = ext a 0	-	**Tao's offset `xsN` is `tval` read backwards**: `X_n(a) = tval n (a ∘ rev)`.
 ours	Riemann.CollatzTaoMix	theorem	weight_comp_rev	(n : ℕ) (a : Fin n → ℕ) : weight n (a ∘ Fin.rev) = weight n a	-	
 ours	Riemann.CollatzTaoMix	theorem	chiT_eq_xsN	(n : ℕ) (ζ : ZMod (3 ^ n)) : chiT n ζ = ∑' a : Fin n → ℕ, (weight n a : ℂ) * eChar n (ζ * xsN n n (ext a))	-	`χ_n` in Tao's indexing: `χ_n(ζ) = Σ_a w(a) e(ζ X_n(a))`.
+ours	Riemann.CollatzTaoMix	theorem	summable_weight_mul	{n : ℕ} {c : (Fin n → ℕ) → ℂ} (hc : ∀ a, ‖c a‖ ≤ 1) : Summable fun a => (weight n a : ℂ) * c a	-	
+ours	Riemann.CollatzTaoMix	theorem	fhat_glaw	(n : ℕ) (Ev : (Fin n → ℕ) → Prop) (ξ : ZMod (3 ^ n)) : fhat n (glaw n Ev) ξ = ∑' a : Fin n → ℕ, (weight n a : ℂ) * if Ev a then eChar n (ξ * xsN n n (ext a)) else 0	-	`ĝ(ξ) = E[1_{Ev} e(ξ X_n)]`.
+ours	Riemann.CollatzTaoMix	theorem	eChar_pow_mul	(p q : ℕ) (w : ZMod (3 ^ (p + q))) : eChar (p + q) (3 ^ p * w) = eChar q (redm (Nat.le_add_left q p) w)	-	`e(3^p w)` on `ℤ/3^{p+q}` is `e(w mod 3^q)` on `ℤ/3^q`.
+ours	Riemann.CollatzTaoMix	theorem	weight_append	(p q : ℕ) (u : Fin p → ℕ) (v : Fin q → ℕ) : weight (p + q) (Fin.append u v) = weight p u * weight q v	-	
+ours	Riemann.CollatzTaoMix	theorem	ext_append_left	{p q : ℕ} (u : Fin p → ℕ) (v : Fin q → ℕ) {i : ℕ} (hi : i < p) : ext (Fin.append u v) i = ext u i	-	
+ours	Riemann.CollatzTaoMix	theorem	ext_append_right	{p q : ℕ} (u : Fin p → ℕ) (v : Fin q → ℕ) {i : ℕ} (hi : i < q) : ext (Fin.append u v) (p + i) = ext v i	-	
+ours	Riemann.CollatzTaoMix	theorem	sum_ext	(p : ℕ) (u : Fin p → ℕ) : ∑ i ∈ range p, (ext u i + 1) = ∑ i : Fin p, (u i + 1)	-	
+ours	Riemann.CollatzTaoMix	theorem	fhat_glaw_split	(p q l : ℕ) (Ev : (Fin p → ℕ) → Prop) (hl : ∀ u, Ev u → ∑ i : Fin p, (u i + 1) = l) (ξ : ZMod (3 ^ (p + q))) : fhat (p + q) (glaw (p + q) fun a => Ev fun i => a (Fin.castAdd q i)) ξ = (∑' u : Fin p → ℕ, (weight p u : ℂ) * if Ev u then eChar (p + q) (ξ * xsN (p + q) p (ext u)) else 0) * chiT q (redm (Nat.le_add_left q p) ξ * twoInv q ^ l)	-	**Tao's factorization** (§6): if the event only reads the first `p` coordinates and fixes `a_{[1,p]} = l`, the transform of the restricted law of `X_{p+q}` is a
 ours	Riemann.CollatzTaoWalk	theorem	indep	: iIndepFun (fun j (ω : ℕ → ℕ) => ω j) P	-	
 ours	Riemann.CollatzTaoWalk	theorem	law_b	(j s : ℕ) : P {ω | ω j = s} = ENNReal.ofReal (pascal s)	-	
 ours	Riemann.CollatzTaoWalk	theorem	measurable_B	(m : ℕ) : Measurable (B m)	-	

@@ -171,6 +171,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Character orthogonality and Plancherel on ℤ/3^n: Σ_Y e(ξY) = 3^n·[ξ = 0], Σ_ξ \|ĝ(ξ)\|² = 3^n Σ_Y g(Y)² | `plancherel` (CollatzTaoMix) |
 | Tao's (6.10) reduction on ℤ/3^n: Osc_{m,n}(g)² ≤ Σ_{ξ·3^m ≠ 0} \|ĝ(ξ)\|² (coset averages keep the low frequencies) | `osc_sq_le` (CollatzTaoMix) |
 | Tao's offset X_n = Σ_j 3^j 2^{−a_[1,j+1]} in ℤ/3^N: splitting X_{p+q} = X_p + 3^p 2^{−a_[1,p]} X_q(shifted), and χ_n(ζ) = E e(ζ X_n) | `xsN_add` (CollatzTaoMix) |
+| Tao's §6 factorization: for an event on a_1..a_p with a_[1,p] = l, the transform of P(X_{p+q} = · ∧ Ev) is a p-coordinate sum times χ_q((ξ mod 3^q)·2^{−l}) | `fhat_glaw_split` (CollatzTaoMix) |
 | Tao's Fourier decay: \|E e(ξ·Syrac(ℤ/3^n)/3^n)\| ≪_A n^(−A) for 3 ∤ ξ (Prop. SyracFourierDecay) | `syracFourierDecay` (CollatzTaoWalk) |
 
 ## Proven in the literature, not formalised here

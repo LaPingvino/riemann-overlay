@@ -428,3 +428,7 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Mix.xsN_add
 #print axioms Riemann.Collatz.Tao.Mix.xsN_eq_tval
 #print axioms Riemann.Collatz.Tao.Mix.chiT_eq_xsN
+-- 542: restricted laws and the factorization
+#print axioms Riemann.Collatz.Tao.Mix.fhat_glaw
+#print axioms Riemann.Collatz.Tao.Mix.eChar_pow_mul
+#print axioms Riemann.Collatz.Tao.Mix.fhat_glaw_split

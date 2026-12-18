@@ -15,6 +15,9 @@ mixing of `Syrac(ℤ/3^n)`) from Proposition 1.17 (`syracFourierDecay`, `Collatz
 * `541`: `xsN N p a` (Tao's `X_p = Σ_{j<p} 3^j 2^{−a_{[1,j+1]}}` in `ℤ/3^N`, by the recursion `X_{p+1} = 2^{−(a_0+1)}(1 + 3X_p(a_{·+1}))`),
   **`xsN_add`** (the splitting `X_{p+q}(a) = X_p(a) + 3^p 2^{−a_{[1,p]}} X_q(a_{p+·})`), `redm_xsN`, `three_mul_val_red`,
   **`xsN_eq_tval`** (`X_n(a) = tval n (a ∘ rev)`), `weight_comp_rev`, and **`chiT_eq_xsN`** (`χ_n(ζ) = Σ_a w(a) e(ζ X_n(a))`).
+* `542`: `glaw n Ev` (`Y ↦ P(X_n = Y ∧ Ev)`), **`fhat_glaw`** (`ĝ(ξ) = E[1_{Ev} e(ξX_n)]`), `eChar_pow_mul` (`e(3^p w) = e(w mod 3^q)`),
+  `weight_append`, `ext_append_left/right`, `sum_ext`, and **`fhat_glaw_split`**: for an event reading only `a_1..a_p` and fixing
+  `a_{[1,p]} = l`, `ĝ(ξ) = (Σ_u w(u) 1_{Ev}(u) e(ξX_p(u))) · χ_q((ξ mod 3^q)·2^{−l})`.
 -/
 
 open Finset
@@ -357,5 +360,126 @@ theorem chiT_eq_xsN (n : ℕ) (ζ : ZMod (3 ^ n)) :
   have he : e a = a ∘ Fin.rev := by
     funext i; simp [e, Equiv.arrowCongr, Fin.revPerm]
   rw [xsN_eq_tval, he, weight_comp_rev]
+
+/-! ## Restricted laws and Tao's factorization (`SESSION 542`) -/
+
+open Classical in
+/-- The law of `xsN n n` restricted to an event `Ev` on the tuple: `g(Y) = P(X_n = Y ∧ Ev)`. -/
+noncomputable def glaw (n : ℕ) (Ev : (Fin n → ℕ) → Prop) (Y : ZMod (3 ^ n)) : ℝ :=
+  ∑' a : Fin n → ℕ, weight n a * if xsN n n (ext a) = Y ∧ Ev a then 1 else 0
+
+theorem summable_weight_mul {n : ℕ} {c : (Fin n → ℕ) → ℂ} (hc : ∀ a, ‖c a‖ ≤ 1) :
+    Summable fun a => (weight n a : ℂ) * c a := by
+  refine Summable.of_norm_bounded (hasSum_weight n).summable fun a => ?_
+  rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (weight_nonneg n a)]
+  have := weight_nonneg n a
+  nlinarith [hc a, norm_nonneg (c a)]
+
+open Classical in
+/-- `ĝ(ξ) = E[1_{Ev} e(ξ X_n)]`. -/
+theorem fhat_glaw (n : ℕ) (Ev : (Fin n → ℕ) → Prop) (ξ : ZMod (3 ^ n)) :
+    fhat n (glaw n Ev) ξ = ∑' a : Fin n → ℕ, (weight n a : ℂ) * if Ev a then eChar n (ξ * xsN n n (ext a)) else 0 := by
+  unfold fhat glaw
+  have hS : ∀ Y : ZMod (3 ^ n), Summable fun a : Fin n → ℕ =>
+      (weight n a : ℂ) * ((if xsN n n (ext a) = Y ∧ Ev a then (1 : ℂ) else 0) * eChar n (ξ * Y)) := by
+    intro Y
+    refine summable_weight_mul fun a => ?_
+    split_ifs <;> simp [norm_eChar]
+  have e1 : ∀ Y : ZMod (3 ^ n), (((∑' a : Fin n → ℕ, weight n a * if xsN n n (ext a) = Y ∧ Ev a then (1 : ℝ) else 0) : ℝ) : ℂ) *
+      eChar n (ξ * Y) = ∑' a : Fin n → ℕ,
+        (weight n a : ℂ) * ((if xsN n n (ext a) = Y ∧ Ev a then (1 : ℂ) else 0) * eChar n (ξ * Y)) := by
+    intro Y
+    rw [Complex.ofReal_tsum, ← tsum_mul_right]
+    refine tsum_congr fun a => ?_
+    split_ifs <;> push_cast <;> ring
+  rw [sum_congr rfl fun Y _ => e1 Y, ← Summable.tsum_finsetSum fun Y _ => hS Y]
+  refine tsum_congr fun a => ?_
+  rw [← mul_sum]
+  congr 1
+  by_cases hE : Ev a
+  · simp only [hE, and_true, if_true, ite_mul, one_mul, zero_mul, sum_ite_eq, mem_univ]
+  · simp [hE]
+
+/-- `e(3^p w)` on `ℤ/3^{p+q}` is `e(w mod 3^q)` on `ℤ/3^q`. -/
+theorem eChar_pow_mul (p q : ℕ) (w : ZMod (3 ^ (p + q))) :
+    eChar (p + q) (3 ^ p * w) = eChar q (redm (Nat.le_add_left q p) w) := by
+  have hw := ZMod.natCast_zmod_val w
+  have h1 : (3 : ZMod (3 ^ (p + q))) ^ p * w = ((3 ^ p * w.val : ℕ) : ZMod (3 ^ (p + q))) := by
+    conv_lhs => rw [← hw]
+    push_cast; ring
+  have h2 : redm (Nat.le_add_left q p) w = ((w.val : ℕ) : ZMod (3 ^ q)) := by
+    conv_lhs => rw [← hw]
+    rw [redm_natCast]
+  rw [h1, h2, eChar_natCast, eChar_natCast]
+  congr 1
+  push_cast
+  field_simp
+  ring
+
+theorem weight_append (p q : ℕ) (u : Fin p → ℕ) (v : Fin q → ℕ) :
+    weight (p + q) (Fin.append u v) = weight p u * weight q v := by
+  unfold weight
+  rw [Fin.prod_univ_add]
+  simp only [Fin.append_left, Fin.append_right]
+
+theorem ext_append_left {p q : ℕ} (u : Fin p → ℕ) (v : Fin q → ℕ) {i : ℕ} (hi : i < p) :
+    ext (Fin.append u v) i = ext u i := by
+  have h' : i < p + q := by omega
+  simp only [ext, h', hi, dite_true]
+  rw [show (⟨i, h'⟩ : Fin (p + q)) = Fin.castAdd q ⟨i, hi⟩ from rfl, Fin.append_left]
+
+theorem ext_append_right {p q : ℕ} (u : Fin p → ℕ) (v : Fin q → ℕ) {i : ℕ} (hi : i < q) :
+    ext (Fin.append u v) (p + i) = ext v i := by
+  have h' : p + i < p + q := by omega
+  simp only [ext, h', hi, dite_true]
+  rw [show (⟨p + i, h'⟩ : Fin (p + q)) = Fin.natAdd p ⟨i, hi⟩ from rfl, Fin.append_right]
+
+theorem sum_ext (p : ℕ) (u : Fin p → ℕ) : ∑ i ∈ range p, (ext u i + 1) = ∑ i : Fin p, (u i + 1) := by
+  rw [Finset.sum_range]
+  refine sum_congr rfl fun i _ => ?_
+  simp [ext]
+
+open Classical in
+/-- **Tao's factorization** (§6): if the event only reads the first `p` coordinates and fixes `a_{[1,p]} = l`, the transform of the
+restricted law of `X_{p+q}` is a `p`-coordinate sum times `χ_q` at the frequency `(ξ mod 3^q)·2^{−l}`. -/
+theorem fhat_glaw_split (p q l : ℕ) (Ev : (Fin p → ℕ) → Prop) (hl : ∀ u, Ev u → ∑ i : Fin p, (u i + 1) = l)
+    (ξ : ZMod (3 ^ (p + q))) :
+    fhat (p + q) (glaw (p + q) fun a => Ev fun i => a (Fin.castAdd q i)) ξ =
+      (∑' u : Fin p → ℕ, (weight p u : ℂ) * if Ev u then eChar (p + q) (ξ * xsN (p + q) p (ext u)) else 0) *
+        chiT q (redm (Nat.le_add_left q p) ξ * twoInv q ^ l) := by
+  rw [fhat_glaw, chiT_eq_xsN, ← (Fin.appendEquiv p q).tsum_eq]
+  have hf : Summable fun u : Fin p → ℕ =>
+      ‖(weight p u : ℂ) * if Ev u then eChar (p + q) (ξ * xsN (p + q) p (ext u)) else 0‖ := by
+    refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun u => ?_) (hasSum_weight p).summable
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (weight_nonneg p u)]
+    have := weight_nonneg p u
+    split_ifs <;> simp [norm_eChar, this]
+  have hg : Summable fun v : Fin q → ℕ =>
+      ‖(weight q v : ℂ) * eChar q (redm (Nat.le_add_left q p) ξ * twoInv q ^ l * xsN q q (ext v))‖ := by
+    refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun v => ?_) (hasSum_weight q).summable
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (weight_nonneg q v), norm_eChar, mul_one]
+  rw [tsum_mul_tsum_of_summable_norm hf hg]
+  refine tsum_congr fun ⟨u, v⟩ => ?_
+  have hA : (Fin.appendEquiv p q) (u, v) = Fin.append u v := rfl
+  simp only [hA, Fin.append_left]
+  rw [weight_append]
+  by_cases hE : Ev u
+  · simp only [hE, if_true]
+    have hX : xsN (p + q) (p + q) (ext (Fin.append u v)) =
+        xsN (p + q) p (ext u) + 3 ^ p * twoInv (p + q) ^ l * xsN (p + q) q (ext v) := by
+      rw [xsN_add, xsN_congr (p + q) p fun i hi => ext_append_left u v hi,
+        xsN_congr (p + q) q (b := ext v) fun i hi => ext_append_right u v hi]
+      congr 3
+      rw [sum_congr rfl fun i hi => by rw [ext_append_left u v (mem_range.mp hi)], sum_ext, hl u hE]
+    have hred : redm (Nat.le_add_left q p) (ξ * twoInv (p + q) ^ l * xsN (p + q) q (ext v)) =
+        redm (Nat.le_add_left q p) ξ * twoInv q ^ l * xsN q q (ext v) := by
+      have h2 : redm (Nat.le_add_left q p) (twoInv (p + q)) = twoInv q := by
+        refine eq_twoInv ?_
+        rw [← map_ofNat (redm (Nat.le_add_left q p)) 2, ← map_mul, two_mul_twoInv, map_one]
+      rw [map_mul, map_mul, map_pow, h2, redm_xsN]
+    rw [hX, mul_add, eChar_add, show ξ * (3 ^ p * twoInv (p + q) ^ l * xsN (p + q) q (ext v)) =
+      3 ^ p * (ξ * twoInv (p + q) ^ l * xsN (p + q) q (ext v)) by ring, eChar_pow_mul, hred]
+    push_cast; ring
+  · simp [hE]
 
 end Riemann.Collatz.Tao.Mix

@@ -23929,3 +23929,23 @@ forward indexing. `tval` (`462`) peels from the last coordinate, which suits the
 **Ledger.** Unchanged.
 
 **Might-mean:** Tao's §6 decomposition can be stated in our coordinates. `LEADS 541` lists the restricted law and its factorization.
+
+## 542 — restricted laws and Tao's §6 factorization
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `541` was pushed as `acfe73c`. This is M3's second half.
+
+**Placed in `Riemann/CollatzTaoMix.lean`.** Standard three axioms each.
+* `glaw n Ev Y = Σ'_a w(a)·[X_n(ext a) = Y ∧ Ev a]`. `summable_weight_mul`, `norm_eChar`.
+* **`fhat_glaw`**: `ĝ(ξ) = Σ'_a w(a)·(if Ev a then e(ξ X_n) else 0)`. The finite `Σ_Y` and `Σ'_a` swap via `Summable.tsum_finsetSum`.
+* `eChar_pow_mul`: `e_{p+q}(3^p w) = e_q(redm w)`.
+* `weight_append`, `ext_append_left`, `ext_append_right`, `sum_ext`.
+* **`fhat_glaw_split`**: let `Ev` read only `a ∘ castAdd`, with `Ev u → Σ(u_i + 1) = l`. Then
+  `ĝ(ξ) = (Σ'_u w(u)·1_{Ev}(u)·e(ξ X_p(u))) · χ_q(redm ξ · 2^{−l})`. Proof: `Fin.appendEquiv`, `tsum_mul_tsum_of_summable_norm`,
+  `xsN_add`, `eChar_pow_mul`, `chiT_eq_xsN`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Tao's decoupling of `X_n` into an `a_1..a_{k+1}` part and an independent `χ_{n−k−1}` factor holds in Lean.
+`LEADS 542` covers the high-frequency reduction and the collision bound.

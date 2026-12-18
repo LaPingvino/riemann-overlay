@@ -4190,3 +4190,12 @@ Off `Dev`, tracking forces `T_x ∈ [m₀, n₀]` for the whole block, given `2^
 `n` near the ends of `[log(y/x), log(y^α/x)]/log(4/3)`, the per-`n` mass is bounded above, not evaluated. Next is the sum over
 `a` for a fixed `n`. Write `Plog(Syr^{k} ∈ E' ∧ ¬Dev_{n₀})`, `k = n − m₀`, and drop to `¬Dev_k` (`dev_prefix`, error
 `≤ Plog(Dev_{n₀})` per `n`). Then use `vvec_syr_iff` and split over `(a, M)` with `Plog_eq_sum`.
+
+## `574` — the per-`n` mass is an explicit finite sum; next is the preimage window and (5.20)
+
+`P_n := P(Syr^k ∈ E' ∧ ¬Dev_k) = W^{−1} Σ_{(v,M)} [hit] 3^k/(2^{|v|}M − F(v))`, with `k = n − m₀`. Remaining for (5.8)/(5.20):
+1. **Hit condition.** For `2^{|v|}M ≡ F(v) mod 3^k`, the preimage `(2^{|v|}M − F)/3^k` is an odd integer (`F` is odd for
+   `k ≥ 1`). It lies in `[y, y^α]` once `n` is `O(λ + log Λ)` inside `I_y`. For all `n`, `[hit] ≤ [congruence]`.
+2. **`3^k/(2^{|v|}M − F) = (1 + O(3^{n₀}Λ/((4/3)^{m₀}x))) 3^k 2^{−|v|}/M`**, using `F(v) ≤ 3^k 2^{|v|}`-type bounds
+   (`F_le`).
+3. **Lemma 5.3** (`c_n(X) ≪ 1`), then `prop114` and the sum over `n` (`#I_y`).

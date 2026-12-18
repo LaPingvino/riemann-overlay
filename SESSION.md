@@ -24567,3 +24567,23 @@ identity over the passage step.
 **Ledger.** Unchanged.
 
 **Might-mean:** Prop 5.2 is reduced to the per-`n` sum over `(a, M)`. Tao's (5.16) is absorbed (`LEADS 573`).
+
+## 574 — (1.20): point masses and the split over `(a, M)`
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `573` was pushed as `d67d020`. For a fixed passage step, the window
+probability is split into affine point masses (Tao's (5.19)).
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* `mem_box_of_not_dev`: extracted from the proof of `plog_dev_le`, which now calls it.
+* `Plog_eq_sum`: generalised from `ℕ` to any index type. Its one caller (`plog_pass_window`) is unchanged.
+* **`plog_point`**: for odd `M`, `Plog(vvec k N = v ∧ Syr^k N = M)` is `3^k/(2^{|v|}M − F(v))` over the normaliser when the
+  block holds `N` with `3^k N + F(v) = 2^{|v|}M`, and `0` otherwise. This goes through `vvec_syr_iff` and uniqueness of `N`.
+* **`plog_split_aM`**: `Plog(Syr^k ∈ E' ∧ ¬Dev_k)` is the sum of those masses over pairs `(v, M)`, with `v` in the box off `Dev`
+  and `M ∈ E'` below `Λ(4/3)^{m₀}x`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the per-step mass in Prop 5.2 is an explicit finite sum. `LEADS 574` lists the hit window, the `1/M`
+approximation and Lemma 5.3.

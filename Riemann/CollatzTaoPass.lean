@@ -59,6 +59,9 @@ Props 1.9 and 1.14, comes later.
   tracking and `Γ(4/3)^{m₀}x < N ≤ (4/3)^{n₀}x/Γ`, `Pass ∈ E` is a unique window event over `n ∈ [m₀, n₀]`, both directions in
   `First.pass_iff_window`), and **`plog_pass_window`** (Prop 5.2 before the sum over `a`: `Plog(Pass ∈ E)` lies between
   `Σ_n Plog(Syr^{n−m₀} ∈ E' ∧ ¬Dev)` and that sum plus `Plog(Dev)`).
+* `574`: `mem_box_of_not_dev` (extracted from `plog_dev_le`), `Plog_eq_sum` over any index type, **`plog_point`** (the mass of
+  `{vvec k N = v ∧ Syr^k N = M}` is `3^k/(2^{|v|}M − F(v))` over the normaliser when the block holds the affine preimage,
+  else `0`), and **`plog_split_aM`** (`P(Syr^k ∈ E' ∧ ¬Dev_k)` as a finite sum of those masses).
 -/
 
 open Finset
@@ -1825,6 +1828,31 @@ theorem syr_track {N : ℕ} (hN : N % 2 = 1) (j : ℕ) :
 def DevEv {n : ℕ} (lam : ℝ) (v : Fin n → ℕ) : Prop :=
   ∃ j ∈ range n, 2 * ((j : ℝ) + 1) + lam ≤ Ssum (ext v) j ∨ (Ssum (ext v) j : ℝ) ≤ 2 * ((j : ℝ) + 1) - lam
 
+/-- Off the deviation event, each entry of `v` is below `⌈2n + λ⌉ + 1`. -/
+theorem mem_box_of_not_dev {n : ℕ} {lam : ℝ} {v : Fin n → ℕ} (hv : ¬DevEv lam v) :
+    v ∈ Fintype.piFinset fun _ => range (⌈2 * (n : ℝ) + lam⌉₊ + 1) := by
+  rw [Fintype.mem_piFinset]
+  intro i
+  rw [mem_range]
+  have hn : 0 < n := by have := i.2; omega
+  have hnot : ¬(2 * (((n - 1 : ℕ) : ℝ) + 1) + lam ≤ Ssum (ext v) (n - 1)) := fun h =>
+    hv ⟨n - 1, mem_range.mpr (by omega), Or.inl h⟩
+  push Not at hnot
+  have hcast : ((n - 1 : ℕ) : ℝ) + 1 = n := by rw [Nat.cast_sub (by omega)]; simp
+  rw [hcast] at hnot
+  have hle : v i + 1 ≤ Ssum (ext v) (n - 1) := by
+    unfold Ssum
+    have := single_le_sum (f := fun i' => ext v i' + 1) (fun _ _ => Nat.zero_le _)
+      (mem_range.mpr (show (i : ℕ) < n - 1 + 1 by omega))
+    simpa [Mix.ext, i.2] using this
+  have h1 : ((v i : ℕ) : ℝ) < 2 * n + lam := by
+    have : ((v i + 1 : ℕ) : ℝ) ≤ Ssum (ext v) (n - 1) := by exact_mod_cast hle
+    push_cast at this; linarith
+  have h2 : (2 * (n : ℝ) + lam) ≤ ⌈2 * (n : ℝ) + lam⌉₊ := Nat.le_ceil _
+  have : ((v i : ℕ) : ℝ) < ⌈2 * (n : ℝ) + lam⌉₊ := lt_of_lt_of_le h1 h2
+  have : v i < ⌈2 * (n : ℝ) + lam⌉₊ := by exact_mod_cast this
+  omega
+
 /-- **Tao's (5.12)** on a logarithmic block: some partial valuation sum of `N` deviates by `≥ λ` with probability at most
 `2n e^{−λ²/(32n)} + 2·2^k/(aW) + 2·3^n(2/3)^k`, for `0 ≤ λ ≤ 4n`. -/
 theorem plog_dev_le {n k : ℕ} (hk : 1 ≤ k) {a b : ℝ} (ha : (2 : ℝ) ^ k ≤ a) (hab : a + 2 ^ k ≤ b) {lam : ℝ}
@@ -1832,30 +1860,8 @@ theorem plog_dev_le {n k : ℕ} (hk : 1 ≤ k) {a b : ℝ} (ha : (2 : ℝ) ^ k �
     Plog a b (fun N => DevEv lam (vvec n N)) ≤ 2 * n * Real.exp (-(lam ^ 2 / (32 * n))) +
       2 * ((2 : ℝ) ^ k / (a * ∑ N ∈ oddSet a b, 1 / (N : ℝ))) + 2 * (3 ^ n * (2 / 3 : ℝ) ^ k) := by
   classical
-  set K := ⌈2 * (n : ℝ) + lam⌉₊ + 1 with hK
-  have hF : ∀ v : Fin n → ℕ, ¬DevEv lam v → v ∈ Fintype.piFinset fun _ => range K := by
-    intro v hv
-    rw [Fintype.mem_piFinset]
-    intro i
-    rw [mem_range]
-    have hn : 0 < n := by have := i.2; omega
-    have hnot : ¬(2 * (((n - 1 : ℕ) : ℝ) + 1) + lam ≤ Ssum (ext v) (n - 1)) := fun h =>
-      hv ⟨n - 1, mem_range.mpr (by omega), Or.inl h⟩
-    push Not at hnot
-    have hcast : ((n - 1 : ℕ) : ℝ) + 1 = n := by rw [Nat.cast_sub (by omega)]; simp
-    rw [hcast] at hnot
-    have hle : v i + 1 ≤ Ssum (ext v) (n - 1) := by
-      unfold Ssum
-      have := single_le_sum (f := fun i' => ext v i' + 1) (fun _ _ => Nat.zero_le _)
-        (mem_range.mpr (show (i : ℕ) < n - 1 + 1 by omega))
-      simpa [Mix.ext, i.2] using this
-    have h1 : ((v i : ℕ) : ℝ) < 2 * n + lam := by
-      have : ((v i + 1 : ℕ) : ℝ) ≤ Ssum (ext v) (n - 1) := by exact_mod_cast hle
-      push_cast at this; linarith
-    have h2 : (2 * (n : ℝ) + lam) ≤ ⌈2 * (n : ℝ) + lam⌉₊ := Nat.le_ceil _
-    have : ((v i : ℕ) : ℝ) < ⌈2 * (n : ℝ) + lam⌉₊ := lt_of_lt_of_le h1 h2
-    have : v i < ⌈2 * (n : ℝ) + lam⌉₊ := by exact_mod_cast this
-    omega
+  have hF : ∀ v : Fin n → ℕ, ¬DevEv lam v → v ∈ Fintype.piFinset fun _ => range (⌈2 * (n : ℝ) + lam⌉₊ + 1) :=
+    fun v hv => mem_box_of_not_dev hv
   refine (plog_event_le hk ha hab (DevEv lam) _ hF).trans ?_
   have := Pr_dev_uniform (n := n) hlam hlamn
   unfold DevEv
@@ -2069,7 +2075,7 @@ theorem Plog_congr (a b : ℝ) {P Q : ℕ → Prop} (h : ∀ N ∈ oddSet a b, P
 
 /-- **A disjoint union splits `Plog`**: if on the block `P` is the union over `n ∈ s` of pairwise exclusive `Q n`, then
 `Plog P = Σ_n Plog (Q n)`. -/
-theorem Plog_eq_sum (a b : ℝ) (s : Finset ℕ) {P : ℕ → Prop} {Q : ℕ → ℕ → Prop}
+theorem Plog_eq_sum {ι : Type*} (a b : ℝ) (s : Finset ι) {P : ℕ → Prop} {Q : ι → ℕ → Prop}
     (h : ∀ N ∈ oddSet a b, P N ↔ ∃ n ∈ s, Q n N)
     (hu : ∀ N ∈ oddSet a b, ∀ n ∈ s, ∀ n' ∈ s, Q n N → Q n' N → n = n') :
     Plog a b P = ∑ n ∈ s, Plog a b (Q n) := by
@@ -2180,5 +2186,60 @@ theorem plog_pass_window {x lam Λ a b : ℝ} {m0 n0 : ℕ} {E : Set ℕ} (hx : 
     have h2 : Plog a b (fun N => ¬¬DevEv lam (vvec n0 N)) ≤ Plog a b (fun N => DevEv lam (vvec n0 N)) :=
       Plog_mono a b fun N h => not_not.mp h
     linarith
+
+/-! ## (1.20): point masses and the split over `(a, M)` (`SESSION 574`) -/
+
+/-- **The mass of one affine preimage**: for odd `M`, `P(vvec k N = v ∧ Syr^k N = M)` is `3^k/(2^{|v|}M − F(v))` over the
+normaliser when the block holds an `N` with `3^k N + F(v) = 2^{|v|} M`, and `0` otherwise. -/
+theorem plog_point {a b : ℝ} (hb : 0 ≤ b) {k : ℕ} (v : Fin k → ℕ) {M : ℕ} (hM : M % 2 = 1) :
+    Plog a b (fun N => vvec k N = v ∧ syr^[k] N = M) =
+      (if ∃ N ∈ oddSet a b, 3 ^ k * N + F (vlist v) = 2 ^ (vlist v).sum * M then
+        (3 : ℝ) ^ k / ((2 : ℝ) ^ (vlist v).sum * M - F (vlist v)) else 0) / ∑ N ∈ oddSet a b, 1 / (N : ℝ) := by
+  classical
+  unfold Plog
+  congr 1
+  beta_reduce
+  have hev : ∀ N ∈ oddSet a b, (vvec k N = v ∧ syr^[k] N = M) ↔ 3 ^ k * N + F (vlist v) = 2 ^ (vlist v).sum * M :=
+    fun N hN => vvec_syr_iff v ((mem_oddSet hb).mp hN).1 hM
+  by_cases h : ∃ N ∈ oddSet a b, 3 ^ k * N + F (vlist v) = 2 ^ (vlist v).sum * M
+  · obtain ⟨N0, hN0, he⟩ := h
+    rw [if_pos ⟨N0, hN0, he⟩, sum_eq_single_of_mem N0 hN0]
+    swap
+    · intro N hN hne
+      rw [if_neg]
+      intro hq
+      have e1 := (hev N hN).mp hq
+      have : 3 ^ k * N = 3 ^ k * N0 := by omega
+      exact_mod_cast hne (Nat.eq_of_mul_eq_mul_left (by positivity) this)
+    rw [if_pos ((hev N0 hN0).mpr he)]
+    have hN0pos : (0 : ℝ) < N0 := by
+      have := ((mem_oddSet hb).mp hN0).1
+      exact_mod_cast (show 0 < N0 by omega)
+    have heR : (3 : ℝ) ^ k * N0 = (2 : ℝ) ^ (vlist v).sum * M - F (vlist v) := by
+      have : ((3 ^ k * N0 + F (vlist v) : ℕ) : ℝ) = ((2 ^ (vlist v).sum * M : ℕ) : ℝ) := by rw [he]
+      push_cast at this; linarith
+    rw [← heR]
+    field_simp
+  · push Not at h
+    rw [if_neg (by push Not; refine h)]
+    refine sum_eq_zero fun N hN => if_neg fun hq => h N hN ((hev N hN).mp hq)
+
+open Classical in
+/-- **Splitting the window event over `(a, M)`**: `P(Syr^k N ∈ E' ∧ ¬Dev_k)` is the sum of the point masses
+`P(vvec k N = v ∧ Syr^k N = M)` over pairs with `v` off `Dev` and `M ∈ E'`. -/
+theorem plog_split_aM {a b x Λ lam : ℝ} {k m0 : ℕ} {E : Set ℕ} :
+    Plog a b (fun N => InE' x m0 Λ E (syr^[k] N) ∧ ¬DevEv lam (vvec k N)) =
+      ∑ p ∈ ((Fintype.piFinset fun _ : Fin k => range (⌈2 * (k : ℝ) + lam⌉₊ + 1)) ×ˢ
+          range (⌊Λ * ((4 / 3 : ℝ) ^ m0 * x)⌋₊ + 1)).filter (fun p => ¬DevEv lam p.1 ∧ InE' x m0 Λ E p.2),
+        Plog a b (fun N => vvec k N = p.1 ∧ syr^[k] N = p.2) := by
+  classical
+  refine Plog_eq_sum a b _ (fun N _ => ⟨fun ⟨hin, hd⟩ => ⟨(vvec k N, syr^[k] N), ?_, rfl, rfl⟩, ?_⟩)
+    (fun N _ p _ p' _ h h' => Prod.ext (h.1.symm.trans h'.1) (h.2.symm.trans h'.2))
+  · rw [mem_filter, mem_product]
+    refine ⟨⟨mem_box_of_not_dev hd, mem_range.mpr (Nat.lt_succ_of_le (Nat.le_floor hin.2.2.2.2))⟩, hd, hin⟩
+  · rintro ⟨p, hp, h1, h2⟩
+    rw [mem_filter] at hp
+    rw [h1, h2]
+    refine ⟨hp.2.2, hp.2.1⟩
 
 end Riemann.Collatz.Tao.First

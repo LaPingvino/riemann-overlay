@@ -199,7 +199,8 @@
   "collatz.affineEvent": "Event identity behind Tao (5.18): for odd N, M, (vvec n N = a ∧ Syr^n N = M) ⟺ 3^n N + F(a) = 2^{|a|} M; at most one N per (a, M)",
   "collatz.eq514": "Tao (5.14): off the deviation event, for odd N ≥ 4^{n0}, Syr^i N is within a factor 2^{λ+1} of (3/4)^i N for i ≤ n0",
   "collatz.windowIff": "Prop 5.2 event identity (deterministic): under tracking within Γ up to n ≥ m0 ≥ 1, with (4/3)Γ² ≤ Λ and ΛΓ² < (4/3)^{m0}, first passage at step n into E ⟺ Syr^{n−m0} N ∈ E'",
-  "collatz.passWindowSum": "Prop 5.2 before the sum over a: on a block above Γ(4/3)^{m0}x and below (4/3)^{n0}x/Γ, Σ_{m0≤n≤n0} P(Syr^{n−m0} ∈ E' ∧ ¬Dev) ≤ P(Pass_x ∈ E) ≤ that sum + P(Dev)"
+  "collatz.passWindowSum": "Prop 5.2 before the sum over a: on a block above Γ(4/3)^{m0}x and below (4/3)^{n0}x/Γ, Σ_{m0≤n≤n0} P(Syr^{n−m0} ∈ E' ∧ ¬Dev) ≤ P(Pass_x ∈ E) ≤ that sum + P(Dev)",
+  "collatz.plogPoint": "Tao (5.19): for odd M, P(vvec k N = v ∧ Syr^k N = M) = 3^k/(2^{|v|}M − F(v)) / W when the block holds the affine preimage, else 0; P(Syr^k ∈ E' ∧ ¬Dev_k) is the finite sum of these"
  },
  "edges": [
   {
@@ -1356,6 +1357,13 @@
    ],
    "to": "collatz.passWindowSum",
    "lean": "Riemann.CollatzTaoPass:plog_pass_window"
+  },
+  {
+   "from": [
+    "collatz.affineEvent"
+   ],
+   "to": "collatz.plogPoint",
+   "lean": "Riemann.CollatzTaoPass:plog_point"
   }
  ]
 }

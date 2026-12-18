@@ -531,3 +531,6 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.First.plog_pass_window
 #print axioms Riemann.Collatz.Tao.First.pass_iff_window
 #print axioms Riemann.Collatz.Tao.First.Plog_eq_sum
+-- 574: point masses and the split over (a, M)
+#print axioms Riemann.Collatz.Tao.First.plog_point
+#print axioms Riemann.Collatz.Tao.First.plog_split_aM

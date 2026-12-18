@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| Point mass `P(vvec k = v ∧ Syr^k = M) = 3^k/(2^{|v|}M − F(v))/W` (preimage in block); split of `P(Syr^k ∈ E' ∧ ¬Dev_k)` over `(v, M)` | proved (`574`) | `plog_point`, `plog_split_aM`, `mem_box_of_not_dev` |
 | `Plog(Pass ∈ E)` between `Σ_{m₀≤n≤n₀} Plog(Syr^{n−m₀} ∈ E' ∧ ¬Dev)` and that sum plus `Plog(Dev)`; disjoint unions split `Plog` | proved (`573`) | `plog_pass_window`, `pass_iff_window`, `Plog_eq_sum`, `Plog_congr`, `dev_prefix` |
 | Prop 5.2 event identity: first passage at `n` into `E` ⟺ `Syr^{n−m₀} N ∈ E'` under tracking; Tao's (5.14) tracking within `2^{λ+1}` | proved (`572`) | `window_iff`, `track_of_not_dev`, `FirstAt`, `InE'`, `pass_of_firstAt` |
 | `vvec n N = a ∧ Syr^n N = M` ⟺ `3^n N + F(a) = 2^{|a|} M` (odd `N`, `M`); uniqueness of `N` | proved (`571`) | `vvec_syr_iff`, `matches_of_affine`, `vvec_syr_unique` |

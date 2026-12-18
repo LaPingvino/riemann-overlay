@@ -63,6 +63,9 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `500`: `P_Aset_le` (a renewal at step `i` and a given height has probability `≤ √2/√(i+1)`, from `green_le`), `hold_le_Chold`,
   `sum_succ_mul_pow_le`, and **`tsum_FP_time_le`**: `Σ_l P(FP s j l) ≤ 185220 √2 C/√(j+1)` for every level `s`. This is the time half
   of Tao's (7.48), and the anti-concentration input of Lemma 7.10.
+* `502`: `gaussT` (Tao's profile `G(x,V) = e^{−x²/(64V)} + e^{−|x|/400}`), **`P_Aset_gauss`** (the renewal bound keeps `green_le`'s Gaussian,
+  recentred at `x = s + 3 − 4j` at the cost `e^{(e+d)/50}`), `sum_succ_mul_pow_le'`, and **`tsum_FP_time_gauss`**:
+  `Σ_l P(FP s j l) ≤ 1905120 √2 C · G(s+3−4j, j+1)/√(j+1)`. This is (7.48) in time with its shape, which Lemma 7.10's separation sum needs.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -2686,5 +2689,285 @@ theorem tsum_FP_time_le (s j : ℕ) :
     _ ≤ 21 * (20 * Chold * (Real.sqrt 2 / Real.sqrt (j + 1) * 441)) := by
         gcongr; refine hK.trans (mul_le_mul_of_nonneg_left hsum2 (by positivity))
     _ = 185220 * Real.sqrt 2 * Chold / Real.sqrt (j + 1) := by ring
+
+/-! ## First passage in time with its Gaussian, Tao's (7.48) (`SESSION 502`) -/
+
+/-- Tao's profile `G`: a Gaussian of variance `≍ V` plus an exponential tail. -/
+noncomputable def gaussT (x V : ℝ) : ℝ := Real.exp (-(x ^ 2 / (64 * V))) + Real.exp (-(|x| / 400))
+
+theorem gaussT_pos (x V : ℝ) : 0 < gaussT x V := by unfold gaussT; positivity
+
+/-- **The renewal bound with its Gaussian kept**: for `i < j` and `l'' ≤ s`, with `x = s + 3 − 4j`, `e = s+1−l''`, `d = j−i`,
+`P(A(i, l'')) ≤ 2√2/√(i+1) · G(x, j+1) · e^{(e+d)/50}`. -/
+theorem P_Aset_gauss {s j i l'' : ℕ} (hi : i < j) (hl : l'' ≤ s) :
+    P (Aset i l'') ≤ ENNReal.ofReal (2 * Real.sqrt 2 / Real.sqrt (i + 1) * gaussT ((s : ℝ) + 3 - 4 * j) (j + 1) *
+      Real.exp (1 / 50) ^ ((s + 1 - l'') + (j - i))) := by
+  set x : ℝ := (s : ℝ) + 3 - 4 * j
+  set n := (s + 1 - l'') + (j - i)
+  have hE : 1 ≤ Real.exp (1 / 50) ^ n := one_le_pow₀ (Real.one_le_exp (by norm_num))
+  have hEn : Real.exp (1 / 50) ^ n = Real.exp ((n : ℝ) / 50) := by
+    rw [← Real.exp_nat_mul]; ring_nf
+  have hG := gaussT_pos x (j + 1)
+  -- the shift: if `|x| ≤ 8n`, the tail absorbs everything
+  have hfar : |x| ≤ 8 * n → 1 ≤ gaussT x (j + 1) * Real.exp (1 / 50) ^ n := by
+    intro h
+    rw [hEn]
+    have : Real.exp (-(|x| / 400)) * Real.exp ((n : ℝ) / 50) ≥ 1 := by
+      rw [← Real.exp_add]; refine Real.one_le_exp (by linarith)
+    have : Real.exp (-(|x| / 400)) * Real.exp ((n : ℝ) / 50) ≤ gaussT x (j + 1) * Real.exp ((n : ℝ) / 50) := by
+      gcongr; unfold gaussT; linarith [Real.exp_pos (-(x ^ 2 / (64 * ((j : ℝ) + 1))))]
+    linarith
+  rcases Nat.lt_or_ge i 2 with hi2 | hi2
+  · -- `i ≤ 1`: only `l'' ≤ 3` has mass
+    rcases Nat.lt_or_ge l'' 4 with hl4 | hl4
+    · refine prob_le_one.trans (ENNReal.one_le_ofReal.mpr ?_)
+      have h1 : (1 : ℝ) ≤ Real.sqrt 2 / Real.sqrt (i + 1) := by
+        rw [le_div_iff₀ (by positivity), one_mul]
+        refine Real.sqrt_le_sqrt ?_
+        have : (i : ℝ) ≤ 1 := by exact_mod_cast (by omega : i ≤ 1)
+        linarith
+      have hx : |x| ≤ 8 * n := by
+        have hn : s + 3 + 4 * j ≤ 8 * n := by omega
+        have hn' : ((s : ℝ) + 3 + 4 * j) ≤ 8 * (n : ℝ) := by exact_mod_cast hn
+        rw [abs_le]; constructor <;> (simp only [x]; nlinarith [Nat.cast_nonneg (α := ℝ) s, Nat.cast_nonneg (α := ℝ) j])
+      have h2 := hfar hx
+      have h3 : 0 ≤ gaussT x (j + 1) * Real.exp (1 / 50) ^ n := by positivity
+      calc (1 : ℝ) ≤ 1 * (gaussT x (j + 1) * Real.exp (1 / 50) ^ n) := by linarith
+        _ ≤ (2 * (Real.sqrt 2 / Real.sqrt (i + 1))) * (gaussT x (j + 1) * Real.exp (1 / 50) ^ n) := by
+            gcongr; linarith
+        _ = _ := by ring
+    · have : Aset i l'' = ∅ := by
+        ext ω; simp only [Aset, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]
+        intro h hB
+        interval_cases i
+        · simp [B] at hB; omega
+        · rcases h with h | h
+          · omega
+          · simp [B] at hB h; omega
+      rw [this, measure_empty]; refine zero_le
+  rcases Nat.lt_or_ge l'' 4 with hl4 | hl4
+  · have : P (Aset i l'') = 0 := by
+      rw [← measure_inter_conull (s := Aset i l'') P_G2_compl]
+      have : Aset i l'' ∩ G2 = ∅ := by
+        ext ω; simp only [Set.mem_inter_iff, Set.mem_empty_iff_false, iff_false, not_and]
+        rintro ⟨-, hB⟩ hg
+        have := B_add_le hg 0 i
+        simp only [B, Finset.range_zero, Finset.sum_empty, zero_add] at this
+        simp only [B] at hB
+        omega
+      rw [this, measure_empty]
+    rw [this]; refine zero_le
+  obtain ⟨m, rfl⟩ : ∃ m, i = m + 2 := ⟨i - 2, by omega⟩
+  obtain ⟨L, rfl⟩ : ∃ L, l'' = L + 4 := ⟨l'' - 4, by omega⟩
+  have e : Aset (m + 2) (L + 4) = {ω | ω (m + 1) = 3 ∧ B (m + 2) ω = L + 1 + 3} := by
+    ext ω; simp only [Aset, Set.mem_ofPred_eq, show m + 2 - 1 = m + 1 by omega]
+    constructor
+    · rintro ⟨h | h, hB⟩
+      · omega
+      · refine ⟨h, by omega⟩
+    · rintro ⟨h, hB⟩; refine ⟨Or.inr h, by omega⟩
+  rw [e]
+  refine (green_le m L).trans (ENNReal.ofReal_le_ofReal ?_)
+  set y : ℝ := (L : ℝ) - 2 * (2 * m + 1)
+  set V : ℝ := 8 * (2 * m + 1)
+  have hV : 0 < V := by positivity
+  have hVj : 4 * V ≤ 64 * ((j : ℝ) + 1) := by
+    have : (m : ℝ) + 2 + 1 ≤ j := by exact_mod_cast (by omega : m + 2 + 1 ≤ j)
+    simp only [V]; nlinarith
+  -- the bracket is `≤ 2 G(x, j+1) e^{n/50}`
+  have hxy : |y - x| ≤ (s + 1 - (L + 4) : ℕ) + 4 * ((j - (m + 2) : ℕ) : ℝ) := by
+    have e1 : (((s + 1 - (L + 4) : ℕ) : ℝ)) = (s : ℝ) + 1 - (L + 4) := by
+      rw [Nat.cast_sub (by omega)]; push_cast; ring
+    have e2 : (((j - (m + 2) : ℕ) : ℝ)) = (j : ℝ) - (m + 2) := by
+      rw [Nat.cast_sub (by omega)]; push_cast; ring
+    rw [e1, e2]
+    have : y - x = -((s : ℝ) + 1 - (L + 4)) + 4 * ((j : ℝ) - (m + 2)) := by simp only [y, x]; ring
+    rw [this]
+    have h1 : (0 : ℝ) ≤ (s : ℝ) + 1 - (L + 4) := by
+      have : ((L + 4 : ℕ) : ℝ) ≤ s := by exact_mod_cast hl
+      push_cast at this; linarith
+    have h2 : (0 : ℝ) ≤ (j : ℝ) - (m + 2) := by
+      have : ((m + 2 : ℕ) : ℝ) ≤ j := by exact_mod_cast hi.le
+      push_cast at this; linarith
+    rw [abs_le]; constructor <;> linarith
+  have hn8 : (((s + 1 - (L + 4) : ℕ) : ℝ)) + 4 * ((j - (m + 2) : ℕ) : ℝ) ≤ 4 * (n : ℝ) := by
+    simp only [n]; push_cast; nlinarith [Nat.cast_nonneg (α := ℝ) (s + 1 - (L + 4)), Nat.cast_nonneg (α := ℝ) (j - (m + 2))]
+  have hbr : Real.exp (-(y ^ 2 / V)) + Real.exp (-(|y| / 8)) ≤ 2 * (gaussT x (j + 1) * Real.exp (1 / 50) ^ n) := by
+    by_cases hc : 2 * |y - x| ≤ |x|
+    · have hy : |x| / 2 ≤ |y| := by
+        have h1 := abs_sub_abs_le_abs_sub x y
+        have h2 : |x - y| = |y - x| := abs_sub_comm x y
+        linarith
+      have g1 : Real.exp (-(y ^ 2 / V)) ≤ Real.exp (-(x ^ 2 / (64 * ((j : ℝ) + 1)))) := by
+        refine Real.exp_le_exp.mpr (neg_le_neg ?_)
+        have hy2 : x ^ 2 / 4 ≤ y ^ 2 := by
+          have := pow_le_pow_left₀ (by positivity) hy 2
+          rw [div_pow, sq_abs, sq_abs] at this; linarith
+        calc x ^ 2 / (64 * ((j : ℝ) + 1)) ≤ x ^ 2 / (4 * V) := by
+              gcongr
+          _ = (x ^ 2 / 4) / V := by ring
+          _ ≤ y ^ 2 / V := by gcongr
+      have g2 : Real.exp (-(|y| / 8)) ≤ Real.exp (-(|x| / 400)) :=
+        Real.exp_le_exp.mpr (by have := abs_nonneg x; linarith)
+      have h3 : gaussT x (j + 1) ≤ gaussT x (j + 1) * Real.exp (1 / 50) ^ n := le_mul_of_one_le_right hG.le hE
+      have h4 : 0 ≤ gaussT x (j + 1) * Real.exp (1 / 50) ^ n := by positivity
+      have h5 : Real.exp (-(y ^ 2 / V)) + Real.exp (-(|y| / 8)) ≤ gaussT x (j + 1) := by unfold gaussT; linarith
+      linarith
+    · push Not at hc
+      have hx8 : |x| ≤ 8 * n := by linarith
+      have := hfar hx8
+      have e1 : Real.exp (-(y ^ 2 / V)) ≤ 1 := Real.exp_le_one_iff.mpr (by have := div_nonneg (sq_nonneg y) hV.le; linarith)
+      have e2 : Real.exp (-(|y| / 8)) ≤ 1 := Real.exp_le_one_iff.mpr (by have := abs_nonneg y; linarith)
+      linarith
+  -- the prefactor
+  set a := Real.sqrt (2 * m + 2)
+  set b := Real.sqrt ((((m + 2 : ℕ) : ℝ)) + 1)
+  set c := Real.sqrt 2
+  have ha : 0 < a := Real.sqrt_pos.mpr (by positivity)
+  have hb : 0 < b := Real.sqrt_pos.mpr (by positivity)
+  have ha2 : a ^ 2 = 2 * m + 2 := Real.sq_sqrt (by positivity)
+  have hb2 : b ^ 2 = (m : ℝ) + 3 := by rw [Real.sq_sqrt (by positivity)]; push_cast; ring
+  have hc2 : c ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hc0 : 0 < c := Real.sqrt_pos.mpr (by norm_num)
+  have hbac : b ≤ 2 * a * c := by
+    refine (pow_le_pow_iff_left₀ hb.le (by positivity) (by norm_num : (2 : ℕ) ≠ 0)).mp ?_
+    rw [mul_pow, mul_pow, ha2, hb2, hc2]
+    have : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+    nlinarith
+  have hpre : 1 / 4 * (1 / a) * 2 ≤ 2 * c / b := by
+    rw [show 1 / 4 * (1 / a) * 2 = 1 / (2 * a) by ring, div_le_div_iff₀ (by positivity) hb]
+    nlinarith
+  have hW : 0 ≤ gaussT x (j + 1) * Real.exp (1 / 50) ^ n := by positivity
+  calc 1 / 4 * (1 / a * (Real.exp (-(y ^ 2 / V)) + Real.exp (-(|y| / 8))))
+      ≤ 1 / 4 * (1 / a * (2 * (gaussT x (j + 1) * Real.exp (1 / 50) ^ n))) := by gcongr
+    _ = (1 / 4 * (1 / a) * 2) * (gaussT x (j + 1) * Real.exp (1 / 50) ^ n) := by ring
+    _ ≤ (2 * c / b) * (gaussT x (j + 1) * Real.exp (1 / 50) ^ n) := by gcongr
+    _ = _ := by ring
+
+
+theorem sum_succ_mul_pow_le' {q : ℝ} (hq0 : 0 ≤ q) (hq : q ≤ 35 / 36) (N : ℕ) :
+    ∑ n ∈ range N, ((n : ℝ) + 1) * q ^ n ≤ 1296 := by
+  have h1 := hasSum_coe_mul_geometric_of_norm_lt_one (𝕜 := ℝ) (r := 35 / 36) (by norm_num [abs_of_pos])
+  have h2 := hasSum_geometric_of_lt_one (r := (35 / 36 : ℝ)) (by norm_num) (by norm_num)
+  have h := h1.add h2
+  have e : (35 / 36 : ℝ) / (1 - 35 / 36) ^ 2 + (1 - 35 / 36)⁻¹ = 1296 := by norm_num
+  rw [e] at h
+  have h' : HasSum (fun n : ℕ => ((n : ℝ) + 1) * (35 / 36) ^ n) 1296 := by
+    refine h.congr_fun fun n => ?_; ring
+  calc ∑ n ∈ range N, ((n : ℝ) + 1) * q ^ n ≤ ∑ n ∈ range N, ((n : ℝ) + 1) * (35 / 36) ^ n := by
+        gcongr
+    _ ≤ 1296 := by rw [← h'.tsum_eq]; refine h'.summable.sum_le_tsum _ fun n _ => by positivity
+
+/-- **Tao's (7.48) in time, with the Gaussian**: with `x = s + 3 − 4j`,
+`Σ_l P(FP s j l) ≤ 1905120 √2 C · G(x, j+1)/√(j+1)`, where `G(x,V) = e^{−x²/(64V)} + e^{−|x|/400}`. -/
+theorem tsum_FP_time_gauss (s j : ℕ) :
+    ∑' l, P (FP s j l) ≤ ENNReal.ofReal (1905120 * Real.sqrt 2 * Chold * gaussT ((s : ℝ) + 3 - 4 * j) (j + 1) /
+      Real.sqrt (j + 1)) := by
+  set r : ℝ := 20 / 21
+  set E : ℝ := Real.exp (1 / 50)
+  set q : ℝ := r * E
+  set Φ : ℝ := gaussT ((s : ℝ) + 3 - 4 * j) (j + 1)
+  have hr0 : 0 ≤ r := by norm_num [r]
+  have hr1 : r < 1 := by norm_num [r]
+  have hE0 : 0 < E := Real.exp_pos _
+  have hq0 : 0 ≤ q := by positivity
+  have hq : q ≤ 35 / 36 := by
+    have := Real.exp_bound_div_one_sub_of_interval' (x := 1 / 50) (by norm_num) (by norm_num)
+    simp only [q, r, E]; nlinarith
+  have hΦ : 0 < Φ := gaussT_pos _ _
+  have hC : 0 ≤ Chold := tsum_nonneg fun p => mul_nonneg (hold_nonneg _ _) (by positivity)
+  set b : ℕ → ℕ → ℝ := fun i l'' => 2 * Real.sqrt 2 / Real.sqrt (i + 1) * Φ * E ^ ((s + 1 - l'') + (j - i))
+  have hb0 : ∀ i l'', 0 ≤ b i l'' := fun i l'' => by positivity
+  set K : ℝ := ∑ i ∈ range j, ∑ l'' ∈ range (s + 1), b i l'' * (Chold * (r ^ (j - i) * r ^ (s + 1 - l'')))
+  have hK0 : 0 ≤ K := Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun l'' _ => by positivity
+  have hpt : ∀ t : ℕ, P (FP s j (t + (s + 1))) ≤ ENNReal.ofReal (K * r ^ t) := by
+    intro t
+    refine (P_FP_le s j (t + (s + 1))).trans ?_
+    have e : K * r ^ t = ∑ i ∈ range j, ∑ l'' ∈ range (s + 1),
+        b i l'' * (Chold * r ^ ((j - i) + (t + (s + 1) - l''))) := by
+      simp only [K, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun l'' hl'' => ?_
+      rw [Finset.mem_range] at hl''
+      rw [show t + (s + 1) - l'' = (s + 1 - l'') + t by omega, pow_add, pow_add]; ring
+    rw [e, ENNReal.ofReal_sum_of_nonneg (fun i _ => Finset.sum_nonneg fun l'' _ => by positivity)]
+    refine Finset.sum_le_sum fun i hi => ?_
+    rw [ENNReal.ofReal_sum_of_nonneg (fun l'' _ => by positivity)]
+    refine Finset.sum_le_sum fun l'' hl'' => ?_
+    rw [ENNReal.ofReal_mul (hb0 i l'')]
+    gcongr
+    · refine P_Aset_gauss (Finset.mem_range.mp hi) (by have := Finset.mem_range.mp hl''; omega)
+    · refine hold_le_Chold _ _
+  have hz : ∀ l, l < s + 1 → P (FP s j l) = 0 := fun l hl =>
+    measure_mono_null (fun ω hω => absurd hω.2.2.2.1 (by omega)) measure_empty
+  have hsum : ∑' l, P (FP s j l) ≤ ENNReal.ofReal (K * (1 - r)⁻¹) := by
+    rw [← ENNReal.summable.sum_add_tsum_nat_add' (k := s + 1), Finset.sum_eq_zero fun l hl => hz l (Finset.mem_range.mp hl),
+      zero_add]
+    refine (ENNReal.tsum_le_tsum hpt).trans (le_of_eq ?_)
+    rw [← ENNReal.ofReal_tsum_of_nonneg (fun t => by positivity) ((summable_geometric_of_lt_one hr0 hr1).mul_left K),
+      tsum_mul_left, tsum_geometric_of_lt_one hr0 hr1]
+  refine hsum.trans (ENNReal.ofReal_le_ofReal ?_)
+  -- the overshoot sum
+  have hgeo : ∑ l'' ∈ range (s + 1), q ^ (s + 1 - l'') ≤ 35 := by
+    have e : ∑ l'' ∈ range (s + 1), q ^ (s + 1 - l'') = ∑ k ∈ range (s + 1), q ^ (k + 1) := by
+      rw [← Finset.sum_range_reflect (fun k => q ^ (k + 1)) (s + 1)]
+      refine Finset.sum_congr rfl fun l'' hl'' => ?_
+      rw [Finset.mem_range] at hl''
+      congr 1; omega
+    rw [e]
+    have hq1 : q < 1 := by linarith
+    have hg := geom_sum_Ico_le_of_lt_one (m := 0) (n := s + 1) hq0 hq1
+    rw [← Finset.range_eq_Ico, pow_zero] at hg
+    calc ∑ k ∈ range (s + 1), q ^ (k + 1) = q * ∑ k ∈ range (s + 1), q ^ k := by
+          rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun k _ => by ring
+      _ ≤ q * (1 / (1 - q)) := by gcongr
+      _ ≤ 35 := by rw [mul_one_div, div_le_iff₀ (by linarith)]; linarith
+  have hK : K ≤ 2 * Real.sqrt 2 * Φ * Chold * 35 * ∑ i ∈ range j, 1 / Real.sqrt (i + 1) * q ^ (j - i) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_le_sum fun i _ => ?_
+    have e : ∑ l'' ∈ range (s + 1), b i l'' * (Chold * (r ^ (j - i) * r ^ (s + 1 - l''))) =
+        2 * Real.sqrt 2 * Φ * Chold * (1 / Real.sqrt (i + 1) * q ^ (j - i)) * ∑ l'' ∈ range (s + 1), q ^ (s + 1 - l'') := by
+      rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun l'' _ => ?_
+      simp only [b, q]; rw [pow_add, mul_pow, mul_pow]; ring
+    rw [e]
+    have : 0 ≤ 2 * Real.sqrt 2 * Φ * Chold * (1 / Real.sqrt (i + 1) * q ^ (j - i)) := by positivity
+    calc _ ≤ 2 * Real.sqrt 2 * Φ * Chold * (1 / Real.sqrt (i + 1) * q ^ (j - i)) * 35 := mul_le_mul_of_nonneg_left hgeo this
+      _ = _ := by ring
+  have hJ : (0 : ℝ) < Real.sqrt (j + 1) := Real.sqrt_pos.mpr (by positivity)
+  have ha : ∀ i ∈ range j, 1 / Real.sqrt (i + 1) * q ^ (j - i) ≤
+      1 / Real.sqrt (j + 1) * (((j - 1 - i + 1 : ℕ) : ℝ) + 1) * q ^ (j - 1 - i + 1) := by
+    intro i hi
+    rw [Finset.mem_range] at hi
+    rw [show j - 1 - i + 1 = j - i by omega]
+    have hd : (((j - i : ℕ) : ℝ) + 1) = ((j : ℝ) - i + 1) := by
+      rw [Nat.cast_sub (by omega)]
+    rw [hd]
+    have hai : 1 / Real.sqrt (i + 1) ≤ 1 / Real.sqrt (j + 1) * ((j : ℝ) - i + 1) := by
+      have hi1 : (0 : ℝ) < Real.sqrt (i + 1) := Real.sqrt_pos.mpr (by positivity)
+      have hij : (i : ℝ) + 1 ≤ j := by exact_mod_cast hi
+      rw [div_mul_eq_mul_div, div_le_div_iff₀ hi1 hJ]
+      rw [← Real.sqrt_sq (by linarith : (0 : ℝ) ≤ (j : ℝ) - i + 1)]
+      simp only [one_mul]
+      rw [← Real.sqrt_mul (by positivity)]
+      refine Real.sqrt_le_sqrt ?_
+      have hi0 : (0 : ℝ) ≤ i := Nat.cast_nonneg i
+      have hd0 : (0 : ℝ) ≤ (j : ℝ) - i := by linarith
+      nlinarith [mul_nonneg (sq_nonneg ((j : ℝ) - i)) (by linarith : (0 : ℝ) ≤ (i : ℝ) + 1), mul_nonneg hd0 hi0]
+    refine mul_le_mul_of_nonneg_right hai (by positivity)
+  have hsum2 : ∑ i ∈ range j, 1 / Real.sqrt (i + 1) * q ^ (j - i) ≤ 1 / Real.sqrt (j + 1) * 1296 := by
+    refine (Finset.sum_le_sum ha).trans ?_
+    rw [Finset.sum_range_reflect (fun d => 1 / Real.sqrt (j + 1) * (((d + 1 : ℕ) : ℝ) + 1) * q ^ (d + 1)) j]
+    have e : ∑ d ∈ range j, 1 / Real.sqrt (j + 1) * (((d + 1 : ℕ) : ℝ) + 1) * q ^ (d + 1) =
+        1 / Real.sqrt (j + 1) * ∑ d ∈ range j, (((d + 1 : ℕ) : ℝ) + 1) * q ^ (d + 1) := by
+      rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun d _ => by ring
+    rw [e]
+    gcongr
+    have h := sum_succ_mul_pow_le' hq0 hq (j + 1)
+    rw [Finset.sum_range_succ'] at h
+    simp only [Nat.cast_zero, zero_add, pow_zero, mul_one] at h
+    linarith
+  calc K * (1 - r)⁻¹ = 21 * K := by norm_num [r]; ring
+    _ ≤ 21 * (2 * Real.sqrt 2 * Φ * Chold * 35 * (1 / Real.sqrt (j + 1) * 1296)) := by
+        gcongr; refine hK.trans (mul_le_mul_of_nonneg_left hsum2 (by positivity))
+    _ = 1905120 * Real.sqrt 2 * Chold * Φ / Real.sqrt (j + 1) := by ring
 
 end Riemann.Collatz.Tao.Walk

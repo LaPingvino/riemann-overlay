@@ -270,3 +270,8 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Black.tri_subset
 #print axioms Riemann.Collatz.Tao.Black.InTri_corner
 #print axioms Riemann.Collatz.Tao.Black.tri_unique
+-- 502: first passage in time with its Gaussian
+#print axioms Riemann.Collatz.Tao.Walk.gaussT_pos
+#print axioms Riemann.Collatz.Tao.Walk.P_Aset_gauss
+#print axioms Riemann.Collatz.Tao.Walk.sum_succ_mul_pow_le'
+#print axioms Riemann.Collatz.Tao.Walk.tsum_FP_time_gauss

@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| (7.48) with its Gaussian: `Σ_l P(FP s j l) ≤ C' G(s+3−4j, j+1)/√(j+1)` | proved (`502`) | `gaussT`, `P_Aset_gauss`, `sum_succ_mul_pow_le'`, `tsum_FP_time_gauss` |
 | Lemma 7.4 uniqueness: triangles that share a point have the same corner | proved (`501`) | `InTri_mono`, `seg_propagate`, `tri_subset`, `InTri_corner`, `tri_unique` |
 | First passage local in time: `P(A(i,·)) ≤ √2/√(i+1)`, `Σ_l P(FP s j l) ≤ 185220√2 C/√(j+1)` | proved (`500`) | `P_Aset_le`, `hold_le_Chold`, `sum_succ_mul_pow_le`, `tsum_FP_time_le` |
 | Tao (7.53): `QG ≤ Vit ss`, first passage iterated over a list of levels, penalties kept | proved (`498`) | `Vit`, `Vit_mono`, `QG_le_Vit` |

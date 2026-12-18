@@ -23170,3 +23170,23 @@ fetched again from arXiv and re-extracted. Case 3 was read again (`LEADS 496`).
 **Ledger.** Unchanged.
 
 **Might-mean:** Tao's triangle family is well defined in our formalization. Lemma 7.10's separation step can use it (`LEADS 501`).
+
+## 502 — first passage in time with its Gaussian (Tao's (7.48))
+
+**Piece (Joop, 2026-12-18).** "Keep iterating." `501` was pushed as `a340d92`. Planning Lemma 7.10 showed that `500`'s sup bound loses the
+`1/s'` (`LEADS 502` corrects `LEADS 500`).
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `gaussT x V = e^{−x²/(64V)} + e^{−|x|/400}`, with `gaussT_pos`.
+* **`P_Aset_gauss`**: for `i < j`, `l'' ≤ s`, `P(A(i,l'')) ≤ 2√2/√(i+1) · G(s+3−4j, j+1) · e^{(e+d)/50}`, with `e = s+1−l''`, `d = j−i`. The proof has
+  a shift case split. If `2|y−x| ≤ |x|` (where `y = l''+2−4i` is `green_le`'s centre), the Gaussian and tail survive with constants `/4` and
+  `/16`. Otherwise `|x| ≤ 8(e+d)` and `e^{(e+d)/50}` pays for it. Edge cases: `i ≤ 1` (only `l'' ≤ 3` has mass) and `l'' < 4` (`G2`).
+* `sum_succ_mul_pow_le'`: `Σ (n+1) q^n ≤ 1296` for `q ≤ 35/36`.
+* **`tsum_FP_time_gauss`**: `Σ_l P(FP s j l) ≤ 1905120 √2 C G(s+3−4j, j+1)/√(j+1)`. This is `500`'s argument with `q = (20/21)e^{1/50} ≤ 35/36`
+  (via `Real.exp_bound_div_one_sub_of_interval'`).
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 90 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the first-passage time's local law has Tao's Gaussian profile. The separated-set sum is next (`LEADS 502`).

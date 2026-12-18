@@ -3439,3 +3439,13 @@ holds when `s' ≤ m^{0.4}`, so the sup bound appears enough.
 the corner `c(p)` of a black point's triangle does not depend on which black point of that triangle produced it. Next is Lemma 7.10's
 geometric core, Tao's "outside `E'`, a landing point inside a large triangle `Δ'` sits within `O(A²(1+p))` of `(j_{Δ'}, l_Δ)`, and those points are
 `≫ s'`-separated". That separation is the disjointness of `tri_unique` applied at the row `l_Δ + ⌊s'/2⌋`.
+
+## `502` — the shape is kept; `LEADS 500`'s inference corrected
+
+`LEADS 500` guessed that a sup bound `C/√s` on `P(j_FP = j)` suffices for Lemma 7.10. It does not. Counting `s'`-separated triangle tips across
+a linear window of width `≍ s` gives `√s/s'`, which is not small. Tao's `1/s'` comes from summing the Gaussian profile over a separated set:
+`Σ_σ s^{−1/2} G(σ − s/4) ≲ s^{−1/2} + 1/s'`, and `s^{−1/2} ≤ log m/√m ≤ 1/s'` for `s > m/log² m` and `s' ≤ m^{0.4}`. `tsum_FP_time_gauss` is that profile.
+A linear window does suffice for Tao's `(j', l_Δ) ∈ Δ` step, since the margin `log 2 − ¼ log 9 ≈ 0.144` absorbs deviations up to `0.06 s`.
+
+Next is the separated-set sum `Σ_{σ ∈ Σ} sup_{|x−σ| ≤ D} G(x − s/4, s)/√s ≤ C D (1/√s + 1/s')` for an `s'`-separated `Σ ⊆ ℤ`. This is
+deterministic real analysis: compare the sum to an integral of a unimodal profile.

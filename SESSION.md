@@ -24105,3 +24105,23 @@ deterministic side of the decomposition.
 **Ledger.** Unchanged.
 
 **Might-mean:** `LEADS 550` lists the assembly steps and parameters for Prop 1.14 at `m ≥ 0.95n`.
+
+## 551 — Prop 1.14 assembled with explicit parameters
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `550` was pushed as `d83e826` (the gate refused two
+attempts over a bare `F_l`; the first fix edited the wrong line). This session assembles the pieces.
+
+**Placed in `Riemann/CollatzTaoMix.lean`.** Standard three axioms each.
+* **`osc_law_le`**: `∀ A, ∃ C ≥ 0`. With `0 < M < 3^n`, `0 ≤ D`, `(P+1)DK² ≤ M` and `0 < P ≤ m ≤ n`:
+  `osc (glaw n True) ≤ P·L·(C/(m − P + 1)^A·√M) + 2·Pr n (no crossing event)`. Proof: `osc_decomp` over `range P ×ˢ range L`
+  (disjointness by `Gev_disjoint`). Each piece is `0` when empty. Otherwise `Gev_congr` moves it to `Fin (p+1)`, then
+  `piece_osc_le` applies with `q = n − p − 1`, `Gev_Fsum_lt` and `Gev_mass_le`, and `(n−p−1) − (n−m) + 1 ≥ m − P + 1`.
+* **`Pr_bad_le`**: `Pr n (no crossing event) ≤ P/D + 3P/K + (u/(2−u))^P/u^{L₀}`, from `not_Gev_imp`, `Pr_or_le`, `Pr_exists_le`,
+  `Pr_E1_fail`, `Pr_gap_large` and `Pr_Ssum_le`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Prop 1.14 now reduces to choosing parameters. `LEADS 551` records the arithmetic, including a thin margin on
+the Chernoff term.

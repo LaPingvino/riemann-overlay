@@ -173,7 +173,8 @@
   "collatz.tailBounds": "Tail bounds for Geom(2) partial sums: E u^{S_j} = (u/(2−u))^{j+1}; P(S_j ≤ L) ≤ (u/(2−u))^{j+1}/u^L; P(M·2^{S_j} < 3^{j+1}) ≤ 1/M; P(M < (3/2)^{a_i+1}) ≤ 3/M",
   "collatz.oscDecomp": "Tao §6 decomposition: for pairwise disjoint events Ev_i, Osc_{m,n}(law of X_n) ≤ Σ_i Osc(restricted law on Ev_i) + 2·P(no Ev_i)",
   "collatz.pieceOsc": "Tao §6 per-piece bound: an event on a_0..a_p pinned to S_p = l with F_l < 3^n has Osc_{m,n} ≤ C_A·(q−(n−m)+1)^{−A}·(3^n 2^{−l})^{1/2}, n = p+1+q",
-  "collatz.crossing": "Tao §6 crossing events G_{p,l}: pairwise disjoint; on each, F_l < 3^N and 3^N 2^{−l} ≤ M; outside all of them a regularity event fails or there is no crossing"
+  "collatz.crossing": "Tao §6 crossing events G_{p,l}: pairwise disjoint; on each, F_l < 3^N and 3^N 2^{−l} ≤ M; outside all of them a regularity event fails or there is no crossing",
+  "collatz.oscLaw": "Tao §6 assembled (parametric): Osc_{m,n}(law of X_n) ≤ P·L·C_A·√M/(m−P+1)^A + 2·(P/D + 3P/K + (u/(2−u))^P/u^{L₀}) under explicit parameter constraints"
  },
  "edges": [
   {
@@ -1155,6 +1156,16 @@
    "from": [],
    "to": "collatz.crossing",
    "lean": "Riemann.CollatzTaoMix:not_Gev_imp"
+  },
+  {
+   "from": [
+    "collatz.pieceOsc",
+    "collatz.oscDecomp",
+    "collatz.crossing",
+    "collatz.tailBounds"
+   ],
+   "to": "collatz.oscLaw",
+   "lean": "Riemann.CollatzTaoMix:osc_law_le"
   }
  ]
 }

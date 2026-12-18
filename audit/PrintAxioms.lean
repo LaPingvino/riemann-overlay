@@ -465,3 +465,6 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Mix.Gev_Fsum_lt
 #print axioms Riemann.Collatz.Tao.Mix.Gev_mass_le
 #print axioms Riemann.Collatz.Tao.Mix.not_Gev_imp
+-- 551: Prop 1.14 parametric assembly
+#print axioms Riemann.Collatz.Tao.Mix.osc_law_le
+#print axioms Riemann.Collatz.Tao.Mix.Pr_bad_le

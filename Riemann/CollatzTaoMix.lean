@@ -46,6 +46,9 @@ mixing of `Syrac(ℤ/3^n)`) from Proposition 1.17 (`syracFourierDecay`, `Collatz
   (first `p` with `M·2^{S_p} ≥ 3^N`, `S_p = l`, and the regularity bounds `3^{j+1} ≤ D·2^{S_j}`, `(3/2)^{a_i+1} ≤ K` up to `p`),
   `Ssum_congr`, `Gev_congr`, `Gev_disjoint`, `Gev_Fsum_lt` (`F_l < 3^N`), `Gev_mass_le` (`3^N 2^{−l} ≤ M`), `Gev_l_lt`, and
   **`not_Gev_imp`** (outside every crossing event, a regularity bound fails before `P` or there is no crossing by `P − 1`).
+* `551`: **`osc_law_le`** (`∀ A, ∃ C ≥ 0`. Given `M < 3^n`, `(P+1)DK² ≤ M` and `0 < P ≤ m ≤ n`,
+  `Osc_{m,n}(law) ≤ P·L·C·√M/(m − P + 1)^A + 2·P(bad)`) and **`Pr_bad_le`** (given `P ≤ n`, `K²3^n < M2^L` and
+  `3^n ≤ M2^{L₀+1}`, `P(bad) ≤ P/D + 3P/K + (u/(2−u))^P/u^{L₀}`).
 -/
 
 open Finset
@@ -1398,5 +1401,107 @@ theorem not_Gev_imp {N : ℕ} {M D K : ℝ} {P L : ℕ} (s : ℕ → ℕ) (hM0 :
     ⟨fun j hj => by have := Nat.find_min hex hj; push Not at this; refine this, Nat.find_spec hex, rfl,
       fun j hj => hE1 j (by omega), fun i hi => hE3 i (by omega)⟩
   refine h ⟨(p, Ssum s p), mem_product.mpr ⟨mem_range.mpr hpP, mem_range.mpr (Gev_l_lt hM0 hM3 hL hG)⟩, hG⟩
+
+/-! ## Assembly: the structural bound and the bad event (`SESSION 551`) -/
+
+/-- **Prop 1.14, structural form.** With `M < 3^n`, `(P+1)·D·K² ≤ M`, `K²·3^n < M·2^L`, `0 < P ≤ m ≤ n`:
+`Osc_{m,n}(law of X_n) ≤ P·L·C·√M/(m − P + 1)^A + 2·P(bad)`, where `bad` is the complement of the crossing events. -/
+theorem osc_law_le (A : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ (n m P L : ℕ) (hm : m ≤ n) {M D K : ℝ}, 0 < M → 0 ≤ D →
+    M < 3 ^ n → (P + 1) * D * K ^ 2 ≤ M → 0 < P → P ≤ m →
+    osc hm (glaw n fun _ => True) ≤ P * L * (C / ((m : ℝ) - P + 1) ^ A * Real.sqrt M) +
+      2 * Pr n (fun a => ¬∃ x ∈ range P ×ˢ range L, Gev n M D K x.1 x.2 (ext a)) := by
+  obtain ⟨C, hC0, hC⟩ := piece_osc_le A
+  refine ⟨C, hC0, fun n m P L hm M D K hM0 hD hM3 hMK hP hPm => ?_⟩
+  have hdisj : ∀ x ∈ range P ×ˢ range L, ∀ y ∈ range P ×ˢ range L, x ≠ y →
+      ∀ a : Fin n → ℕ, Gev n M D K x.1 x.2 (ext a) → ¬Gev n M D K y.1 y.2 (ext a) := by
+    intro x _ y _ hxy a hx hy
+    obtain ⟨h1, h2⟩ := Gev_disjoint hx hy
+    refine hxy (Prod.ext h1 h2)
+  have hden : ∀ p < P, (0 : ℝ) < (m : ℝ) - P + 1 ∧ (m : ℝ) - P + 1 ≤ ((n - p - 1 : ℕ) : ℝ) - (n - m : ℕ) + 1 := by
+    intro p hp
+    have e1 : ((n - p - 1 : ℕ) : ℝ) = n - p - 1 := by rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega)]; push_cast; ring
+    have e2 : ((n - m : ℕ) : ℝ) = n - m := by rw [Nat.cast_sub hm]
+    have : (P : ℝ) ≤ m := by exact_mod_cast hPm
+    have : (p : ℝ) + 1 ≤ P := by exact_mod_cast hp
+    rw [e1, e2]; constructor <;> linarith
+  have hpiece : ∀ x ∈ range P ×ˢ range L,
+      osc hm (glaw n fun a => Gev n M D K x.1 x.2 (ext a)) ≤ C / ((m : ℝ) - P + 1) ^ A * Real.sqrt M := by
+    intro x hx
+    obtain ⟨p, l⟩ := x
+    have hp : p < P := mem_range.mp (mem_product.mp hx).1
+    obtain ⟨hd0, hd1⟩ := hden p hp
+    have hrhs : 0 ≤ C / ((m : ℝ) - P + 1) ^ A * Real.sqrt M :=
+      mul_nonneg (div_nonneg hC0 (pow_nonneg hd0.le A)) (Real.sqrt_nonneg _)
+    by_cases hex : ∃ a : Fin n → ℕ, Gev n M D K p l (ext a)
+    swap
+    · push Not at hex
+      have h0 : (glaw n fun a => Gev n M D K p l (ext a)) = 0 := by
+        funext Y; unfold glaw
+        refine (tsum_congr fun a => by rw [if_neg fun h => hex a h.2, mul_zero]).trans tsum_zero
+      rw [h0]
+      refine le_trans (le_of_eq ?_) hrhs
+      unfold osc; simp [avgm_zero]
+    obtain ⟨a0, ha0⟩ := hex
+    have hpn : p + 1 + (n - p - 1) = n := by omega
+    have e : (glaw n fun a => Gev n M D K p l (ext a)) =
+        glaw n fun a => (fun u : Fin (p + 1) → ℕ => Gev n M D K p l (ext u)) fun i => a ⟨i, by omega⟩ := by
+      congr 1; funext a
+      refine propext (Gev_congr fun i hi => ?_)
+      simp only [ext, dif_pos (show i < n by omega), dif_pos (show i < p + 1 by omega)]
+    rw [e]
+    have hPp : (p : ℝ) + 1 ≤ P + 1 := by
+      have : (p : ℝ) ≤ P := by exact_mod_cast hp.le
+      linarith
+    have hMp : ((p : ℝ) + 1) * D * K ^ 2 ≤ M :=
+      le_trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hPp hD) (sq_nonneg K)) hMK
+    have hEv : ∀ u : Fin (p + 1) → ℕ, Gev n M D K p l (ext u) →
+        Ssum (ext u) p = l ∧ Fsum (p + 1) (ext u) l < 3 ^ n := by
+      intro u hu
+      have h := Gev_Fsum_lt hD hM3 hMp hu
+      refine ⟨hu.2.2.1, by exact_mod_cast h⟩
+    refine (hC n p (n - p - 1) l m hpn hm (by omega) _ hEv).trans ?_
+    have hmass : Real.sqrt (3 ^ n * (1 / 2 : ℝ) ^ l) ≤ Real.sqrt M := Real.sqrt_le_sqrt (Gev_mass_le ha0)
+    have hq0 : 0 < ((n - p - 1 : ℕ) : ℝ) - (n - m : ℕ) + 1 := lt_of_lt_of_le hd0 hd1
+    calc C / (((n - p - 1 : ℕ) : ℝ) - (n - m : ℕ) + 1) ^ A * Real.sqrt (3 ^ n * (1 / 2 : ℝ) ^ l)
+        ≤ C / ((m : ℝ) - P + 1) ^ A * Real.sqrt (3 ^ n * (1 / 2 : ℝ) ^ l) :=
+          mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_left hC0 (pow_pos hd0 A)
+            (pow_le_pow_left₀ hd0.le hd1 A)) (Real.sqrt_nonneg _)
+      _ ≤ C / ((m : ℝ) - P + 1) ^ A * Real.sqrt M :=
+          mul_le_mul_of_nonneg_left hmass (div_nonneg hC0 (pow_nonneg hd0.le A))
+  refine (osc_decomp hm (range P ×ˢ range L) (fun x a => Gev n M D K x.1 x.2 (ext a)) hdisj).trans ?_
+  refine add_le_add ((sum_le_sum hpiece).trans (le_of_eq ?_)) le_rfl
+  rw [sum_const, card_product, card_range, card_range, nsmul_eq_mul]; push_cast; ring
+
+/-- **The bad event is rare.** With `P ≤ n` and `3^n ≤ M·2^{L₀+1}`, the complement of the crossing events has probability at most
+`P/D + 3P/K + (u/(2−u))^P/u^{L₀}` for `0 < u ≤ 1`. -/
+theorem Pr_bad_le (n P L L0 : ℕ) {M D K u : ℝ} (hPn : P ≤ n) (hP : 0 < P) (hM0 : 0 < M) (hM3 : M < 3 ^ n)
+    (hL : K ^ 2 * 3 ^ n < M * 2 ^ L) (hD : 0 < D) (hK : 0 < K) (hL0 : (3 : ℝ) ^ n ≤ M * 2 ^ (L0 + 1))
+    (hu0 : 0 < u) (hu1 : u ≤ 1) :
+    Pr n (fun a => ¬∃ x ∈ range P ×ˢ range L, Gev n M D K x.1 x.2 (ext a)) ≤
+      P * (1 / D) + P * (3 / K) + (u / (2 - u)) ^ P / u ^ L0 := by
+  have hsub := Pr_mono n (Ev' := fun a => ((∃ j ∈ range P, D * 2 ^ Ssum (ext a) j < (3 : ℝ) ^ (j + 1)) ∨
+      (∃ i ∈ range P, K < (3 / 2 : ℝ) ^ (ext a i + 1))) ∨ Ssum (ext a) (P - 1) ≤ L0) fun a ha => by
+    rcases not_Gev_imp (ext a) hM0 hM3 hL hP ha with ⟨j, hj, h⟩ | ⟨i, hi, h⟩ | h
+    · refine Or.inl (Or.inl ⟨j, mem_range.mpr hj, h⟩)
+    · refine Or.inl (Or.inr ⟨i, mem_range.mpr hi, h⟩)
+    · refine Or.inr ?_
+      by_contra hc; push Not at hc
+      have : (2 : ℝ) ^ (L0 + 1) ≤ 2 ^ Ssum (ext a) (P - 1) := pow_le_pow_right₀ (by norm_num) hc
+      nlinarith [mul_le_mul_of_nonneg_left this hM0.le]
+  refine hsub.trans ((Pr_or_le n _ _).trans (add_le_add ((Pr_or_le n _ _).trans (add_le_add ?_ ?_)) ?_))
+  · refine (Pr_exists_le n _ _).trans ?_
+    calc ∑ j ∈ range P, Pr n (fun a => D * 2 ^ Ssum (ext a) j < (3 : ℝ) ^ (j + 1))
+        ≤ ∑ _j ∈ range P, 1 / D := sum_le_sum fun j hj => Pr_E1_fail (by have := mem_range.mp hj; omega) hD
+      _ = P * (1 / D) := by rw [sum_const, card_range, nsmul_eq_mul]
+  · refine (Pr_exists_le n _ _).trans ?_
+    calc ∑ i ∈ range P, Pr n (fun a => K < (3 / 2 : ℝ) ^ (ext a i + 1))
+        ≤ ∑ _i ∈ range P, 3 / K := sum_le_sum fun i hi => by
+          have hin : i < n := by have := mem_range.mp hi; omega
+          refine le_trans (le_of_eq ?_) (Pr_gap_large ⟨i, hin⟩ hK)
+          congr 1; funext a; simp only [ext, dif_pos hin]
+      _ = P * (3 / K) := by rw [sum_const, card_range, nsmul_eq_mul]
+  · have h := Pr_Ssum_le (n := n) (j := P - 1) (by omega) L0 hu0 hu1
+    rw [Nat.sub_add_cancel hP] at h
+    refine h
 
 end Riemann.Collatz.Tao.Mix

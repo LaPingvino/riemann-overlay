@@ -3954,3 +3954,21 @@ All deterministic inputs are in place. The assembly (Prop 1.14 at `m ≥ 0.95n`,
 4. Parameters: `P = ⌈0.9n⌉`, `D = n^{A+1}`, `K = n^{A+1}`, `M = (P+1)·D·K²`, and `L` with `K²3^n < M 2^L`. Since `M ≥ K²`, `L = 2n`
    works. Each piece costs `C(0.05n)^{−A'}√M` with `√M ~ n^{(3A+4)/2}`, over `2n²` pieces, so `A' = A + 3(A+2)` makes the total
    `O(n^{−A})`.
+
+## `551` — parametric Prop 1.14 done; parameters next
+
+`osc_law_le` plus `Pr_bad_le` give, for any admissible `(P, L, L₀, M, D, K, u)`,
+`Osc_{m,n} ≤ P L C √M/(m−P+1)^{A'} + 2(P/D + 3P/K + (u/(2−u))^P/u^{L₀})`. To get Tao's (1.28), `Osc ≪_A n^{−A}` for `m ≥ 0.95n`:
+* `P = ⌈0.9n⌉`, so `m − P + 1 ≥ 0.05n`.
+* `D = K = n^{A+1}` and `M = (P+1)DK²`, so `M ≤ 2n·n^{3A+3}`.
+* `L = 2n + 1`, giving `K²3^n < M·2^L` because `M ≥ K²` and `3^n < 2^{2n+1}`.
+* `L₀`: least with `3^n ≤ M·2^{L₀+1}`. `L₀ ≤ ⌈n log₂ 3⌉ ≤ 8n/5 + 1`, and taking `L₀ ≤ 1.6n` suffices.
+* `u = 5/6`: `(5/7)^P (6/5)^{L₀} ≤ (5/7)^{0.9n}(6/5)^{1.6n+1} = 1.2·(0.7389·1.3388)^n`, where `0.7389 = (5/7)^{0.9}` and
+  `1.3388 = 1.2^{1.6}`. The product is `0.989^n`. This works but the margin is thin; a smaller `u` is better: `u = 1/2` gives
+  `(1/3)^{0.9n}·2^{1.6n} = (0.372·3.03)^n = 1.13^n`, which fails. `u = 0.7`: `(0.7/1.3)^{0.9}=0.5726`, `(1/0.7)^{1.6}=1.770`,
+  product `1.013`, which fails. `u = 0.9`: `(0.9/1.1)^{0.9}=0.8347`, `(1/0.9)^{1.6}=1.1838`, product `0.988`. So `u ∈ [0.83, 0.9]`
+  gives `≈ 0.988^n`. Either pick `P` closer to `n` (`m ≥ 0.99n`, `P = ⌈0.98n⌉`) or use exact `log₂ 3 = 1.585`. With `L₀ ≤ 1.585n+1`
+  and `P = 0.9n`, `u = 5/6`: `0.7389·1.2^{1.585}=0.7389·1.3348=0.9863`.
+* Constants: `A' = A + 2 + (3A+4)/2` makes `PLC√M/(0.05n)^{A'} ≪ n^{−A}`.
+Getting these asymptotics into Lean is the next session. Plan: state the result for `n ≥ n₀(A)` with `m ≥ 0.95n` and fix the
+parameters as natural numbers.

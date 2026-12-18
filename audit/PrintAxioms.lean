@@ -406,3 +406,6 @@ import Riemann
 -- 535: the step of Prop 7.8
 #print axioms Riemann.Collatz.Tao.Walk.blackTris_window_white
 #print axioms Riemann.Collatz.Tao.Walk.Qt_step_tao
+-- 536: Prop 7.8 (7.41) for Tao's phase
+#print axioms Riemann.Collatz.Tao.Walk.Qt_bounds
+#print axioms Riemann.Collatz.Tao.Walk.prop78_tao

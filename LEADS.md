@@ -3791,3 +3791,15 @@ P6, the induction on `m` that closes (7.41):
   `M = M₀` gives `m^A·Qt ≤ M₀`.
 * `j' = 1` (`N − m = 1`) is outside the step's range (`N − m ≥ 2`). The final statement can stop at `j ≥ 2`, or treat that edge
   separately.
+
+## `536` — Proposition 7.8, (7.41), for Tao's phase
+
+`prop78_tao` closes the induction. Its scope:
+* `φ = taoθ n ξ`, with `3 ∤ ξ.val`.
+* The strip is `2(N−1) < n ≤ 2N`.
+* Rows run over `2 ≤ j ≤ N`; the row `j = 1` is outside `Qt_step_tao`'s range.
+* Constants: `R ≥ R₀`, `1 ≤ R`, `0 < ε ≤ 1/2`, `18^R ε ≤ 1/100`.
+Next:
+1. Compare with Tao's own statement of Prop 7.8: his (7.41) quantifies over `j ∈ [1, n/2]`, his `Q` normalization, and the role of `A`.
+2. Derive the Fourier decay bound (Prop 7.3/7.1) from (7.41), as in Tao §7.1. That step connects back to the characteristic-function
+   decay work earlier in this project.

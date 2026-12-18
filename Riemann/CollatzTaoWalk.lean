@@ -154,6 +154,10 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `535`: `blackTris_window_white` (Case 2's white window for any `BlackTris` member containing the point) and **`Qt_step_tao`** (the
   step of Prop 7.8): for Tao's phase, `hM` on `(N−m, N]` gives `Qt ε (taoθ n ξ) N (N−m) l ≤ m^{−A}·M` at every `l` with `N − m ≥ 2`, for
   large `m`. White points use Case 1. Black points use Tao's triangle (`tao_black_triangle`), then Case 2 or Case 3 by its depth.
+* `536`: `Qt_bounds` and **`prop78_tao`** (Tao's Prop 7.8, (7.41), for his phase): `∃ R₀, ∀ R ≥ R₀, 1 ≤ R, ∀ A`, `0 < ε ≤ 1/2`,
+  `18^R ε ≤ 1/100`, `∃ C`, for all `n, ξ` with `3 ∤ ξ.val`, `N` with `2(N−1) < n ≤ 2N`, `2 ≤ j ≤ N`, and `l`:
+  `max(N − j, 1)^A·Qt ε (taoθ n ξ) N j l ≤ C`. The proof is induction on `m = N − j`: `Qt ≤ 1` for `m < m₀`, and `Qt_step_tao` for
+  `m ≥ m₀`, with `C = (m₀+1)^A`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -5784,5 +5788,68 @@ theorem Qt_step_tao : ∃ R0 : ℕ, ∀ R, R0 ≤ R → 1 ≤ R → ∀ (A : ℕ
             Int.toNat_of_nonneg (by omega)]
         rw [e] at hd; push_cast at hd; simpa [hΔdef] using hd
       refine hm3 m hm3' hξ N hmN hJ hnN hM Δ hΔ l hin hj01 hd'
+
+/-! ## Tao's Proposition 7.8, (7.41), for Tao's phase (`SESSION 536`) -/
+
+theorem Qt_bounds {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) (N j : ℕ) (l : ℤ) :
+    0 ≤ Qt ε φ N j l ∧ Qt ε φ N j l ≤ 1 := by
+  unfold Qt
+  have h1 := cw_bounds hε hε1 φ ((j : ℤ) - 1) (l - 3)
+  have h2 := QG_bounds hε hε1 φ (N - j) j l
+  refine ⟨mul_nonneg h1.1 h2.1, ?_⟩
+  nlinarith [h1.1, h1.2, h2.1, h2.2]
+
+/-- **Tao's Proposition 7.8, (7.41), for Tao's phase.** There is `R₀` such that for `R ≥ R₀`, every `A`, and `ε` small
+(`18^R ε ≤ 1/100`), a constant `C` bounds `max(N − j, 1)^A · Qt ε (taoθ n ξ) N j l` uniformly over `n, ξ` with `3 ∤ ξ`,
+`N` with `2(N−1) < n ≤ 2N`, `2 ≤ j ≤ N`, and `l`. -/
+theorem prop78_tao : ∃ R0 : ℕ, ∀ R, R0 ≤ R → 1 ≤ R → ∀ (A : ℕ) {ε : ℝ}, 0 < ε → ε ≤ 1 / 2 → (18 : ℝ) ^ R * ε ≤ 1 / 100 →
+    ∃ C : ℝ, ∀ {n : ℕ} {ξ : ZMod (3 ^ n)}, ¬ 3 ∣ ξ.val → ∀ N : ℕ, 2 * ((N : ℤ) - 1) < n → (n + 1) / 2 ≤ N →
+      ∀ j : ℕ, 2 ≤ j → j ≤ N → ∀ l : ℤ, (max ((N : ℝ) - j) 1) ^ A * Qt ε (taoθ n ξ) N j l ≤ C := by
+  obtain ⟨R0, hS⟩ := Qt_step_tao
+  refine ⟨R0, fun Rp hR hR1 A ε hε hε1 hRε => ?_⟩
+  obtain ⟨m0, hm0⟩ := hS Rp hR hR1 A hε hε1 hRε
+  set C : ℝ := ((m0 : ℝ) + 1) ^ A with hC
+  have hC1 : 1 ≤ C := one_le_pow₀ (by linarith [(Nat.cast_nonneg m0 : (0 : ℝ) ≤ m0)])
+  refine ⟨C, ?_⟩
+  intro n ξ hξ N hJ hnN
+  -- the bound on `(N − m, N]`, by induction on `m`
+  have key : ∀ m, m ≤ N - 1 → ∀ (j' : ℕ) (l' : ℤ), N - m < j' → j' ≤ N →
+      (max ((N : ℝ) - j') 1) ^ A * Qt ε (taoθ n ξ) N j' l' ≤ C := by
+    intro m
+    induction m with
+    | zero => intro _ j' l' h1 h2; omega
+    | succ m ih =>
+      intro hm j' l' h1 h2
+      by_cases hj' : N - m < j'
+      · refine ih (by omega) j' l' hj' h2
+      have hjeq : j' = N - m := by omega
+      subst hjeq
+      have hQ := Qt_bounds hε.le hε1 (taoθ n ξ) N (N - m) l'
+      have hcast : ((N : ℝ) - ((N - m : ℕ) : ℝ)) = m := by
+        rw [Nat.cast_sub (by omega)]; ring
+      rw [hcast]
+      by_cases hsmall : m < max m0 1
+      · -- small `m`: `Qt ≤ 1`
+        have hmax : max (m : ℝ) 1 ≤ (m0 : ℝ) + 1 := by
+          refine max_le ?_ (by linarith [(Nat.cast_nonneg m0 : (0 : ℝ) ≤ m0)])
+          have : m ≤ m0 := by omega
+          have : (m : ℝ) ≤ m0 := by exact_mod_cast this
+          linarith
+        calc (max (m : ℝ) 1) ^ A * Qt ε (taoθ n ξ) N (N - m) l' ≤ (max (m : ℝ) 1) ^ A * 1 := by
+              gcongr; refine hQ.2
+          _ ≤ C := by rw [mul_one, hC]; gcongr
+      · -- large `m`: the step
+        push Not at hsmall
+        have hm1 : 1 ≤ m := le_trans (le_max_right _ _) hsmall
+        have hm0' : m0 ≤ m := le_trans (le_max_left _ _) hsmall
+        have hstep := hm0 m hm0' hξ N (by omega) hJ hnN (M := C) (fun j'' l'' h1 h2 => ih (by omega) j'' l'' h1 h2) l'
+          (by omega)
+        have hmr : (1 : ℝ) ≤ m := by exact_mod_cast hm1
+        rw [max_eq_left hmr]
+        calc (m : ℝ) ^ A * Qt ε (taoθ n ξ) N (N - m) l' ≤ (m : ℝ) ^ A * ((1 / m) ^ A * C) := by gcongr
+          _ = C := by
+            rw [← mul_assoc, ← mul_pow, mul_one_div_cancel (by positivity), one_pow, one_mul]
+  intro j hj2 hjN l
+  refine key (N - j + 1) (by omega) j l (by omega) hjN
 
 end Riemann.Collatz.Tao.Walk

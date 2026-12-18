@@ -23810,3 +23810,22 @@ remainder is next (`LEADS 532`).
 **Ledger.** Unchanged.
 
 **Might-mean:** the inductive step of Tao's Prop 7.8 holds for Tao's phase. What remains is the induction itself (`LEADS 535`).
+
+## 536 — Tao's Proposition 7.8, (7.41), for Tao's phase
+
+**Piece (Joop, 2026-12-18).** "continue". `535` was pushed as `b0f34eb`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `Qt_bounds`: `0 ≤ Qt ≤ 1`, from `cw_bounds` and `QG_bounds`.
+* **`prop78_tao`**: `∃ R₀, ∀ R ≥ R₀, 1 ≤ R → ∀ A`, `0 < ε ≤ 1/2`, `18^R ε ≤ 1/100`, `∃ C`, `∀ n ξ`, `¬ 3 ∣ ξ.val`,
+  `∀ N`, `2(N−1) < n`, `(n+1)/2 ≤ N`, `∀ j`, `2 ≤ j ≤ N`, `∀ l`: `max(N − j, 1)^A·Qt ε (taoθ n ξ) N j l ≤ C`. The proof inducts on
+  `m` with the bound on `(N−m, N]`. At `j = N − m`:
+  - `m < max(m₀, 1)` uses `Qt ≤ 1` and `max(m, 1)^A ≤ (m₀+1)^A = C`;
+  - `m ≥ m₀` uses `Qt_step_tao` with `M = C`, and `m^A·m^{−A}·C = C`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 124 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Tao's Prop 7.8 holds for his phase on the rows `2 ≤ j ≤ N` of the strip `2(N−1) < n ≤ 2N`. `LEADS 536` lists the
+next checks against Tao's text and the route to Prop 7.3.

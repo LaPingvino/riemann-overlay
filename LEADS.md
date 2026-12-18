@@ -4015,3 +4015,15 @@ Next is §5: Prop 1.11 from Prop 1.14 and Prop 1.9. That needs reading Tao's §5
   `L = {vectors with |a| < n'}`, which is finite, plus the two tails.
 * Use in §5: `N_y` logarithmic on odd `[y, y^α]` has `N mod 2^{3n₀}` near uniform (integral test). That is still a separate
   analytic lemma.
+
+## `556` — Prop 1.9 proved (finite TV form); next is §5
+
+`prop19` gives `Σ_{b∈F} |P_N(b) − 2^{−|b|}| ≤ 2δ + 2·3^n(2/3)^k` for every finite `F`. Taking `k = 3n` and `δ ≪ 2^{−k}` recovers
+Tao's (1.12) with `c₁ = log₂(9/8)`. §5 needs:
+1. **`N_y` and its residues**: `N_y` is logarithmic on odd `N ∈ [y, y^α]`, with `μ(N) ∝ 1/N`. Its TV error mod `2^k` is
+   `≪ 2^k/y` (integral test). This is an elementary but analytic estimate.
+2. **The Syracuse affine formula** `Syr^n(N) = Aff_a(N)` on `Matches a N`, and its 3-adic reduction `Aff_a(N) ≡ F_n(a)·2^{−|a|}`
+   mod `3^n`. This links `glaw` to the Syracuse iterates.
+3. **Prop 5.2 and Lemma 5.3**, then (1.19) and (1.20), then Prop 1.11.
+4. **§3**: Thm 1.6 ⇒ Thm 1.3 (`TaoAlmostBounded`).
+Next session: read Prop 5.2 in full and decide the formal shape of `Pass_x` and `N_y`.

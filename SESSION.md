@@ -24208,3 +24208,23 @@ up to at most the total-variation error.
 **Ledger.** Unchanged.
 
 **Might-mean:** Prop 1.9 now needs two tails and a finite-set total-variation statement (`LEADS 555`).
+
+## 556 — Tao's Proposition 1.9 in finite total-variation form
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `555` was pushed as `21f4291`. This session finishes Prop 1.9.
+
+**Placed in `Riemann/CollatzTaoVal.lean`.** Standard three axioms each.
+* `vlist b = [b_0+1, …]` with `vlist_pos`, `vlist_length`, `vlist_sum`, `vlist_inj` (via `List.ofFn_injective`) and
+  `weight_eq_vlist`.
+* `Pr_vsum_ge`: `P(Σ(b_i+1) ≥ k) ≤ 3^n(2/3)^k` (Markov at `t = 3/2`).
+* `PN μ S b`, and `sum_PN_le_one` (finite sums of `P_N` are at most `1`, by `matches_unique`).
+* `sum_abs_PN_small_le` (from `sum_abs_matches_le` through `vlist`), `smallSet`, `mem_smallSet`, `Pr_eq_tsum`, and
+  `sum_smallSet_weight` (`Σ_{small} w = 1 − P(tail)`).
+* **`prop19`**: `Σ_{b∈F} |P_N(b) − weight n b| ≤ 2δ + 2·3^n(2/3)^k`. Split `F` into small and large vectors. Small vectors give
+  `δ`. Large vectors give `Σ P_N + Σ w ≤ (1 − Σ_{small} P_N) + T ≤ (T + δ) + T`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Tao's §4 holds in finite form. `LEADS 556` lists what §5 needs.

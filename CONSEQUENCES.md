@@ -180,6 +180,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Tao §6 crossing events G_{p,l}: pairwise disjoint; on each, F_l < 3^N and 3^N 2^{−l} ≤ M; outside all of them a regularity event fails or there is no crossing | `not_Gev_imp` (CollatzTaoMix) |
 | Oscillation chain inequality Osc_{m,n}(g) ≤ Osc_{n',n}(g) + Osc_{m,n'}(push g), and Tao's consistency (1.23): law of X_n mod 3^{n'} is the law of X_{n'} | `push_glaw` (CollatzTaoMix) |
 | Tao §4 main step, ℓ¹ form: Σ over valuation vectors l (common length, Σl+1 ≤ k) of \|P(vec(N)=l) − 2^{−Σl}\| ≤ total-variation error of N mod 2^k against uniform odd residues | `sum_abs_matches_le` (CollatzTaoVal) |
+| Tao Prop 1.9 (finite TV form): Σ_b \|P(vec_n(N)=b) − 2^{−\|b\|}\| ≤ 2δ + 2·3^n(2/3)^k, δ the TV error of N mod 2^k against uniform odd residues | `prop19` (CollatzTaoVal) |
 | Tao's Fourier decay: \|E e(ξ·Syrac(ℤ/3^n)/3^n)\| ≪_A n^(−A) for 3 ∤ ξ (Prop. SyracFourierDecay) | `syracFourierDecay` (CollatzTaoWalk) |
 | High-frequency bound in Tao §6: ξ·3^m ≠ 0 and n−m ≤ q ≤ n give (q−(n−m)+1)^A·\|χ_q((ξ mod 3^q)·2^{−l})\| ≤ C_A, via χ_{r+j}(3^j y) = χ_r(y mod 3^r) and Prop 1.17 | `chi_high_le` (CollatzTaoMix) |
 | Tao §6 per-piece bound: an event on a_0..a_p pinned to S_p = l with F_l < 3^n has Osc_{m,n} ≤ C_A·(q−(n−m)+1)^{−A}·(3^n 2^{−l})^{1/2}, n = p+1+q | `piece_osc_le` (CollatzTaoMix) |

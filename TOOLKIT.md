@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| **Tao's Proposition 1.9** (finite TV form): valuation vector of `N` vs `Geom(2)^n` | proved (`556`) | `prop19`, `Pr_vsum_ge`, `sum_PN_le_one` |
 | Tao §4, ℓ¹ form: valuation-vector error ≤ TV error of `N mod 2^k` (Lemma 2.1 at modulus `2^k`) | proved (`555`) | `sum_abs_matches_le`, `card_matches_pow`, `matches_unique` |
 | **Tao's Proposition 1.14** (fine-scale mixing): `Osc_{m,n}(Syrac(ℤ/3^n)) ≪_A m^{−A}` for `1 ≤ m ≤ n` | proved (`554`) | `prop114`, `osc_telescope` |
 | Chain inequality `Osc_{m,n} ≤ Osc_{n',n} + Osc_{m,n'}∘push` and consistency (1.23) of the laws | proved (`553`) | `osc_chain`, `push_glaw`, `push_push` |

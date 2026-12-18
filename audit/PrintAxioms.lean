@@ -480,3 +480,6 @@ import Riemann
 -- 555: Tao §4 ℓ¹ step
 #print axioms Riemann.Collatz.Tao.Val.card_matches_pow
 #print axioms Riemann.Collatz.Tao.Val.sum_abs_matches_le
+-- 556: Tao's Prop 1.9
+#print axioms Riemann.Collatz.Tao.Val.Pr_vsum_ge
+#print axioms Riemann.Collatz.Tao.Val.prop19

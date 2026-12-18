@@ -388,3 +388,7 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.blockτ_le
 #print axioms Riemann.Collatz.Tao.Walk.exists_G_small
 #print axioms Riemann.Collatz.Tao.Walk.P4_small
+-- 531: P4 for Tao's phase
+#print axioms Riemann.Collatz.Tao.Walk.stripθ_black
+#print axioms Riemann.Collatz.Tao.Walk.cntW_stripθ
+#print axioms Riemann.Collatz.Tao.Walk.P4_tao

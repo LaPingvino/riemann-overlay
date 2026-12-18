@@ -23710,3 +23710,24 @@ a finite block plan.
 **Ledger.** Unchanged.
 
 **Might-mean:** Case 3's probabilistic core (P4) holds for any triangle family with the exit and containment properties (`LEADS 530`).
+
+## 531 — P4 for Tao's phase
+
+**Piece (Joop, 2026-12-18).** "continue". `530` was pushed as `41f2080`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `stripθ θ ε J a b = θ a b` for `a ≤ J`, and `ε + 1` otherwise. `stripθ_black`: a black point of `stripθ` has `a ≤ J` and is black for
+  `θ` (`0 ≤ ε`). `cntW_stripθ`: `cntW` agrees for `j + K ≤ J`.
+* **`P4_tao`**: `∀ K₀, ∀ ζ > 0, ∃ n₀ s₀ R₀`, `∀ s ≥ s₀, ∀ R ≥ R₀`, with `¬ 3 ∣ ξ.val`, `0 < ε`, `18^R ε ≤ 1/100`, `1 ≤ R`,
+  `2(J−1) < n`, `Δ ∈ BlackTris (taoθ n ξ) ε R ∋ (j,l)`, `1 ≤ j`, `s = ls − l`, `j + K ≤ J`:
+  `P(cntW (taoθ n ξ) ε K (j,l) ≤ K₀) ≤ Σ'_p 1[K < p₁ + n₀]·P(FP s p) + ofReal ζ`. The proof applies `P4_small` to
+  `stripθ (taoθ n ξ) ε J`:
+  - `tri y` is `tao_black_triangle`'s triangle (via `choose`), and lies in `BlackTris (taoθ n ξ) ε R`;
+  - `hhalf` comes from `exit_black_le_half`, since the cut phase's black landings are a subset of `taoθ`'s;
+  - `SameCorner` comes from `sameCorner_blackTris`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 119 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Case 3's probabilistic input holds for Tao's actual phase and triangles. P5 is the assembly (`LEADS 531`).

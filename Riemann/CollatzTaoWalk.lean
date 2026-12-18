@@ -137,6 +137,10 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `530`: `blockτ`, `blockC`, `blockτ_le` (block budgets are `≤ C·G`), `exists_G_small` (`(CG+2)(3/4)^G ≤ ζ` for some `G ≥ 1`), and
   **`P4_small`**: `∀ K₀, ∀ ζ > 0, ∃ n₀ s₀, ∀ s ≥ s₀`, from any point of a `SameCorner` family member at depth `s` (under `htri`, `hhalf`,
   `1 ≤ j`), `P(cntW K (j,l) ≤ K₀) ≤ Σ_p 1[K < p₁ + n₀]·P(FP s p) + ζ`.
+* `531`: `stripθ` (the phase cut to the strip `a ≤ J`, white beyond), `stripθ_black`, `cntW_stripθ`, and **`P4_tao`**: P4 for Tao's
+  phase `taoθ n ξ` and family `BlackTris`, for `R ≥ R₀` with Tao's smallness conditions, inside the strip (`j + K ≤ J`, `2(J−1) < n`).
+  `htri` comes from `tao_black_triangle`, `hhalf` from `exit_black_le_half` (black landings of the cut phase are black landings of
+  `taoθ`), and `cntW` is unchanged by the cut.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -5246,5 +5250,80 @@ theorem P4_small (K0 : ℕ) {ζ : ℝ} (hζ : 0 < ζ) : ∃ n0 s0 : ℕ, ∀ s, 
     _ = ENNReal.ofReal ζ := by
         rw [← ENNReal.ofReal_add (by positivity) (by positivity), ← ENNReal.ofReal_add (by positivity) (by positivity)]
         congr 1; ring
+
+/-! ## P4 for Tao's phase (`SESSION 531`) -/
+
+open Classical in
+/-- The phase cut to the strip `a ≤ J`: unchanged there, white (`ε + 1`) beyond. -/
+noncomputable def stripθ (θ : ℤ → ℤ → ℝ) (ε : ℝ) (J : ℤ) : ℤ → ℤ → ℝ := fun a b => if a ≤ J then θ a b else ε + 1
+
+theorem stripθ_black {θ : ℤ → ℤ → ℝ} {ε : ℝ} (hε : 0 ≤ ε) {J a b : ℤ} (h : |stripθ θ ε J a b| ≤ ε) :
+    a ≤ J ∧ |θ a b| ≤ ε := by
+  unfold stripθ at h
+  split_ifs at h with ha
+  · refine ⟨ha, h⟩
+  · rw [abs_of_pos (by linarith)] at h; linarith
+
+theorem cntW_stripθ (θ : ℤ → ℤ → ℝ) (ε : ℝ) {J : ℤ} (K : ℕ) (j l : ℤ) (hK : j + K ≤ J) (ω : ℕ → ℕ) :
+    cntW (stripθ θ ε J) ε K (j, l) ω = cntW θ ε K (j, l) ω := by
+  unfold cntW
+  refine Finset.sum_congr rfl fun i hi => ?_
+  have hi' := Finset.mem_range.mp hi
+  have hle : j + ((i + 1 : ℕ) : ℤ) ≤ J := by push_cast; omega
+  simp only [stripθ, if_pos hle]
+
+open Classical in
+/-- **P4 for Tao's phase.** For every `K₀` and `ζ > 0` there are `n₀`, `s₀`, `R₀` such that for `R ≥ R₀` with Tao's smallness
+conditions, from any point of Tao's triangle family at depth `s ≥ s₀` inside the strip (`j + K ≤ J`, `2(J − 1) < n`), few white renewal
+points within `K` steps cost at most a late first passage plus `ζ`. -/
+theorem P4_tao (K0 : ℕ) {ζ : ℝ} (hζ : 0 < ζ) : ∃ n0 s0 R0 : ℕ, ∀ s, s0 ≤ s → ∀ R, R0 ≤ R →
+    ∀ {n : ℕ} {ξ : ZMod (3 ^ n)}, ¬ 3 ∣ ξ.val → ∀ {ε : ℝ}, 0 < ε → (18 : ℝ) ^ R * ε ≤ 1 / 100 → 1 ≤ R →
+    ∀ {J : ℤ}, 2 * (J - 1) < n → ∀ Δ ∈ BlackTris (taoθ n ξ) ε R, ∀ j l : ℤ, 1 ≤ j →
+    InTri Δ.1 Δ.2.1 Δ.2.2 ε (j, l) → (s : ℤ) = Δ.2.1 - l → ∀ K : ℕ, j + K ≤ J →
+      P {ω | cntW (taoθ n ξ) ε K (j, l) ω ≤ K0} ≤
+        (∑' p : ℕ × ℕ, if K < p.1 + n0 then P (FP s p.1 p.2) else 0) + ENNReal.ofReal ζ := by
+  obtain ⟨n0, s0, hP4⟩ := P4_small K0 hζ
+  obtain ⟨R0, hR0⟩ := exit_black_le_half
+  refine ⟨n0, s0, R0, fun s hs R hR n ξ hξ ε hε hRε hR1 J hJ Δ hΔ j l hj hin hsl K hK => ?_⟩
+  set θ := taoθ n ξ
+  set θJ := stripθ θ ε J
+  -- the triangle assignment
+  have hex : ∀ y : ℤ × ℤ, 1 ≤ y.1 → y.1 ≤ J → |θ y.1 y.2| ≤ ε →
+      ∃ js ls : ℤ, 1 ≤ js ∧ js ≤ y.1 ∧ y.2 ≤ ls ∧ InTri js ls |θ js ls| ε y ∧
+        (∀ q, InTri js ls |θ js ls| ε q → |θ q.1 q.2| ≤ ε) ∧
+        (∀ q : ℤ × ℤ, 1 ≤ q.1 → ¬ InTri js ls |θ js ls| ε q →
+          (∃ q0, InTri js ls |θ js ls| ε q0 ∧ |q.1 - q0.1| ≤ R ∧ |q.2 - q0.2| ≤ R) → ε < |θ q.1 q.2|) :=
+    fun y h1 h2 hb => tao_black_triangle hξ hε hRε hR1 hJ h1 h2 hb
+  let tri : ℤ × ℤ → ℤ × ℤ × ℝ := fun y =>
+    if h : 1 ≤ y.1 ∧ y.1 ≤ J ∧ |θ y.1 y.2| ≤ ε then
+      ((hex y h.1 h.2.1 h.2.2).choose, (hex y h.1 h.2.1 h.2.2).choose_spec.choose,
+        |θ (hex y h.1 h.2.1 h.2.2).choose (hex y h.1 h.2.1 h.2.2).choose_spec.choose|)
+    else (0, 0, 0)
+  have htriθ : ∀ y : ℤ × ℤ, 1 ≤ y.1 → y.1 ≤ J → |θ y.1 y.2| ≤ ε →
+      tri y ∈ BlackTris θ ε R ∧ InTri (tri y).1 (tri y).2.1 (tri y).2.2 ε y ∧ 0 ≤ (tri y).2.2 := by
+    intro y h1 h2 hb
+    have h : 1 ≤ y.1 ∧ y.1 ≤ J ∧ |θ y.1 y.2| ≤ ε := ⟨h1, h2, hb⟩
+    obtain ⟨hjs, -, -, hinT, hbl, hwh⟩ := (hex y h1 h2 hb).choose_spec.choose_spec
+    simp only [tri, dif_pos h]
+    refine ⟨⟨hjs, rfl, hbl, hwh⟩, hinT, abs_nonneg _⟩
+  have htri : ∀ y : ℤ × ℤ, 1 ≤ y.1 → |θJ y.1 y.2| ≤ ε →
+      tri y ∈ BlackTris θ ε R ∧ InTri (tri y).1 (tri y).2.1 (tri y).2.2 ε y ∧ 0 ≤ (tri y).2.2 := by
+    intro y h1 hb
+    obtain ⟨h2, hb'⟩ := stripθ_black hε.le hb
+    refine htriθ y h1 h2 hb'
+  have hhalf : ∀ y : ℤ × ℤ, 1 ≤ y.1 → |θJ y.1 y.2| ≤ ε →
+      ∑' p : ℕ × ℕ, (if |θJ (y.1 + p.1) (y.2 + p.2)| ≤ ε then P (FP ((tri y).2.1 - y.2).toNat p.1 p.2) else 0) ≤ 1 / 2 := by
+    intro y h1 hb
+    obtain ⟨hmem, hinT, -⟩ := htri y h1 hb
+    have hls : y.2 ≤ (tri y).2.1 := hinT.2.1
+    refine le_trans (ENNReal.tsum_le_tsum fun p => ?_)
+      (hR0 R hR θ ε (tri y) hmem y.1 y.2 hinT h1 ((tri y).2.1 - y.2).toNat (by omega))
+    by_cases hp : |θJ (y.1 + p.1) (y.2 + p.2)| ≤ ε
+    · rw [if_pos hp, if_pos (stripθ_black hε.le hp).2]
+    · rw [if_neg hp]; refine zero_le
+  have key := hP4 s hs θJ ε tri (BlackTris θ ε R) (sameCorner_blackTris θ ε hR1) htri hhalf Δ hΔ j l hj hin hsl K
+  rw [show {ω | cntW θ ε K (j, l) ω ≤ K0} = {ω | cntW θJ ε K (j, l) ω ≤ K0} by
+    ext ω; simp only [Set.mem_ofPred_eq, θJ, cntW_stripθ θ ε K j l hK]]
+  refine key
 
 end Riemann.Collatz.Tao.Walk

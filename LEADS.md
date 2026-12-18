@@ -3734,3 +3734,13 @@ Next: package this as `∃ params, P(cntW K ≤ K₀) ≤ late + small` for all 
    `late_08_small` handles.
 4. **The Case 3 assembly (P5).** `QG ≤ P(wcount ≤ K₀) + (1−2ε²)^{K₀+1}` (`QG_le_few_white`), combined with `QG_le_mul_sup` and
    `QG_rest_le`, then `half_le_of_hM`.
+
+## `531` — P4 for Tao's phase
+
+`P4_tao` resolves `LEADS 530` item 1 without refactoring the chain lemmas. The cut phase `stripθ` is white past `J`. Its black points lie in
+the strip, where `tao_black_triangle` supplies triangles, and its black landings are a subset of `taoθ`'s. Remaining for Case 3 (P5):
+1. **θ/φ.** `Qt` uses `φ` and `wcount ε φ`. `wcount_eq_cntW` needs `φ a b = θ(a+1, b+3)`. Check that this is the 495 coordinate change
+   (`Qt_case2_tao` / `taoθ`).
+2. **Late term.** `Σ_p 1[K < p₁ + n₀] P(FP s p)` with `K = N − j''`, by `late_08_small`-type tails. `s ≤ m`-type depth comes from
+   (7.52)/496.
+3. **Combine** with `QG_le_few_white`, `QG_le_mul_sup`, `QG_rest_le`, and `half_le_of_hM` to get `Qt ≤ m^{−A}·M` in Case 3.

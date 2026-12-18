@@ -3714,3 +3714,11 @@ P4 in explicit form; then choose parameters with `lemma710_large` per block.
 chosen independently of `G`. They are not, so pick `G` last: `n₀ ≤ C(K₀, Rr, s')·G`. That needs `s'` to be independent of `G`, which fails
 because `τ q` (and therefore `s' q`) grows with `G`. To resolve: either accept `G ≍ log(τ Rr)` with `τ Rr` bounded independently of `G`
 through a gap-free bound, or bound gaps blockwise.
+
+## `529` — the ordering issue of `LEADS 528` resolved
+
+`LEADS 528`'s closing paragraph went in circles. Here is the resolution. `win_block_small` needs only `s'_q ≥ L·(w_q + 1)` with `L` depending
+on `η` alone, and `w_q = τ q + M`. Take `s'_q = L·(τ q + M + 1)`. Then `τ (q+1) = τ q + M + s'_q/2 + 1 + G ≤ (1 + L)(τ q + M + 1) + G`, so
+`τ Rr ≤ C(L, K₀, Rr)·G` is linear in `G`. Then `n₀(3/4)^G = (τ Rr + 1)(3/4)^G → 0` as `G → ∞`, with `η`, `L`, `K₀`, `Rr` fixed first.
+Choice order: `K₀`, then `Rr`, then `η` per block, then `L`, then `G`, then `s₀` (max over the `Rr` blocks from `win_block_small`).
+Next: package this as `∃ params, P(cntW K ≤ K₀) ≤ late + small` for all large `s`.

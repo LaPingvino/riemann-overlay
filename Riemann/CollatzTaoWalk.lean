@@ -131,6 +131,9 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
   `chainS_finishes` now assumes its size bound for blocks `q < Q`.
 * `528`: `P_no_FP` (first passage is a.s.) and **`P_cntW_few`** (P4 in explicit form):
   `P(cntW K (j,l) ≤ K₀) ≤ Σ_p 1[K < p₁ + n₀]·P(FP s p) + n₀(3/4)^G + 2^{K₀}(3/4)^{Rr} + Σ_{q<Rr} Σ_p P(FP s p ∩ Win_q)`.
+* `529`: `Chold_nonneg`, `nine_pow_div_le`, `two_exp_le`, and **`win_block_small`**: for every `η > 0` there is `L` such that for every
+  window length `w`, eventually in `s`, `Σ_p P(FP s p ∩ Win w s') ≤ η` whenever `s' ≥ L·(w+1)`. The parameters fed to `lemma710_large`
+  are `y = 3/2`, `c = 6w + c₀`, `a = b + c`, and `h − a = 4L'(a+w+1)`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -5047,5 +5050,101 @@ theorem P_cntW_few (θ : ℤ → ℤ → ℝ) (ε : ℝ) (tri : ℤ × ℤ → �
           ∑ q ∈ range Rr, ∑' p : ℕ × ℕ, P (FP s p.1 p.2 ∩ Win 𝒯 ε j l p.1 (τ q + M) (s' q)) := by
         rw [ENNReal.tsum_add, ENNReal.tsum_add, ENNReal.tsum_mul_right, Summable.tsum_finsetSum fun _ _ => ENNReal.summable]
     _ = _ := by rw [tsum_FP_eq_one, one_mul]
+
+/-! ## Lemma 7.10 per block, uniformly (`SESSION 529`) -/
+
+theorem Chold_nonneg : 0 ≤ Chold := tsum_nonneg fun p => mul_nonneg (hold_nonneg _ _) (by positivity)
+
+theorem nine_pow_div_le (w c0 : ℕ) : (9 : ℝ) ^ w / (3 / 2) ^ (6 * w + c0) ≤ (2 / 3) ^ c0 := by
+  rw [div_le_iff₀ (by positivity), pow_add, pow_mul]
+  have h6 : (9 : ℝ) ^ w ≤ ((3 / 2) ^ 6) ^ w := pow_le_pow_left₀ (by norm_num) (by norm_num) w
+  have hc : (2 / 3 : ℝ) ^ c0 * (3 / 2) ^ c0 = 1 := by rw [← mul_pow]; norm_num
+  calc (9 : ℝ) ^ w ≤ ((3 / 2) ^ 6) ^ w := h6
+    _ = (2 / 3) ^ c0 * (((3 / 2) ^ 6) ^ w * (3 / 2) ^ c0) := by
+        rw [mul_left_comm, hc, mul_one]
+
+theorem two_exp_le (T : ℕ) (hT : 1 ≤ T) : 2 * Real.exp (-(2 * (T : ℝ) ^ 2)) ≤ 1 / T := by
+  have hT' : (1 : ℝ) ≤ T := by exact_mod_cast hT
+  have he : 2 * (T : ℝ) ^ 2 + 1 ≤ Real.exp (2 * (T : ℝ) ^ 2) := by
+    have := Real.add_one_le_exp (2 * (T : ℝ) ^ 2); linarith
+  rw [Real.exp_neg, ← div_eq_mul_inv, div_le_div_iff₀ (Real.exp_pos _) (by positivity)]
+  nlinarith
+
+/-- **Lemma 7.10 per block, uniformly.** For every `η > 0` there is a multiplier `L` such that for every window length `w`, eventually in
+`s`, Lemma 7.10's window event with size `s' ≥ L·(w+1)` has probability `≤ η`. -/
+theorem win_block_small {η : ℝ} (hη : 0 < η) : ∃ L : ℕ, ∀ w : ℕ, ∃ s0 : ℕ, ∀ s, s0 ≤ s →
+    ∀ {ε : ℝ} {𝒯 : Set (ℤ × ℤ × ℝ)}, SameCorner ε 𝒯 → ∀ {Δ : ℤ × ℤ × ℝ}, Δ ∈ 𝒯 → ∀ {j l : ℤ},
+      InTri Δ.1 Δ.2.1 Δ.2.2 ε (j, l) → (s : ℤ) = Δ.2.1 - l → ∀ s' : ℤ, ((L * (w + 1) : ℕ) : ℤ) ≤ s' →
+      ∑' p : ℕ × ℕ, P (FP s p.1 p.2 ∩ Win 𝒯 ε j l p.1 w s') ≤ ENNReal.ofReal η := by
+  have hC := Chold_nonneg
+  set C1 : ℝ := 185220 * Real.sqrt 2 * Chold with hC1def
+  have hC1 : 0 ≤ C1 := by positivity
+  have hη5 : 0 < η / 5 := by positivity
+  -- `T`
+  obtain ⟨T0, hT0⟩ := exists_nat_gt (5 / η)
+  set T := max T0 1 with hTdef
+  have hT1 : 1 ≤ T := le_max_right _ _
+  have hTη : 2 * Real.exp (-(2 * (T : ℝ) ^ 2)) ≤ η / 5 := by
+    refine (two_exp_le T hT1).trans ?_
+    have hTge : 5 / η < T := lt_of_lt_of_le hT0 (by exact_mod_cast le_max_left _ _)
+    rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+    rw [div_lt_iff₀ hη] at hTge
+    linarith
+  -- `b`
+  obtain ⟨b, hb⟩ := exists_pow_lt_of_lt_one (show 0 < η / 5 / (441 * Chold + 1) by positivity)
+    (show (20 / 21 : ℝ) < 1 by norm_num)
+  have hbη : 441 * Chold * (20 / 21) ^ (b + 1) ≤ η / 5 := by
+    have h1 : (20 / 21 : ℝ) ^ (b + 1) ≤ (20 / 21) ^ b := pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
+    have h2 : 441 * Chold * (20 / 21 : ℝ) ^ b ≤ (441 * Chold + 1) * (η / 5 / (441 * Chold + 1)) := by
+      have : 441 * Chold ≤ 441 * Chold + 1 := by linarith
+      calc 441 * Chold * (20 / 21 : ℝ) ^ b ≤ (441 * Chold + 1) * (20 / 21) ^ b := by gcongr
+        _ ≤ _ := by gcongr
+    rw [mul_div_cancel₀ _ (by positivity)] at h2
+    calc 441 * Chold * (20 / 21 : ℝ) ^ (b + 1) ≤ 441 * Chold * (20 / 21) ^ b := by gcongr
+      _ ≤ η / 5 := h2
+  -- `c0`
+  obtain ⟨c0, hc0⟩ := exists_pow_lt_of_lt_one hη5 (show (2 / 3 : ℝ) < 1 by norm_num)
+  -- `L'`
+  obtain ⟨L', hL'⟩ := exists_nat_gt (12 * (2 * T + 1) * C1 / (η / 5))
+  have hL'pos : (0 : ℝ) < L' := lt_of_le_of_lt (by positivity) hL'
+  have hL'1 : 1 ≤ L' := by exact_mod_cast hL'pos
+  refine ⟨(1 + 4 * L') * (b + c0 + 7), fun w => ?_⟩
+  set c := 6 * w + c0 with hc
+  set a := b + c with ha
+  set D := a + w + 1 with hD
+  set h : ℤ := a + 4 * (L' * D) with hh
+  set x : ℤ := L' * D with hx
+  have hx0 : 0 ≤ x := by positivity
+  have hxh : (9 : ℝ) ^ x ≤ (2 : ℝ) ^ (h - a) := by
+    rw [show h - a = 4 * x by rw [hh, hx]; ring, zpow_mul (2 : ℝ) 4 x]
+    have : (9 : ℝ) ≤ (2 : ℝ) ^ (4 : ℤ) := by norm_num
+    refine zpow_le_zpow_left₀ hx0 (by norm_num) this
+  obtain ⟨s0, hs0⟩ := lemma710_large (a := a) (b := b) (c := c) (τ := w) T hT1 (by omega) (h := h) (x := x)
+    (by rw [hh]; nlinarith) hx0 hxh (y := 3 / 2) (by norm_num) (by norm_num) (δ := η / 5) hη5
+  refine ⟨s0, fun s hs ε 𝒯 h𝒯 Δ hΔ j l hin hsl s' hs' => ?_⟩
+  have hhs' : h ≤ s' := by
+    refine le_trans ?_ hs'
+    have hN : a + 4 * (L' * D) ≤ (1 + 4 * L') * (b + c0 + 7) * (w + 1) := by
+      simp only [hD, ha, hc]
+      nlinarith [Nat.zero_le ((b + c0) * w), Nat.zero_le (L' * ((b + c0) * w)), Nat.zero_le (L' * w)]
+    rw [hh, hx]; exact_mod_cast hN
+  have key := hs0 s hs h𝒯 hΔ hin hsl s' hhs'
+  rw [ENNReal.tsum_prod (f := fun a b => P (FP s a b ∩ Win 𝒯 ε j l a w s'))]
+  refine key.trans (ENNReal.ofReal_le_ofReal ?_)
+  have hxn : (x.toNat : ℝ) = (L' : ℝ) * D := by
+    rw [hx, show ((L' : ℤ) * (D : ℤ)) = ((L' * D : ℕ) : ℤ) by push_cast; ring, Int.toNat_natCast]; push_cast; ring
+  have hnear : 6 * (2 * T + 1) * (2 * (a + w) + 1) * C1 / (x.toNat + 1) ≤ η / 5 := by
+    rw [hxn, div_le_iff₀ (by positivity)]
+    have hDw : (2 * ((a : ℝ) + w) + 1) ≤ 2 * D := by rw [hD]; push_cast; linarith
+    have hL2 : 12 * (2 * T + 1) * C1 < (η / 5) * L' := by have := (div_lt_iff₀ hη5).mp hL'; linarith
+    have hD1 : (1 : ℝ) ≤ D := by rw [hD]; push_cast; linarith
+    calc 6 * (2 * (T : ℝ) + 1) * (2 * (a + w) + 1) * C1 ≤ 6 * (2 * T + 1) * (2 * D) * C1 := by gcongr
+      _ = 12 * (2 * T + 1) * C1 * D := by ring
+      _ ≤ (η / 5) * L' * D := by gcongr
+      _ ≤ η / 5 * (L' * D + 1) := by nlinarith
+  have hinc : ((3 / 2 : ℝ) ^ 2 / (2 - 3 / 2) ^ 2) ^ w / (3 / 2) ^ c ≤ η / 5 := by
+    rw [show ((3 / 2 : ℝ) ^ 2 / (2 - 3 / 2) ^ 2) = 9 by norm_num, hc]
+    refine (nine_pow_div_le w c0).trans hc0.le
+  linarith
 
 end Riemann.Collatz.Tao.Walk

@@ -380,3 +380,7 @@ import Riemann
 -- 528: P4 explicit
 #print axioms Riemann.Collatz.Tao.Walk.P_no_FP
 #print axioms Riemann.Collatz.Tao.Walk.P_cntW_few
+-- 529: Lemma 7.10 per block
+#print axioms Riemann.Collatz.Tao.Walk.nine_pow_div_le
+#print axioms Riemann.Collatz.Tao.Walk.two_exp_le
+#print axioms Riemann.Collatz.Tao.Walk.win_block_small

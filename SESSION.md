@@ -23669,3 +23669,22 @@ a finite block plan.
 **Ledger.** Unchanged.
 
 **Might-mean:** P4 reduces to parameter choice. `LEADS 528` flags an ordering issue between `G` and the block sizes.
+
+## 529 — Lemma 7.10 per block, uniformly
+
+**Piece (Joop, 2026-12-18).** "continue". `528` was pushed as `cf7a107`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `Chold_nonneg`. `nine_pow_div_le`: `9^w / (3/2)^{6w + c₀} ≤ (2/3)^{c₀}`, since `(3/2)^6 ≥ 9`. `two_exp_le`: `2e^{−2T²} ≤ 1/T` for
+  `T ≥ 1`.
+* **`win_block_small`**: `∀ η > 0, ∃ L, ∀ w, ∃ s₀, ∀ s ≥ s₀`, for every `SameCorner` family, member `Δ ∋ (j,l)` with `s = ls − l`, and
+  `s' ≥ L(w+1)`: `Σ'_p P(FP s p ∩ Win 𝒯 ε j l p₁ w s') ≤ ofReal η`. The `lemma710_large` parameters are:
+  - `T > 5/η`; `b` with `441·Chold·(20/21)^{b+1} ≤ η/5`; `c₀` with `(2/3)^{c₀} ≤ η/5`; `L' > 60(2T+1)C₁/η`;
+  - `y = 3/2`, `c = 6w + c₀`, `a = b + c`, `x = L'(a+w+1)`, `h = a + 4x` (`9^x ≤ 16^x`);
+  - the near term is `≤ 12(2T+1)C₁/L' ≤ η/5`, and `L = (1 + 4L')(b + c₀ + 7)` gives `h ≤ L(w+1)`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 117 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the block sizes can grow linearly in the window, so the parameter ordering of `LEADS 528` resolves (`LEADS 529`).

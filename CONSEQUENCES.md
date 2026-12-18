@@ -159,6 +159,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Renewal gaps are short: for G ≥ 1, P(some G consecutive steps before W contain no renewal) ≤ W·(3/4)^G | `P_not_Gaps` (CollatzTaoWalk) |
 | After first passage over s, few white renewals force a renewal gap, a finished trial chain with ≤ K₀ white landings from the landing point, or a Lemma 7.10 window event for some block | `fp_few_white_cases` (CollatzTaoWalk) |
 | P4 explicit: P(≤ K₀ white renewals from (j,l) within K steps) ≤ P(late first passage) + n₀(3/4)^G + 2^{K₀}(3/4)^R + Σ over blocks of Lemma 7.10's window events after first passage | `P_cntW_few` (CollatzTaoWalk) |
+| Lemma 7.10 per block, uniformly: for every η > 0 there is L such that for any window length w, eventually in s, the window event after first passage with triangle size s' ≥ L(w+1) has probability ≤ η | `win_block_small` (CollatzTaoWalk) |
 
 ## Proven in the literature, not formalised here
 

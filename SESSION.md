@@ -23420,3 +23420,20 @@ window form. The asymptotic parameter choice is next (`LEADS 512`).
 **Ledger.** Unchanged.
 
 **Might-mean:** P2 is done without stopping times (`LEADS 515`). P3 is next.
+
+## 516 — the remainder bound from the induction hypothesis
+
+**Piece (Joop, 2026-12-18).** "Keep iterating." `515` was pushed as `dccc943`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `FP_zero_sub`: `FP 0 j' l' ⊆ {ω | ∀ t < j'−1, ω t ≠ 3}`. A `3` at an earlier step `t` would give `B_{t+1} ≥ 3 > 0` before `j'`.
+* `no_FP_zero_sub`: `(⋃_{j' ≤ K} ⋃_{l'} FP 0 j' l')ᶜ ⊆ {ω | ∀ t < K, ω t ≠ 3}`. The least `t < K` with `ω t = 3` (`Nat.find`) gives a first passage over `0` at `t + 1`.
+* **`QG_rest_le`** (P3 of `LEADS 514`): `QG_le_FP` at level `0`. Each term `cw · QG` is `Qt` at the next renewal, which `hM` bounds by
+  `M/max(N−j',1)^A`: at most `M(2/K)^A` when the renewal comes by `K/2`, and at most `M` after. Renewals after `K/2` have probability
+  `≤ (3/4)^{K/2}`, from `FP_disjoint`, `FP_zero_sub` and `P_no_three`. The no-renewal remainder is `≤ (3/4)^K`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 104 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** with P1–P3 in place, Case 3 is down to P4, the chance of few white steps (`LEADS 516`).

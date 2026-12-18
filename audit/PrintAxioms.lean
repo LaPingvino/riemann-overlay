@@ -330,3 +330,7 @@ import Riemann
 -- 515: QG is submultiplicative in time
 #print axioms Riemann.Collatz.Tao.Walk.QG_le_mul_sup
 #print axioms Riemann.Collatz.Tao.Walk.QG_le_few_white_mul
+-- 516: remainder bound from the induction hypothesis
+#print axioms Riemann.Collatz.Tao.Walk.FP_zero_sub
+#print axioms Riemann.Collatz.Tao.Walk.no_FP_zero_sub
+#print axioms Riemann.Collatz.Tao.Walk.QG_rest_le

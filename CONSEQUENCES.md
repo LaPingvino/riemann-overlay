@@ -146,6 +146,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Tao Lemma 7.10, asymptotic window form: for fixed T ≥ 1, a, b, c, τ, h, x, y and δ > 0, for all large s, P(visit to a member of size ≥ s' within τ steps after first passage over s) ≤ 2e^{−2T²} + δ + 441C(20/21)^{b+1} + (y²/(2−y)²)^τ/y^c + 6(2T+1)(2D+1)C'/(x+1) | `lemma710_large` (CollatzTaoWalk) |
 | QG is controlled by the chance of few white renewal steps: wprod ≤ (1−2ε²)^{#white renewal steps}, so QG K j l ≤ P(#white ≤ K₀) + (1−2ε²)^{K₀+1} (Tao's step (7.55) → (7.56)) | `QG_le_few_white` (CollatzTaoWalk) |
 | QG is submultiplicative in time: QG(K,j,l) ≤ QG(τ,j,l)·sup_{l''} QG(K−τ, j+τ, l''); hence QG(K,j,l) ≤ (P(#white renewal steps in the first τ ≤ K₀) + (1−2ε²)^{K₀+1})·Bnd | `QG_le_few_white_mul` (CollatzTaoWalk) |
+| Remainder bound from the induction hypothesis: if (max(N−j',1))^A·Qt(N,j',l') ≤ M on (N−m, N], then QG(K, j'', l'') ≤ M(2/K)^A + M(3/4)^{K/2} + (3/4)^K for N − m ≤ j'', K = N − j'' ≥ 2, uniformly in l'' | `QG_rest_le` (CollatzTaoWalk) |
 
 ## Proven in the literature, not formalised here
 

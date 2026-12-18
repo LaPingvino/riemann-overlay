@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| Remainder from `hM`: `QG(K, j'', ·) ≤ M(2/K)^A + M(3/4)^{K/2} + (3/4)^K` | proved (`516`) | `FP_zero_sub`, `no_FP_zero_sub`, `QG_rest_le` |
 | `QG` submultiplicative in time: `QG(K) ≤ QG(τ)·sup QG(K−τ, j+τ, ·)` | proved (`515`) | `QG_le_mul_sup`, `QG_le_few_white_mul` |
 | `QG ≤ P(#white renewal steps ≤ K₀) + (1−2ε²)^{K₀+1}` | proved (`514`) | `wcount`, `wprod_le_pow_wcount`, `QG_le_few_white` |
 | Tao's Lemma 7.10, asymptotic: `≤ 2e^{−2T²} + δ + tails + 6(2T+1)(2D+1)C'/(x+1)` for large `s` | proved (`513`) | `near_asymp_bound`, `params710`, `lemma710_large` |

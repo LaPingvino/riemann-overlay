@@ -3571,3 +3571,13 @@ P4 must therefore bound `P(wcount_τ ≤ K₀)` for the walk from the black star
 covers the post-crossing renewals. Before first passage the walk is inside `Δ`, which is all black, so those steps contribute no whites. The
 whites come from the window after first passage, as in Tao. Next is P3: `Bnd` from `hM` via `QG_le_FP` at level `0` (the next renewal),
 uniform in `l''`.
+
+## `516` — P3 done; what Case 3 needs from P4
+
+Take `τ = m − K` with `K = ⌊m/10⌋` in `QG_le_few_white_mul`, and `Bnd` from `QG_rest_le`. Then `j'' = N − m + τ = N − K`, and
+`Bnd = M(2/K)^A + M(3/4)^{K/2} + (3/4)^K ≤ M·20^A m^{−A}·(1 + o(1))`, using `M ≥ 1/2` (`half_le_of_hM`). So
+`Qt(N−m, l) ≤ QG(m, N−m, l) ≤ (P(wcount_τ ≤ K₀) + (1−2ε²)^{K₀+1}) · 21^A m^{−A} M` for large `m`. Case 3 follows once
+`P(wcount_τ ≤ K₀) + (1−2ε²)^{K₀+1} ≤ 21^{−A}`. The constant is `21^{−A}` rather than Tao's `10^{−A−1}`, because `K = m/10` gives `(2/K)^A = 20^A m^{−A}`.
+Choose `K₀ ≍ A/ε²` so that `(1−2ε²)^{K₀+1} ≤ 21^{−A}/2`. P4 must then give `P(wcount_τ ≤ K₀) ≤ 21^{−A}/2` for the walk from a black
+`(j,l) ∈ Δ` with `s > m/log² m`. Next: P4's first input, a uniform (7.51). From any point of a family triangle, first passage over its top
+lands white with probability `≥ 1/2`.

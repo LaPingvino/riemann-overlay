@@ -95,6 +95,9 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
   `QG K j l ≤ P(wcount ≤ K₀) + (1−2ε²)^{K₀+1}`. This is Tao's step from (7.55) to (7.56), with `cw`'s factor `1 − 2ε²`.
 * `515`: **`QG_le_mul_sup`** (`QG(K,j,l) ≤ QG(τ,j,l) · sup_{l''} QG(K−τ, j+τ, l'')`, by induction on `τ` through the grid recursion) and
   **`QG_le_few_white_mul`** (`QG(K,j,l) ≤ (P(wcount_τ ≤ K₀) + (1−2ε²)^{K₀+1}) · Bnd`): P1 and P2 of `LEADS 514`.
+* `516`: `FP_zero_sub`, `no_FP_zero_sub`, and **`QG_rest_le`** (P3): under the induction hypothesis `hM` on `(N − m, N]`, for `N − m ≤ j''` and
+  `K = N − j'' ≥ 2`, `QG(K, j'', l'') ≤ M(2/K)^A + M(3/4)^{K/2} + (3/4)^K` for every `l''`. It uses `QG_le_FP` at level `0` (the next renewal) and
+  a split at `K/2`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -3823,5 +3826,144 @@ theorem QG_le_few_white_mul {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (�
   have hB0 : 0 ≤ Bnd := le_trans (QG_bounds hε hε1 φ _ _ _).1 (hB 0)
   refine (QG_le_mul_sup hε hε1 φ τ K j l hτ hB).trans ?_
   refine mul_le_mul_of_nonneg_right (QG_le_few_white hε hε1 φ τ j l K0) hB0
+
+/-! ## The remainder bound from the induction hypothesis (`SESSION 516`) -/
+
+/-- First passage over level `0` at time `j'` means no renewal before: steps `0, …, j'−2` avoid `3`. -/
+theorem FP_zero_sub (j' l' : ℕ) : FP 0 j' l' ⊆ {ω | ∀ t < j' - 1, ω (0 + t) ≠ 3} := by
+  intro ω hω t ht h3
+  obtain ⟨-, -, -, -, hf⟩ := hω
+  have := hf (t + 1) (by omega) (by omega) (by simpa using h3)
+  have hB : 3 ≤ B (t + 1) ω := by
+    simp only [B, Finset.sum_range_succ]; simp only [zero_add] at h3; omega
+  omega
+
+/-- No renewal within `K` steps forces `K` steps without `3`. -/
+theorem no_FP_zero_sub (K : ℕ) : (⋃ j' ∈ range (K + 1), ⋃ l' : ℕ, FP 0 j' l')ᶜ ⊆ {ω | ∀ t < K, ω (0 + t) ≠ 3} := by
+  classical
+  intro ω hω t ht h3
+  refine hω ?_
+  have hex : ∃ t, t < K ∧ ω t = 3 := ⟨t, ht, by simpa using h3⟩
+  obtain ⟨ht0K, ht03⟩ := Nat.find_spec hex
+  refine Set.mem_iUnion₂.mpr ⟨Nat.find hex + 1, Finset.mem_range.mpr (by omega),
+    Set.mem_iUnion.mpr ⟨B (Nat.find hex + 1) ω, ?_⟩⟩
+  refine ⟨by omega, by simpa using ht03, rfl, ?_, fun i hi1 hi2 hi3 => ?_⟩
+  · simp only [B, Finset.sum_range_succ]; omega
+  · exfalso
+    have := Nat.find_min hex (show i - 1 < Nat.find hex by omega)
+    refine this ⟨by omega, hi3⟩
+
+/-- **P3 of `LEADS 514`: the remainder bound from the induction hypothesis.** Let `hM` hold on `(N − m, N]`, `N − m ≤ j''`, and
+`K = N − j'' ≥ 2`. Then `QG(K, j'', l'') ≤ M (2/K)^A + M (3/4)^{K/2} + (3/4)^K` for every `l''`. -/
+theorem QG_rest_le {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) {N m A : ℕ} {M : ℝ} (hM0 : 0 ≤ M)
+    (hM : ∀ (j' : ℕ) (l' : ℤ), N - m < j' → j' ≤ N → (max ((N : ℝ) - j') 1) ^ A * Qt ε φ N j' l' ≤ M)
+    {j'' : ℕ} (hj : N - m ≤ j'') (hK : 2 ≤ N - j'') (l'' : ℤ) :
+    QG ε φ (N - j'') j'' l'' ≤ M * (2 / ((N - j'' : ℕ) : ℝ)) ^ A + M * (3 / 4) ^ ((N - j'') / 2) + (3 / 4) ^ (N - j'') := by
+  classical
+  set K := N - j''
+  have hKr : (2 : ℝ) ≤ K := by exact_mod_cast hK
+  have hQ := QG_le_FP hε hε1 φ K (j'' : ℤ) l'' 0
+  -- the per-term bound
+  set b : ℕ → ℝ := fun j' => if j' ≤ K / 2 then M * (2 / (K : ℝ)) ^ A else M
+  have hb : ∀ j' ∈ range (K + 1), ∀ l' : ℕ, P (FP 0 j' l') *
+      ENNReal.ofReal (cw ε φ ((j'' : ℤ) + j' - 1) (l'' + l' - 3) * QG ε φ (K - j') ((j'' : ℤ) + j') (l'' + l')) ≤
+      P (FP 0 j' l') * ENNReal.ofReal (b j') := by
+    intro j' hj' l'
+    rw [Finset.mem_range] at hj'
+    rcases Nat.eq_zero_or_pos j' with h0 | hpos
+    · have : P (FP 0 j' l') = 0 := measure_mono_null (fun ω hω => absurd hω.1 (by omega)) measure_empty
+      simp [this]
+    gcongr
+    have hQt : cw ε φ ((j'' : ℤ) + j' - 1) (l'' + l' - 3) * QG ε φ (K - j') ((j'' : ℤ) + j') (l'' + l') =
+        Qt ε φ N (j'' + j') (l'' + l') := by
+      simp only [Qt]; push_cast
+      rw [show N - (j'' + j') = K - j' by omega]
+    rw [hQt]
+    have hm := hM (j'' + j') (l'' + l') (by omega) (by omega)
+    have hQt0 : 0 ≤ Qt ε φ N (j'' + j') (l'' + l') :=
+      mul_nonneg (cw_bounds hε hε1 φ _ _).1 (QG_bounds hε hε1 φ _ _ _).1
+    have hmax1 : (1 : ℝ) ≤ max ((N : ℝ) - ((j'' + j' : ℕ) : ℝ)) 1 := le_max_right _ _
+    simp only [b]
+    split_ifs with hh
+    · have hlow : (K : ℝ) / 2 ≤ max ((N : ℝ) - ((j'' + j' : ℕ) : ℝ)) 1 := by
+        refine le_trans ?_ (le_max_left _ _)
+        have : ((K - K / 2 : ℕ) : ℝ) ≤ (N : ℝ) - ((j'' + j' : ℕ) : ℝ) := by
+          rw [← Nat.cast_sub (by omega)]; exact_mod_cast (by omega : K - K / 2 ≤ N - (j'' + j'))
+        have h2 : (K : ℝ) / 2 ≤ ((K - K / 2 : ℕ) : ℝ) := by
+          rw [Nat.cast_sub (Nat.div_le_self _ _)]
+          have := Nat.cast_div_le (α := ℝ) (m := K) (n := 2)
+          push_cast at this ⊢; linarith
+        linarith
+      have hpow : ((K : ℝ) / 2) ^ A ≤ (max ((N : ℝ) - ((j'' + j' : ℕ) : ℝ)) 1) ^ A :=
+        pow_le_pow_left₀ (by positivity) hlow A
+      have hpos : (0 : ℝ) < ((K : ℝ) / 2) ^ A := by positivity
+      calc Qt ε φ N (j'' + j') (l'' + l') ≤ M / ((K : ℝ) / 2) ^ A := by
+            rw [le_div_iff₀ hpos, mul_comm]; refine le_trans (mul_le_mul_of_nonneg_right hpow hQt0) hm
+        _ = M * (2 / (K : ℝ)) ^ A := by rw [div_eq_mul_inv, ← inv_pow, inv_div]
+    · have : (1 : ℝ) ≤ (max ((N : ℝ) - ((j'' + j' : ℕ) : ℝ)) 1) ^ A := one_le_pow₀ hmax1
+      nlinarith
+  -- sum the per-term bounds
+  have hsplit : ∑ j' ∈ range (K + 1), ∑' l' : ℕ, P (FP 0 j' l') * ENNReal.ofReal (b j') ≤
+      ENNReal.ofReal (M * (2 / (K : ℝ)) ^ A) + ENNReal.ofReal (M * (3 / 4) ^ (K / 2)) := by
+    have hsum1 : ∑ j' ∈ range (K + 1), ∑' l' : ℕ, P (FP 0 j' l') ≤ 1 := by
+      calc ∑ j' ∈ range (K + 1), ∑' l' : ℕ, P (FP 0 j' l') ≤ ∑' j', ∑' l', P (FP 0 j' l') := ENNReal.sum_le_tsum _
+        _ = 1 := by rw [← ENNReal.tsum_prod (f := fun j' l' => P (FP 0 j' l')), tsum_FP_eq_one]
+    have hlate : ∑ j' ∈ (range (K + 1)).filter (fun j' => ¬ j' ≤ K / 2), ∑' l' : ℕ, P (FP 0 j' l') ≤
+        ENNReal.ofReal ((3 / 4) ^ (K / 2)) := by
+      rw [← P_no_three 0 (K / 2)]
+      have hdisj : Pairwise (Function.onFun Disjoint fun p : ℕ × ℕ =>
+          if ¬ p.1 ≤ K / 2 then FP 0 p.1 p.2 else ∅) := by
+        intro p q hpq
+        have := FP_disjoint 0 hpq
+        simp only [Function.onFun] at this ⊢
+        split_ifs
+        all_goals first | refine this | simp
+      calc ∑ j' ∈ (range (K + 1)).filter (fun j' => ¬ j' ≤ K / 2), ∑' l' : ℕ, P (FP 0 j' l')
+          ≤ ∑' j', ∑' l', P (if ¬ j' ≤ K / 2 then FP 0 j' l' else ∅) := by
+            refine le_trans (Finset.sum_le_sum fun j' hj' => le_of_eq (tsum_congr fun l' => ?_)) (ENNReal.sum_le_tsum _)
+            simp only [Finset.mem_filter] at hj'
+            rw [if_pos hj'.2]
+        _ = P (⋃ p : ℕ × ℕ, if ¬ p.1 ≤ K / 2 then FP 0 p.1 p.2 else ∅) := by
+            rw [measure_iUnion hdisj (fun p => by
+                split_ifs <;> first | refine measurableSet_FP 0 p.1 p.2 | refine MeasurableSet.empty),
+              ENNReal.tsum_prod']
+        _ ≤ _ := by
+            refine measure_mono fun ω hω => ?_
+            obtain ⟨p, hp⟩ := Set.mem_iUnion.mp hω
+            split_ifs at hp with hh
+            all_goals first
+              | (simp at hp)
+              | (intro t ht; refine FP_zero_sub p.1 p.2 hp t (by omega))
+    rw [← Finset.sum_filter_add_sum_filter_not _ (fun j' => j' ≤ K / 2)]
+    refine add_le_add ?_ ?_
+    · calc ∑ j' ∈ (range (K + 1)).filter (fun j' => j' ≤ K / 2), ∑' l' : ℕ, P (FP 0 j' l') * ENNReal.ofReal (b j')
+          = ∑ j' ∈ (range (K + 1)).filter (fun j' => j' ≤ K / 2), ∑' l' : ℕ, P (FP 0 j' l') *
+              ENNReal.ofReal (M * (2 / (K : ℝ)) ^ A) :=
+            Finset.sum_congr rfl fun j' hj' => tsum_congr fun l' => by
+              simp only [Finset.mem_filter] at hj'; simp only [b, if_pos hj'.2]
+        _ = (∑ j' ∈ (range (K + 1)).filter (fun j' => j' ≤ K / 2), ∑' l' : ℕ, P (FP 0 j' l')) *
+              ENNReal.ofReal (M * (2 / (K : ℝ)) ^ A) := by
+            rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun j' _ => ENNReal.tsum_mul_right
+        _ ≤ 1 * ENNReal.ofReal (M * (2 / (K : ℝ)) ^ A) := by
+            gcongr
+            refine le_trans (Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun _ _ _ => zero_le) hsum1
+        _ = _ := one_mul _
+    · calc ∑ j' ∈ (range (K + 1)).filter (fun j' => ¬ j' ≤ K / 2), ∑' l' : ℕ, P (FP 0 j' l') * ENNReal.ofReal (b j')
+          = (∑ j' ∈ (range (K + 1)).filter (fun j' => ¬ j' ≤ K / 2), ∑' l' : ℕ, P (FP 0 j' l')) * ENNReal.ofReal M := by
+            rw [Finset.sum_mul]
+            refine Finset.sum_congr rfl fun j' hj' => ?_
+            simp only [Finset.mem_filter] at hj'
+            rw [← ENNReal.tsum_mul_right]
+            refine tsum_congr fun l' => by simp only [b, if_neg hj'.2]
+        _ ≤ ENNReal.ofReal ((3 / 4) ^ (K / 2)) * ENNReal.ofReal M := by gcongr
+        _ = _ := by rw [← ENNReal.ofReal_mul (by positivity), mul_comm]
+  have hrest : P (⋃ j' ∈ range (K + 1), ⋃ l' : ℕ, FP 0 j' l')ᶜ ≤ ENNReal.ofReal ((3 / 4) ^ K) := by
+    rw [← P_no_three 0 K]; refine measure_mono (no_FP_zero_sub K)
+  have htot : ENNReal.ofReal (QG ε φ K j'' l'') ≤
+      ENNReal.ofReal (M * (2 / (K : ℝ)) ^ A + M * (3 / 4) ^ (K / 2) + (3 / 4) ^ K) := by
+    refine hQ.trans ?_
+    rw [ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_add (by positivity) (by positivity)]
+    refine add_le_add ((Finset.sum_le_sum fun j' hj' => ENNReal.tsum_le_tsum fun l' => hb j' hj' l').trans hsplit) hrest
+  rwa [ENNReal.ofReal_le_ofReal_iff (by positivity)] at htot
 
 end Riemann.Collatz.Tao.Walk

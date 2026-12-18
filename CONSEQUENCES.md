@@ -133,6 +133,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | First passage is local in time (Tao (7.48), time half): P(renewal at step i, height l'') ≤ √2/√(i+1), hence Σ_l P(FP s j l) ≤ 185220·√2·C/√(j+1) for every level s | `tsum_FP_time_le` (CollatzTaoWalk) |
 | Lemma 7.4 uniqueness: two all-black triangles of a phase with white points within box distance R ≥ 1 outside them and corners at j ≥ 1 that share a point have the same corner (triangles are unit-step connected) | `tri_unique` (CollatzTaoBlack) |
 | Tao (7.48) in time with its Gaussian: Σ_l P(FP s j l) ≤ 1905120·√2·C·G(s+3−4j, j+1)/√(j+1), G(x,V) = e^{−x²/(64V)} + e^{−\|x\|/400} | `tsum_FP_time_gauss` (CollatzTaoWalk) |
+| Late first passage, sharp form: P(j_FP ≥ J) ≤ P(B_{i₀} ≤ s) + i₀·(3/4)^{J−i₀} (split at the last renewal; B monotone) | `tsum_FP_late_sharp` (CollatzTaoWalk) |
 
 ## Proven in the literature, not formalised here
 

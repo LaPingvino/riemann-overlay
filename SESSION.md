@@ -23190,3 +23190,20 @@ fetched again from arXiv and re-extracted. Case 3 was read again (`LEADS 496`).
 **Ledger.** Unchanged.
 
 **Might-mean:** the first-passage time's local law has Tao's Gaussian profile. The separated-set sum is next (`LEADS 502`).
+
+## 503 — late first passage, sharp form
+
+**Piece (Joop, 2026-12-18).** "Keep iterating." `502` was pushed as `3372278`. Planning Lemma 7.10's counting showed that concentration at
+scale `√s` needs Chernoff at `y → 1`. There, `tsum_FP_late_le`'s geometric sum over late renewals costs `1/(1−ρ) ≈ √s` (`LEADS 503`).
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `B_mono`: `B` is monotone in the index.
+* **`tsum_FP_late_sharp`**: `Σ_{j ≥ J} Σ_l P(FP s j l) ≤ P(B_{i₀} ≤ s) + i₀(3/4)^{J−i₀}`. The proof works on events. The disjoint first-passage
+  events are unioned. The last renewal `i` before `j` is `max'` of the filtered range. `i ≥ i₀` gives `B_{i₀} ≤ s` via `B_mono` and FP's
+  minimality. `i < i₀` gives a `3`-free run of length `J − i₀` from `i`, bounded by `P_no_three` and a union over `i < i₀`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 91 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the late tail is now one Chernoff event plus a run tail, with no geometric sum (`LEADS 503`).

@@ -275,3 +275,6 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.P_Aset_gauss
 #print axioms Riemann.Collatz.Tao.Walk.sum_succ_mul_pow_le'
 #print axioms Riemann.Collatz.Tao.Walk.tsum_FP_time_gauss
+-- 503: late first passage, sharp form
+#print axioms Riemann.Collatz.Tao.Walk.B_mono
+#print axioms Riemann.Collatz.Tao.Walk.tsum_FP_late_sharp

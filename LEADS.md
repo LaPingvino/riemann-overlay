@@ -3449,3 +3449,11 @@ A linear window does suffice for Tao's `(j', l_Δ) ∈ Δ` step, since the margi
 
 Next is the separated-set sum `Σ_{σ ∈ Σ} sup_{|x−σ| ≤ D} G(x − s/4, s)/√s ≤ C D (1/√s + 1/s')` for an `s'`-separated `Σ ⊆ ℤ`. This is
 deterministic real analysis: compare the sum to an integral of a unimodal profile.
+
+## `503` — the late tail without `1/(1−ρ)`
+
+[inferred] Concentration of `j_FP` at scale `T√s` follows from Chernoff at `y = 1 ∓ T/√s`: `log ρ(1−u) = 2log(1−u) − 2log(1+u) ≤ −4u`, and
+`−log(1−u) ≤ u + 2u²` for `u ≤ ½`, give `ρ^{i₀}/y^s ≤ e^{−u(4i₀−s) + 2su²} = e^{−2T²}` at `4i₀ − s = 4T√s`. `tsum_FP_late_le`'s `1/(1−ρ) ≈ √s/(4T)`
+would cost a `log m` factor in Lemma 7.10's union bound, and that bound must be uniform in `m`. `tsum_FP_late_sharp` removes it. Next: the
+two concentration inequalities, the late one via `tsum_FP_late_sharp` and `P_B_le_chernoff`, and the early one via `tsum_FP_early_le`. Then
+Lemma 7.10's counting uses `tsum_FP_time_le` (sup) on a window of width `T√s`.

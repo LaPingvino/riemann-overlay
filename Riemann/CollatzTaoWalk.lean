@@ -66,6 +66,8 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `502`: `gaussT` (Tao's profile `G(x,V) = e^{−x²/(64V)} + e^{−|x|/400}`), **`P_Aset_gauss`** (the renewal bound keeps `green_le`'s Gaussian,
   recentred at `x = s + 3 − 4j` at the cost `e^{(e+d)/50}`), `sum_succ_mul_pow_le'`, and **`tsum_FP_time_gauss`**:
   `Σ_l P(FP s j l) ≤ 1905120 √2 C · G(s+3−4j, j+1)/√(j+1)`. This is (7.48) in time with its shape, which Lemma 7.10's separation sum needs.
+* `503`: `B_mono`, and **`tsum_FP_late_sharp`**: `P(j_FP ≥ J) ≤ P(B_{i₀} ≤ s) + i₀ (3/4)^{J−i₀}`. This version drops `tsum_FP_late_le`'s factor
+  `1/(1−ρ)`, which blows up like `√s` at Chernoff parameters near `1`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -2969,5 +2971,67 @@ theorem tsum_FP_time_gauss (s j : ℕ) :
     _ ≤ 21 * (2 * Real.sqrt 2 * Φ * Chold * 35 * (1 / Real.sqrt (j + 1) * 1296)) := by
         gcongr; refine hK.trans (mul_le_mul_of_nonneg_left hsum2 (by positivity))
     _ = 1905120 * Real.sqrt 2 * Chold * Φ / Real.sqrt (j + 1) := by ring
+
+/-! ## Late first passage, sharp form (`SESSION 503`) -/
+
+theorem B_mono (ω : ℕ → ℕ) {i k : ℕ} (h : i ≤ k) : B i ω ≤ B k ω :=
+  Finset.sum_le_sum_of_subset (Finset.range_mono h)
+
+/-- **Late first passage, sharp form**: for `i₀ ≤ J`, `P(j_FP ≥ J) ≤ P(B_{i₀} ≤ s) + i₀ (3/4)^{J−i₀}`. Split at the last renewal `i`
+before first passage. If `i ≥ i₀`, then `B_{i₀} ≤ B_i ≤ s`. If `i < i₀`, then the steps `i, …, i + J − i₀ − 1` contain no `3`. -/
+theorem tsum_FP_late_sharp (s J i0 : ℕ) (hi0 : i0 ≤ J) :
+    ∑' j, ∑' l, (if J ≤ j then P (FP s j l) else 0) ≤
+      P {ω | B i0 ω ≤ s} + ENNReal.ofReal (i0 * (3 / 4) ^ (J - i0)) := by
+  classical
+  set F : ℕ × ℕ → Set (ℕ → ℕ) := fun p => if J ≤ p.1 then FP s p.1 p.2 else ∅
+  have hdisj : Pairwise (Function.onFun Disjoint F) := by
+    intro p q hpq
+    have := FP_disjoint s hpq
+    simp only [Function.onFun, F] at this ⊢
+    split_ifs
+    · refine this
+    all_goals simp
+  have hmeas : ∀ p, MeasurableSet (F p) := fun p => by
+    simp only [F]; split_ifs
+    · refine measurableSet_FP s p.1 p.2
+    · refine MeasurableSet.empty
+  have e : ∑' j, ∑' l, (if J ≤ j then P (FP s j l) else 0) = P (⋃ p, F p) := by
+    rw [measure_iUnion hdisj hmeas, ENNReal.tsum_prod']
+    refine tsum_congr fun j => tsum_congr fun l => ?_
+    simp only [F]; split_ifs <;> simp
+  rw [e]
+  have hsub : (⋃ p, F p) ⊆ {ω | B i0 ω ≤ s} ∪ ⋃ i ∈ range i0, {ω | ∀ t < J - i0, ω (i + t) ≠ 3} := by
+    intro ω hω
+    obtain ⟨⟨j, l⟩, hp⟩ := Set.mem_iUnion.mp hω
+    simp only [F] at hp
+    split_ifs at hp with hJ
+    · obtain ⟨hj1, -, -, -, hfirst⟩ := hp
+      set S := (range j).filter (fun k => k = 0 ∨ ω (k - 1) = 3)
+      have hS : S.Nonempty := ⟨0, by simp [S]; omega⟩
+      set i := S.max' hS
+      have hiS : i ∈ S := S.max'_mem hS
+      simp only [S, Finset.mem_filter, Finset.mem_range] at hiS
+      obtain ⟨hij, hren⟩ := hiS
+      have hBi : B i ω ≤ s := by
+        rcases Nat.eq_zero_or_pos i with h0 | hpos
+        · rw [h0]; simp [B]
+        · rcases hren with h0' | h3
+          · omega
+          · refine hfirst i hpos hij h3
+      by_cases hi : i0 ≤ i
+      · left; refine le_trans (B_mono ω hi) hBi
+      · right
+        refine Set.mem_iUnion₂.mpr ⟨i, Finset.mem_range.mpr (by omega), fun t ht h3 => ?_⟩
+        have hk : i + t + 1 ∈ S := by
+          simp only [S, Finset.mem_filter, Finset.mem_range]
+          refine ⟨by omega, Or.inr (by rw [show i + t + 1 - 1 = i + t by omega]; refine h3)⟩
+        have := S.le_max' _ hk
+        omega
+    · simp at hp
+  refine (measure_mono hsub).trans ((measure_union_le _ _).trans (add_le_add le_rfl ?_))
+  refine (measure_biUnion_finset_le _ _).trans ?_
+  simp only [P_no_three]
+  rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, ← ENNReal.ofReal_natCast,
+    ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
 
 end Riemann.Collatz.Tao.Walk

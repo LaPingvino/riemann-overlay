@@ -3664,3 +3664,18 @@ Bad events after `j'`:
 3. Late first passage.
 Off these, induction over trials gives `chainS` finished.
 [inferred] Restricting `hhalf` to the strip `y.1 ≤ J` may need a horizon-bounded variant of `lintegral_gL_chainS`.
+
+## `525` — deterministic (7.68)
+
+`chainS_finishes` turns "chain unfinished" into one of these bad events:
+1. `ω ∉ G2` (null).
+2. `Gaps G n₀` fails.
+3. `cntW n₀ > K₀` (the event we are already on the complement of).
+4. A black point at time `t ≤ τ q + M` sits in a triangle of level `≥ s' q`.
+`hsize` asks about every black point at those times, measured from the chain start `x₀`. Two ways to feed it from `lemma710_large`:
+* Start the chain at the first-passage landing point. Its first trial then starts at offset `u = 0`.
+* Start it at `(j,l)` itself. Its first trial exits `Δ`, and that trial's black point is `(j,l)` at `t = 0`, with level `s` ≫ `s' 0`, so
+  `hsize` fails at `q = 0`.
+So the chain must start at the landing point, and `P4` needs the strong Markov step at the first passage time. That step is
+`P_FP_inter_Rb` / `lintegral_local_markov` with `D = FP data`.
+Next: the gap event's probability, `P(¬Gaps G W) ≤ W·(3/4)^G`.

@@ -23587,3 +23587,23 @@ bound on unfinished chains (`LEADS 522`).
 
 **Might-mean:** each trial's duration is bounded by explicit deterministic quantities. `LEADS 524` replaces 523's single-`s'` sketch with
 a finite block plan.
+
+## 525 — the trial chain finishes: deterministic (7.68)
+
+**Piece (Joop, 2026-12-18).** "continue". `524` was pushed as `656350e`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `shiftω_shiftω`, `G2_shift`, `Gaps_shift` (gaps survive shifting, with the `G = 0` case vacuous), `Gaps_mono`.
+* **`chainS_finishes`**: let `M = (K₀+1)G` and `τ (q+1) = τ q + M + s' q / 2 + 1 + G`. Suppose `ω₀ ∈ G2`, `Gaps G n₀ ω₀`,
+  `cntW n₀ x₀ ω₀ ≤ K₀`, and every black `x₀ + (t, B_t)` with `t ≤ τ q + M` has triangle level `< s' q`. Then for `u ≤ τ p` and
+  `τ (p + Rr) < n₀`, `chainS Rr (n₀ − u) (x₀ + (u, B_u)) (shiftω u ω₀) ≠ none`. The induction on `Rr` works as follows:
+  - `firstBlackT_fast` finds the black point by `u + M`;
+  - `hsize` at block `p` bounds its level by `s' p`;
+  - `fpT_fast` exits by `+ s' p / 2 + 1 + G`;
+  - the IH runs at block `p + 1`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 113 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Tao's deterministic (7.68) holds in block form. Unfinished chains need one of four listed bad events (`LEADS 525`).

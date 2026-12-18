@@ -121,6 +121,9 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `524`: `Gaps G W ω` (a renewal in every `G` consecutive steps before `W`), `B_ge_two_mul`, **`fpT_fast`** (on `G2` with gaps `≤ G`,
   first passage over `L` comes by time `L/2 + 1 + G`), `cntW_mono`, `cntW_ge_card`, `card_renewals_ge`, and **`firstBlackT_fast`** (with
   `cntW ((K₀+1)G) ≤ K₀` and gaps `≤ G`, a black renewal time comes by `(K₀+1)G`).
+* `525`: `shiftω_shiftω`, `G2_shift`, `Gaps_shift`, `Gaps_mono`, and **`chainS_finishes`** (deterministic (7.68)): with block budgets
+  `τ (q+1) = τ q + M + s' q / 2 + 1 + G` (`M = (K₀+1)G`), on `G2` with gaps `≤ G` before `n₀`, `cntW n₀ ≤ K₀`, and every black point at
+  time `t ≤ τ q + M` having triangle level `< s' q`, a chain started at offset `u ≤ τ p` finishes `Rr` trials if `τ (p + Rr) < n₀`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -4762,5 +4765,89 @@ theorem firstBlackT_fast (θ : ℤ → ℤ → ℝ) (ε : ℝ) {K0 G n : ℕ} (x
   refine ⟨Nat.find hex, hmin, ?_⟩
   unfold firstBlackT
   rw [dif_pos hex]
+
+/-! ## The trial chain finishes: deterministic (7.68) (`SESSION 525`) -/
+
+theorem shiftω_shiftω (a b : ℕ) (ω : ℕ → ℕ) : shiftω b (shiftω a ω) = shiftω (a + b) ω := by
+  funext k; simp only [shiftω, add_assoc]
+
+theorem G2_shift {ω : ℕ → ℕ} (hω : ω ∈ G2) (a : ℕ) : shiftω a ω ∈ G2 := fun j => hω (a + j)
+
+theorem Gaps_shift {G W a : ℕ} {ω : ℕ → ℕ} (h : Gaps G W ω) : Gaps G (W - a) (shiftω a ω) := by
+  intro u hu
+  rcases Nat.eq_zero_or_pos G with hG | hG
+  · obtain ⟨t, h1, h2, -⟩ := h 0 (by omega); omega
+  obtain ⟨t, h1, h2, h3⟩ := h (a + u) (by omega)
+  refine ⟨t - a, by omega, by omega, ?_⟩
+  simp only [shiftω]; rw [show a + (t - a) = t by omega]; refine h3
+
+theorem Gaps_mono {G W W' : ℕ} {ω : ℕ → ℕ} (h : Gaps G W ω) (hW : W' ≤ W) : Gaps G W' ω :=
+  fun u hu => h u (by omega)
+
+/-- **The trial chain finishes (deterministic (7.68)).** Fix block budgets `τ`, `s'` with `σ q = τ q + (K₀+1)G` and
+`τ (q+1) = σ q + s' q / 2 + 1 + G`. Suppose `ω₀ ∈ G2`, renewals come every `G` steps before `n₀`, at most `K₀` white renewal points occur
+before `n₀`, and every black point `x₀ + (t, B_t)` with `t ≤ σ q` has triangle level `< s' q`. Then a chain started at offset `u ≤ τ p`
+finishes its `Rr` trials whenever `τ (p + Rr) < n₀`. -/
+theorem chainS_finishes (θ : ℤ → ℤ → ℝ) (ε : ℝ) (tri : ℤ × ℤ → ℤ × ℤ × ℝ) {K0 G M n0 : ℕ} (hM : M = (K0 + 1) * G)
+    (τ s' : ℕ → ℕ) (hτ : ∀ q, τ (q + 1) = τ q + M + s' q / 2 + 1 + G) (x0 : ℤ × ℤ) {ω0 : ℕ → ℕ} (hG2 : ω0 ∈ G2)
+    (hgap : Gaps G n0 ω0) (hw : cntW θ ε n0 x0 ω0 ≤ K0)
+    (hsize : ∀ q t, t ≤ τ q + M → |θ (x0.1 + t) (x0.2 + B t ω0)| ≤ ε →
+      ((tri (x0.1 + t, x0.2 + B t ω0)).2.1 - (x0.2 + B t ω0)).toNat < s' q) :
+    ∀ Rr p u, u ≤ τ p → τ (p + Rr) < n0 →
+      chainS θ ε tri Rr (n0 - u) (x0.1 + u, x0.2 + B u ω0) (shiftω u ω0) ≠ none := by
+  have hτmono : ∀ q k, τ q ≤ τ (q + k) := by
+    intro q k; induction k with
+    | zero => rfl
+    | succ k ih => rw [← add_assoc, hτ]; omega
+  intro Rr
+  induction Rr with
+  | zero => intro p u _ _; simp [chainS]
+  | succ Rr ih =>
+    intro p u hu hn
+    have hτp1 : τ (p + 1) ≤ τ (p + (Rr + 1)) := by
+      have := hτmono (p + 1) Rr; rwa [show p + 1 + Rr = p + (Rr + 1) by ring] at this
+    have hstep := hτ p
+    set ω := shiftω u ω0 with hω
+    set x : ℤ × ℤ := (x0.1 + u, x0.2 + B u ω0) with hx
+    -- the black point
+    have hgap1 : Gaps G ((K0 + 1) * G) ω := Gaps_mono (Gaps_shift (a := u) hgap) (by rw [← hM]; omega)
+    have hw1 : cntW θ ε ((K0 + 1) * G) x ω ≤ K0 := by
+      have hs := cntW_add θ ε u ((K0 + 1) * G) x0 ω0
+      have hm := cntW_mono θ ε (show u + (K0 + 1) * G ≤ n0 by rw [← hM]; omega) x0 ω0
+      rw [← hx, ← hω] at hs
+      omega
+    obtain ⟨t1, ht1, hfb⟩ := firstBlackT_fast θ ε (n := n0 - u) x hgap1 hw1 (by rw [← hM]; omega)
+    rw [← hM] at ht1
+    have hblack := (firstBlackT_eq_some_iff.mp hfb).2.1.2
+    have hB1 : B (u + t1) ω0 = B u ω0 + B t1 ω := B_shift u t1 ω0
+    have hy : ((x.1 + t1, x.2 + B t1 ω) : ℤ × ℤ) = (x0.1 + ((u + t1 : ℕ) : ℤ), x0.2 + B (u + t1) ω0) := by
+      rw [hB1, hx]; push_cast; ring_nf
+    have hL : ((tri (x.1 + t1, x.2 + B t1 ω)).2.1 - (x.2 + B t1 ω)).toNat < s' p := by
+      have hy2 : x.2 + (B t1 ω : ℤ) = x0.2 + (B (u + t1) ω0 : ℤ) := (Prod.mk.inj hy).2
+      have hy1 : x.1 + (t1 : ℤ) = x0.1 + ((u + t1 : ℕ) : ℤ) := (Prod.mk.inj hy).1
+      rw [hy1, hy2]
+      refine hsize p (u + t1) (by omega) (by rw [← hy1, ← hy2]; refine hblack)
+    -- the exit
+    set L := ((tri (x.1 + t1, x.2 + B t1 ω)).2.1 - (x.2 + B t1 ω)).toNat with hLdef
+    have hgap2 : Gaps G (n0 - u - t1) (shiftω t1 ω) := by
+      rw [hω, shiftω_shiftω]
+      have := Gaps_shift (a := u + t1) hgap
+      rwa [show n0 - (u + t1) = n0 - u - t1 by omega] at this
+    obtain ⟨e, he, hfp⟩ := fpT_fast (L := L) (G2_shift (G2_shift hG2 u) t1) hgap2 (by omega)
+    -- the rest of the chain
+    have hrest := ih (p + 1) (u + t1 + e) (by omega) (by rw [show p + 1 + Rr = p + (Rr + 1) by ring]; refine hn)
+    have hB2 : B (u + t1 + e) ω0 = B u ω0 + B t1 ω + B e (shiftω t1 ω) := by
+      rw [B_shift (u + t1) e ω0, hB1, hω, shiftω_shiftω]
+    have hz : ((x0.1 + ((u + t1 + e : ℕ) : ℤ), x0.2 + B (u + t1 + e) ω0) : ℤ × ℤ) =
+        (x.1 + t1 + e, x.2 + B t1 ω + B e (shiftω t1 ω)) := by
+      rw [hB2, hx]; push_cast; ring_nf
+    rw [hz, show n0 - (u + t1 + e) = n0 - u - t1 - e by omega,
+      show shiftω (u + t1 + e) ω0 = shiftω (t1 + e) ω by rw [hω, shiftω_shiftω, add_assoc]] at hrest
+    simp only [chainS]
+    rw [hfb]
+    simp only
+    rw [← hLdef, hfp]
+    simp only [ne_eq, Option.map_eq_none_iff]
+    refine hrest
 
 end Riemann.Collatz.Tao.Walk

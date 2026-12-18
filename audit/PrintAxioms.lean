@@ -367,3 +367,6 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.fpT_fast
 #print axioms Riemann.Collatz.Tao.Walk.card_renewals_ge
 #print axioms Riemann.Collatz.Tao.Walk.firstBlackT_fast
+-- 525: deterministic (7.68)
+#print axioms Riemann.Collatz.Tao.Walk.Gaps_shift
+#print axioms Riemann.Collatz.Tao.Walk.chainS_finishes

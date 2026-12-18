@@ -155,6 +155,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Lemma 7.9, tail form: with triangles from BlackTris θ ε R (R ≥ R₀) containing each black point, P(R trials finish within n steps with ≤ K₀ white landings) ≤ 2^{K₀}(3/4)^R | `P_chainS_few_white` (CollatzTaoWalk) |
 | Few white renewal steps force an unfinished trial chain or a rare event: with φ(a,b) = θ(a+1,b+3), P(wcount_n ≤ K₀) ≤ P(chainS R n (j,l) = none) + 2^{K₀}(3/4)^R | `P_wcount_le_chain` (CollatzTaoWalk) |
 | Deterministic trial speed: with renewals every G steps and b ≥ 2, first passage over L comes by L/2+1+G; with ≤ K₀ white renewals in [1,(K₀+1)G], a black renewal comes by (K₀+1)G | `firstBlackT_fast` (CollatzTaoWalk) |
+| Deterministic (7.68): with block budgets τ(q+1) = τ q + (K₀+1)G + s'_q/2 + 1 + G, on G2 with renewal gaps ≤ G, ≤ K₀ white renewals, and black points before τ_q + (K₀+1)G having triangle level < s'_q, the trial chain finishes | `chainS_finishes` (CollatzTaoWalk) |
 
 ## Proven in the literature, not formalised here
 

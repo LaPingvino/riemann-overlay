@@ -3423,3 +3423,12 @@ Case 3 (`s > m/log² m`) after reading 2675–2925 needs:
 * uniqueness of the triangle through a black point (Tao's "Δ and Δ' intersect forces Δ = Δ'"). `black_triangle` builds a canonical corner,
   but sameness of triangles that meet is not proved.
 * Lemma 7.9's induction (`Vit`-style recursion over triangle exits, `(7.51)` at each exit), and the deterministic counting (7.68).
+
+## `500` — anti-concentration of the first-passage time
+
+`tsum_FP_time_le` bounds the mass of any single first-passage step by `C/√(j+1)`, uniformly in the level. With the early tail
+(`tsum_FP_early_le`: steps `j ≤ s/8` have mass `e^{−cs}`), this gives `sup_j P(j_FP = j) ≪ s^{−1/2}`, which is what Lemma 7.10 uses to
+bound the chance of landing near an `s'`-separated set. [inferred] Tao's sum over the separated set also uses the Gaussian shape (summability
+over `j` of `s^{−1/2} G`). A sup bound times the number of separated points inside the `s^{0.6}` window gives `≪ D (1/s' + s^{−1/2}·…)`.
+Whether that suffices for `s' ≤ m^{0.4}`, `s > m/log² m` should be checked before formalizing Lemma 7.10. Here `s^{−1/2} ≤ (log m)/√m ≪ 1/s'`
+holds when `s' ≤ m^{0.4}`, so the sup bound appears enough.

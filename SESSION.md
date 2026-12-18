@@ -23136,3 +23136,19 @@ fetched again from arXiv and re-extracted. Case 3 was read again (`LEADS 496`).
 **Ledger.** Unchanged.
 
 **Might-mean:** Case 2 now covers Tao's full range. Case 3's open inputs are listed in `LEADS 499`.
+
+## 500 — first passage is local in time (Tao's (7.48), time half)
+
+**Piece (Joop, 2026-12-18).** The cycle continued. `499` was pushed as `87054bb`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* **`P_Aset_le`**: `P(A(i, l'')) ≤ √2/√(i+1)`. It uses `green_le` for `i ≥ 2`, `l'' ≥ 4`; `B_i ≥ 2i` a.s. (`G2`) for `l'' < 4`; and `P ≤ 1` for `i ≤ 1`.
+* `hold_le_Chold`: `hold d L ≤ C (20/21)^{d+L}`. `sum_succ_mul_pow_le`: `Σ_{n<N} (n+1)(20/21)^n ≤ 441`.
+* **`tsum_FP_time_le`**: `Σ_l P(FP s j l) ≤ 185220 √2 C/√(j+1)` for every `s`. The proof runs through `P_FP_le`, the joint decay of `hold`,
+  the geometric sum over the overshoot, and the inequality `j+1 ≤ (i+1)(j−i+1)`, which turns `Σ_{i<j} (20/21)^{j−i}/√(i+1)` into `441/√(j+1)`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 88 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the first-passage time does not concentrate on any single step. Lemma 7.10's probabilistic input is in place (`LEADS 500`).

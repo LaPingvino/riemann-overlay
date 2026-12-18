@@ -259,3 +259,8 @@ import Riemann
 -- 498: iterated first passage (7.53)
 #print axioms Riemann.Collatz.Tao.Walk.Vit_mono
 #print axioms Riemann.Collatz.Tao.Walk.QG_le_Vit
+-- 500: first passage is local in time
+#print axioms Riemann.Collatz.Tao.Walk.P_Aset_le
+#print axioms Riemann.Collatz.Tao.Walk.hold_le_Chold
+#print axioms Riemann.Collatz.Tao.Walk.sum_succ_mul_pow_le
+#print axioms Riemann.Collatz.Tao.Walk.tsum_FP_time_le

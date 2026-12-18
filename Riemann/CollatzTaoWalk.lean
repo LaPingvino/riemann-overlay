@@ -60,6 +60,9 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
   `Vit_mono`, and **`QG_le_Vit`**: `QG ≤ Vit` with terminal `QG`. At levels `s :: List.replicate P 0` this is Tao's (7.53).
 * `499`: Case 2's range widened to Tao's `s ≤ m/log² m` (it was `s ≤ log² m`, from misreading the extracted text). `case2_params`,
   `Qt_case2_large`, and `tao_Qt_case2` now take `ls − (l−3) ≤ m/log² m`, using `η(s+1) ≤ A m/((m−1) log m) + A log m/(m−1) → 0`.
+* `500`: `P_Aset_le` (a renewal at step `i` and a given height has probability `≤ √2/√(i+1)`, from `green_le`), `hold_le_Chold`,
+  `sum_succ_mul_pow_le`, and **`tsum_FP_time_le`**: `Σ_l P(FP s j l) ≤ 185220 √2 C/√(j+1)` for every level `s`. This is the time half
+  of Tao's (7.48), and the anti-concentration input of Lemma 7.10.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -2495,5 +2498,193 @@ theorem QG_le_Vit {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ �
     rw [ENNReal.ofReal_mul (cw_bounds hε hε1 φ _ _).1]
     gcongr
     refine QG_le_Vit hε hε1 φ ss _ _ _
+
+/-! ## First passage is local in time, Tao's (7.48) (`SESSION 500`) -/
+
+/-- **A renewal at a given place is `O(i^{−1/2})`-rare**: `P(A(i, l'')) ≤ √2/√(i+1)`, from `green_le`. -/
+theorem P_Aset_le (i l'' : ℕ) : P (Aset i l'') ≤ ENNReal.ofReal (Real.sqrt 2 / Real.sqrt (i + 1)) := by
+  rcases Nat.lt_or_ge i 2 with hi | hi
+  · refine prob_le_one.trans (ENNReal.one_le_ofReal.mpr ?_)
+    rw [le_div_iff₀ (by positivity), one_mul]
+    refine Real.sqrt_le_sqrt ?_
+    have : (i : ℝ) ≤ 1 := by exact_mod_cast (by omega : i ≤ 1)
+    linarith
+  obtain ⟨m, rfl⟩ : ∃ m, i = m + 2 := ⟨i - 2, by omega⟩
+  rcases Nat.lt_or_ge l'' 4 with hl | hl
+  · have : P (Aset (m + 2) l'') = 0 := by
+      rw [← measure_inter_conull (s := Aset (m + 2) l'') P_G2_compl]
+      have : Aset (m + 2) l'' ∩ G2 = ∅ := by
+        ext ω; simp only [Set.mem_inter_iff, Set.mem_empty_iff_false, iff_false, not_and]
+        rintro ⟨-, hB⟩ hg
+        have := B_add_le hg 0 (m + 2)
+        simp only [B, Finset.range_zero, Finset.sum_empty, zero_add] at this
+        simp only [B] at hB
+        omega
+      rw [this, measure_empty]
+    rw [this]; refine zero_le
+  obtain ⟨L, rfl⟩ : ∃ L, l'' = L + 4 := ⟨l'' - 4, by omega⟩
+  have e : Aset (m + 2) (L + 4) = {ω | ω (m + 1) = 3 ∧ B (m + 2) ω = L + 1 + 3} := by
+    ext ω; simp only [Aset, Set.mem_ofPred_eq, show m + 2 - 1 = m + 1 by omega]
+    constructor
+    · rintro ⟨h | h, hB⟩
+      · omega
+      · refine ⟨h, by omega⟩
+    · rintro ⟨h, hB⟩; refine ⟨Or.inr h, by omega⟩
+  rw [e]
+  refine (green_le m L).trans (ENNReal.ofReal_le_ofReal ?_)
+  set a := Real.sqrt (2 * m + 2)
+  set b := Real.sqrt ((((m + 2 : ℕ) : ℝ)) + 1)
+  set c := Real.sqrt 2
+  have ha : 0 < a := Real.sqrt_pos.mpr (by positivity)
+  have hb : 0 < b := Real.sqrt_pos.mpr (by positivity)
+  have hc : 0 < c := Real.sqrt_pos.mpr (by norm_num)
+  have ha2 : a ^ 2 = 2 * m + 2 := Real.sq_sqrt (by positivity)
+  have hb2 : b ^ 2 = (m : ℝ) + 3 := by rw [Real.sq_sqrt (by positivity)]; push_cast; ring
+  have hc2 : c ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hbac : b ≤ 2 * a * c := by
+    refine (pow_le_pow_iff_left₀ hb.le (by positivity) (by norm_num : (2 : ℕ) ≠ 0)).mp ?_
+    rw [mul_pow, mul_pow, ha2, hb2, hc2]
+    have : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+    nlinarith
+  have h8 : (0 : ℝ) < 8 * (2 * m + 1) := by positivity
+  have hq := div_nonneg (sq_nonneg ((L : ℝ) - 2 * (2 * m + 1))) h8.le
+  have he1 : Real.exp (-(((L : ℝ) - 2 * (2 * m + 1)) ^ 2 / (8 * (2 * m + 1)))) ≤ 1 :=
+    Real.exp_le_one_iff.mpr (by linarith)
+  have he2 : Real.exp (-(|(L : ℝ) - 2 * (2 * m + 1)| / 8)) ≤ 1 :=
+    Real.exp_le_one_iff.mpr (by have := abs_nonneg ((L : ℝ) - 2 * (2 * m + 1)); linarith)
+  calc 1 / 4 * (1 / a * (Real.exp (-(((L : ℝ) - 2 * (2 * m + 1)) ^ 2 / (8 * (2 * m + 1)))) +
+        Real.exp (-(|(L : ℝ) - 2 * (2 * m + 1)| / 8))))
+      ≤ 1 / 4 * (1 / a * 2) := by gcongr; linarith
+    _ = 1 / (2 * a) := by field_simp; ring
+    _ ≤ c / b := by
+        rw [div_le_div_iff₀ (by positivity) hb]
+        nlinarith
+
+
+theorem hold_le_Chold (d L : ℕ) : hold d L ≤ Chold * (20 / 21 : ℝ) ^ (d + L) := by
+  have hs := summable_hold_mul_exp
+  have h := hs.le_tsum (d, L) (fun p _ => mul_nonneg (hold_nonneg _ _) (by positivity))
+  simp only at h
+  have e : hold d L = hold d L * (21 / 20 : ℝ) ^ (d + L) * (20 / 21) ^ (d + L) := by
+    rw [mul_assoc, ← mul_pow]; norm_num
+  rw [e]; gcongr; refine h
+
+/-- `Σ_{n} (n+1) (20/21)^n = 441`, as a bound on partial sums. -/
+theorem sum_succ_mul_pow_le (N : ℕ) : ∑ n ∈ range N, ((n : ℝ) + 1) * (20 / 21) ^ n ≤ 441 := by
+  have h1 := hasSum_coe_mul_geometric_of_norm_lt_one (𝕜 := ℝ) (r := 20 / 21) (by norm_num [abs_of_pos])
+  have h2 := hasSum_geometric_of_lt_one (r := (20 / 21 : ℝ)) (by norm_num) (by norm_num)
+  have h := h1.add h2
+  have e : (20 / 21 : ℝ) / (1 - 20 / 21) ^ 2 + (1 - 20 / 21)⁻¹ = 441 := by norm_num
+  rw [e] at h
+  have h' : HasSum (fun n : ℕ => ((n : ℝ) + 1) * (20 / 21) ^ n) 441 := by
+    refine h.congr_fun fun n => ?_; ring
+  rw [← h'.tsum_eq]
+  refine h'.summable.sum_le_tsum _ fun n _ => by positivity
+
+/-- **Tao's (7.48) in time**: first passage over any level `s` at a given step `j` has mass `≪ (j+1)^{−1/2}`:
+`Σ_l P(FP s j l) ≤ 185220 √2 C / √(j+1)`. -/
+theorem tsum_FP_time_le (s j : ℕ) :
+    ∑' l, P (FP s j l) ≤ ENNReal.ofReal (185220 * Real.sqrt 2 * Chold / Real.sqrt (j + 1)) := by
+  set r : ℝ := 20 / 21
+  have hr0 : 0 ≤ r := by norm_num [r]
+  have hr1 : r < 1 := by norm_num [r]
+  have hC : 0 ≤ Chold := tsum_nonneg fun p => mul_nonneg (hold_nonneg _ _) (by positivity)
+  set a : ℕ → ℝ := fun i => Real.sqrt 2 / Real.sqrt (i + 1)
+  have ha0 : ∀ i, 0 ≤ a i := fun i => by positivity
+  set K : ℝ := ∑ i ∈ range j, ∑ l'' ∈ range (s + 1), a i * (Chold * (r ^ (j - i) * r ^ (s + 1 - l'')))
+  have hK0 : 0 ≤ K := Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun l'' _ => by positivity
+  -- pointwise in `l`
+  have hpt : ∀ t : ℕ, P (FP s j (t + (s + 1))) ≤ ENNReal.ofReal (K * r ^ t) := by
+    intro t
+    refine (P_FP_le s j (t + (s + 1))).trans ?_
+    have e : K * r ^ t = ∑ i ∈ range j, ∑ l'' ∈ range (s + 1),
+        a i * (Chold * r ^ ((j - i) + (t + (s + 1) - l''))) := by
+      simp only [K, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun l'' hl'' => ?_
+      rw [Finset.mem_range] at hl''
+      rw [show t + (s + 1) - l'' = (s + 1 - l'') + t by omega, pow_add, pow_add]; ring
+    rw [e, ENNReal.ofReal_sum_of_nonneg (fun i _ => Finset.sum_nonneg fun l'' _ => by positivity)]
+    refine Finset.sum_le_sum fun i _ => ?_
+    rw [ENNReal.ofReal_sum_of_nonneg (fun l'' _ => by positivity)]
+    refine Finset.sum_le_sum fun l'' _ => ?_
+    rw [ENNReal.ofReal_mul (ha0 i)]
+    gcongr
+    · refine P_Aset_le i l''
+    · refine hold_le_Chold _ _
+  -- levels `l ≤ s` carry no mass
+  have hz : ∀ l, l < s + 1 → P (FP s j l) = 0 := fun l hl =>
+    measure_mono_null (fun ω hω => absurd hω.2.2.2.1 (by omega)) measure_empty
+  have hsum : ∑' l, P (FP s j l) ≤ ENNReal.ofReal (K * (1 - r)⁻¹) := by
+    rw [← ENNReal.summable.sum_add_tsum_nat_add' (k := s + 1), Finset.sum_eq_zero fun l hl => hz l (Finset.mem_range.mp hl),
+      zero_add]
+    refine (ENNReal.tsum_le_tsum hpt).trans (le_of_eq ?_)
+    rw [← ENNReal.ofReal_tsum_of_nonneg (fun t => by positivity) ((summable_geometric_of_lt_one hr0 hr1).mul_left K),
+      tsum_mul_left, tsum_geometric_of_lt_one hr0 hr1]
+  refine hsum.trans (ENNReal.ofReal_le_ofReal ?_)
+  -- `K ≤ 20 C Σ_i a_i r^{j−i}`
+  have hgeo : ∑ l'' ∈ range (s + 1), r ^ (s + 1 - l'') ≤ 20 := by
+    have e : ∑ l'' ∈ range (s + 1), r ^ (s + 1 - l'') = ∑ k ∈ range (s + 1), r ^ (k + 1) := by
+      rw [← Finset.sum_range_reflect (fun k => r ^ (k + 1)) (s + 1)]
+      refine Finset.sum_congr rfl fun l'' hl'' => ?_
+      rw [Finset.mem_range] at hl''
+      congr 1; omega
+    rw [e]
+    have hg := geom_sum_Ico_le_of_lt_one (m := 0) (n := s + 1) hr0 hr1
+    rw [← Finset.range_eq_Ico, pow_zero] at hg
+    calc ∑ k ∈ range (s + 1), r ^ (k + 1) = r * ∑ k ∈ range (s + 1), r ^ k := by
+          rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun k _ => by ring
+      _ ≤ r * (1 / (1 - r)) := by gcongr
+      _ = 20 := by norm_num [r]
+  have hK : K ≤ 20 * Chold * ∑ i ∈ range j, a i * r ^ (j - i) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_le_sum fun i _ => ?_
+    have e : ∑ l'' ∈ range (s + 1), a i * (Chold * (r ^ (j - i) * r ^ (s + 1 - l''))) =
+        a i * Chold * r ^ (j - i) * ∑ l'' ∈ range (s + 1), r ^ (s + 1 - l'') := by
+      rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun l'' _ => by ring
+    rw [e]
+    have : 0 ≤ a i * Chold * r ^ (j - i) := by positivity
+    calc a i * Chold * r ^ (j - i) * ∑ l'' ∈ range (s + 1), r ^ (s + 1 - l'') ≤ a i * Chold * r ^ (j - i) * 20 :=
+          mul_le_mul_of_nonneg_left hgeo this
+      _ = 20 * Chold * (a i * r ^ (j - i)) := by ring
+  -- `Σ_i a_i r^{j−i} ≤ 441 √2/√(j+1)`
+  have hJ : (0 : ℝ) < Real.sqrt (j + 1) := Real.sqrt_pos.mpr (by positivity)
+  have ha : ∀ i ∈ range j, a i * r ^ (j - i) ≤ Real.sqrt 2 / Real.sqrt (j + 1) * (((j - 1 - i : ℕ) : ℝ) + 2) * r ^ (j - 1 - i + 1) := by
+    intro i hi
+    rw [Finset.mem_range] at hi
+    rw [show j - 1 - i + 1 = j - i by omega]
+    have hd : (((j - 1 - i : ℕ) : ℝ) + 2) = ((j : ℝ) - i + 1) := by
+      rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega)]; push_cast; ring
+    rw [hd]
+    have hai : a i ≤ Real.sqrt 2 / Real.sqrt (j + 1) * ((j : ℝ) - i + 1) := by
+      simp only [a]
+      have hi1 : (0 : ℝ) < Real.sqrt (i + 1) := Real.sqrt_pos.mpr (by positivity)
+      have hij : (i : ℝ) + 1 ≤ j := by exact_mod_cast hi
+      rw [div_mul_eq_mul_div, div_le_div_iff₀ hi1 hJ]
+      have key : Real.sqrt (j + 1) ≤ ((j : ℝ) - i + 1) * Real.sqrt (i + 1) := by
+        rw [← Real.sqrt_sq (by linarith : (0 : ℝ) ≤ (j : ℝ) - i + 1), ← Real.sqrt_mul (by positivity)]
+        refine Real.sqrt_le_sqrt ?_
+        have hi0 : (0 : ℝ) ≤ i := Nat.cast_nonneg i
+        have hd0 : (0 : ℝ) ≤ (j : ℝ) - i := by linarith
+        nlinarith [mul_nonneg (sq_nonneg ((j : ℝ) - i)) (by linarith : (0 : ℝ) ≤ (i : ℝ) + 1), mul_nonneg hd0 hi0]
+      have h2 : (0 : ℝ) ≤ Real.sqrt 2 := Real.sqrt_nonneg 2
+      nlinarith
+    refine mul_le_mul_of_nonneg_right hai (by positivity)
+  have hsum2 : ∑ i ∈ range j, a i * r ^ (j - i) ≤ Real.sqrt 2 / Real.sqrt (j + 1) * 441 := by
+    refine (Finset.sum_le_sum ha).trans ?_
+    rw [Finset.sum_range_reflect (fun d => Real.sqrt 2 / Real.sqrt (j + 1) * ((d : ℝ) + 2) * r ^ (d + 1)) j]
+    have e : ∑ d ∈ range j, Real.sqrt 2 / Real.sqrt (j + 1) * ((d : ℝ) + 2) * r ^ (d + 1) =
+        Real.sqrt 2 / Real.sqrt (j + 1) * ∑ d ∈ range j, (((d + 1 : ℕ) : ℝ) + 1) * r ^ (d + 1) := by
+      rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun d _ => by push_cast; ring
+    rw [e]
+    gcongr
+    show ∑ d ∈ range j, (((d + 1 : ℕ) : ℝ) + 1) * (20 / 21 : ℝ) ^ (d + 1) ≤ 441
+    have h := sum_succ_mul_pow_le (j + 1)
+    rw [Finset.sum_range_succ'] at h
+    simp only [Nat.cast_zero, zero_add, pow_zero, mul_one] at h
+    linarith
+  calc K * (1 - r)⁻¹ = 21 * K := by norm_num [r]; ring
+    _ ≤ 21 * (20 * Chold * (Real.sqrt 2 / Real.sqrt (j + 1) * 441)) := by
+        gcongr; refine hK.trans (mul_le_mul_of_nonneg_left hsum2 (by positivity))
+    _ = 185220 * Real.sqrt 2 * Chold / Real.sqrt (j + 1) := by ring
 
 end Riemann.Collatz.Tao.Walk

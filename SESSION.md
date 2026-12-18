@@ -24587,3 +24587,23 @@ probability is split into affine point masses (Tao's (5.19)).
 
 **Might-mean:** the per-step mass in Prop 5.2 is an explicit finite sum. `LEADS 574` lists the hit window, the `1/M`
 approximation and Lemma 5.3.
+
+## 575 — (1.20): Tao's (5.18), the congruence for an affine preimage
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `574` was pushed as `6560fb1`. The hit condition in `plog_point` is
+turned into Tao's congruence (5.18) together with a size window.
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* Oddness of the preimage comes from `matches_odd` through `matches_of_affine`. A separate lemma was drafted and removed,
+  since its conclusion repeated `matches_odd` (`duplication_floor`).
+* **`preimage_iff`**: a preimage exists iff `(M : ZMod 3^k) = syracValue k v` and `F(v) ≤ 2^{|v|}M` (both directions are proved
+  in `First.preimage_iff`). This goes through `ZMod.natCast_eq_zero_iff` and the unit `2^s` mod `3^k`.
+* **`plog_point_le`**: for `F(v) < 2^{|v|}M`, the mass is at most `[M ≡ syracValue k v]·3^k/(2^{|v|}M − F)` over the normaliser.
+* **`plog_point_eq`**: equality when `3^k a ≤ 2^{|v|}M − F ≤ 3^k b`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Tao's (5.18)–(5.19) hold as an upper bound (`First.plog_point_le`) and as an equality inside the window (`First.plog_point_eq`). `LEADS 575` gives the `1/M` step and the orientation check
+before `prop114`.

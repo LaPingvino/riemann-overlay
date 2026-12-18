@@ -534,3 +534,7 @@ import Riemann
 -- 574: point masses and the split over (a, M)
 #print axioms Riemann.Collatz.Tao.First.plog_point
 #print axioms Riemann.Collatz.Tao.First.plog_split_aM
+-- 575: Tao's (5.18)
+#print axioms Riemann.Collatz.Tao.First.preimage_iff
+#print axioms Riemann.Collatz.Tao.First.plog_point_le
+#print axioms Riemann.Collatz.Tao.First.plog_point_eq

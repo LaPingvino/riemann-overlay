@@ -62,6 +62,9 @@ Props 1.9 and 1.14, comes later.
 * `574`: `mem_box_of_not_dev` (extracted from `plog_dev_le`), `Plog_eq_sum` over any index type, **`plog_point`** (the mass of
   `{vvec k N = v ∧ Syr^k N = M}` is `3^k/(2^{|v|}M − F(v))` over the normaliser when the block holds the affine preimage,
   else `0`), and **`plog_split_aM`** (`P(Syr^k ∈ E' ∧ ¬Dev_k)` as a finite sum of those masses).
+* `575`: **`preimage_iff`** (Tao's (5.18): a preimage exists iff `M` reduces to `syracValue k v` mod `3^k` and
+  `F(v) ≤ 2^{|v|}M`, both directions in `First.preimage_iff`), **`plog_point_le`** (mass `≤ [M ≡ syracValue] 3^k/(2^{|v|}M − F)`
+  over the normaliser) and **`plog_point_eq`** (equality when the preimage lies in the block).
 -/
 
 open Finset
@@ -2241,5 +2244,74 @@ theorem plog_split_aM {a b x Λ lam : ℝ} {k m0 : ℕ} {E : Set ℕ} :
     rw [mem_filter] at hp
     rw [h1, h2]
     refine ⟨hp.2.2, hp.2.1⟩
+
+/-! ## (1.20): Tao's (5.18), the congruence for an affine preimage (`SESSION 575`) -/
+
+/-- **Tao's (5.18)**: an affine preimage exists iff `M ≡ 2^{−|v|}F(v) (mod 3^k)` (that is, `M` reduces to `syracValue k v`) and
+`F(v) ≤ 2^{|v|}M`; both directions are proved in `First.preimage_iff`. -/
+theorem preimage_iff {k : ℕ} (v : Fin k → ℕ) (M : ℕ) :
+    (∃ N : ℕ, 3 ^ k * N + F (vlist v) = 2 ^ (vlist v).sum * M) ↔
+      (M : ZMod (3 ^ k)) = syracValue k v ∧ F (vlist v) ≤ 2 ^ (vlist v).sum * M := by
+  have hu := isUnit_two_pow_zmod_three_pow (vlist v).sum k
+  have h3 : (3 : ZMod (3 ^ k)) ^ k = 0 := by
+    have := ZMod.natCast_self (3 ^ k)
+    push_cast at this; refine this
+  have hsv : syracValue k v = (F (vlist v) : ZMod (3 ^ k)) * ((2 : ZMod _) ^ (vlist v).sum)⁻¹ := rfl
+  constructor
+  · rintro ⟨N, hN⟩
+    refine ⟨?_, by omega⟩
+    have e := congrArg (fun x : ℕ => (x : ZMod (3 ^ k))) hN
+    simp only [Nat.cast_mul, Nat.cast_add, Nat.cast_pow, Nat.cast_ofNat] at e
+    rw [h3, zero_mul, zero_add] at e
+    rw [hsv, e, mul_comm, ← mul_assoc, ZMod.inv_mul_of_unit _ hu, one_mul]
+  · rintro ⟨hc, hle⟩
+    have e : ((2 ^ (vlist v).sum * M - F (vlist v) : ℕ) : ZMod (3 ^ k)) = 0 := by
+      rw [Nat.cast_sub hle, Nat.cast_mul, hc, hsv]
+      push_cast
+      rw [← mul_assoc, mul_comm ((2 : ZMod (3 ^ k)) ^ (vlist v).sum), mul_assoc, ZMod.mul_inv_of_unit _ hu, mul_one,
+        sub_self]
+    rw [ZMod.natCast_eq_zero_iff] at e
+    obtain ⟨N, hN⟩ := e
+    refine ⟨N, by omega⟩
+
+/-- **The point mass, upper form**: for odd `M` with `F(v) < 2^{|v|}M`, the mass of `{vvec k N = v ∧ Syr^k N = M}` is at
+most `[M ≡ syracValue k v] · 3^k/(2^{|v|}M − F(v))` over the normaliser. -/
+theorem plog_point_le {a b : ℝ} (hb : 0 ≤ b) {k : ℕ} (v : Fin k → ℕ) {M : ℕ} (hM : M % 2 = 1)
+    (hF : F (vlist v) < 2 ^ (vlist v).sum * M) :
+    Plog a b (fun N => vvec k N = v ∧ syr^[k] N = M) ≤
+      (if (M : ZMod (3 ^ k)) = syracValue k v then (3 : ℝ) ^ k / ((2 : ℝ) ^ (vlist v).sum * M - F (vlist v)) else 0) /
+        ∑ N ∈ oddSet a b, 1 / (N : ℝ) := by
+  rw [plog_point hb v hM]
+  refine div_le_div_of_nonneg_right ?_ (sum_nonneg fun N _ => by positivity)
+  have hpos : (0 : ℝ) < (2 : ℝ) ^ (vlist v).sum * M - F (vlist v) := by
+    have : ((F (vlist v) : ℕ) : ℝ) < ((2 ^ (vlist v).sum * M : ℕ) : ℝ) := by exact_mod_cast hF
+    push_cast at this; linarith
+  split_ifs with h1 h2 h2
+  · refine le_rfl
+  · obtain ⟨N, -, hN⟩ := h1
+    refine absurd ((preimage_iff v M).mp ⟨N, hN⟩).1 h2
+  · positivity
+  · refine le_rfl
+
+/-- **The point mass, refine form inside the window**: if `M ≡ syracValue k v`, `F(v) < 2^{|v|}M` and
+`3^k a ≤ 2^{|v|}M − F(v) ≤ 3^k b`, the mass is `3^k/(2^{|v|}M − F(v))` over the normaliser. -/
+theorem plog_point_eq {a b : ℝ} (hb : 0 ≤ b) {k : ℕ} (v : Fin k → ℕ) {M : ℕ} (hM : M % 2 = 1)
+    (hc : (M : ZMod (3 ^ k)) = syracValue k v) (hF : F (vlist v) < 2 ^ (vlist v).sum * M)
+    (hlo : (3 : ℝ) ^ k * a ≤ (2 : ℝ) ^ (vlist v).sum * M - F (vlist v))
+    (hhi : (2 : ℝ) ^ (vlist v).sum * M - F (vlist v) ≤ (3 : ℝ) ^ k * b) :
+    Plog a b (fun N => vvec k N = v ∧ syr^[k] N = M) =
+      (3 : ℝ) ^ k / ((2 : ℝ) ^ (vlist v).sum * M - F (vlist v)) / ∑ N ∈ oddSet a b, 1 / (N : ℝ) := by
+  rw [plog_point hb v hM]
+  obtain ⟨N, hN⟩ := (preimage_iff v M).mpr ⟨hc, hF.le⟩
+  have hNR : (3 : ℝ) ^ k * N = (2 : ℝ) ^ (vlist v).sum * M - F (vlist v) := by
+    have : ((3 ^ k * N + F (vlist v) : ℕ) : ℝ) = ((2 ^ (vlist v).sum * M : ℕ) : ℝ) := by rw [hN]
+    push_cast at this; linarith
+  have h3 : (0 : ℝ) < 3 ^ k := by positivity
+  have hmem : N ∈ oddSet a b := by
+    rw [mem_oddSet hb]
+    refine ⟨matches_odd (vlist_pos v) (matches_of_affine v hM hN).1, ?_, ?_⟩
+    · rw [← hNR] at hlo; refine le_of_mul_le_mul_left hlo h3
+    · rw [← hNR] at hhi; refine le_of_mul_le_mul_left hhi h3
+  rw [if_pos ⟨N, hmem, hN⟩]
 
 end Riemann.Collatz.Tao.First

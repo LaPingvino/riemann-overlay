@@ -202,6 +202,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Prop 5.2 event identity (deterministic): under tracking within Γ up to n ≥ m0 ≥ 1, with (4/3)Γ² ≤ Λ and ΛΓ² < (4/3)^{m0}, first passage at step n into E ⟺ Syr^{n−m0} N ∈ E' | `window_iff` (CollatzTaoPass) |
 | Prop 5.2 before the sum over a: on a block above Γ(4/3)^{m0}x and below (4/3)^{n0}x/Γ, Σ_{m0≤n≤n0} P(Syr^{n−m0} ∈ E' ∧ ¬Dev) ≤ P(Pass_x ∈ E) ≤ that sum + P(Dev) | `plog_pass_window` (CollatzTaoPass) |
 | Tao (5.19): for odd M, P(vvec k N = v ∧ Syr^k N = M) = 3^k/(2^{\|v\|}M − F(v)) / W when the block holds the affine preimage, else 0; P(Syr^k ∈ E' ∧ ¬Dev_k) is the finite sum of these | `plog_point` (CollatzTaoPass) |
+| Tao (5.18): an affine preimage N with 3^k N + F(v) = 2^{\|v\|} M exists iff M ≡ syracValue k v (mod 3^k) and F(v) ≤ 2^{\|v\|}M; the point mass is ≤ [M ≡ syracValue] 3^k/(2^{\|v\|}M − F)/W, with equality when the preimage lies in the block | `preimage_iff` (CollatzTaoPass) |
 | Tao's Fourier decay: \|E e(ξ·Syrac(ℤ/3^n)/3^n)\| ≪_A n^(−A) for 3 ∤ ξ (Prop. SyracFourierDecay) | `syracFourierDecay` (CollatzTaoWalk) |
 | High-frequency bound in Tao §6: ξ·3^m ≠ 0 and n−m ≤ q ≤ n give (q−(n−m)+1)^A·\|χ_q((ξ mod 3^q)·2^{−l})\| ≤ C_A, via χ_{r+j}(3^j y) = χ_r(y mod 3^r) and Prop 1.17 | `chi_high_le` (CollatzTaoMix) |
 | Tao §6 per-piece bound: an event on a_0..a_p pinned to S_p = l with F_l < 3^n has Osc_{m,n} ≤ C_A·(q−(n−m)+1)^{−A}·(3^n 2^{−l})^{1/2}, n = p+1+q | `piece_osc_le` (CollatzTaoMix) |

@@ -4199,3 +4199,12 @@ Off `Dev`, tracking forces `T_x ∈ [m₀, n₀]` for the whole block, given `2^
 2. **`3^k/(2^{|v|}M − F) = (1 + O(3^{n₀}Λ/((4/3)^{m₀}x))) 3^k 2^{−|v|}/M`**, using `F(v) ≤ 3^k 2^{|v|}`-type bounds
    (`F_le`).
 3. **Lemma 5.3** (`c_n(X) ≪ 1`), then `prop114` and the sum over `n` (`#I_y`).
+
+## `575` — (5.18)/(5.19) in place; next is the `1/M` approximation and Tao's `c_n`
+
+`P_n ≤ W^{−1} Σ_{v ∉ Dev} Σ_{M ∈ E', M ≡ syracValue k v} 3^k/(2^{|v|}M − F(v))`, with equality for `n` inside `I_y`. Next:
+1. **`3^k/(2^{|v|}M − F) ≤ (1 + δ) 3^k 2^{−|v|}/M`**, from `F(v) ≤ 3^k 2^{|v|}` (`F_le`) and `M ≥ Λ^{−1}(4/3)^{m₀}x`. Here
+   `δ` is about `2·3^{n₀}Λ/((4/3)^{m₀}x)`, and the matching lower bound needs `δ ≤ 1/2`.
+2. Then `Σ_v 2^{−|v|} c(syracValue k v)` with `c(X) = 3^k Σ_{M∈E', M≡X} 1/M`, where `2^{−|v|}` is the `Geom(2)` weight
+   (`weight k v`). This is Tao's (5.22). Before `prop114` applies, the `glaw` orientation (`xsN` versus `syracValue`, `a ∘ rev`)
+   must be aligned. `syracValue_eq_tval` and `xsN_eq_tval` do it, since `weight` is invariant under `rev`.

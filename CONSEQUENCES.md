@@ -177,6 +177,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Geom(2) tuples: E Π_i t_i^{a_i+1} = Π_i t_i/(2−t_i) for 0 ≤ t_i < 2, with Markov, union bounds and marginals for events on tuples | `hasSum_weight_mul_prod` (CollatzTaoMix) |
 | Tail bounds for Geom(2) partial sums: E u^{S_j} = (u/(2−u))^{j+1}; P(S_j ≤ L) ≤ (u/(2−u))^{j+1}/u^L; P(M·2^{S_j} < 3^{j+1}) ≤ 1/M; P(M < (3/2)^{a_i+1}) ≤ 3/M | `Pr_E1_fail` (CollatzTaoMix) |
 | Tao §6 decomposition: for pairwise disjoint events Ev_i, Osc_{m,n}(law of X_n) ≤ Σ_i Osc(restricted law on Ev_i) + 2·P(no Ev_i) | `osc_decomp` (CollatzTaoMix) |
+| Tao §6 crossing events G_{p,l}: pairwise disjoint; on each, F_l < 3^N and 3^N 2^{−l} ≤ M; outside all of them a regularity event fails or there is no crossing | `not_Gev_imp` (CollatzTaoMix) |
 | Tao's Fourier decay: \|E e(ξ·Syrac(ℤ/3^n)/3^n)\| ≪_A n^(−A) for 3 ∤ ξ (Prop. SyracFourierDecay) | `syracFourierDecay` (CollatzTaoWalk) |
 | High-frequency bound in Tao §6: ξ·3^m ≠ 0 and n−m ≤ q ≤ n give (q−(n−m)+1)^A·\|χ_q((ξ mod 3^q)·2^{−l})\| ≤ C_A, via χ_{r+j}(3^j y) = χ_r(y mod 3^r) and Prop 1.17 | `chi_high_le` (CollatzTaoMix) |
 | Tao §6 per-piece bound: an event on a_0..a_p pinned to S_p = l with F_l < 3^n has Osc_{m,n} ≤ C_A·(q−(n−m)+1)^{−A}·(3^n 2^{−l})^{1/2}, n = p+1+q | `piece_osc_le` (CollatzTaoMix) |

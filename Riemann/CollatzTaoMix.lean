@@ -42,6 +42,10 @@ mixing of `Syrac(ℤ/3^n)`) from Proposition 1.17 (`syracFourierDecay`, `Collatz
 * `549`: `osc_nonneg` and **`piece_osc_le`**: `∀ A, ∃ C ≥ 0`. An event on the first `p + 1` coordinates with `S_p = l` and
   `F_l < 3^n` (`n = p + 1 + q`, `n − m ≤ q`) has `Osc ≤ C·(q − (n−m) + 1)^{−A}·(3^n 2^{−l})^{1/2}`. This chains `osc_sq_le`,
   `high_mass_le` and `chi_high_le`.
+* `550`: `Ssum_le_of_le`, `gap_le_Ssum`, `Fsum_lt_of_crossing`, `two_pow_le_sq_three_halves`, the crossing event **`Gev`**
+  (first `p` with `M·2^{S_p} ≥ 3^N`, `S_p = l`, and the regularity bounds `3^{j+1} ≤ D·2^{S_j}`, `(3/2)^{a_i+1} ≤ K` up to `p`),
+  `Ssum_congr`, `Gev_congr`, `Gev_disjoint`, `Gev_Fsum_lt` (`F_l < 3^N`), `Gev_mass_le` (`3^N 2^{−l} ≤ M`), `Gev_l_lt`, and
+  **`not_Gev_imp`** (outside every crossing event, a regularity bound fails before `P` or there is no crossing by `P − 1`).
 -/
 
 open Finset
@@ -1243,5 +1247,156 @@ theorem piece_osc_le (A : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ (n p q l m : ℕ) 
     _ ≤ Real.sqrt (B ^ 2 * (3 ^ (p + 1 + q) * (1 / 2 : ℝ) ^ l)) := Real.sqrt_le_sqrt hsq
     _ = B * Real.sqrt (3 ^ (p + 1 + q) * (1 / 2 : ℝ) ^ l) := by
         rw [Real.sqrt_mul (sq_nonneg B), Real.sqrt_sq hB0]
+
+/-! ## The crossing events and their number facts (`SESSION 550`) -/
+
+theorem Ssum_le_of_le (a : ℕ → ℕ) {i j : ℕ} (h : i ≤ j) : Ssum a i ≤ Ssum a j := by
+  rcases h.lt_or_eq with h | rfl
+  · have := Ssum_mono a h; omega
+  · rfl
+
+theorem gap_le_Ssum (a : ℕ → ℕ) (p : ℕ) : a p + 1 ≤ Ssum a p := by
+  unfold Ssum
+  refine single_le_sum (f := fun i => a i + 1) (fun _ _ => Nat.zero_le _) (mem_range.mpr (by omega))
+
+/-- **`F_l < 3^N` at the crossing.** With `S_p = l`, the bounds `3^{j+1} ≤ D·2^{S_j}` (`j ≤ p`), the pre-crossing bound
+`M·2^{S_p − (a_p+1)} < 3^N`, `2^{a_p+1} ≤ K²` and `(p+1)·D·K² ≤ M`, the weight sum `Fsum (p + 1) a l` is below `3^N`. -/
+theorem Fsum_lt_of_crossing (a : ℕ → ℕ) (p l N : ℕ) {D K M : ℝ} (hD : 0 ≤ D) (hl : Ssum a p = l)
+    (hE1 : ∀ j ≤ p, (3 : ℝ) ^ (j + 1) ≤ D * 2 ^ Ssum a j) (hprev : M * 2 ^ (l - (a p + 1)) < 3 ^ N)
+    (hgap : (2 : ℝ) ^ (a p + 1) ≤ K ^ 2) (hM : (p + 1) * D * K ^ 2 ≤ M) : (Fsum (p + 1) a l : ℝ) < 3 ^ N := by
+  have hterm : ∀ j ∈ range (p + 1), ((3 ^ j * 2 ^ (l - Ssum a j) : ℕ) : ℝ) ≤ D * 2 ^ l := by
+    intro j hj
+    have hjp : j ≤ p := by have := mem_range.mp hj; omega
+    have hSj : Ssum a j ≤ l := hl ▸ Ssum_le_of_le a hjp
+    have h2 : (2 : ℝ) ^ l = 2 ^ (l - Ssum a j) * 2 ^ Ssum a j := by rw [← pow_add, Nat.sub_add_cancel hSj]
+    have h3 := hE1 j hjp
+    push_cast
+    rw [h2, pow_succ] at *
+    have h2p : (0 : ℝ) ≤ 2 ^ (l - Ssum a j) := by positivity
+    nlinarith [mul_le_mul_of_nonneg_left h3 h2p, pow_pos (by norm_num : (0 : ℝ) < 3) j]
+  have hsum : (Fsum (p + 1) a l : ℝ) ≤ (p + 1) * (D * 2 ^ l) := by
+    unfold Fsum; push_cast
+    calc ∑ j ∈ range (p + 1), (3 : ℝ) ^ j * 2 ^ (l - Ssum a j) ≤ ∑ _j ∈ range (p + 1), D * 2 ^ l :=
+          sum_le_sum fun j hj => by have := hterm j hj; push_cast at this; refine this
+      _ = (p + 1) * (D * 2 ^ l) := by rw [sum_const, card_range, nsmul_eq_mul]; push_cast; ring
+  have hgl : a p + 1 ≤ l := hl ▸ gap_le_Ssum a p
+  have h2l : (2 : ℝ) ^ l = 2 ^ (a p + 1) * 2 ^ (l - (a p + 1)) := by rw [← pow_add, Nat.add_sub_cancel' hgl]
+  have hq : (0 : ℝ) < 2 ^ (l - (a p + 1)) := by positivity
+  have hp1 : (0 : ℝ) ≤ (p + 1) * D := by positivity
+  calc (Fsum (p + 1) a l : ℝ) ≤ (p + 1) * D * 2 ^ l := by linarith
+    _ ≤ (p + 1) * D * (K ^ 2 * 2 ^ (l - (a p + 1))) := by
+        rw [h2l]; refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hgap hq.le) hp1
+    _ = ((p + 1) * D * K ^ 2) * 2 ^ (l - (a p + 1)) := by ring
+    _ ≤ M * 2 ^ (l - (a p + 1)) := mul_le_mul_of_nonneg_right hM hq.le
+    _ < 3 ^ N := hprev
+
+/-- `2^{a+1} ≤ ((3/2)^{a+1})²`. -/
+theorem two_pow_le_sq_three_halves (k : ℕ) : (2 : ℝ) ^ k ≤ ((3 / 2 : ℝ) ^ k) ^ 2 := by
+  rw [← pow_mul, mul_comm, pow_mul]
+  refine pow_le_pow_left₀ (by norm_num) (by norm_num) k
+
+
+/-- Tao's crossing event at index `p` with `S_p = l`: first `p` with `M·2^{S_p} ≥ 3^N`, plus the regularity events
+`3^{j+1} ≤ D·2^{S_j}` and `(3/2)^{a_i+1} ≤ K` up to `p`. -/
+def Gev (N : ℕ) (M D K : ℝ) (p l : ℕ) (s : ℕ → ℕ) : Prop :=
+  (∀ j < p, M * 2 ^ Ssum s j < 3 ^ N) ∧ (3 : ℝ) ^ N ≤ M * 2 ^ Ssum s p ∧ Ssum s p = l ∧
+    (∀ j ≤ p, (3 : ℝ) ^ (j + 1) ≤ D * 2 ^ Ssum s j) ∧ ∀ i ≤ p, (3 / 2 : ℝ) ^ (s i + 1) ≤ K
+
+theorem Ssum_congr {s s' : ℕ → ℕ} {j : ℕ} (h : ∀ i ≤ j, s i = s' i) : Ssum s j = Ssum s' j := by
+  unfold Ssum
+  refine sum_congr rfl fun i hi => by rw [h i (by have := mem_range.mp hi; omega)]
+
+theorem Gev_congr {N : ℕ} {M D K : ℝ} {p l : ℕ} {s s' : ℕ → ℕ} (h : ∀ i ≤ p, s i = s' i) :
+    Gev N M D K p l s ↔ Gev N M D K p l s' := by
+  have hS : ∀ j ≤ p, Ssum s j = Ssum s' j := fun j hj => Ssum_congr fun i hi => h i (by omega)
+  unfold Gev
+  refine ⟨fun ⟨h1, h2, h3, h4, h5⟩ => ⟨fun j hj => ?_, ?_, ?_, fun j hj => ?_, fun i hi => ?_⟩,
+    fun ⟨h1, h2, h3, h4, h5⟩ => ⟨fun j hj => ?_, ?_, ?_, fun j hj => ?_, fun i hi => ?_⟩⟩
+  · rw [← hS j hj.le]; refine h1 j hj
+  · rw [← hS p le_rfl]; refine h2
+  · rw [← hS p le_rfl]; refine h3
+  · rw [← hS j hj]; refine h4 j hj
+  · rw [← h i hi]; refine h5 i hi
+  · rw [hS j hj.le]; refine h1 j hj
+  · rw [hS p le_rfl]; refine h2
+  · rw [hS p le_rfl]; refine h3
+  · rw [hS j hj]; refine h4 j hj
+  · rw [h i hi]; refine h5 i hi
+
+/-- The crossing events are pairwise disjoint. -/
+theorem Gev_disjoint {N : ℕ} {M D K : ℝ} {p l p' l' : ℕ} {s : ℕ → ℕ} (h : Gev N M D K p l s)
+    (h' : Gev N M D K p' l' s) : p = p' ∧ l = l' := by
+  have hp : p = p' := by
+    rcases lt_trichotomy p p' with hlt | heq | hgt
+    · have := h'.1 p hlt; linarith [h.2.1]
+    · refine heq
+    · have := h.1 p' hgt; linarith [h'.2.1]
+  subst hp
+  refine ⟨rfl, h.2.2.1.symm.trans h'.2.2.1⟩
+
+/-- On a crossing event, `F_l < 3^N` (given `M < 3^N` and `(p+1)·D·K² ≤ M`). -/
+theorem Gev_Fsum_lt {N : ℕ} {M D K : ℝ} {p l : ℕ} {s : ℕ → ℕ} (hD : 0 ≤ D) (hM3 : M < 3 ^ N)
+    (hM : (p + 1) * D * K ^ 2 ≤ M) (h : Gev N M D K p l s) : (Fsum (p + 1) s l : ℝ) < 3 ^ N := by
+  obtain ⟨h1, -, h3, h4, h5⟩ := h
+  have hK : (2 : ℝ) ^ (s p + 1) ≤ K ^ 2 :=
+    (two_pow_le_sq_three_halves _).trans (pow_le_pow_left₀ (by positivity) (h5 p le_rfl) 2)
+  refine Fsum_lt_of_crossing s p l N hD h3 h4 ?_ hK hM
+  rcases p with _ | j
+  · have : l - (s 0 + 1) = 0 := by rw [← h3]; unfold Ssum; simp
+    rw [this, pow_zero, mul_one]; refine hM3
+  · have : l - (s (j + 1) + 1) = Ssum s j := by rw [← h3, Ssum_succ]; omega
+    rw [this]; refine h1 j (by omega)
+
+/-- On a crossing event, `3^N·2^{−l} ≤ M`. -/
+theorem Gev_mass_le {N : ℕ} {M D K : ℝ} {p l : ℕ} {s : ℕ → ℕ} (h : Gev N M D K p l s) :
+    (3 : ℝ) ^ N * (1 / 2) ^ l ≤ M := by
+  obtain ⟨-, h2, h3, -, -⟩ := h
+  rw [h3] at h2
+  rw [one_div_pow, mul_one_div, div_le_iff₀ (by positivity)]; refine h2
+
+/-- On a crossing event, `2^l ≤ K²·3^N/M`, so `l < L` once `K²·3^N < M·2^L`. -/
+theorem Gev_l_lt {N : ℕ} {M D K : ℝ} {p l L : ℕ} {s : ℕ → ℕ} (hM0 : 0 < M) (hM3 : M < 3 ^ N)
+    (hL : K ^ 2 * 3 ^ N < M * 2 ^ L) (h : Gev N M D K p l s) : l < L := by
+  obtain ⟨h1, -, h3, -, h5⟩ := h
+  have hK : (2 : ℝ) ^ (s p + 1) ≤ K ^ 2 :=
+    (two_pow_le_sq_three_halves _).trans (pow_le_pow_left₀ (by positivity) (h5 p le_rfl) 2)
+  have hprev : M * 2 ^ (l - (s p + 1)) < 3 ^ N := by
+    rcases p with _ | j
+    · have : l - (s 0 + 1) = 0 := by rw [← h3]; unfold Ssum; simp
+      rw [this, pow_zero, mul_one]; refine hM3
+    · have : l - (s (j + 1) + 1) = Ssum s j := by rw [← h3, Ssum_succ]; omega
+      rw [this]; refine h1 j (by omega)
+  have hgl : s p + 1 ≤ l := h3 ▸ gap_le_Ssum s p
+  have h2l : (2 : ℝ) ^ l = 2 ^ (s p + 1) * 2 ^ (l - (s p + 1)) := by rw [← pow_add, Nat.add_sub_cancel' hgl]
+  by_contra hc; push Not at hc
+  have h2L : (2 : ℝ) ^ L ≤ 2 ^ l := pow_le_pow_right₀ (by norm_num) hc
+  have hq : (0 : ℝ) < 2 ^ (l - (s p + 1)) := by positivity
+  have : M * 2 ^ l < K ^ 2 * 3 ^ N := by
+    rw [h2l]
+    calc M * (2 ^ (s p + 1) * 2 ^ (l - (s p + 1))) = 2 ^ (s p + 1) * (M * 2 ^ (l - (s p + 1))) := by ring
+      _ ≤ K ^ 2 * (M * 2 ^ (l - (s p + 1))) := mul_le_mul_of_nonneg_right hK (by positivity)
+      _ < K ^ 2 * 3 ^ N := by
+          have hK0 : 0 < K ^ 2 := lt_of_lt_of_le (by positivity) hK
+          refine mul_lt_mul_of_pos_left hprev hK0
+  nlinarith [mul_le_mul_of_nonneg_left h2L hM0.le]
+
+/-- **The complement of the crossing events**: if no `Gev p l` holds with `p < P`, `l < L`, then a regularity event fails before
+`P`, or there is no crossing by `P − 1`. -/
+theorem not_Gev_imp {N : ℕ} {M D K : ℝ} {P L : ℕ} (s : ℕ → ℕ) (hM0 : 0 < M) (hM3 : M < 3 ^ N)
+    (hL : K ^ 2 * 3 ^ N < M * 2 ^ L) (hP : 0 < P)
+    (h : ¬∃ x ∈ range P ×ˢ range L, Gev N M D K x.1 x.2 s) :
+    (∃ j < P, D * 2 ^ Ssum s j < (3 : ℝ) ^ (j + 1)) ∨ (∃ i < P, K < (3 / 2 : ℝ) ^ (s i + 1)) ∨
+      M * 2 ^ Ssum s (P - 1) < (3 : ℝ) ^ N := by
+  by_contra hc
+  push Not at hc
+  obtain ⟨hE1, hE3, hcross⟩ := hc
+  have hex : ∃ p, (3 : ℝ) ^ N ≤ M * 2 ^ Ssum s p := ⟨P - 1, hcross⟩
+  classical
+  set p := Nat.find hex with hpdef
+  have hpP : p < P := by have := Nat.find_min' hex hcross; omega
+  have hG : Gev N M D K p (Ssum s p) s :=
+    ⟨fun j hj => by have := Nat.find_min hex hj; push Not at this; refine this, Nat.find_spec hex, rfl,
+      fun j hj => hE1 j (by omega), fun i hi => hE3 i (by omega)⟩
+  refine h ⟨(p, Ssum s p), mem_product.mpr ⟨mem_range.mpr hpP, mem_range.mpr (Gev_l_lt hM0 hM3 hL hG)⟩, hG⟩
 
 end Riemann.Collatz.Tao.Mix

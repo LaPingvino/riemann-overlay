@@ -459,3 +459,9 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Mix.osc_decomp
 -- 549: one piece of the decomposition
 #print axioms Riemann.Collatz.Tao.Mix.piece_osc_le
+-- 550: crossing events
+#print axioms Riemann.Collatz.Tao.Mix.Fsum_lt_of_crossing
+#print axioms Riemann.Collatz.Tao.Mix.Gev_disjoint
+#print axioms Riemann.Collatz.Tao.Mix.Gev_Fsum_lt
+#print axioms Riemann.Collatz.Tao.Mix.Gev_mass_le
+#print axioms Riemann.Collatz.Tao.Mix.not_Gev_imp

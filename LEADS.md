@@ -3941,3 +3941,16 @@ These are Tao's events with logarithms replaced by integer thresholds. Fix `c, K
   `l ≥ L` (impossible once `L` is large, since crossing forces `2^l ≤ 3^n`).
 * **Final arithmetic**: `Σ_{p,l} ≤ P·L·C·(0.05n)^{−A}·√M` with `P, L ≤ 2n` and `M = n^{c+2+2K}`. Choose `A` large relative to
   `c + K`, and the bad probability `≤ n·n^{−c} + 3n·n^{−K} + 0.6^{n/50}`.
+
+## `550` — crossing events done; next is assembly
+
+All deterministic inputs are in place. The assembly (Prop 1.14 at `m ≥ 0.95n`, for fixed `A`) goes:
+1. `osc_decomp` with index set `range P ×ˢ range L` and `Ev (p,l) a := Gev n M D K p l (ext a)`. Disjointness comes from
+   `Gev_disjoint`.
+2. Each piece: `Gev_congr` turns it into an event on `Fin (p+1)` read through `a ⟨i, _⟩`, so `piece_osc_le` applies with
+   `q = n − p − 1`. The hypotheses come from `Gev_Fsum_lt` and `Gev_mass_le`, and `√(3^n 2^{−l}) ≤ √M`.
+3. Complement: `not_Gev_imp`, then `Pr_or_le`/`Pr_exists_le` with `Pr_E1_fail` (`D` in place of `M`), `Pr_gap_large` and
+   `Pr_Ssum_le` (`u = 5/6`), all needing `P ≤ n`.
+4. Parameters: `P = ⌈0.9n⌉`, `D = n^{A+1}`, `K = n^{A+1}`, `M = (P+1)·D·K²`, and `L` with `K²3^n < M 2^L`. Since `M ≥ K²`, `L = 2n`
+   works. Each piece costs `C(0.05n)^{−A'}√M` with `√M ~ n^{(3A+4)/2}`, over `2n²` pieces, so `A' = A + 3(A+2)` makes the total
+   `O(n^{−A})`.

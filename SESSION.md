@@ -24085,3 +24085,23 @@ Fourier-side estimates into a single bound per piece of `osc_decomp`.
 **Ledger.** Unchanged.
 
 **Might-mean:** what remains for Prop 1.14 is the crossing events, their number facts, and the final arithmetic.
+
+## 550 — the crossing events and their number facts
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `549` was pushed as `6496f9a`. This session adds the
+deterministic side of the decomposition.
+
+**Placed in `Riemann/CollatzTaoMix.lean`.** Standard three axioms each.
+* `Ssum_le_of_le`, `gap_le_Ssum`, `two_pow_le_sq_three_halves`.
+* `Fsum_lt_of_crossing`: `S_p = l`, E1 up to `p`, the pre-crossing bound, `2^{a_p+1} ≤ K²` and `(p+1)DK² ≤ M` give `F_l < 3^N`.
+* `Gev N M D K p l s`: first crossing at `p`, `S_p = l`, and E1/E3 up to `p`. Also `Ssum_congr` and `Gev_congr` (reads `s i`,
+  `i ≤ p`).
+* `Gev_disjoint`, `Gev_Fsum_lt`, `Gev_mass_le`, `Gev_l_lt`.
+* **`not_Gev_imp`**: outside `⋃_{p<P, l<L} Gev p l`, E1 fails at some `j < P`, E3 fails at some `i < P`, or `M·2^{S_{P−1}} < 3^N`.
+  Proof by `Nat.find` on the first crossing.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** `LEADS 550` lists the assembly steps and parameters for Prop 1.14 at `m ≥ 0.95n`.

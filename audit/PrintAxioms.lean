@@ -392,3 +392,7 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.stripθ_black
 #print axioms Riemann.Collatz.Tao.Walk.cntW_stripθ
 #print axioms Riemann.Collatz.Tao.Walk.P4_tao
+-- 532: Case 3 first factor
+#print axioms Riemann.Collatz.Tao.Walk.P4_tao
+#print axioms Riemann.Collatz.Tao.Walk.exists_div_log_sq_ge
+#print axioms Riemann.Collatz.Tao.Walk.case3_first

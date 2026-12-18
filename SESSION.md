@@ -23731,3 +23731,24 @@ a finite block plan.
 **Ledger.** Unchanged.
 
 **Might-mean:** Case 3's probabilistic input holds for Tao's actual phase and triangles. P5 is the assembly (`LEADS 531`).
+
+## 532 — Case 3, first factor
+
+**Piece (Joop, 2026-12-18).** "continue". `531` was pushed as `3bba6f5`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `P4_tao` (531) now reads `∃ R₀, ∀ R ≥ R₀, ∀ K₀ ζ, 0 < ζ → ∃ n₀ s₀, …`. Its `R₀` comes from `exit_black_le_half`, before `K₀` and `ζ`.
+* `exists_div_log_sq_ge`: `∀ B, ∃ m₁, ∀ m ≥ m₁, B ≤ m/log² m`, from `Real.tendsto_pow_log_div_mul_add_atTop`.
+* **`case3_first`**: `∃ R₀, ∀ R ≥ R₀`, `0 < ε ≤ 1/2`, `18^R ε ≤ 1/100`, `1 ≤ R`, `∀ β > 0, ∃ m₀, ∀ m ≥ m₀`, with `¬ 3 ∣ ξ.val`,
+  `m ≤ N`, `2(N−1) < n`, `(n+1)/2 ≤ N`, `Δ ∈ BlackTris (taoθ n ξ) ε R ∋ (N−m, l)`, `1 ≤ N − m`, and depth `> m/log² m`:
+  `QG ε φ (m − ⌊m/10⌋) (N−m) l ≤ β` for `φ a b = taoθ n ξ (a+1) (b+3)`. The bound is assembled from three pieces:
+  - `K₀` with `(1−2ε²)^{K₀+1} ≤ β/3`;
+  - `P4_tao` with `ζ = β/3`;
+  - `late_08_small` at `A = 0` with `c = β/3`, applied once `τ − n₀ ≥ ⌊4m/5⌋`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 120 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** in Case 3 the long first stretch of the walk is uniformly cheap. Combining it with the induction hypothesis on the short
+remainder is next (`LEADS 532`).

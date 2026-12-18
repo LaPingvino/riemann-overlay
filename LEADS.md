@@ -3744,3 +3744,16 @@ the strip, where `tao_black_triangle` supplies triangles, and its black landings
 2. **Late term.** `Σ_p 1[K < p₁ + n₀] P(FP s p)` with `K = N − j''`, by `late_08_small`-type tails. `s ≤ m`-type depth comes from
    (7.52)/496.
 3. **Combine** with `QG_le_few_white`, `QG_le_mul_sup`, `QG_rest_le`, and `half_le_of_hM` to get `Qt ≤ m^{−A}·M` in Case 3.
+
+## `532` — Case 3 first factor
+
+`case3_first` turns P4 into a statement about `QG`. The proof chains together:
+- `QG_le_few_white` and `wcount_eq_cntW`;
+- `P4_tao` with strip `J = N`;
+- `late_08_small` at `A = 0`, with depth `100s ≤ 317(m+1)` from `tao_tri_depth` (this uses `(n+1)/2 ≤ N`).
+Next (P5 proper):
+1. Split `QG(m) ≤ QG(τ)·Bnd` at `τ = m − ⌊m/10⌋` (`QG_le_mul_sup`). `Bnd` comes from `QG_rest_le` at `j'' = N − m + τ`, with
+   `K'' = ⌊m/10⌋`.
+2. Choose `β ≤ 22^{−A}/2`. Then `β·M(2/K'')^A ≤ m^{−A}M/2`, and the exponentially small terms of `Bnd` fit in the other `m^{−A}M/2`,
+   using `M ≥ 1/2` (`half_le_of_hM`).
+3. `Qt ≤ QG` since `cw ≤ 1`.

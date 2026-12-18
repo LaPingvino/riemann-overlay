@@ -141,6 +141,9 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
   phase `taoθ n ξ` and family `BlackTris`, for `R ≥ R₀` with Tao's smallness conditions, inside the strip (`j + K ≤ J`, `2(J−1) < n`).
   `htri` comes from `tao_black_triangle`, `hhalf` from `exit_black_le_half` (black landings of the cut phase are black landings of
   `taoθ`), and `cntW` is unchanged by the cut.
+* `532`: `P4_tao` now quantifies `R₀` before `K₀, ζ`. `exists_div_log_sq_ge` (`m/log² m → ∞`) and **`case3_first`**: at a point
+  `(N−m, l)` of Tao's family with depth `> m/log² m` (`m ≤ N`, `2(N−1) < n ≤ 2N`), the first factor `QG ε φ (m − ⌊m/10⌋) (N−m) l ≤ β` for
+  `φ a b = taoθ(a+1, b+3)`, any `β > 0`, and all large `m`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -5273,18 +5276,19 @@ theorem cntW_stripθ (θ : ℤ → ℤ → ℝ) (ε : ℝ) {J : ℤ} (K : ℕ) (
   simp only [stripθ, if_pos hle]
 
 open Classical in
-/-- **P4 for Tao's phase.** For every `K₀` and `ζ > 0` there are `n₀`, `s₀`, `R₀` such that for `R ≥ R₀` with Tao's smallness
+/-- **P4 for Tao's phase.** There is `R₀` such that for `R ≥ R₀`, every `K₀` and `ζ > 0` have `n₀`, `s₀` such that, with Tao's smallness
 conditions, from any point of Tao's triangle family at depth `s ≥ s₀` inside the strip (`j + K ≤ J`, `2(J − 1) < n`), few white renewal
 points within `K` steps cost at most a late first passage plus `ζ`. -/
-theorem P4_tao (K0 : ℕ) {ζ : ℝ} (hζ : 0 < ζ) : ∃ n0 s0 R0 : ℕ, ∀ s, s0 ≤ s → ∀ R, R0 ≤ R →
+theorem P4_tao : ∃ R0 : ℕ, ∀ R, R0 ≤ R → ∀ (K0 : ℕ) {ζ : ℝ}, 0 < ζ → ∃ n0 s0 : ℕ, ∀ s, s0 ≤ s →
     ∀ {n : ℕ} {ξ : ZMod (3 ^ n)}, ¬ 3 ∣ ξ.val → ∀ {ε : ℝ}, 0 < ε → (18 : ℝ) ^ R * ε ≤ 1 / 100 → 1 ≤ R →
     ∀ {J : ℤ}, 2 * (J - 1) < n → ∀ Δ ∈ BlackTris (taoθ n ξ) ε R, ∀ j l : ℤ, 1 ≤ j →
     InTri Δ.1 Δ.2.1 Δ.2.2 ε (j, l) → (s : ℤ) = Δ.2.1 - l → ∀ K : ℕ, j + K ≤ J →
       P {ω | cntW (taoθ n ξ) ε K (j, l) ω ≤ K0} ≤
         (∑' p : ℕ × ℕ, if K < p.1 + n0 then P (FP s p.1 p.2) else 0) + ENNReal.ofReal ζ := by
-  obtain ⟨n0, s0, hP4⟩ := P4_small K0 hζ
   obtain ⟨R0, hR0⟩ := exit_black_le_half
-  refine ⟨n0, s0, R0, fun s hs R hR n ξ hξ ε hε hRε hR1 J hJ Δ hΔ j l hj hin hsl K hK => ?_⟩
+  refine ⟨R0, fun R hR K0 ζ hζ => ?_⟩
+  obtain ⟨n0, s0, hP4⟩ := P4_small K0 hζ
+  refine ⟨n0, s0, fun s hs n ξ hξ ε hε hRε hR1 J hJ Δ hΔ j l hj hin hsl K hK => ?_⟩
   set θ := taoθ n ξ
   set θJ := stripθ θ ε J
   -- the triangle assignment
@@ -5325,5 +5329,101 @@ theorem P4_tao (K0 : ℕ) {ζ : ℝ} (hζ : 0 < ζ) : ∃ n0 s0 R0 : ℕ, ∀ s,
   rw [show {ω | cntW θ ε K (j, l) ω ≤ K0} = {ω | cntW θJ ε K (j, l) ω ≤ K0} by
     ext ω; simp only [Set.mem_ofPred_eq, θJ, cntW_stripθ θ ε K j l hK]]
   refine key
+
+/-! ## Case 3, first factor (`SESSION 532`) -/
+
+/-- `m / log² m → ∞`. -/
+theorem exists_div_log_sq_ge (B : ℝ) : ∃ m1 : ℕ, ∀ m : ℕ, m1 ≤ m → B ≤ (m : ℝ) / Real.log m ^ 2 := by
+  have ht := Real.tendsto_pow_log_div_mul_add_atTop 1 0 2 one_ne_zero
+  simp only [one_mul, add_zero] at ht
+  have hB : 0 < 1 / (|B| + 1) := by positivity
+  obtain ⟨x0, hx0⟩ := Filter.eventually_atTop.mp (ht.eventually (gt_mem_nhds hB))
+  obtain ⟨m1, hm1⟩ := exists_nat_ge (max x0 3)
+  refine ⟨m1, fun m hm => ?_⟩
+  have hmx : max x0 3 ≤ (m : ℝ) := le_trans hm1 (by exact_mod_cast hm)
+  have hm3 : (3 : ℝ) ≤ m := le_trans (le_max_right _ _) hmx
+  have hlog : 0 < Real.log m := Real.log_pos (by linarith)
+  have h := hx0 m (le_trans (le_max_left _ _) hmx)
+  have hl2 : 0 < Real.log m ^ 2 := by positivity
+  rw [div_lt_div_iff₀ (by linarith) (by positivity), one_mul] at h
+  rw [le_div_iff₀ hl2]
+  have : B ≤ |B| := le_abs_self B
+  nlinarith [abs_nonneg B]
+
+/-- **Case 3, first factor.** At a point of Tao's triangle family at depth `> m/log² m`, the weighted walk over the first
+`m − ⌊m/10⌋` steps has `QG ≤ β`, for any `β > 0` and all large `m`. -/
+theorem case3_first : ∃ R0 : ℕ, ∀ R, R0 ≤ R → ∀ {ε : ℝ}, 0 < ε → ε ≤ 1 / 2 → (18 : ℝ) ^ R * ε ≤ 1 / 100 → 1 ≤ R →
+    ∀ {β : ℝ}, 0 < β → ∃ m0 : ℕ, ∀ m, m0 ≤ m → ∀ {n : ℕ} {ξ : ZMod (3 ^ n)}, ¬ 3 ∣ ξ.val → ∀ N : ℕ, m ≤ N →
+      2 * ((N : ℤ) - 1) < n → (n + 1) / 2 ≤ N → ∀ Δ ∈ BlackTris (taoθ n ξ) ε R, ∀ l : ℤ,
+      InTri Δ.1 Δ.2.1 Δ.2.2 ε (((N - m : ℕ) : ℤ), l) → 1 ≤ N - m → (m : ℝ) / Real.log m ^ 2 < Δ.2.1 - l →
+      QG ε (fun a b => taoθ n ξ (a + 1) (b + 3)) (m - m / 10) ((N - m : ℕ) : ℤ) l ≤ β := by
+  obtain ⟨R0, hP⟩ := P4_tao
+  refine ⟨R0, fun Rp hR ε hε hε1 hRε hR1 β hβ => ?_⟩
+  have hy0 : 0 ≤ 1 - 2 * ε ^ 2 := by nlinarith
+  have hy1 : 1 - 2 * ε ^ 2 < 1 := by nlinarith
+  obtain ⟨K0, hK0⟩ := exists_pow_lt_of_lt_one (show 0 < β / 3 by positivity) hy1
+  have hK0' : (1 - 2 * ε ^ 2) ^ (K0 + 1) ≤ β / 3 :=
+    le_trans (pow_le_pow_of_le_one hy0 hy1.le (by omega)) hK0.le
+  obtain ⟨n0, s0, hP4⟩ := hP Rp hR K0 (ζ := β / 3) (by positivity)
+  obtain ⟨m1, hm1⟩ := late_08_small 0 (c := β / 3) (by positivity)
+  obtain ⟨m2, hm2⟩ := exists_div_log_sq_ge (s0 : ℝ)
+  refine ⟨max m1 (max m2 (10 * (n0 + 2) + 20)), fun m hm n ξ hξ N hmN hJ hnN Δ hΔ l hin hj hdeep => ?_⟩
+  have hm1' : m1 ≤ m := le_trans (le_max_left _ _) hm
+  have hm2' : m2 ≤ m := le_trans (le_max_left _ _) (le_trans (le_max_right _ _) hm)
+  have hm3' : 10 * (n0 + 2) + 20 ≤ m := le_trans (le_max_right _ _) (le_trans (le_max_right _ _) hm)
+  set θ := taoθ n ξ with hθ
+  set φ : ℤ → ℤ → ℝ := fun a b => taoθ n ξ (a + 1) (b + 3) with hφ
+  set τ := m - m / 10 with hτ
+  set j : ℤ := ((N - m : ℕ) : ℤ) with hjdef
+  have hls : l ≤ Δ.2.1 := hin.2.1
+  set s := (Δ.2.1 - l).toNat with hsdef
+  have hsl : (s : ℤ) = Δ.2.1 - l := by omega
+  have hs0 : s0 ≤ s := by
+    have h1 := hm2 m hm2'
+    have h2 : (s0 : ℝ) < s := by
+      have : ((s : ℤ) : ℝ) = Δ.2.1 - l := by exact_mod_cast hsl
+      push_cast at this; linarith
+    exact_mod_cast h2.le
+  -- the depth bound
+  have hjs : 1 ≤ Δ.1 := hΔ.1
+  have hjsj : Δ.1 ≤ j := hin.1
+  have hjsn : 2 * (Δ.1 - 1) < n := by
+    have : j ≤ N := by rw [hjdef]; omega
+    omega
+  have hin' : InTri Δ.1 Δ.2.1 |taoθ n ξ Δ.1 Δ.2.1| ε (j, l) := by rw [← hΔ.2.1]; refine hin
+  have hdepth := tao_tri_depth hξ (by linarith) hjs hjsn hin'
+  have hsd : 100 * s ≤ 317 * (m + 1) := by
+    have : ((n + 1 : ℕ) / 2 : ℕ) ≤ N := hnN
+    have hj' : j = (N : ℤ) - m := by rw [hjdef]; omega
+    rw [hj'] at hdepth
+    have : (100 * (s : ℤ)) ≤ 317 * ((m : ℤ) + 1) := by
+      rw [hsl]; push_cast at hdepth ⊢
+      have h2 : (((n + 1) / 2 : ℕ) : ℤ) ≤ N := by exact_mod_cast this
+      omega
+    omega
+  -- P4
+  have hjK : j + τ ≤ N := by
+    have : N - m + (m - m / 10) ≤ N := by omega
+    rw [hjdef]; exact_mod_cast this
+  have hP4' := hP4 s hs0 hξ hε hRε hR1 (J := N) hJ Δ hΔ j l (by rw [hjdef]; exact_mod_cast hj) hin hsl τ hjK
+  have hlate : (∑' p : ℕ × ℕ, if τ < p.1 + n0 then P (FP s p.1 p.2) else 0) ≤ ENNReal.ofReal (β / 3) := by
+    have h := hm1 m hm1' s hsd
+    simp only [pow_zero, mul_one] at h
+    refine le_trans ?_ h
+    rw [ENNReal.tsum_prod (f := fun a b => if τ < a + n0 then P (FP s a b) else 0)]
+    refine ENNReal.tsum_le_tsum fun a => ENNReal.tsum_le_tsum fun b => ?_
+    by_cases ha : τ < a + n0
+    · rw [if_pos ha, if_pos (by omega)]
+    · rw [if_neg ha]; refine zero_le
+  have hset : {ω | wcount ε φ τ j l (R τ ω) ≤ K0} = {ω | cntW θ ε τ (j, l) ω ≤ K0} := by
+    ext ω; simp only [Set.mem_ofPred_eq, wcount_eq_cntW θ φ (fun a b => rfl) ε τ j l ω]
+  have hPr : (P {ω | wcount ε φ τ j l (R τ ω) ≤ K0}).toReal ≤ 2 * (β / 3) := by
+    rw [hset]
+    refine ENNReal.toReal_le_of_le_ofReal (by positivity) ?_
+    refine hP4'.trans ?_
+    rw [show 2 * (β / 3) = β / 3 + β / 3 by ring, ENNReal.ofReal_add (by positivity) (by positivity)]
+    gcongr
+  have hQ := QG_le_few_white hε.le hε1 φ τ j l K0
+  linarith
 
 end Riemann.Collatz.Tao.Walk

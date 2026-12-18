@@ -162,6 +162,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Lemma 7.10 per block, uniformly: for every η > 0 there is L such that for any window length w, eventually in s, the window event after first passage with triangle size s' ≥ L(w+1) has probability ≤ η | `win_block_small` (CollatzTaoWalk) |
 | P4 asymptotic: for every K₀ and ζ > 0 there are n₀ and s₀ such that from any point at depth s ≥ s₀ of a SameCorner family member, P(≤ K₀ white renewals within K steps) ≤ P(first passage after K − n₀) + ζ | `P4_small` (CollatzTaoWalk) |
 | P4 for Tao's phase: for every K₀ and ζ > 0 there are n₀, s₀, R₀ such that from any point of Tao's triangle family at depth s ≥ s₀ in the strip, P(≤ K₀ white renewals within K steps) ≤ P(first passage after K − n₀) + ζ | `P4_tao` (CollatzTaoWalk) |
+| Case 3 first factor: at a point (N−m, l) of Tao's triangle family with depth > m/log² m, the weighted walk over the first m − ⌊m/10⌋ steps has QG ≤ β for any β > 0 and all large m | `case3_first` (CollatzTaoWalk) |
 
 ## Proven in the literature, not formalised here
 

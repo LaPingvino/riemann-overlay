@@ -4096,3 +4096,10 @@ event `E`, the two event probabilities differ from Tao's by at most the (1.19) t
   with `k = 3n₀`.
 * **`δ` for `N_y mod 2^k`**: `Plog` mass per odd residue class versus `2^{1−k}`, error `≪ 2^k/(y log y)` (comparison of sums of
   `1/N` along a progression).
+
+## `563` — Chernoff tail done; next is `δ` for `N_y mod 2^k`, then (1.19)
+
+`δ = Σ_{odd c<2^k} |Plog(N ≡ c) − 2^{1−k}|`. Per class, the sum `Σ_{N≡c, N∈[y,y^α]} 1/N` and the average over classes differ by at
+most `≪ 1/y`: consecutive terms of a progression interlace with the full odd sum. Divide by the block mass `W ≥ c log y`:
+`δ ≪ 2^k/(y log y)`. With `k = 3n₀` and `2^{n₀} ≤ x^{0.1}`, `δ ≪ x^{0.3−α} → 0`. A cruder route may suffice: compare each class sum
+with `(1/2^{k−1})·W` through `Σ_{N∈[a,b], N≡c (2^k)} 1/N ∈ [W_lo, W_hi]`, using monotonicity of `1/N`.

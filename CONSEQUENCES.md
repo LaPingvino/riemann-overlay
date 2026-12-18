@@ -187,6 +187,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Tao Thm 3.1 (second part, odd m), from Prop 1.11: Σ_{odd m≤X, Syr_min(m)>N₀} 1/m ≪ log^{−c} N₀ · (1 + log X) | `thm31_odd` (CollatzTaoPass) |
 | Tao Thm 1.3 (TaoAlmostBounded) from Prop 1.11: for any α > 1, Prop111 α → almost all N (log density) have a Collatz iterate ≤ f(N) | `tao_of_prop111` (CollatzTaoPass) |
 | Tao (1.19) deterministic step: for odd N with valuation sum \|a\| over n Syracuse steps, 2^{\|a\|} Syr^n N ≤ 3^n (N + 2^{\|a\|}) | `syr_iterate_le` (CollatzTaoPass) |
+| Lower tail of the Geom(2)^n valuation sum below 1.7n: P(Σ(b_i+1) < k) ≤ ρ^n with ρ = (10^17/(13^10·7^7))^{1/10} < 1 when 10k ≤ 17n | `Pr_vsum_lt_rho` (CollatzTaoPass) |
 | Tao's Fourier decay: \|E e(ξ·Syrac(ℤ/3^n)/3^n)\| ≪_A n^(−A) for 3 ∤ ξ (Prop. SyracFourierDecay) | `syracFourierDecay` (CollatzTaoWalk) |
 | High-frequency bound in Tao §6: ξ·3^m ≠ 0 and n−m ≤ q ≤ n give (q−(n−m)+1)^A·\|χ_q((ξ mod 3^q)·2^{−l})\| ≤ C_A, via χ_{r+j}(3^j y) = χ_r(y mod 3^r) and Prop 1.17 | `chi_high_le` (CollatzTaoMix) |
 | Tao §6 per-piece bound: an event on a_0..a_p pinned to S_p = l with F_l < 3^n has Osc_{m,n} ≤ C_A·(q−(n−m)+1)^{−A}·(3^n 2^{−l})^{1/2}, n = p+1+q | `piece_osc_le` (CollatzTaoMix) |

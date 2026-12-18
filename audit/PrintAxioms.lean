@@ -500,3 +500,5 @@ import Riemann
 -- 562: §5 begun
 #print axioms Riemann.Collatz.Tao.First.syr_iterate_le
 #print axioms Riemann.Collatz.Tao.First.sum_PN_eq
+-- 563: Chernoff tail below 1.7n
+#print axioms Riemann.Collatz.Tao.First.Pr_vsum_lt_rho

@@ -24359,3 +24359,21 @@ remaining piece.
 **Ledger.** Unchanged.
 
 **Might-mean:** the deterministic half of (1.19) holds. `LEADS 562` lists the Chernoff tail and the `N_y mod 2^k` estimate.
+
+## 563 — (1.19): the lower Chernoff tail of the valuation sum
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `562` was pushed as `0e3f0cc`. (1.19) needs
+`P(|a| < 1.7 n₀)` to be exponentially small under `Geom(2)^{n₀}`. Tao uses the threshold `1.9`; `1.7` leaves room for a rational
+bound and still fits `α = 1.001` (`LEADS 562`).
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* `Pr_vsum_lt`: `P(Σ(b_i+1) < k) ≤ (7/13)^n (10/7)^k`, the moment bound with `t = 7/10`, patterned on `Pr_vsum_ge`.
+* `rho17`, `rho17_nonneg`, `rho17_lt_one`.
+* **`Pr_vsum_lt_rho`**: `10k ≤ 17n` gives `P(Σ(b_i+1) < k) ≤ rho17^n`. The tenth power of the bound is at most
+  `(10^{17}/(13^{10}·7^7))^n`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the probabilistic tail of (1.19) holds. `LEADS 563` lists the `N_y mod 2^k` estimate.

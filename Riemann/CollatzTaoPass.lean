@@ -28,6 +28,8 @@ Props 1.9 and 1.14, comes later.
 * `562` (§5 begun): `vvec` (valuation vector of the first `n` Syracuse steps), `padicVal_pos_of_odd`, `syr_iterate_odd`,
   `matches_vvec`, `F_le` (`F l ≤ 3^{|l|}·2^{Σl}`), **`syr_iterate_le`** (`2^{|a|}·Syr^n N ≤ 3^n(N + 2^{|a|})`),
   `vvec_eq_of_matches`, `sum_PN_eq` (valuation events as sums of `PN`).
+* `563`: `Pr_vsum_lt` (`P(Σ(b_i+1) < k) ≤ (7/13)^n(10/7)^k`), `rho17`, `rho17_nonneg`, `rho17_lt_one`, and **`Pr_vsum_lt_rho`**:
+  `10k ≤ 17n` gives `P(Σ(b_i+1) < k) ≤ ρ^n` with `ρ = (10^{17}/(13^{10}·7^7))^{1/10} < 1`.
 -/
 
 open Finset
@@ -893,5 +895,59 @@ theorem sum_PN_eq {μ : ℕ → ℝ} {S : Finset ℕ} (hS : ∀ N ∈ S, N % 2 =
     rw [this, sum_singleton]
   · rw [if_neg hF]
     refine sum_eq_zero fun b hb => if_neg fun hm => hF (vvec_eq_of_matches hm ▸ hb)
+
+/-! ## (1.19): the lower Chernoff tail of the valuation sum (`SESSION 563`) -/
+
+open Riemann.Collatz.Tao.Mix
+
+/-- Lower Chernoff tail of the valuation sum: `P(Σ(b_i+1) < k) ≤ (7/13)^n (10/7)^k`. -/
+theorem Pr_vsum_lt (n k : ℕ) : Pr n (fun b => ∑ i, (b i + 1) < k) ≤ (7 / 13 : ℝ) ^ n * (10 / 7 : ℝ) ^ k := by
+  have h := hasSum_weight_mul_prod n (fun _ => 7 / 10) (fun _ => by norm_num) (fun _ => by norm_num)
+  have e1 : ∏ _i : Fin n, (7 / 10 : ℝ) / (2 - 7 / 10) = (7 / 13) ^ n := by
+    rw [prod_const, card_univ, Fintype.card_fin]; norm_num
+  rw [e1] at h
+  have hE := h.mul_right ((10 / 7 : ℝ) ^ k)
+  have h0 : ∀ b : Fin n → ℕ, (0 : ℝ) ≤ (∏ i, (7 / 10 : ℝ) ^ (b i + 1)) * (10 / 7) ^ k := fun b => by positivity
+  have h1 : ∀ b : Fin n → ℕ, (∑ i, (b i + 1)) < k → (1 : ℝ) ≤ (∏ i, (7 / 10 : ℝ) ^ (b i + 1)) * (10 / 7) ^ k := by
+    intro b hb
+    rw [prod_pow_eq_pow_sum]
+    calc (1 : ℝ) = (7 / 10 : ℝ) ^ k * (10 / 7) ^ k := by rw [← mul_pow]; norm_num
+      _ ≤ (7 / 10 : ℝ) ^ (∑ i, (b i + 1)) * (10 / 7) ^ k :=
+          mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one (by norm_num) (by norm_num) hb.le) (by positivity)
+  refine Pr_le_moment n (fun b => ∑ i, (b i + 1) < k) h0 h1 (hE.congr_fun fun b => by ring)
+
+/-- The Chernoff rate below `1.7n`: `ρ = (10^{17}/(13^{10}·7^7))^{1/10} < 1`. -/
+noncomputable def rho17 : ℝ := ((10 : ℝ) ^ 17 / (13 ^ 10 * 7 ^ 7)) ^ (1 / 10 : ℝ)
+
+theorem rho17_nonneg : 0 ≤ rho17 := by unfold rho17; positivity
+
+theorem rho17_lt_one : rho17 < 1 := by
+  unfold rho17
+  refine Real.rpow_lt_one (by positivity) (by norm_num) (by norm_num)
+
+/-- **Lower tail of the valuation sum below `1.7n`**: if `10k ≤ 17n` then `P(Σ(b_i+1) < k) ≤ ρ^n` with `ρ = rho17 < 1`. -/
+theorem Pr_vsum_lt_rho (n k : ℕ) (hk : 10 * k ≤ 17 * n) : Pr n (fun b => ∑ i, (b i + 1) < k) ≤ rho17 ^ n := by
+  have h := Pr_vsum_lt n k
+  set P := Pr n (fun b => ∑ i, (b i + 1) < k) with hP
+  have hP0 : 0 ≤ P := Pr_nonneg _ _
+  set q : ℝ := (10 : ℝ) ^ 17 / (13 ^ 10 * 7 ^ 7) with hq
+  have hq0 : 0 ≤ q := by positivity
+  have h10 : P ^ 10 ≤ q ^ n := by
+    have hb : ((7 / 13 : ℝ) ^ n * (10 / 7 : ℝ) ^ k) ^ 10 ≤ q ^ n := by
+      rw [mul_pow, ← pow_mul, ← pow_mul]
+      have : (10 / 7 : ℝ) ^ (k * 10) ≤ (10 / 7 : ℝ) ^ (17 * n) := pow_le_pow_right₀ (by norm_num) (by omega)
+      calc ((7 / 13 : ℝ) ^ (n * 10)) * (10 / 7 : ℝ) ^ (k * 10) ≤ (7 / 13 : ℝ) ^ (n * 10) * (10 / 7 : ℝ) ^ (17 * n) :=
+            mul_le_mul_of_nonneg_left this (by positivity)
+        _ = q ^ n := by
+            rw [hq, pow_mul, show 17 * n = n * 17 by ring, pow_mul', ← pow_mul, pow_mul', ← mul_pow]
+            congr 1; norm_num
+    exact_mod_cast (pow_le_pow_left₀ hP0 h 10).trans hb
+  have e : rho17 ^ n = (q ^ n) ^ (1 / 10 : ℝ) := by
+    unfold rho17; rw [← hq, ← Real.rpow_natCast, ← Real.rpow_mul hq0, ← Real.rpow_natCast q n, ← Real.rpow_mul hq0,
+      mul_comm]
+  rw [e]
+  calc P = (P ^ 10) ^ (1 / 10 : ℝ) := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul hP0]; norm_num
+    _ ≤ (q ^ n) ^ (1 / 10 : ℝ) := Real.rpow_le_rpow (by positivity) h10 (by norm_num)
 
 end Riemann.Collatz.Tao.First

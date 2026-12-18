@@ -206,7 +206,8 @@
   "collatz.eq520lower": "Lower half of Tao (5.20): if every congruent pair (v ∉ Dev, M ∈ E') has its preimage in the block, W^{−1} Σ_{v∉Dev} weight(v) c(syracValue k v) ≤ P(Syr^k ∈ E' ∧ ¬Dev_k)",
   "collatz.syracGlaw": "Orientation: Σ_v weight(v) g(syracValue k v) = Σ_X g(X) glaw_k(X) (glaw reads the tuple reversed; weight is reversal-invariant)",
   "collatz.eq525": "Tao (5.25): for naturals in one class mod q inside [M0, M1], q Σ 1/M ≤ q/M0 + log(M1/M0)",
-  "collatz.cfunLe": "Sup bound on Tao's c_n (stands in for Lemma 5.3): c(X) ≤ 3^k Λ/((4/3)^{m0} x) + 2 log Λ for x > 0, Λ ≥ 1"
+  "collatz.cfunLe": "Sup bound on Tao's c_n (stands in for Lemma 5.3): c(X) ≤ 3^k Λ/((4/3)^{m0} x) + 2 log Λ for x > 0, Λ ≥ 1",
+  "collatz.eq520Z": "Tao (5.20)–(5.21) with explicit errors: for m0 ≤ k and c ≤ B, |Σ_{v∉Dev} weight(v) c(syracValue k v) − Z| ≤ B (P(Dev_k) + Osc_{m0,k}(Syrac(Z/3^k))), Z = Σ_{M∈E'} 3^{m0} P(Syrac_{m0} ≡ M)/M"
  },
  "edges": [
   {
@@ -1408,6 +1409,14 @@
    ],
    "to": "collatz.cfunLe",
    "lean": "Riemann.CollatzTaoPass:cfun_le"
+  },
+  {
+   "from": [
+    "collatz.syracGlaw",
+    "collatz.cfunLe"
+   ],
+   "to": "collatz.eq520Z",
+   "lean": "Riemann.CollatzTaoPass:notDev_sum_sub_Z"
   }
  ]
 }

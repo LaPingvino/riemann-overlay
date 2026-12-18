@@ -208,6 +208,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Orientation: Σ_v weight(v) g(syracValue k v) = Σ_X g(X) glaw_k(X) (glaw reads the tuple reversed; weight is reversal-invariant) | `tsum_weight_syrac` (CollatzTaoPass) |
 | Tao (5.25): for naturals in one class mod q inside [M0, M1], q Σ 1/M ≤ q/M0 + log(M1/M0) | `harmonic_ap_le` (CollatzTaoPass) |
 | Sup bound on Tao's c_n (stands in for Lemma 5.3): c(X) ≤ 3^k Λ/((4/3)^{m0} x) + 2 log Λ for x > 0, Λ ≥ 1 | `cfun_le` (CollatzTaoPass) |
+| Tao (5.20)–(5.21) with explicit errors: for m0 ≤ k and c ≤ B, \|Σ_{v∉Dev} weight(v) c(syracValue k v) − Z\| ≤ B (P(Dev_k) + Osc_{m0,k}(Syrac(Z/3^k))), Z = Σ_{M∈E'} 3^{m0} P(Syrac_{m0} ≡ M)/M | `notDev_sum_sub_Z` (CollatzTaoPass) |
 | Tao's Fourier decay: \|E e(ξ·Syrac(ℤ/3^n)/3^n)\| ≪_A n^(−A) for 3 ∤ ξ (Prop. SyracFourierDecay) | `syracFourierDecay` (CollatzTaoWalk) |
 | High-frequency bound in Tao §6: ξ·3^m ≠ 0 and n−m ≤ q ≤ n give (q−(n−m)+1)^A·\|χ_q((ξ mod 3^q)·2^{−l})\| ≤ C_A, via χ_{r+j}(3^j y) = χ_r(y mod 3^r) and Prop 1.17 | `chi_high_le` (CollatzTaoMix) |
 | Tao §6 per-piece bound: an event on a_0..a_p pinned to S_p = l with F_l < 3^n has Osc_{m,n} ≤ C_A·(q−(n−m)+1)^{−A}·(3^n 2^{−l})^{1/2}, n = p+1+q | `piece_osc_le` (CollatzTaoMix) |

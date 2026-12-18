@@ -547,3 +547,7 @@ import Riemann
 -- 578: Tao's (5.25) and the sup bound on cfun
 #print axioms Riemann.Collatz.Tao.First.harmonic_ap_le
 #print axioms Riemann.Collatz.Tao.First.cfun_le
+-- 579: Tao's Z and (5.20) with explicit errors
+#print axioms Riemann.Collatz.Tao.First.sum_cfun_avgm
+#print axioms Riemann.Collatz.Tao.First.sum_cfun_glaw_sub_Z
+#print axioms Riemann.Collatz.Tao.First.notDev_sum_sub_Z

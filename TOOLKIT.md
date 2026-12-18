@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| Tao's `Z` (5.21); `|Σ_{v∉Dev} weight·c(syracValue) − Z| ≤ B(P(Dev_k) + Osc_{m₀,k})` | proved (`579`) | `notDev_sum_sub_Z`, `sum_cfun_glaw_sub_Z`, `sum_cfun_avgm`, `Zval`, `notDev_sum_close` |
 | Tao's (5.25) harmonic sum over an arithmetic progression; `c(X) ≤ 3^kΛ/((4/3)^{m₀}x) + 2 log Λ` (in place of Lemma 5.3) | proved (`578`) | `harmonic_ap_le`, `cfun_le`, `div_le_log_div_sub` |
 | Lower half of (5.20); `E g(syracValue k v) = Σ_X g(X) glaw_k(X)` | proved (`577`) | `plog_window_ge`, `tsum_weight_syrac`, `glaw_true` |
 | `1/M` approximation of `3^k/(2^sM − F)`; upper half of (5.20) via Tao's `c` (`cfun`) | proved (`576`) | `inv_affine_bounds`, `plog_window_le`, `cfun`, `weight_eq_vlist`, `sum_filter_product` |

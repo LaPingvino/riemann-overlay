@@ -24667,3 +24667,24 @@ that a polylogarithmic sup bound on `c` suffices (`LEADS 578`). That bound follo
 
 **Might-mean:** the `c`-bound that the two error terms need is in place (`First.cfun_le`). `LEADS 578` records a reading note on
 the last line of Tao's printed proof of Lemma 5.3, and that the route here does not depend on it.
+
+## 579 — (1.20): Tao's `Z` (5.21) through Prop 1.14, and (5.20) with explicit errors
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `578` was pushed as `30aea6f`. The `c`-sum is compared with Tao's
+`Z` using the coset average from `CollatzTaoMix`, and the `¬Dev` restriction is removed.
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* `Zval x m₀ Λ E`: Tao's `Z = Σ_{M∈E'} 3^{m₀}·glaw_{m₀}(M mod 3^{m₀})/M`, over the finite range of `E'`.
+* `cfun_nonneg`.
+* **`sum_cfun_avgm`**: for `m₀ ≤ k`, `Σ_X c_k(X)·avg_{m₀}(glaw_k)(X) = Z`, through `avgm_eq_push`, `push_glaw` and `redm_natCast`.
+  The result does not depend on `k`.
+* **`sum_cfun_glaw_sub_Z`**: with `c ≤ B`, `|Σ_X c(X)glaw_k(X) − Z| ≤ B·Osc_{m₀,k}(glaw_k)`.
+* `notDev_sum_close`: the restricted sum is within `[0, B·P(Dev_k)]` below the full average.
+* **`notDev_sum_sub_Z`**: `|Σ_{v∉Dev} weight(v)c(syracValue k v) − Z| ≤ B(P(Dev_k) + Osc_{m₀,k})`, via `tsum_weight_syrac`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the analytic content of (5.20) holds with explicit error terms (`First.notDev_sum_sub_Z`). `LEADS 579` lists the
+assembly steps for (1.20).

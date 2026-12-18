@@ -4240,3 +4240,17 @@ compresses too far. The route here does not depend on it.
 
 Next: Tao's `Z` (5.21) via `prop114`. Write `Σ_X c(X) glaw_k(X) = Σ_X c(X) avg_{m₀}(glaw_k)(X) + O(sup c · osc)`, then identify
 the averaged term with `Σ_{M∈E'} 3^{m₀} P(Syrac_{m₀} ≡ M)/M`. `avgm` from `CollatzTaoMix` is the averaging operator.
+
+## `579` — (5.20) holds with explicit errors; what remains is assembly
+
+For each `n` with `k = n − m₀ ≥ m₀`:
+`P_n ∈ [W^{−1}(Z − ε_k), (1 + δ)W^{−1}(Z + ε_k)]`, with `ε_k = B(P(Dev_k) + Osc_{m₀,k})`, `B` from `cfun_le` and `δ = 2·3^kΛ/((4/3)^{m₀}x)`.
+The lower end holds when the preimages lie in the block (`plog_window_ge`), the upper end for every `n` (`plog_window_le`).
+Then:
+1. **Sum over `n ∈ [m₀, n₀]`** (`plog_pass_window`). Interior `n` (preimage window satisfied) give `≈ #interior·Z/W`. The upper
+   bound covers the other `n`, and `Z` is `O(1)` because the total is at most `1`.
+2. **Concrete parameters**: `n₀ = ⌊log₂ x/10⌋`, `m₀ ≍ (α−1) log x/100`, `λ = log^{0.6} x`, `Λ = (4/3)2^{2λ+2}`, `y ∈ {x^α, x^{α²}}`.
+   Check the size hypotheses of `plog_pass_window` and `plog_window_ge`, compute `#interior/W ≈ 2/log(4/3)`, and bound the
+   number of edge `n` by `O(λ)`.
+3. **(1.20)**: both blocks give `P(Pass ∈ E) = (2/log(4/3))Z + O(log^{−c} x)`, hence their difference. Combined with `eq119`,
+   this gives `Prop111`, and `tao_of_prop111` then gives `TaoAlmostBounded`.

@@ -72,6 +72,9 @@ Props 1.9 and 1.14, comes later.
   **`tsum_weight_syrac`** (`E g(syracValue k v) = Σ_X g(X)·glaw k X`, which aligns the orientation for `prop114`).
 * `578`: `div_le_log_div_sub`, **`harmonic_ap_le`** (Tao's (5.25): `q Σ_{M≡r (q), M∈[M₀,M₁]} 1/M ≤ q/M₀ + log(M₁/M₀)`), and
   **`cfun_le`** (`c(X) ≤ 3^kΛ/((4/3)^{m₀}x) + 2 log Λ`, which stands in for Lemma 5.3).
+* `579`: `Zval` (Tao's `Z`), `cfun_nonneg`, **`sum_cfun_avgm`** (the `m₀`-average of the `c`-sum is `Z`, independent of `k`),
+  **`sum_cfun_glaw_sub_Z`** (`|Σ_X c(X)P(X_k = X) − Z| ≤ B·Osc_{m₀,k}`), `notDev_sum_close`, and **`notDev_sum_sub_Z`**
+  (`|Σ_{v∉Dev} weight(v)c(syracValue k v) − Z| ≤ B(P(Dev_k) + Osc_{m₀,k})`).
 -/
 
 open Finset
@@ -2599,5 +2602,96 @@ theorem cfun_le {x Λ : ℝ} (hx : 0 < x) (hΛ : 1 ≤ Λ) {m0 k : ℕ} {E : Set
     rw [hU, hL, show Λ * (u * x) / (u * x / Λ) = Λ ^ 2 by field_simp, Real.log_pow]; push_cast; ring
   rw [e1, e2] at h
   refine h
+
+/-! ## (1.20): Tao's `Z` (5.21) through Prop 1.14, and (5.20) with explicit errors (`SESSION 579`) -/
+
+open Classical in
+/-- Tao's `Z` (5.21) over the finite range of `E'`: `Z = Σ_{M∈E'} 3^{m₀} P(Syrac(ℤ/3^{m₀}) = M mod 3^{m₀})/M`. -/
+noncomputable def Zval (x : ℝ) (m0 : ℕ) (Λ : ℝ) (E : Set ℕ) : ℝ :=
+  ∑ M ∈ (range (⌊Λ * ((4 / 3 : ℝ) ^ m0 * x)⌋₊ + 1)).filter (InE' x m0 Λ E),
+    (3 : ℝ) ^ m0 * glaw m0 (fun _ => True) (M : ZMod (3 ^ m0)) / M
+
+theorem cfun_nonneg (x : ℝ) (m0 : ℕ) (Λ : ℝ) (E : Set ℕ) (k : ℕ) (X : ZMod (3 ^ k)) : 0 ≤ cfun x m0 Λ E k X := by
+  classical
+  unfold cfun
+  refine sum_nonneg fun M _ => ?_
+  split_ifs <;> positivity
+
+/-- **The averaged `c`-sum is Tao's `Z`**: for `m₀ ≤ k`, `Σ_X c_k(X)·avg_{m₀}(law of X_k)(X) = Z`, independent of `k`. -/
+theorem sum_cfun_avgm {x Λ : ℝ} {m0 k : ℕ} {E : Set ℕ} (h : m0 ≤ k) :
+    ∑ X, cfun x m0 Λ E k X * avgm h (glaw k fun _ => True) X = Zval x m0 Λ E := by
+  classical
+  unfold cfun Zval
+  simp only [sum_mul]
+  rw [sum_comm]
+  refine sum_congr rfl fun M _ => ?_
+  simp only [ite_mul, zero_mul]
+  rw [sum_ite_eq]
+  simp only [mem_univ, if_true]
+  rw [avgm_eq_push, push_glaw, redm_natCast]
+  field_simp
+
+/-- **Tao's use of Prop 1.14 in (5.20)**: for `m₀ ≤ k` and `c ≤ B`,
+`|Σ_X c_k(X)·P(X_k = X) − Z| ≤ B·Osc_{m₀,k}(law of X_k)`. -/
+theorem sum_cfun_glaw_sub_Z {x Λ B : ℝ} {m0 k : ℕ} {E : Set ℕ} (h : m0 ≤ k)
+    (hB : ∀ X, cfun x m0 Λ E k X ≤ B) :
+    |∑ X, cfun x m0 Λ E k X * glaw k (fun _ => True) X - Zval x m0 Λ E| ≤
+      B * osc h (glaw k fun _ => True) := by
+  rw [← sum_cfun_avgm h, ← sum_sub_distrib, osc, mul_sum]
+  refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun X _ => ?_)
+  rw [← mul_sub, abs_mul, abs_of_nonneg (cfun_nonneg x m0 Λ E k X)]
+  refine mul_le_mul_of_nonneg_right (hB X) (abs_nonneg _)
+
+open Classical in
+/-- **Dropping `¬Dev`**: with `c ≤ B`, the restricted sum `Σ_{v∉Dev} weight(v)·c(syracValue k v)` is within `B·P(Dev_k)` of
+the full average. -/
+theorem notDev_sum_close {x Λ lam B : ℝ} {m0 k : ℕ} {E : Set ℕ} (hB : ∀ X, cfun x m0 Λ E k X ≤ B) :
+    0 ≤ (∑' v : Fin k → ℕ, weight k v * cfun x m0 Λ E k (syracValue k v)) -
+        ∑ v ∈ (Fintype.piFinset fun _ : Fin k => range (⌈2 * (k : ℝ) + lam⌉₊ + 1)).filter (fun v => ¬DevEv lam v),
+          weight k v * cfun x m0 Λ E k (syracValue k v) ∧
+      (∑' v : Fin k → ℕ, weight k v * cfun x m0 Λ E k (syracValue k v)) -
+        ∑ v ∈ (Fintype.piFinset fun _ : Fin k => range (⌈2 * (k : ℝ) + lam⌉₊ + 1)).filter (fun v => ¬DevEv lam v),
+          weight k v * cfun x m0 Λ E k (syracValue k v) ≤ B * Pr k (DevEv lam) := by
+  set T := (Fintype.piFinset fun _ : Fin k => range (⌈2 * (k : ℝ) + lam⌉₊ + 1)).filter (fun v => ¬DevEv lam v)
+  set f : (Fin k → ℕ) → ℝ := fun v => weight k v * cfun x m0 Λ E k (syracValue k v) with hf
+  have hf0 : ∀ v, 0 ≤ f v := fun v => mul_nonneg (weight_nonneg k v) (cfun_nonneg _ _ _ _ _ _)
+  have hB0 : 0 ≤ B := (cfun_nonneg x m0 Λ E k 0).trans (hB 0)
+  have hfB : ∀ v, f v ≤ B * weight k v := fun v => by
+    rw [hf, mul_comm B]; refine mul_le_mul_of_nonneg_left (hB _) (weight_nonneg k v)
+  have hsf : Summable f := Summable.of_nonneg_of_le hf0 hfB ((hasSum_weight k).summable.mul_left B)
+  have hT : ∑ v ∈ T, f v = ∑' v, if v ∈ T then f v else 0 := by
+    rw [tsum_eq_sum (s := T) fun v hv => if_neg hv]
+    refine sum_congr rfl fun v hv => (if_pos hv).symm
+  have hsT : Summable fun v => if v ∈ T then f v else 0 :=
+    Summable.of_nonneg_of_le (fun v => by split_ifs <;> simp [hf0 v]) (fun v => by split_ifs <;> simp [hf0 v]) hsf
+  have hsC : Summable fun v => if v ∈ T then 0 else f v :=
+    Summable.of_nonneg_of_le (fun v => by split_ifs <;> simp [hf0 v]) (fun v => by split_ifs <;> simp [hf0 v]) hsf
+  have hdiff : (∑' v, f v) - ∑ v ∈ T, f v = ∑' v, if v ∈ T then 0 else f v := by
+    rw [hT, ← Summable.tsum_sub hsf hsT]
+    refine tsum_congr fun v => ?_
+    split_ifs <;> ring
+  rw [hdiff]
+  refine ⟨tsum_nonneg fun v => by split_ifs <;> simp [hf0 v], ?_⟩
+  rw [Pr_eq_tsum, ← tsum_mul_left]
+  refine Summable.tsum_le_tsum (fun v => ?_) hsC ((summable_weight_ite _).mul_left B)
+  split_ifs with h1 h2 h2
+  · simp only [mul_one]; refine mul_nonneg hB0 (weight_nonneg k v)
+  · simp only [mul_zero]; positivity
+  · simp only [mul_one]; refine hfB v
+  · exfalso
+    refine h1 (mem_filter.mpr ⟨mem_box_of_not_dev h2, h2⟩)
+
+open Classical in
+/-- **(5.20) with all errors explicit**: for `m₀ ≤ k` and `c ≤ B`,
+`|Σ_{v∉Dev} weight(v)·c(syracValue k v) − Z| ≤ B·(P(Dev_k) + Osc_{m₀,k})`. -/
+theorem notDev_sum_sub_Z {x Λ lam B : ℝ} {m0 k : ℕ} {E : Set ℕ} (h : m0 ≤ k) (hB : ∀ X, cfun x m0 Λ E k X ≤ B) :
+    |∑ v ∈ (Fintype.piFinset fun _ : Fin k => range (⌈2 * (k : ℝ) + lam⌉₊ + 1)).filter (fun v => ¬DevEv lam v),
+        weight k v * cfun x m0 Λ E k (syracValue k v) - Zval x m0 Λ E| ≤
+      B * (Pr k (DevEv lam) + osc h (glaw k fun _ => True)) := by
+  obtain ⟨h1, h2⟩ := notDev_sum_close (lam := lam) hB
+  have h3 := sum_cfun_glaw_sub_Z h hB
+  rw [← tsum_weight_syrac] at h3
+  rw [abs_le] at h3 ⊢
+  constructor <;> nlinarith [h3.1, h3.2]
 
 end Riemann.Collatz.Tao.First

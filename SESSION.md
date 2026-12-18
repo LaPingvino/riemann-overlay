@@ -23688,3 +23688,25 @@ a finite block plan.
 **Ledger.** Unchanged.
 
 **Might-mean:** the block sizes can grow linearly in the window, so the parameter ordering of `LEADS 528` resolves (`LEADS 529`).
+
+## 530 — P4, asymptotic form
+
+**Piece (Joop, 2026-12-18).** "continue". `529` was pushed as `bb21cbb`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `blockτ K₀ G L`: `τ 0 = 0`, `τ (q+1) = τ q + M + L(τ q + M + 1)/2 + 1 + G` with `M = (K₀+1)G`. `blockC` and `blockτ_le`:
+  `τ q ≤ blockC q · G` for `G ≥ 1`.
+* `exists_G_small`: `∃ G ≥ 1, (CG + 2)(3/4)^G ≤ ζ`.
+* **`P4_small`**: `∀ K₀, ∀ ζ > 0, ∃ n₀ s₀, ∀ s ≥ s₀, ∀ θ ε tri 𝒯`, `SameCorner ε 𝒯`, `htri`, `hhalf`, `Δ ∈ 𝒯 ∋ (j,l)` with `1 ≤ j` and
+  `s = ls − l`, `∀ K`: `P(cntW K (j,l) ≤ K₀) ≤ Σ'_p 1[K < p₁ + n₀]·P(FP s p) + ofReal ζ`. The parameters are chosen in this order:
+  1. `Rr` with `2^{K₀}(3/4)^{Rr} ≤ ζ/3`;
+  2. `η = ζ/(3(Rr+1))`, and `L` from `win_block_small`;
+  3. `G` from `exists_G_small`, and `s' q = L(τ q + M + 1)`;
+  4. `s₀` = the max of `win_block_small`'s thresholds over the `Rr` blocks.
+  Then `P_cntW_few` applies.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 118 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Case 3's probabilistic core (P4) holds for any triangle family with the exit and containment properties (`LEADS 530`).

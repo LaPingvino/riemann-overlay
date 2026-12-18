@@ -384,3 +384,7 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.nine_pow_div_le
 #print axioms Riemann.Collatz.Tao.Walk.two_exp_le
 #print axioms Riemann.Collatz.Tao.Walk.win_block_small
+-- 530: P4 asymptotic
+#print axioms Riemann.Collatz.Tao.Walk.blockτ_le
+#print axioms Riemann.Collatz.Tao.Walk.exists_G_small
+#print axioms Riemann.Collatz.Tao.Walk.P4_small

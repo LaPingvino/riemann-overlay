@@ -3722,3 +3722,15 @@ on `η` alone, and `w_q = τ q + M`. Take `s'_q = L·(τ q + M + 1)`. Then `τ (
 `τ Rr ≤ C(L, K₀, Rr)·G` is linear in `G`. Then `n₀(3/4)^G = (τ Rr + 1)(3/4)^G → 0` as `G → ∞`, with `η`, `L`, `K₀`, `Rr` fixed first.
 Choice order: `K₀`, then `Rr`, then `η` per block, then `L`, then `G`, then `s₀` (max over the `Rr` blocks from `win_block_small`).
 Next: package this as `∃ params, P(cntW K ≤ K₀) ≤ late + small` for all large `s`.
+
+## `530` — P4 in asymptotic form
+
+`P4_small` closes the probabilistic core of Case 3 for any `SameCorner` family with `htri` + `hhalf`. To use it for Prop 7.8's Case 3:
+1. **`htri` + `hhalf` for Tao's phase.** Set `tri y` = the `BlackTris θ ε R` member containing `y` (`tao_black_triangle`), with
+   `hhalf` from `hhalf_of_blackTris`. These need the strip `1 ≤ y.1 ≤ J` with `2(J−1) < n`. Points outside the strip are not covered, so
+   either restrict `htri`/`hhalf` to a strip and carry a horizon bound through 521–530, or modify `θ` outside the strip (white).
+2. **The θ/φ link.** `wcount ε φ = cntW θ ε` for `φ a b = θ(a+1, b+3)` (`wcount_eq_cntW`).
+3. **The late term.** `K = N − j''` and `n₀` fixed. `Σ 1[K < j' + n₀] P(FP)` is first passage after `K − n₀ ≥ 0.8m`, which
+   `late_08_small` handles.
+4. **The Case 3 assembly (P5).** `QG ≤ P(wcount ≤ K₀) + (1−2ε²)^{K₀+1}` (`QG_le_few_white`), combined with `QG_le_mul_sup` and
+   `QG_rest_le`, then `half_le_of_hM`.

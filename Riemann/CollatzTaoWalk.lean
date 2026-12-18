@@ -134,6 +134,9 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `529`: `Chold_nonneg`, `nine_pow_div_le`, `two_exp_le`, and **`win_block_small`**: for every `η > 0` there is `L` such that for every
   window length `w`, eventually in `s`, `Σ_p P(FP s p ∩ Win w s') ≤ η` whenever `s' ≥ L·(w+1)`. The parameters fed to `lemma710_large`
   are `y = 3/2`, `c = 6w + c₀`, `a = b + c`, and `h − a = 4L'(a+w+1)`.
+* `530`: `blockτ`, `blockC`, `blockτ_le` (block budgets are `≤ C·G`), `exists_G_small` (`(CG+2)(3/4)^G ≤ ζ` for some `G ≥ 1`), and
+  **`P4_small`**: `∀ K₀, ∀ ζ > 0, ∃ n₀ s₀, ∀ s ≥ s₀`, from any point of a `SameCorner` family member at depth `s` (under `htri`, `hhalf`,
+  `1 ≤ j`), `P(cntW K (j,l) ≤ K₀) ≤ Σ_p 1[K < p₁ + n₀]·P(FP s p) + ζ`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -5146,5 +5149,102 @@ theorem win_block_small {η : ℝ} (hη : 0 < η) : ∃ L : ℕ, ∀ w : ℕ, �
     rw [show ((3 / 2 : ℝ) ^ 2 / (2 - 3 / 2) ^ 2) = 9 by norm_num, hc]
     refine (nine_pow_div_le w c0).trans hc0.le
   linarith
+
+/-! ## P4, asymptotic form (`SESSION 530`) -/
+
+/-- Linear block budgets: `τ (q+1) = τ q + M + s'_q/2 + 1 + G` with `s'_q = L·(τ q + M + 1)` and `M = (K₀+1)G`. -/
+def blockτ (K0 G L : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | q + 1 => blockτ K0 G L q + (K0 + 1) * G + L * (blockτ K0 G L q + (K0 + 1) * G + 1) / 2 + 1 + G
+
+/-- Block budgets are linear in `G`. -/
+def blockC (K0 L : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | q + 1 => (1 + L) * (blockC K0 L q + K0 + 2) + 2
+
+theorem blockτ_le (K0 G L : ℕ) (hG : 1 ≤ G) : ∀ q, blockτ K0 G L q ≤ blockC K0 L q * G
+  | 0 => by simp [blockτ, blockC]
+  | q + 1 => by
+    have ih := blockτ_le K0 G L hG q
+    simp only [blockτ, blockC]
+    have h1 : L * (blockτ K0 G L q + (K0 + 1) * G + 1) / 2 ≤ L * (blockτ K0 G L q + (K0 + 1) * G + 1) := Nat.div_le_self _ _
+    have h2 : L * (blockτ K0 G L q + (K0 + 1) * G + 1) ≤ L * ((blockC K0 L q + K0 + 2) * G) := by
+      gcongr; nlinarith
+    nlinarith
+
+/-- `(C G + 2)(3/4)^G → 0`. -/
+theorem exists_G_small (C : ℕ) {ζ : ℝ} (hζ : 0 < ζ) : ∃ G : ℕ, 1 ≤ G ∧ ((C * G + 2 : ℕ) : ℝ) * (3 / 4) ^ G ≤ ζ := by
+  have h1 := tendsto_pow_const_mul_const_pow_of_abs_lt_one 1 (r := (3 / 4 : ℝ)) (by norm_num [abs_of_pos])
+  have h2 := tendsto_pow_atTop_nhds_zero_of_lt_one (show (0 : ℝ) ≤ 3 / 4 by norm_num) (show (3 / 4 : ℝ) < 1 by norm_num)
+  have h := (h1.const_mul (C : ℝ)).add (h2.const_mul 2)
+  simp only [mul_zero, add_zero] at h
+  obtain ⟨G0, hG0⟩ := Filter.eventually_atTop.mp (h.eventually (ge_mem_nhds hζ))
+  obtain ⟨G, hG⟩ : ∃ G, G = max G0 1 := ⟨_, rfl⟩
+  refine ⟨G, by omega, ?_⟩
+  have := hG0 G (by omega)
+  simp only [pow_one] at this
+  have he : ((C * G + 2 : ℕ) : ℝ) * (3 / 4) ^ G = (C : ℝ) * ((G : ℝ) * (3 / 4) ^ G) + 2 * (3 / 4) ^ G := by
+    push_cast; ring
+  rw [he]; refine this
+
+/-- **P4, asymptotic form.** For every `K₀` and `ζ > 0` there are a horizon `n₀` and a threshold `s₀` such that, from any point of a
+`SameCorner` family member at depth `s ≥ s₀` (under `htri`, `hhalf`), few white renewal points within `K` steps cost at most a late first
+passage plus `ζ`. -/
+theorem P4_small (K0 : ℕ) {ζ : ℝ} (hζ : 0 < ζ) : ∃ n0 s0 : ℕ, ∀ s, s0 ≤ s →
+    ∀ (θ : ℤ → ℤ → ℝ) (ε : ℝ) (tri : ℤ × ℤ → ℤ × ℤ × ℝ) (𝒯 : Set (ℤ × ℤ × ℝ)), SameCorner ε 𝒯 →
+    (∀ y : ℤ × ℤ, 1 ≤ y.1 → |θ y.1 y.2| ≤ ε → tri y ∈ 𝒯 ∧ InTri (tri y).1 (tri y).2.1 (tri y).2.2 ε y ∧ 0 ≤ (tri y).2.2) →
+    (∀ y : ℤ × ℤ, 1 ≤ y.1 → |θ y.1 y.2| ≤ ε →
+      ∑' p : ℕ × ℕ, (if |θ (y.1 + p.1) (y.2 + p.2)| ≤ ε then P (FP ((tri y).2.1 - y.2).toNat p.1 p.2) else 0) ≤ 1 / 2) →
+    ∀ Δ ∈ 𝒯, ∀ j l : ℤ, 1 ≤ j → InTri Δ.1 Δ.2.1 Δ.2.2 ε (j, l) → (s : ℤ) = Δ.2.1 - l → ∀ K : ℕ,
+      P {ω | cntW θ ε K (j, l) ω ≤ K0} ≤ (∑' p : ℕ × ℕ, if K < p.1 + n0 then P (FP s p.1 p.2) else 0) + ENNReal.ofReal ζ := by
+  have hζ3 : 0 < ζ / 3 := by positivity
+  -- `Rr`
+  obtain ⟨Rr, hRr⟩ := exists_pow_lt_of_lt_one (show 0 < ζ / 3 / 2 ^ K0 by positivity) (show (3 / 4 : ℝ) < 1 by norm_num)
+  have hRr' : (2 : ℝ) ^ K0 * (3 / 4) ^ Rr ≤ ζ / 3 := by
+    rw [lt_div_iff₀ (by positivity)] at hRr; linarith
+  -- per-block budget
+  set η : ℝ := ζ / 3 / (Rr + 1) with hηdef
+  have hη : 0 < η := by positivity
+  obtain ⟨L, hL⟩ := win_block_small hη
+  choose S hS using hL
+  -- `G`
+  obtain ⟨G, hG1, hG⟩ := exists_G_small (blockC K0 L Rr) hζ3
+  set M := (K0 + 1) * G with hM
+  set τ := blockτ K0 G L with hτdef
+  set s' : ℕ → ℕ := fun q => L * (τ q + M + 1) with hs'
+  refine ⟨τ Rr + 1, (range Rr).sup fun q => S (τ q + M), fun s hs θ ε tri 𝒯 h𝒯 htri hhalf Δ hΔ j l hj hin hsl K => ?_⟩
+  have hmain := P_cntW_few θ ε tri 𝒯 htri hhalf (Rr := Rr) (n0 := τ Rr + 1) (l := l) hG1 hM τ s' (fun q => rfl) rfl
+    (Nat.lt_succ_self _) hj s K
+  refine hmain.trans ?_
+  rw [add_assoc]
+  gcongr
+  -- the three small terms
+  have hblock : ∀ q ∈ range Rr, ∑' p : ℕ × ℕ, P (FP s p.1 p.2 ∩ Win 𝒯 ε j l p.1 (τ q + M) (s' q)) ≤ ENNReal.ofReal η := by
+    intro q hq
+    refine hS (τ q + M) s (le_trans (Finset.le_sup (f := fun q => S (τ q + M)) hq) hs) h𝒯 hΔ hin hsl (s' q) ?_
+    simp only [hs']; push_cast; ring_nf; rfl
+  have h1 : ((τ Rr + 1 : ℕ) : ENNReal) * ENNReal.ofReal ((3 / 4) ^ G) ≤ ENNReal.ofReal (ζ / 3) := by
+    rw [← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (by positivity)]
+    refine ENNReal.ofReal_le_ofReal (le_trans ?_ hG)
+    have hb := blockτ_le K0 G L hG1 Rr
+    rw [← hτdef] at hb
+    have : ((τ Rr + 1 : ℕ) : ℝ) ≤ ((blockC K0 L Rr * G + 2 : ℕ) : ℝ) := by exact_mod_cast (by omega)
+    gcongr
+  have h2 : (2 : ENNReal) ^ K0 * ENNReal.ofReal (3 / 4) ^ Rr ≤ ENNReal.ofReal (ζ / 3) := by
+    rw [← ENNReal.ofReal_pow (by norm_num), show (2 : ENNReal) = ENNReal.ofReal 2 by simp, ← ENNReal.ofReal_pow (by norm_num),
+      ← ENNReal.ofReal_mul (by positivity)]
+    refine ENNReal.ofReal_le_ofReal hRr'
+  have h3 : ∑ q ∈ range Rr, ∑' p : ℕ × ℕ, P (FP s p.1 p.2 ∩ Win 𝒯 ε j l p.1 (τ q + M) (s' q)) ≤ ENNReal.ofReal (ζ / 3) := by
+    refine (Finset.sum_le_sum hblock).trans ?_
+    rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (by positivity)]
+    refine ENNReal.ofReal_le_ofReal ?_
+    rw [hηdef, mul_div, div_le_iff₀ (by positivity)]
+    nlinarith
+  calc ((τ Rr + 1 : ℕ) : ENNReal) * ENNReal.ofReal ((3 / 4) ^ G) + (2 : ENNReal) ^ K0 * ENNReal.ofReal (3 / 4) ^ Rr +
+        ∑ q ∈ range Rr, ∑' p : ℕ × ℕ, P (FP s p.1 p.2 ∩ Win 𝒯 ε j l p.1 (τ q + M) (s' q))
+      ≤ ENNReal.ofReal (ζ / 3) + ENNReal.ofReal (ζ / 3) + ENNReal.ofReal (ζ / 3) := by gcongr
+    _ = ENNReal.ofReal ζ := by
+        rw [← ENNReal.ofReal_add (by positivity) (by positivity), ← ENNReal.ofReal_add (by positivity) (by positivity)]
+        congr 1; ring
 
 end Riemann.Collatz.Tao.Walk

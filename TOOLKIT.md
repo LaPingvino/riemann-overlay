@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| Valuation vector `vvec n N`, `F l ≤ 3^{|l|}2^{Σl}`, `2^{|a|}Syr^n N ≤ 3^n(N+2^{|a|})`, valuation events as `Σ PN` | proved (`562`) | `vvec`, `matches_vvec`, `F_le`, `syr_iterate_le`, `sum_PN_eq` |
 | **Tao's Theorem 1.3 from Prop 1.11**: `Prop111 α → TaoAlmostBounded` (even `N` via odd parts; harmonic `log(X+1) ≤ H(X) ≤ 1 + log X`) | proved (`561`) | `tao_of_prop111`, `bad_le_two_odd`, `CLow`, `log_succ_le_sum_Icc` |
 | Tao Thm 3.1 second part (odd `m`): `Σ_{odd m≤X, Syr_min(m)>N₀} 1/m ≪ log^{−c} N₀·(1+log X)`, from Prop 1.11; harmonic interval bound | proved (`560`) | `thm31_odd`, `sum_Icc_inv_le`, `oddSet_mass_le`, `sum_le_sum_cover` |
 | Tao Thm 3.1 first part: `P(Syr_min(N_x) > N₀) ≪ log^{−c} N₀` per block `[x, x^α]`, from Prop 1.11 | proved (`559`) | `thm31_block` |

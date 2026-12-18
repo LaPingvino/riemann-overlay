@@ -184,7 +184,8 @@
   "collatz.Bchain": "Tao §3 chain: under Prop 1.11, B(z^{α^k}) ≥ B(z) − C log^{−c} z uniformly in k (geometric error sum)",
   "collatz.thm31block": "Tao Thm 3.1 (first part), from Prop 1.11: P(Syr_min(N_x) > N₀) ≪ log^{−c} N₀ for N_x logarithmic on odd [x, x^α], uniformly in x",
   "collatz.thm31odd": "Tao Thm 3.1 (second part, odd m), from Prop 1.11: Σ_{odd m≤X, Syr_min(m)>N₀} 1/m ≪ log^{−c} N₀ · (1 + log X)",
-  "collatz.taoOfProp111": "Tao Thm 1.3 (TaoAlmostBounded) from Prop 1.11: for any α > 1, Prop111 α → almost all N (log density) have a Collatz iterate ≤ f(N)"
+  "collatz.taoOfProp111": "Tao Thm 1.3 (TaoAlmostBounded) from Prop 1.11: for any α > 1, Prop111 α → almost all N (log density) have a Collatz iterate ≤ f(N)",
+  "collatz.syrIterLe": "Tao (1.19) deterministic step: for odd N with valuation sum |a| over n Syracuse steps, 2^{|a|} Syr^n N ≤ 3^n (N + 2^{|a|})"
  },
  "edges": [
   {
@@ -1244,6 +1245,11 @@
    ],
    "to": "collatz.taoOfProp111",
    "lean": "Riemann.CollatzTaoPass:tao_of_prop111"
+  },
+  {
+   "from": [],
+   "to": "collatz.syrIterLe",
+   "lean": "Riemann.CollatzTaoPass:syr_iterate_le"
   }
  ]
 }

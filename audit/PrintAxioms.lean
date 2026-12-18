@@ -497,3 +497,6 @@ import Riemann
 -- 561: TaoAlmostBounded from Prop 1.11
 #print axioms Riemann.Collatz.Tao.First.bad_le_two_odd
 #print axioms Riemann.Collatz.Tao.First.tao_of_prop111
+-- 562: §5 begun
+#print axioms Riemann.Collatz.Tao.First.syr_iterate_le
+#print axioms Riemann.Collatz.Tao.First.sum_PN_eq

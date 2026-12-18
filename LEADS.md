@@ -4085,3 +4085,14 @@ event `E`, the two event probabilities differ from Tao's by at most the (1.19) t
 2. `N_y mod 2^k`: TV distance from uniform on odd residues `≪ 2^k/y`, via the harmonic estimates above. Feeds `prop19`.
 3. (1.19): a first-passage time is `≈ log(y/x)/log(4/3)` steps; use `Pr_E1_fail`-type bounds on `Ssum`.
 4. Prop 5.2 (approximate formula for `P(Pass_x(N_y) = M)`) and Lemma 5.3; then (1.20) through `prop114`.
+
+## `562` — (1.19): deterministic half done; remaining are the Chernoff tail and `N_y mod 2^k`
+
+(1.19) with threshold `1.7·n₀` in place of Tao's `1.9` (`α = 1.001`):
+* **Deterministic**: `|a| ≥ 1.7 n₀`, `N ≤ x^{α³}` and `n₀ ≈ log x/(10 log 2)` give `Syr^{n₀} N ≤ 3^{n₀}(x^{α³}2^{−1.7n₀} + 1) ≤ x` for large
+  `x`. `3·2^{−1.7} ≈ 0.923`, so `3^{n₀}2^{−1.7n₀} ≈ x^{−0.0115}`, and `α³ < 1.0115`.
+* **Chernoff**: `Pr_Ssum_le` with `u = 7/10` and `L ≤ 17n/10`. Raise to the 10th power: `(7/13)^{10}(10/7)^{17} = 10^{17}/(13^{10}·7^7) < 0.89`.
+* **Prop 1.9**: `sum_PN_eq` turns `Plog(|vvec| < k)` into `Σ_{b ∈ smallSet} PN`, then `prop19` gives `≤ Pr(small) + 2δ + 2(8/9)^{n₀}`
+  with `k = 3n₀`.
+* **`δ` for `N_y mod 2^k`**: `Plog` mass per odd residue class versus `2^{1−k}`, error `≪ 2^k/(y log y)` (comparison of sums of
+  `1/N` along a progression).

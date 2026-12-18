@@ -25,6 +25,9 @@ Props 1.9 and 1.14, comes later.
 * `561`: `CLow`, `clow_of_low`, `clow_two_pow_mul`, `sum_le_sum_param`, `bad_le_two_odd` (even `N` through their odd parts),
   `log_succ_le_sum_Icc`, `sum_Icc_one_le`, and **`tao_of_prop111`**: for any `α > 1`, `Prop111 α → TaoAlmostBounded`.
   Tao's Theorem 1.3 therefore rests on Proposition 1.11 alone.
+* `562` (§5 begun): `vvec` (valuation vector of the first `n` Syracuse steps), `padicVal_pos_of_odd`, `syr_iterate_odd`,
+  `matches_vvec`, `F_le` (`F l ≤ 3^{|l|}·2^{Σl}`), **`syr_iterate_le`** (`2^{|a|}·Syr^n N ≤ 3^n(N + 2^{|a|})`),
+  `vvec_eq_of_matches`, `sum_PN_eq` (valuation events as sums of `PN`).
 -/
 
 open Finset
@@ -817,5 +820,78 @@ theorem tao_of_prop111 {α : ℝ} (hα : 1 < α) (h : Prop111 α) : TaoAlmostBou
     nlinarith
   · rw [sub_lt_iff_lt_add, div_lt_iff₀ hlX0]
     nlinarith
+
+/-! ## §5 begun: valuation vectors and the deterministic step of (1.19) (`SESSION 562`) -/
+
+open Riemann.Collatz.Tao.Val
+
+/-- The valuation vector of the first `n` Syracuse steps, shifted down by one: `b_i = ν₂(3·Syr^i N + 1) − 1`. -/
+def vvec (n N : ℕ) : Fin n → ℕ := fun i => padicValNat 2 (3 * syr^[i] N + 1) - 1
+
+theorem padicVal_pos_of_odd {N : ℕ} (hN : N % 2 = 1) : 1 ≤ padicValNat 2 (3 * N + 1) := by
+  have h2 : 2 ∣ 3 * N + 1 := by omega
+  have := one_le_padicValNat_of_dvd (by omega) h2
+  exact_mod_cast this
+
+theorem syr_iterate_odd {N : ℕ} (hN : N % 2 = 1) : ∀ i, syr^[i] N % 2 = 1
+  | 0 => hN
+  | i + 1 => by rw [Function.iterate_succ_apply']; refine syr_odd _
+
+/-- An odd `N` matches its own valuation vector. -/
+theorem matches_vvec : ∀ (n : ℕ) {N : ℕ}, N % 2 = 1 → Matches (vlist (vvec n N)) N
+  | 0, N, hN => by simp [vlist, Matches, hN]
+  | n + 1, N, hN => by
+    have e : vlist (vvec (n + 1) N) = padicValNat 2 (3 * N + 1) :: vlist (vvec n (syr N)) := by
+      simp only [vlist, vvec, List.ofFn_succ, Fin.val_zero, Function.iterate_zero, id, Fin.val_succ,
+        Function.iterate_succ_apply]
+      rw [Nat.sub_add_cancel (padicVal_pos_of_odd hN)]
+    rw [e]
+    refine ⟨rfl, matches_vvec n (syr_odd N)⟩
+
+/-- `F l ≤ 3^{|l|}·2^{Σl}`. -/
+theorem F_le : ∀ l : List ℕ, F l ≤ 3 ^ l.length * 2 ^ l.sum
+  | [] => by simp [F]
+  | a :: l => by
+    have ih := F_le l
+    simp only [F, List.length_cons, List.sum_cons]
+    obtain ⟨P, hP⟩ : ∃ P, P = 3 ^ l.length := ⟨_, rfl⟩
+    obtain ⟨Q, hQ⟩ : ∃ Q, Q = 2 ^ a * 2 ^ l.sum := ⟨_, rfl⟩
+    have e1 : 3 ^ (l.length + 1) * 2 ^ (a + l.sum) = 3 * (P * Q) := by rw [hP, hQ, pow_succ, pow_add]; ring
+    have e2 : 2 ^ a * (3 ^ l.length * 2 ^ l.sum) = P * Q := by rw [hP, hQ]; ring
+    have h2 : 2 ^ a * F l ≤ P * Q := e2 ▸ Nat.mul_le_mul_left (2 ^ a) ih
+    have hQ1 : 1 ≤ Q := hQ ▸ Nat.one_le_iff_ne_zero.mpr (by positivity)
+    have h3 : P ≤ P * Q := Nat.le_mul_of_pos_right P hQ1
+    rw [e1, ← hP]; omega
+
+/-- **The deterministic step of (1.19)**: `2^{|a|}·Syr^n N ≤ 3^n (N + 2^{|a|})` for odd `N`, where `|a|` is the valuation sum. -/
+theorem syr_iterate_le {N : ℕ} (hN : N % 2 = 1) (n : ℕ) :
+    2 ^ (vlist (vvec n N)).sum * syr^[n] N ≤ 3 ^ n * (N + 2 ^ (vlist (vvec n N)).sum) := by
+  have h := affine_of_matches _ N (matches_vvec n hN)
+  rw [vlist_length] at h
+  have hF := F_le (vlist (vvec n N))
+  rw [vlist_length] at hF
+  rw [h, mul_add]; omega
+
+/-- The valuation vector is unique: if `N` matches `vlist b`, then `b` is `vvec n N`. -/
+theorem vvec_eq_of_matches {n N : ℕ} {b : Fin n → ℕ} (h : Matches (vlist b) N) : b = vvec n N := by
+  have hN := matches_odd (vlist_pos b) h
+  have := matches_unique (by rw [vlist_length, vlist_length]) h (matches_vvec n hN)
+  refine vlist_inj this
+
+open Classical in
+/-- An event of the valuation vector, weighted by `μ` on a set of odd numbers, is the sum of `PN` over the event. -/
+theorem sum_PN_eq {μ : ℕ → ℝ} {S : Finset ℕ} (hS : ∀ N ∈ S, N % 2 = 1) {n : ℕ} (F : Finset (Fin n → ℕ)) :
+    ∑ b ∈ F, PN μ S b = ∑ N ∈ S, if vvec n N ∈ F then μ N else 0 := by
+  unfold PN
+  rw [sum_comm]
+  refine sum_congr rfl fun N hN => ?_
+  by_cases hF : vvec n N ∈ F
+  · rw [if_pos hF, sum_ite, sum_const_zero, add_zero]
+    have : F.filter (fun b => Matches (vlist b) N) = {vvec n N} := by
+      ext b; simp only [mem_filter, mem_singleton]
+      refine ⟨fun h => vvec_eq_of_matches h.2, fun h => h ▸ ⟨hF, matches_vvec n (hS N hN)⟩⟩
+    rw [this, sum_singleton]
+  · rw [if_neg hF]
+    refine sum_eq_zero fun b hb => if_neg fun hm => hF (vvec_eq_of_matches hm ▸ hb)
 
 end Riemann.Collatz.Tao.First

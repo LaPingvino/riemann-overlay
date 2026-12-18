@@ -24340,3 +24340,22 @@ most the two (1.19) terms, so Tao's Proposition 1.11 implies `Prop111 α` with a
 
 **Might-mean:** Tao's Theorem 1.3, as stated in `TaoAlmostBounded`, holds under the Prop 1.11 hypothesis. §5 (`LEADS 561`) is the
 remaining piece.
+
+## 562 — §5 begun: valuation vectors and the deterministic step of (1.19)
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `561` was pushed as `3d2b5d6`, reducing `TaoAlmostBounded` to
+`Prop111`. §5 proves `Prop111`. The affine formula (`affine_of_matches`) and its link to the random variable (`syracValue_eq_tval`,
+`xsN_eq_tval`) already exist. This session adds the valuation vector of an integer and the deterministic step of (1.19).
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* `vvec n N` (`b_i = ν₂(3·Syr^i N + 1) − 1`), `padicVal_pos_of_odd`, `syr_iterate_odd`, `matches_vvec` (odd `N` matches
+  `vlist (vvec n N)`).
+* `F_le`: `F l ≤ 3^{|l|}·2^{Σl}`.
+* **`syr_iterate_le`**: `2^{|a|}·Syr^n N ≤ 3^n (N + 2^{|a|})` for odd `N`, with `|a| = Σ(vvec + 1)`.
+* `vvec_eq_of_matches`; `sum_PN_eq`: for `S` odd, `Σ_{b∈F} PN μ S b = Σ_{N∈S} [vvec n N ∈ F] μ N`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the deterministic half of (1.19) holds. `LEADS 562` lists the Chernoff tail and the `N_y mod 2^k` estimate.

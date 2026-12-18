@@ -68,6 +68,9 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
   `Σ_l P(FP s j l) ≤ 1905120 √2 C · G(s+3−4j, j+1)/√(j+1)`. This is (7.48) in time with its shape, which Lemma 7.10's separation sum needs.
 * `503`: `B_mono`, and **`tsum_FP_late_sharp`**: `P(j_FP ≥ J) ≤ P(B_{i₀} ≤ s) + i₀ (3/4)^{J−i₀}`. This version drops `tsum_FP_late_le`'s factor
   `1/(1−ρ)`, which blows up like `√s` at Chernoff parameters near `1`.
+* `504`: `two_mul_le_log_sub_log`, `log_one_add_ge`, `neg_log_one_sub_le`, `chernoff_low`, `chernoff_high`, **`fp_conc_late`**
+  (`P(j_FP ≥ J) ≤ e^{−u(4i₀−s) + 2su²} + i₀(3/4)^{J−i₀}`), and **`fp_conc_early`** (`P(j_FP ≤ J) ≤ e^{−u(s+1−4J) + 2(s+1)u²}` for `4J ≤ s+1`).
+  At `u = T/√s` both tails are `e^{−cT²}`, which is concentration of the first-passage time at scale `√s`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -3033,5 +3036,97 @@ theorem tsum_FP_late_sharp (s J i0 : ℕ) (hi0 : i0 ≤ J) :
   simp only [P_no_three]
   rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, ← ENNReal.ofReal_natCast,
     ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
+
+/-! ## First passage concentrates at scale `√s` (`SESSION 504`) -/
+
+/-- `log(1+x) − log(1−x) ≥ 2x` for `0 ≤ x < 1` (the first term of the `artanh` series). -/
+theorem two_mul_le_log_sub_log {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) : 2 * x ≤ Real.log (1 + x) - Real.log (1 - x) := by
+  have h := Real.hasSum_log_sub_log_of_abs_lt_one (x := x) (by rw [abs_of_nonneg hx0]; refine hx1)
+  have := sum_le_hasSum (range 1) (fun n _ => by positivity) h
+  simpa using this
+
+/-- `log(1+u) ≥ 2u/(2+u)` for `u ≥ 0`. -/
+theorem log_one_add_ge {u : ℝ} (hu : 0 ≤ u) : 2 * u / (2 + u) ≤ Real.log (1 + u) := by
+  have hx0 : 0 ≤ u / (2 + u) := by positivity
+  have hx1 : u / (2 + u) < 1 := by rw [div_lt_one (by positivity)]; linarith
+  have h := two_mul_le_log_sub_log hx0 hx1
+  have e1 : (1 + u / (2 + u)) = (2 + 2 * u) / (2 + u) := by field_simp; ring
+  have e2 : (1 - u / (2 + u)) = 2 / (2 + u) := by field_simp; ring
+  rw [e1, e2, ← Real.log_div (by positivity) (by positivity),
+    show (2 + 2 * u) / (2 + u) / (2 / (2 + u)) = 1 + u by field_simp] at h
+  calc 2 * u / (2 + u) = 2 * (u / (2 + u)) := by ring
+    _ ≤ _ := h
+
+/-- `−log(1−u) ≤ u + 2u²` for `0 ≤ u ≤ 1/2`. -/
+theorem neg_log_one_sub_le {u : ℝ} (hu : u ≤ 1 / 2) : -Real.log (1 - u) ≤ u + 2 * u ^ 2 := by
+  have h := Real.one_sub_inv_le_log_of_pos (x := 1 - u) (by linarith)
+  have h1 : (1 - u)⁻¹ - 1 ≤ u + 2 * u ^ 2 := by
+    rw [inv_eq_one_div, div_sub_one (by linarith), div_le_iff₀ (by linarith)]; nlinarith
+  linarith
+
+/-- **Chernoff just below `1`**: at `y = 1 − u`, `ρ^{i₀}/y^s ≤ e^{−u(4i₀ − s) + 2su²}`. -/
+theorem chernoff_low {u : ℝ} (hu0 : 0 < u) (hu : u ≤ 1 / 2) (i0 s : ℕ) :
+    ((1 - u) ^ 2 / (2 - (1 - u)) ^ 2) ^ i0 / (1 - u) ^ s ≤
+      Real.exp (-(u * (4 * i0 - s)) + 2 * s * u ^ 2) := by
+  have h1 : 0 < 1 - u := by linarith
+  have h2 : 0 < 1 + u := by linarith
+  set L1 := Real.log (1 - u)
+  set L2 := Real.log (1 + u)
+  have e : ((1 - u) ^ 2 / (2 - (1 - u)) ^ 2) ^ i0 / (1 - u) ^ s = Real.exp (i0 * (2 * L1 - 2 * L2) - s * L1) := by
+    rw [show 2 - (1 - u) = 1 + u by ring, Real.exp_sub, Real.exp_nat_mul, Real.exp_nat_mul, Real.exp_sub,
+      show 2 * L1 = (2 : ℕ) * L1 by norm_num, show 2 * L2 = (2 : ℕ) * L2 by norm_num, Real.exp_nat_mul, Real.exp_nat_mul,
+      Real.exp_log h1, Real.exp_log h2]
+  rw [e]
+  refine Real.exp_le_exp.mpr ?_
+  have hA := two_mul_le_log_sub_log hu0.le (by linarith)
+  have hB := neg_log_one_sub_le hu
+  have hi : (0 : ℝ) ≤ i0 := Nat.cast_nonneg i0
+  have hs : (0 : ℝ) ≤ s := Nat.cast_nonneg s
+  nlinarith [mul_le_mul_of_nonneg_left hA hi, mul_le_mul_of_nonneg_left hB hs]
+
+/-- **Chernoff just above `1`**: at `y = 1 + u` with `4J ≤ s + 1`, `ρ^J/y^{s+1} ≤ e^{−u(s+1−4J) + 2(s+1)u²}`. -/
+theorem chernoff_high {u : ℝ} (hu0 : 0 ≤ u) (hu : u ≤ 1 / 2) {s J : ℕ} (hJ : 4 * J ≤ s + 1) :
+    ((1 + u) ^ 2 / (2 - (1 + u)) ^ 2) ^ J / (1 + u) ^ (s + 1) ≤
+      Real.exp (-(u * ((s : ℝ) + 1 - 4 * J)) + 2 * ((s : ℝ) + 1) * u ^ 2) := by
+  have h1 : 0 < 1 - u := by linarith
+  have h2 : 0 < 1 + u := by linarith
+  set L1 := Real.log (1 - u)
+  set L2 := Real.log (1 + u)
+  have e : ((1 + u) ^ 2 / (2 - (1 + u)) ^ 2) ^ J / (1 + u) ^ (s + 1) =
+      Real.exp (J * (2 * L2 - 2 * L1) - ((s + 1 : ℕ) : ℝ) * L2) := by
+    rw [show 2 - (1 + u) = 1 - u by ring, Real.exp_sub, Real.exp_nat_mul, Real.exp_nat_mul, Real.exp_sub,
+      show 2 * L1 = (2 : ℕ) * L1 by norm_num, show 2 * L2 = (2 : ℕ) * L2 by norm_num, Real.exp_nat_mul, Real.exp_nat_mul,
+      Real.exp_log h1, Real.exp_log h2]
+  rw [e]
+  refine Real.exp_le_exp.mpr ?_
+  have hA : L2 ≤ u := by have := Real.log_le_sub_one_of_pos h2; linarith
+  have hB := neg_log_one_sub_le hu
+  have hC : u - u ^ 2 / 2 ≤ L2 := by
+    refine le_trans ?_ (log_one_add_ge hu0)
+    rw [le_div_iff₀ (by linarith)]; nlinarith
+  have hJ' : 4 * (J : ℝ) ≤ s + 1 := by exact_mod_cast hJ
+  have hj0 : (0 : ℝ) ≤ J := Nat.cast_nonneg J
+  push_cast
+  nlinarith [mul_le_mul_of_nonneg_left (show 2 * L2 - 2 * L1 ≤ 4 * u + 4 * u ^ 2 by linarith) hj0,
+    mul_le_mul_of_nonneg_left hC (by positivity : (0 : ℝ) ≤ (s : ℝ) + 1), sq_nonneg u]
+
+/-- **First passage concentrates late**: for `i₀ ≤ J` and `0 < u ≤ 1/2`,
+`P(j_FP ≥ J) ≤ e^{−u(4i₀ − s) + 2su²} + i₀(3/4)^{J−i₀}`. -/
+theorem fp_conc_late (s J i0 : ℕ) (hi0 : i0 ≤ J) {u : ℝ} (hu0 : 0 < u) (hu : u ≤ 1 / 2) :
+    ∑' j, ∑' l, (if J ≤ j then P (FP s j l) else 0) ≤
+      ENNReal.ofReal (Real.exp (-(u * (4 * i0 - s)) + 2 * s * u ^ 2) + i0 * (3 / 4) ^ (J - i0)) := by
+  refine (tsum_FP_late_sharp s J i0 hi0).trans ?_
+  rw [ENNReal.ofReal_add (Real.exp_pos _).le (by positivity)]
+  refine add_le_add ?_ le_rfl
+  refine (P_B_le_chernoff (y := 1 - u) (by linarith) (by linarith) i0 s).trans (ENNReal.ofReal_le_ofReal ?_)
+  refine chernoff_low hu0 hu i0 s
+
+/-- **First passage concentrates early**: for `4J ≤ s + 1` and `0 ≤ u ≤ 1/2`,
+`P(j_FP ≤ J) ≤ e^{−u(s+1−4J) + 2(s+1)u²}`. -/
+theorem fp_conc_early (s J : ℕ) (hJ : 4 * J ≤ s + 1) {u : ℝ} (hu0 : 0 ≤ u) (hu : u ≤ 1 / 2) :
+    ∑ j ∈ range (J + 1), ∑' l, P (FP s j l) ≤
+      ENNReal.ofReal (Real.exp (-(u * ((s : ℝ) + 1 - 4 * J)) + 2 * ((s : ℝ) + 1) * u ^ 2)) := by
+  refine (tsum_FP_early_le s J (y := 1 + u) (by linarith) (by linarith)).trans (ENNReal.ofReal_le_ofReal ?_)
+  refine chernoff_high hu0 hu hJ
 
 end Riemann.Collatz.Tao.Walk

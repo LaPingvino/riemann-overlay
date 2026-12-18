@@ -23207,3 +23207,22 @@ scale `√s` needs Chernoff at `y → 1`. There, `tsum_FP_late_le`'s geometric s
 **Ledger.** Unchanged.
 
 **Might-mean:** the late tail is now one Chernoff event plus a run tail, with no geometric sum (`LEADS 503`).
+
+## 504 — first passage concentrates at scale `√s`
+
+**Piece (Joop, 2026-12-18).** "Keep iterating." `503` was pushed as `7e57a38`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `two_mul_le_log_sub_log`: `log(1+x) − log(1−x) ≥ 2x` for `0 ≤ x < 1`. It is the first term of `Real.hasSum_log_sub_log_of_abs_lt_one`, via
+  `sum_le_hasSum`.
+* `log_one_add_ge`: `log(1+u) ≥ 2u/(2+u)` (the same series at `x = u/(2+u)`). `neg_log_one_sub_le`: `−log(1−u) ≤ u + 2u²` for `u ≤ ½`.
+* `chernoff_low`: `ρ(1−u)^{i₀}/(1−u)^s ≤ e^{−u(4i₀−s) + 2su²}`, where `log ρ(1−u) ≤ −4u` holds exactly. `chernoff_high`: `ρ(1+u)^J/(1+u)^{s+1} ≤
+  e^{−u(s+1−4J) + 2(s+1)u²}` for `4J ≤ s+1`.
+* **`fp_conc_late`** (via `tsum_FP_late_sharp` and `P_B_le_chernoff`) and **`fp_conc_early`** (via `tsum_FP_early_le`).
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 92 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the first-passage time is within `T√s` of `s/4` except with probability `e^{−cT²}`. Lemma 7.10's counting needs this and the
+sup bound (`LEADS 504`).

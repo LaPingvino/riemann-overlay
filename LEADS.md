@@ -3457,3 +3457,10 @@ deterministic real analysis: compare the sum to an integral of a unimodal profil
 would cost a `log m` factor in Lemma 7.10's union bound, and that bound must be uniform in `m`. `tsum_FP_late_sharp` removes it. Next: the
 two concentration inequalities, the late one via `tsum_FP_late_sharp` and `P_B_le_chernoff`, and the early one via `tsum_FP_early_le`. Then
 Lemma 7.10's counting uses `tsum_FP_time_le` (sup) on a window of width `T√s`.
+
+## `504` — concentration at scale `√s` is formal
+
+`fp_conc_late` and `fp_conc_early` with `u = T/√(s+1)` give `P(|4 j_FP − s| ≥ 4T√(s+1) + O(1)) ≤ 2e^{−2T²} + (run tail)`. Lemma 7.10's
+counting is next: for an `s'`-separated set `Σ ⊆ ℤ` and radius `D`, combine `tsum_FP_time_le` (each step has mass `≤ C/√j`, and `j ≳ s/8` inside
+the window) with at most `(2T√(s+1)/s' + 1)(2D+1)` window steps near `Σ`. The result is `P(dist(j_FP, Σ) ≤ D) ≤ 2e^{−2T²} + C D (T/s' + 1/√s) + tails`,
+taking `T = √(log s')`.

@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| First passage concentrates at scale `√s`: both tails `e^{−u·dev + 2su²}` (Chernoff at `y = 1 ∓ u`) | proved (`504`) | `two_mul_le_log_sub_log`, `log_one_add_ge`, `neg_log_one_sub_le`, `chernoff_low`, `chernoff_high`, `fp_conc_late`, `fp_conc_early` |
 | Late first passage, sharp: `P(j_FP ≥ J) ≤ P(B_{i₀} ≤ s) + i₀(3/4)^{J−i₀}` | proved (`503`) | `B_mono`, `tsum_FP_late_sharp` |
 | (7.48) with its Gaussian: `Σ_l P(FP s j l) ≤ C' G(s+3−4j, j+1)/√(j+1)` | proved (`502`) | `gaussT`, `P_Aset_gauss`, `sum_succ_mul_pow_le'`, `tsum_FP_time_gauss` |
 | Lemma 7.4 uniqueness: triangles that share a point have the same corner | proved (`501`) | `InTri_mono`, `seg_propagate`, `tri_subset`, `InTri_corner`, `tri_unique` |

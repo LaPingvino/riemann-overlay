@@ -278,3 +278,11 @@ import Riemann
 -- 503: late first passage, sharp form
 #print axioms Riemann.Collatz.Tao.Walk.B_mono
 #print axioms Riemann.Collatz.Tao.Walk.tsum_FP_late_sharp
+-- 504: first passage concentrates at scale √s
+#print axioms Riemann.Collatz.Tao.Walk.two_mul_le_log_sub_log
+#print axioms Riemann.Collatz.Tao.Walk.log_one_add_ge
+#print axioms Riemann.Collatz.Tao.Walk.neg_log_one_sub_le
+#print axioms Riemann.Collatz.Tao.Walk.chernoff_low
+#print axioms Riemann.Collatz.Tao.Walk.chernoff_high
+#print axioms Riemann.Collatz.Tao.Walk.fp_conc_late
+#print axioms Riemann.Collatz.Tao.Walk.fp_conc_early

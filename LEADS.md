@@ -3628,3 +3628,13 @@ on `R` using `lintegral_local_markov` twice.
 2. **Unfinished chains.** "Fewer than `R` trials finish within `n` steps" is the event to bound by (7.68) together with Lemma 7.10's
    complement: outside the bad events, each triangle is small and each exit is fast.
 Then compare `S_R` with `wcount`: each white landing is a white renewal step of the walk.
+
+## `522` — Lemma 7.9 in tail form
+
+`P_chainS_few_white` + `hhalf_of_blackTris` complete the probabilistic half of Lemma 7.9 for any triangle assignment drawn from `BlackTris`.
+For P4 two links remain:
+1. **`chainS` → `wcount`.** A finished chain with `k` white landings forces `≥ k` white renewal steps among the first `n` steps.
+   The landing points are distinct renewal points at increasing times. Their whiteness in θ-coordinates is `wcount`'s test through
+   `φ(a, b) = θ(a+1, b+3)`.
+2. **Unfinished chains ((7.68) + Lemma 7.10).** Bound `P(chainS … = none)`. Outside Lemma 7.10's events each trial's triangle has
+   `s' ≤ s'_p`, so each trial ends within `O(s'_p)` renewals. `R` trials then fit in the time budget except with small probability.

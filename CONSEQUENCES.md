@@ -152,6 +152,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Strong Markov for locally determined data: if {D = some d} depends on the first τ(d) steps and G d on the first m(d) steps, then ∫ Σ_d 1[D=some d]·F d·G d(shift by τ d) = Σ_d F d·P(D=some d)·∫ G d | `lintegral_local_markov` (CollatzTaoWalk) |
 | One trial's moment: if first passage over s from y lands black with mass ≤ 1/2, then weighting white landings by λ ≤ 1 and black ones by 1 has expectation ≤ λ + (1−λ)/2 | `lintegral_exit_moment` (CollatzTaoWalk) |
 | Lemma 7.9's moment bound: if first passage from each black point over its triangle's top lands black with mass ≤ 1/2, then E[λ^{#white landings among R trials}; finished] ≤ (λ + (1−λ)/2)^R | `lintegral_gL_chainS` (CollatzTaoWalk) |
+| Lemma 7.9, tail form: with triangles from BlackTris θ ε R (R ≥ R₀) containing each black point, P(R trials finish within n steps with ≤ K₀ white landings) ≤ 2^{K₀}(3/4)^R | `P_chainS_few_white` (CollatzTaoWalk) |
 
 ## Proven in the literature, not formalised here
 

@@ -354,3 +354,7 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.gL_chainS_succ
 #print axioms Riemann.Collatz.Tao.Walk.tsum_trialD_weight_le
 #print axioms Riemann.Collatz.Tao.Walk.lintegral_gL_chainS
+-- 522: Lemma 7.9 tail form
+#print axioms Riemann.Collatz.Tao.Walk.half_add_half_mul_half
+#print axioms Riemann.Collatz.Tao.Walk.hhalf_of_blackTris
+#print axioms Riemann.Collatz.Tao.Walk.P_chainS_few_white

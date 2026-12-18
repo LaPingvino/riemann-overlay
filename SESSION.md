@@ -23530,3 +23530,21 @@ with a finite horizon.
 **Ledger.** Unchanged.
 
 **Might-mean:** Tao's Lemma 7.9 holds in moment form for any triangle assignment with the `1/2` exit property (`LEADS 521`).
+
+## 522 — Lemma 7.9, tail form
+
+**Piece (Joop, 2026-12-18).** "continue". `521` was pushed as `0eb772b`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `half_add_half_mul_half`: `1/2 + (1 − 1/2)·(1/2) = ofReal(3/4)` in `ENNReal`.
+* `hhalf_of_blackTris`: `∃ R₀, ∀ R ≥ R₀`, if every black `y` with `1 ≤ y.1` has `tri y ∈ BlackTris θ ε R` and `y ∈ tri y`, then `hhalf`
+  holds (via `exit_black_le_half`, with `y.2 ≤ ls` from `InTri`).
+* **`P_chainS_few_white`**: under `hhalf`, `P(∃ k ≤ K₀, chainS θ ε tri R n x = some k) ≤ 2^{K₀}·ofReal(3/4)^R` for `1 ≤ x.1`. This is
+  Markov's inequality on `lintegral_gL_chainS` at `λ = 1/2`, with `1 ≤ 2^{K₀}·2^{−k}` for `k ≤ K₀`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 110 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the probabilistic half of Tao's Lemma 7.9 is closed. What remains for P4 is the deterministic link to `wcount` and the
+bound on unfinished chains (`LEADS 522`).

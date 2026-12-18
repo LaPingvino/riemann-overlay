@@ -113,6 +113,8 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
   `blackD_eq_some`, `tsum_trialD_weight_le`, and **`lintegral_gL_chainS`** (Lemma 7.9's moment bound): if first passage from each black
   point `y` (`1 ≤ y.1`) over the top of `tri y` lands black with mass `≤ 1/2`, then
   `∫ gL λ (chainS θ ε tri R n x) ≤ (λ + (1−λ)/2)^R` for `1 ≤ x.1`. `lintegral_local_markov` now takes `[DecidableEq α]`.
+* `522`: `half_add_half_mul_half`, `hhalf_of_blackTris` (the `1/2` exit hypothesis from `BlackTris` membership, `R ≥ R₀`), and
+  **`P_chainS_few_white`** (Lemma 7.9, tail form): `P(∃ k ≤ K₀, chainS θ ε tri R n x = some k) ≤ 2^{K₀}·(3/4)^R`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -4503,5 +4505,57 @@ theorem lintegral_gL_chainS (θ : ℤ → ℤ → ℝ) (ε : ℝ) (tri : ℤ × 
       _ ≤ (lam + (1 - lam) * (1 / 2)) * (lam + (1 - lam) * (1 / 2)) ^ R := by
           gcongr; refine tsum_trialD_weight_le θ ε tri hlam hhalf n x hx
       _ = (lam + (1 - lam) * (1 / 2)) ^ (R + 1) := (pow_succ' _ _).symm
+
+/-! ## Lemma 7.9, tail form (`SESSION 522`) -/
+
+theorem half_add_half_mul_half : ((1 : ENNReal) / 2 + (1 - 1 / 2) * (1 / 2)) = ENNReal.ofReal (3 / 4) := by
+  rw [one_div, ENNReal.one_sub_inv_two, ← ENNReal.toReal_eq_toReal_iff'
+    (ENNReal.add_ne_top.mpr ⟨by simp, ENNReal.mul_ne_top (by simp) (by simp)⟩) ENNReal.ofReal_ne_top,
+    ENNReal.toReal_add (by simp) (ENNReal.mul_ne_top (by simp) (by simp)), ENNReal.toReal_mul, ENNReal.toReal_inv, ENNReal.toReal_ofReal (by norm_num)]
+  norm_num
+
+/-- `hhalf` from Tao's triangle family: if each black `y` (`1 ≤ y.1`) gets a member `tri y ∈ BlackTris θ ε R` containing it, with `R ≥ R₀`,
+first passage over the top of `tri y` lands black with mass `≤ 1/2`. -/
+theorem hhalf_of_blackTris : ∃ R0 : ℕ, ∀ R, R0 ≤ R → ∀ (θ : ℤ → ℤ → ℝ) (ε : ℝ) (tri : ℤ × ℤ → ℤ × ℤ × ℝ),
+    (∀ y : ℤ × ℤ, 1 ≤ y.1 → |θ y.1 y.2| ≤ ε → tri y ∈ BlackTris θ ε R ∧ InTri (tri y).1 (tri y).2.1 (tri y).2.2 ε y) →
+    ∀ y : ℤ × ℤ, 1 ≤ y.1 → |θ y.1 y.2| ≤ ε →
+      ∑' p : ℕ × ℕ, (if |θ (y.1 + p.1) (y.2 + p.2)| ≤ ε then P (FP ((tri y).2.1 - y.2).toNat p.1 p.2) else 0) ≤ 1 / 2 := by
+  obtain ⟨R0, hR0⟩ := exit_black_le_half
+  refine ⟨R0, fun R hR θ ε tri htri y hy hb => ?_⟩
+  obtain ⟨hmem, hin⟩ := htri y hy hb
+  have hls : y.2 ≤ (tri y).2.1 := hin.2.1
+  refine hR0 R hR θ ε (tri y) hmem y.1 y.2 hin hy _ (by omega)
+
+/-- **Lemma 7.9, tail form.** Under `hhalf`, `P(R trials finish within n steps with ≤ K₀ white landings) ≤ 2^{K₀}·(3/4)^R`. -/
+theorem P_chainS_few_white (θ : ℤ → ℤ → ℝ) (ε : ℝ) (tri : ℤ × ℤ → ℤ × ℤ × ℝ)
+    (hhalf : ∀ y : ℤ × ℤ, 1 ≤ y.1 → |θ y.1 y.2| ≤ ε →
+      ∑' p : ℕ × ℕ, (if |θ (y.1 + p.1) (y.2 + p.2)| ≤ ε then P (FP ((tri y).2.1 - y.2).toNat p.1 p.2) else 0) ≤ 1 / 2)
+    (R n : ℕ) (x : ℤ × ℤ) (hx : 1 ≤ x.1) (K0 : ℕ) :
+    P {ω | ∃ k ≤ K0, chainS θ ε tri R n x ω = some k} ≤ 2 ^ K0 * ENNReal.ofReal (3 / 4) ^ R := by
+  have hE : MeasurableSet {ω | ∃ k ≤ K0, chainS θ ε tri R n x ω = some k} :=
+    measurableSet_of_local (k := n) fun ω ω' h hω => by
+      obtain ⟨k, hk, hc⟩ := hω
+      refine ⟨k, hk, ?_⟩
+      rw [← chainS_congr θ ε tri R n x h]; refine hc
+  have hpt : ∀ ω, {ω | ∃ k ≤ K0, chainS θ ε tri R n x ω = some k}.indicator 1 ω ≤
+      2 ^ K0 * gL (1 / 2) (chainS θ ε tri R n x ω) := by
+    intro ω
+    by_cases h : ω ∈ {ω | ∃ k ≤ K0, chainS θ ε tri R n x ω = some k}
+    · rw [Set.indicator_of_mem h]
+      obtain ⟨k, hk, hc⟩ := h
+      rw [hc]
+      simp only [Pi.one_apply, gL, one_div]
+      calc (1 : ENNReal) = 2 ^ k * 2⁻¹ ^ k := by
+            rw [← mul_pow, ENNReal.mul_inv_cancel two_ne_zero ENNReal.ofNat_ne_top, one_pow]
+        _ ≤ 2 ^ K0 * 2⁻¹ ^ k := by gcongr; refine one_le_two
+    · rw [Set.indicator_of_notMem h]; refine zero_le
+  calc P {ω | ∃ k ≤ K0, chainS θ ε tri R n x ω = some k}
+      = ∫⁻ ω, {ω | ∃ k ≤ K0, chainS θ ε tri R n x ω = some k}.indicator 1 ω ∂P := (lintegral_indicator_one hE).symm
+    _ ≤ ∫⁻ ω, 2 ^ K0 * gL (1 / 2) (chainS θ ε tri R n x ω) ∂P := lintegral_mono hpt
+    _ = 2 ^ K0 * ∫⁻ ω, gL (1 / 2) (chainS θ ε tri R n x ω) ∂P := lintegral_const_mul' _ _ (by simp)
+    _ ≤ 2 ^ K0 * ENNReal.ofReal (3 / 4) ^ R := by
+        gcongr
+        rw [← half_add_half_mul_half]
+        refine lintegral_gL_chainS θ ε tri (by norm_num) hhalf R n x hx
 
 end Riemann.Collatz.Tao.Walk

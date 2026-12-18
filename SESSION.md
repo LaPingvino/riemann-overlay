@@ -23509,3 +23509,24 @@ with a finite horizon.
 **Ledger.** Unchanged.
 
 **Might-mean:** each trial of Lemma 7.9 contributes a factor `≤ (1+λ)/2` (`LEADS 520`).
+
+## 521 — Lemma 7.9's moment bound
+
+**Piece (Joop, 2026-12-18).** "continue". `520` was pushed as `68471c0`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `firstBlackT_stop`, `fpT_stop`: the stopping values are determined by the steps before them.
+* `trialS` (the level to cross from a black point), `trialD` (the first trial's data `((t₁, B_{t₁}), (e, B_e∘shift))`), `trialD_eq_some`,
+  `trialD_local` (determined by the first `t₁ + e` steps).
+* `gL λ` (`λ^k` on `some k`, `0` on `none`), and `gL_chainS_succ`: one unfolding of `gL λ (chainS (R+1))` as a sum over `trialD`.
+* `blackD`, `blackD_eq_some`, and `tsum_trialD_weight_le`: `Σ_d (1 if black else λ)·P(trialD = some d) ≤ λ + (1−λ)/2`, by
+  `lintegral_local_markov` at the black point, then `lintegral_exit_moment`.
+* **`lintegral_gL_chainS`**: under `hhalf` at every black `y` with `1 ≤ y.1`, `∫ gL λ (chainS θ ε tri R n x) ≤ (λ + (1−λ)/2)^R` for
+  `1 ≤ x.1`. The induction on `R` uses `lintegral_local_markov` with the IH at the landing point.
+* `lintegral_local_markov` (519) now takes `[DecidableEq α]`. That makes its `if` instance match the concrete `Option` equality instance.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 109 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Tao's Lemma 7.9 holds in moment form for any triangle assignment with the `1/2` exit property (`LEADS 521`).

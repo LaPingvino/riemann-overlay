@@ -3618,3 +3618,13 @@ applies it twice:
 `lintegral_exit_moment` takes the black-mass bound as a hypothesis `hhalf`. `exit_black_le_half` supplies it at each black renewal point `y`
 with `tri y ∈ BlackTris θ ε R`, `y ∈ tri y`, `1 ≤ y.1`. Next is `chainS`'s moment `∫ gλ(chainS R n x) ≤ (λ + (1−λ)/2)^R`, by induction
 on `R` using `lintegral_local_markov` twice.
+
+## `521` — Lemma 7.9's moment bound
+
+`lintegral_gL_chainS` gives `E[λ^{S_R}; finished] ≤ (λ + (1−λ)/2)^R`. Markov then gives
+`P(finished ∧ S_R ≤ K₀) ≤ λ^{−K₀}·(λ + (1−λ)/2)^R`; at `λ = 1/2` that is `2^{K₀}(3/4)^R`. Two pieces remain:
+1. **Discharging `hhalf`.** Take `tri y` to be a member of `BlackTris θ ε R'` containing `y`. Then `exit_black_le_half` gives `hhalf`,
+   using `(s : ℤ) = ls − y.2`, which follows from `y ∈ tri y` (`q.2 ≤ ls`).
+2. **Unfinished chains.** "Fewer than `R` trials finish within `n` steps" is the event to bound by (7.68) together with Lemma 7.10's
+   complement: outside the bad events, each triangle is small and each exit is fast.
+Then compare `S_R` with `wcount`: each white landing is a white renewal step of the walk.

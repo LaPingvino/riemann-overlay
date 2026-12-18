@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| Lemma 7.9 moment bound `E[λ^{#white}; finished] ≤ (λ+(1−λ)/2)^R` | proved (`521`) | `lintegral_gL_chainS`, `tsum_trialD_weight_le`, `gL_chainS_succ`, `trialD_local` |
 | One trial's moment `≤ λ + (1−λ)/2` | proved (`520`) | `lintegral_exit_moment`, `measurableSet_fpT_B` |
 | Strong Markov for locally determined data | proved (`519`) | `lintegral_local_markov`, `lintegral_indicator_mul_Rb`, `eq_preimage_of_local`, `fpT_eq_some_iff`, `firstBlackT_eq_some_iff` |
 | Lemma 7.9 trial chain `chainS` and its locality | defined (`518`) | `shiftω`, `FP_congr`, `firstBlackT`, `fpT`, `chainS`, `firstBlackT_congr`, `fpT_congr`, `chainS_congr` |

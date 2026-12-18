@@ -349,3 +349,8 @@ import Riemann
 -- 520: one trial's moment
 #print axioms Riemann.Collatz.Tao.Walk.measurableSet_fpT_B
 #print axioms Riemann.Collatz.Tao.Walk.lintegral_exit_moment
+-- 521: Lemma 7.9's moment bound
+#print axioms Riemann.Collatz.Tao.Walk.trialD_local
+#print axioms Riemann.Collatz.Tao.Walk.gL_chainS_succ
+#print axioms Riemann.Collatz.Tao.Walk.tsum_trialD_weight_le
+#print axioms Riemann.Collatz.Tao.Walk.lintegral_gL_chainS

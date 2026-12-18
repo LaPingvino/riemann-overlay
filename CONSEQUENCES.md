@@ -151,6 +151,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Lemma 7.9's trial chain on paths: chainS counts white landings among R trials (first black renewal point, then first passage over its triangle's top), restarting from each landing; it depends only on the first n steps | `chainS_congr` (CollatzTaoWalk) |
 | Strong Markov for locally determined data: if {D = some d} depends on the first τ(d) steps and G d on the first m(d) steps, then ∫ Σ_d 1[D=some d]·F d·G d(shift by τ d) = Σ_d F d·P(D=some d)·∫ G d | `lintegral_local_markov` (CollatzTaoWalk) |
 | One trial's moment: if first passage over s from y lands black with mass ≤ 1/2, then weighting white landings by λ ≤ 1 and black ones by 1 has expectation ≤ λ + (1−λ)/2 | `lintegral_exit_moment` (CollatzTaoWalk) |
+| Lemma 7.9's moment bound: if first passage from each black point over its triangle's top lands black with mass ≤ 1/2, then E[λ^{#white landings among R trials}; finished] ≤ (λ + (1−λ)/2)^R | `lintegral_gL_chainS` (CollatzTaoWalk) |
 
 ## Proven in the literature, not formalised here
 

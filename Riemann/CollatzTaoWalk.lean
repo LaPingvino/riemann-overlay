@@ -109,6 +109,10 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
   the first `τ d` steps and `G d` by the first `m d` steps, `∫ Σ_d 1[D = some d]·F d·G d(shiftω (τ d) ω) = Σ_d F d·P(D = some d)·∫ G d`.
 * `520`: `measurableSet_fpT_B` and **`lintegral_exit_moment`**: if first passage over `s` from `y` lands black with mass `≤ 1/2`, then
   weighting white landings by `λ ≤ 1` and black ones by `1` gives `∫ ≤ λ + (1 − λ)·(1/2)`.
+* `521`: `firstBlackT_stop`, `fpT_stop`, `trialS`, `trialD`, `trialD_eq_some`, `trialD_local`, `gL`, `gL_chainS_succ`, `blackD`,
+  `blackD_eq_some`, `tsum_trialD_weight_le`, and **`lintegral_gL_chainS`** (Lemma 7.9's moment bound): if first passage from each black
+  point `y` (`1 ≤ y.1`) over the top of `tri y` lands black with mass `≤ 1/2`, then
+  `∫ gL λ (chainS θ ε tri R n x) ≤ (λ + (1−λ)/2)^R` for `1 ≤ x.1`. `lintegral_local_markov` now takes `[DecidableEq α]`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -4183,11 +4187,10 @@ theorem firstBlackT_eq_some_iff {θ : ℤ → ℤ → ℝ} {ε : ℝ} {n t1 : �
     push Not at hlt
     refine h3 _ hlt (Nat.find_spec hh).2
 
-open Classical in
 /-- **Strong Markov for locally determined data.** Let `D` take values in a countable type, with `{D = some d}` determined by the first `τ d`
 steps, and let `G d` depend only on the first `m d` steps. Then the walk after `τ d` on `{D = some d}` contributes
 `P(D = some d) · ∫ G d`. -/
-theorem lintegral_local_markov {α : Type*} [Countable α] (D : (ℕ → ℕ) → Option α) (τ m : α → ℕ) (F : α → ENNReal)
+theorem lintegral_local_markov {α : Type*} [Countable α] [DecidableEq α] (D : (ℕ → ℕ) → Option α) (τ m : α → ℕ) (F : α → ENNReal)
     (G : α → (ℕ → ℕ) → ENNReal) (hD : ∀ d ω ω', (∀ t < τ d, ω t = ω' t) → D ω = some d → D ω' = some d)
     (hG : ∀ d ω ω', (∀ t < m d, ω t = ω' t) → G d ω = G d ω') :
     ∫⁻ ω, (∑' d, if D ω = some d then F d * G d (shiftω (τ d) ω) else 0) ∂P =
@@ -4258,5 +4261,247 @@ theorem lintegral_exit_moment (θ : ℤ → ℤ → ℝ) (ε : ℝ) (y : ℤ × 
         rw [ENNReal.tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left]
     _ ≤ lam + (1 - lam) * (1 / 2) := by
         rw [tsum_FP_eq_one, mul_one]; gcongr
+
+/-! ## Lemma 7.9's moment bound (`SESSION 521`) -/
+
+theorem firstBlackT_stop {θ : ℤ → ℤ → ℝ} {ε : ℝ} {n t1 : ℕ} {x : ℤ × ℤ} {ω ω' : ℕ → ℕ} (h : ∀ k < t1, ω k = ω' k)
+    (h1 : firstBlackT θ ε n x ω = some t1) : firstBlackT θ ε n x ω' = some t1 := by
+  have key : ∀ t, t ≤ t1 → (((t = 0 ∨ ω (t - 1) = 3) ∧ |θ (x.1 + t) (x.2 + B t ω)| ≤ ε) ↔
+      ((t = 0 ∨ ω' (t - 1) = 3) ∧ |θ (x.1 + t) (x.2 + B t ω')| ≤ ε)) := by
+    intro t ht
+    rw [B_congr fun k hk => h k (by omega)]
+    rcases Nat.eq_zero_or_pos t with h0 | hp
+    · simp [h0]
+    · rw [h (t - 1) (by omega)]
+  obtain ⟨ha, hb, hc⟩ := firstBlackT_eq_some_iff.mp h1
+  refine firstBlackT_eq_some_iff.mpr ⟨ha, (key t1 le_rfl).mp hb, fun t ht hp => hc t ht ((key t ht.le).mpr hp)⟩
+
+theorem fpT_stop {s M e : ℕ} {ω ω' : ℕ → ℕ} (h : ∀ k < e, ω k = ω' k) (h1 : fpT s M ω = some e) : fpT s M ω' = some e := by
+  obtain ⟨ha, hb⟩ := fpT_eq_some_iff.mp h1
+  refine fpT_eq_some_iff.mpr ⟨ha, ?_⟩
+  rw [← B_congr h]; refine (FP_congr h).mp hb
+
+/-- The level a trial must cross from the black point `(x.1 + t₁, x.2 + b₁)`: the top of its triangle. -/
+noncomputable def trialS (tri : ℤ × ℤ → ℤ × ℤ × ℝ) (x : ℤ × ℤ) (t1 b1 : ℕ) : ℕ :=
+  ((tri (x.1 + t1, x.2 + b1)).2.1 - (x.2 + b1)).toNat
+
+/-- The data of the first trial: `((t₁, B_{t₁}), (e, B_e after t₁))`. -/
+noncomputable def trialD (θ : ℤ → ℤ → ℝ) (ε : ℝ) (tri : ℤ × ℤ → ℤ × ℤ × ℝ) (n : ℕ) (x : ℤ × ℤ) (ω : ℕ → ℕ) :
+    Option ((ℕ × ℕ) × (ℕ × ℕ)) :=
+  match firstBlackT θ ε n x ω with
+  | none => none
+  | some t1 =>
+    match fpT (trialS tri x t1 (B t1 ω)) (n - t1) (shiftω t1 ω) with
+    | none => none
+    | some e => some ((t1, B t1 ω), (e, B e (shiftω t1 ω)))
+
+theorem trialD_eq_some {θ : ℤ → ℤ → ℝ} {ε : ℝ} {tri : ℤ × ℤ → ℤ × ℤ × ℝ} {n : ℕ} {x : ℤ × ℤ} {ω : ℕ → ℕ}
+    {t1 b1 e b2 : ℕ} : trialD θ ε tri n x ω = some ((t1, b1), (e, b2)) ↔ firstBlackT θ ε n x ω = some t1 ∧ B t1 ω = b1 ∧
+      fpT (trialS tri x t1 b1) (n - t1) (shiftω t1 ω) = some e ∧ B e (shiftω t1 ω) = b2 := by
+  unfold trialD
+  rcases h1 : firstBlackT θ ε n x ω with _ | t1'
+  · simp
+  · simp only [Option.some.injEq]
+    rcases h2 : fpT (trialS tri x t1' (B t1' ω)) (n - t1') (shiftω t1' ω) with _ | e'
+    · simp only [reduceCtorEq, false_iff]
+      rintro ⟨rfl, rfl, h3, -⟩
+      rw [h2] at h3; cases h3
+    · simp only [Option.some.injEq, Prod.mk.injEq]
+      constructor
+      · rintro ⟨⟨rfl, rfl⟩, rfl, rfl⟩; refine ⟨rfl, rfl, h2, rfl⟩
+      · rintro ⟨rfl, rfl, h3, rfl⟩
+        rw [h2] at h3; cases h3
+        refine ⟨⟨rfl, rfl⟩, rfl, rfl⟩
+
+theorem trialD_local {θ : ℤ → ℤ → ℝ} {ε : ℝ} {tri : ℤ × ℤ → ℤ × ℤ × ℝ} {n : ℕ} {x : ℤ × ℤ}
+    (d : (ℕ × ℕ) × (ℕ × ℕ)) (ω ω' : ℕ → ℕ) (h : ∀ t < d.1.1 + d.2.1, ω t = ω' t)
+    (hd : trialD θ ε tri n x ω = some d) : trialD θ ε tri n x ω' = some d := by
+  obtain ⟨⟨t1, b1⟩, ⟨e, b2⟩⟩ := d
+  obtain ⟨h1, h2, h3, h4⟩ := trialD_eq_some.mp hd
+  simp only at h
+  have hsh : ∀ k < e, shiftω t1 ω k = shiftω t1 ω' k := fun k hk => h (t1 + k) (by omega)
+  refine trialD_eq_some.mpr ⟨firstBlackT_stop (fun k hk => h k (by omega)) h1, ?_, fpT_stop hsh h3, ?_⟩
+  · rw [← h2]; refine (B_congr fun k hk => h k (by omega)).symm
+  · rw [← h4]; refine (B_congr hsh).symm
+
+/-- `λ^k` on finished chains, `0` on unfinished ones. -/
+noncomputable def gL (lam : ENNReal) : Option ℕ → ENNReal
+  | none => 0
+  | some k => lam ^ k
+
+open Classical in
+/-- One unfolding of the chain's moment along the first trial's data. -/
+theorem gL_chainS_succ (θ : ℤ → ℤ → ℝ) (ε : ℝ) (tri : ℤ × ℤ → ℤ × ℤ × ℝ) (lam : ENNReal) (R n : ℕ) (x : ℤ × ℤ)
+    (ω : ℕ → ℕ) : gL lam (chainS θ ε tri (R + 1) n x ω) =
+      ∑' d : (ℕ × ℕ) × (ℕ × ℕ), if trialD θ ε tri n x ω = some d then
+        (if |θ (x.1 + d.1.1 + d.2.1) (x.2 + d.1.2 + d.2.2)| ≤ ε then 1 else lam) *
+          gL lam (chainS θ ε tri R (n - d.1.1 - d.2.1) (x.1 + d.1.1 + d.2.1, x.2 + d.1.2 + d.2.2)
+            (shiftω (d.1.1 + d.2.1) ω)) else 0 := by
+  rcases hD : trialD θ ε tri n x ω with _ | ⟨⟨t1, b1⟩, ⟨e, b2⟩⟩
+  · have hz : chainS θ ε tri (R + 1) n x ω = none := by
+      simp only [chainS]
+      rcases h1 : firstBlackT θ ε n x ω with _ | t1
+      · rfl
+      · simp only
+        rcases h2 : fpT ((tri (x.1 + t1, x.2 + B t1 ω)).2.1 - (x.2 + B t1 ω)).toNat (n - t1) (shiftω t1 ω) with _ | e
+        · rfl
+        · exfalso
+          have := trialD_eq_some (tri := tri) (b1 := B t1 ω) (b2 := B e (shiftω t1 ω)) |>.mpr ⟨h1, rfl, h2, rfl⟩
+          rw [hD] at this; cases this
+    rw [hz]; simp [gL]
+  · obtain ⟨h1, h2, h3, h4⟩ := trialD_eq_some.mp hD
+    rw [tsum_eq_single ((t1, b1), (e, b2)) fun d hd => by rw [if_neg fun h => hd (Option.some.inj h).symm], if_pos rfl]
+    simp only [chainS, h1]
+    subst h2 h4
+    simp only [show ((tri (x.1 + t1, x.2 + B t1 ω)).2.1 - (x.2 + B t1 ω)).toNat = trialS tri x t1 (B t1 ω) from rfl, h3]
+    rcases chainS θ ε tri R (n - t1 - e) (x.1 + t1 + e, x.2 + B t1 ω + B e (shiftω t1 ω)) (shiftω (t1 + e) ω) with _ | k
+    · simp [gL]
+    · simp only [Option.map_some, gL, pow_add]
+      split_ifs <;> simp [mul_comm]
+
+/-- The first black renewal point's data `(t₁, B_{t₁})`. -/
+noncomputable def blackD (θ : ℤ → ℤ → ℝ) (ε : ℝ) (n : ℕ) (x : ℤ × ℤ) (ω : ℕ → ℕ) : Option (ℕ × ℕ) :=
+  (firstBlackT θ ε n x ω).map fun t1 => (t1, B t1 ω)
+
+theorem blackD_eq_some {θ : ℤ → ℤ → ℝ} {ε : ℝ} {n : ℕ} {x : ℤ × ℤ} {ω : ℕ → ℕ} {a : ℕ × ℕ} :
+    blackD θ ε n x ω = some a ↔ firstBlackT θ ε n x ω = some a.1 ∧ B a.1 ω = a.2 := by
+  obtain ⟨t1, b1⟩ := a
+  unfold blackD
+  rcases h : firstBlackT θ ε n x ω with _ | t
+  · simp
+  · simp only [Option.map_some, Option.some.injEq, Prod.mk.injEq]
+    constructor
+    · rintro ⟨rfl, rfl⟩; refine ⟨rfl, rfl⟩
+    · rintro ⟨rfl, rfl⟩; refine ⟨rfl, rfl⟩
+
+open Classical in
+/-- **The first trial's weight has mean `≤ λ + (1−λ)/2`.** -/
+theorem tsum_trialD_weight_le (θ : ℤ → ℤ → ℝ) (ε : ℝ) (tri : ℤ × ℤ → ℤ × ℤ × ℝ) {lam : ENNReal} (hlam : lam ≤ 1)
+    (hhalf : ∀ y : ℤ × ℤ, 1 ≤ y.1 → |θ y.1 y.2| ≤ ε →
+      ∑' p : ℕ × ℕ, (if |θ (y.1 + p.1) (y.2 + p.2)| ≤ ε then P (FP ((tri y).2.1 - y.2).toNat p.1 p.2) else 0) ≤ 1 / 2)
+    (n : ℕ) (x : ℤ × ℤ) (hx : 1 ≤ x.1) :
+    ∑' d : (ℕ × ℕ) × (ℕ × ℕ), (if |θ (x.1 + d.1.1 + d.2.1) (x.2 + d.1.2 + d.2.2)| ≤ ε then 1 else lam) *
+      P {ω | trialD θ ε tri n x ω = some d} ≤ lam + (1 - lam) * (1 / 2) := by
+  set c := lam + (1 - lam) * (1 / 2) with hc
+  set F : (ℕ × ℕ) × (ℕ × ℕ) → ENNReal := fun d => if |θ (x.1 + d.1.1 + d.2.1) (x.2 + d.1.2 + d.2.2)| ≤ ε then 1 else lam
+  set H : ℕ × ℕ → (ℕ → ℕ) → ENNReal := fun a ω' => ∑' p : ℕ × ℕ,
+    if fpT (trialS tri x a.1 a.2) (n - a.1) ω' = some p.1 ∧ B p.1 ω' = p.2 then
+      (if |θ ((x.1 + a.1 : ℤ) + p.1) ((x.2 + a.2 : ℤ) + p.2)| ≤ ε then 1 else lam) else 0 with hH
+  have hmT : ∀ d, MeasurableSet {ω | trialD θ ε tri n x ω = some d} := fun d =>
+    measurableSet_of_local (k := d.1.1 + d.2.1) fun ω ω' h hω => trialD_local d ω ω' h hω
+  have hmB : ∀ a, MeasurableSet {ω | blackD θ ε n x ω = some a} := fun a =>
+    measurableSet_of_local (k := a.1) fun ω ω' h hω => by
+      obtain ⟨h1, h2⟩ := blackD_eq_some.mp hω
+      refine blackD_eq_some.mpr ⟨firstBlackT_stop h h1, ?_⟩
+      rw [← h2]; refine (B_congr h).symm
+  -- step 1: the sum is an integral
+  have hstep1 : ∑' d, F d * P {ω | trialD θ ε tri n x ω = some d} =
+      ∫⁻ ω, (∑' d, if trialD θ ε tri n x ω = some d then F d else 0) ∂P := by
+    have hind : ∀ d, (fun ω => if trialD θ ε tri n x ω = some d then F d else 0) =
+        {ω | trialD θ ε tri n x ω = some d}.indicator (fun _ => F d) := by
+      intro d; funext ω; simp only [Set.indicator, Set.mem_ofPred_eq]
+    rw [lintegral_tsum fun d => by rw [hind d]; refine (measurable_const.indicator (hmT d)).aemeasurable]
+    refine tsum_congr fun d => ?_
+    rw [hind d, lintegral_indicator_const (hmT d)]
+  -- step 2: pointwise regrouping along the black point
+  have hstep2 : ∀ ω, (∑' d, if trialD θ ε tri n x ω = some d then F d else 0) =
+      ∑' a : ℕ × ℕ, if blackD θ ε n x ω = some a then 1 * H a (shiftω a.1 ω) else 0 := by
+    intro ω
+    refine (ENNReal.tsum_prod (f := fun a p => if trialD θ ε tri n x ω = some (a, p) then F (a, p) else 0)).trans ?_
+    refine tsum_congr fun a => ?_
+    obtain ⟨t1, b1⟩ := a
+    by_cases hb : blackD θ ε n x ω = some (t1, b1)
+    · obtain ⟨h1, h2⟩ := blackD_eq_some.mp hb
+      rw [if_pos hb, one_mul]
+      refine tsum_congr fun p => ?_
+      obtain ⟨e, b2⟩ := p
+      have hiff : trialD θ ε tri n x ω = some ((t1, b1), (e, b2)) ↔
+          fpT (trialS tri x t1 b1) (n - t1) (shiftω t1 ω) = some e ∧ B e (shiftω t1 ω) = b2 := by
+        rw [trialD_eq_some]
+        constructor
+        · rintro ⟨-, -, h3, h4⟩; refine ⟨h3, h4⟩
+        · rintro ⟨h3, h4⟩; refine ⟨h1, h2, h3, h4⟩
+      by_cases ht : trialD θ ε tri n x ω = some ((t1, b1), (e, b2))
+      · rw [if_pos ht, if_pos (hiff.mp ht)]
+      · rw [if_neg ht, if_neg (fun h => ht (hiff.mpr h))]
+    · rw [if_neg hb]
+      refine ENNReal.tsum_eq_zero.mpr fun p => if_neg fun ht => hb ?_
+      obtain ⟨e, b2⟩ := p
+      obtain ⟨h1, h2, -, -⟩ := trialD_eq_some.mp ht
+      refine blackD_eq_some.mpr ⟨h1, h2⟩
+  -- step 3: strong Markov at the black point
+  have hstep3 : ∫⁻ ω, (∑' a : ℕ × ℕ, if blackD θ ε n x ω = some a then 1 * H a (shiftω a.1 ω) else 0) ∂P =
+      ∑' a, 1 * P {ω | blackD θ ε n x ω = some a} * ∫⁻ ω, H a ω ∂P := by
+    refine lintegral_local_markov (blackD θ ε n x) (fun a => a.1) (fun a => n - a.1) (fun _ => 1) H ?_ ?_
+    · intro a ω ω' h hω
+      obtain ⟨h1, h2⟩ := blackD_eq_some.mp hω
+      refine blackD_eq_some.mpr ⟨firstBlackT_stop h h1, ?_⟩
+      rw [← h2]; refine (B_congr h).symm
+    · intro a ω ω' h
+      simp only [hH]
+      refine tsum_congr fun p => ?_
+      rw [fpT_congr _ _ h]
+      by_cases hf : fpT (trialS tri x a.1 a.2) (n - a.1) ω' = some p.1
+      · have hlt := (fpT_eq_some_iff.mp hf).1
+        rw [B_congr fun k hk => h k (by omega)]
+      · simp only [hf, false_and, if_false]
+  -- step 4: each black point gives `∫ H ≤ c`
+  have hstep4 : ∀ a, 1 * P {ω | blackD θ ε n x ω = some a} * ∫⁻ ω, H a ω ∂P ≤ P {ω | blackD θ ε n x ω = some a} * c := by
+    intro a
+    rw [one_mul]
+    by_cases hP : P {ω | blackD θ ε n x ω = some a} = 0
+    · rw [hP, zero_mul, zero_mul]
+    · obtain ⟨ω0, hω0⟩ := nonempty_of_measure_ne_zero hP
+      obtain ⟨h1, h2⟩ := blackD_eq_some.mp hω0
+      have hblack := (firstBlackT_eq_some_iff.mp h1).2.1.2
+      rw [h2] at hblack
+      gcongr
+      refine lintegral_exit_moment θ ε (x.1 + a.1, x.2 + a.2) _ _ hlam
+        (hhalf (x.1 + a.1, x.2 + a.2) (by simp only; omega) hblack)
+  -- step 5: the black-point events are disjoint
+  have hstep5 : ∑' a, P {ω | blackD θ ε n x ω = some a} ≤ 1 := by
+    rw [← measure_iUnion (fun a a' haa' => Set.disjoint_left.mpr fun ω h1 h2 => haa' ?_) hmB]
+    · refine prob_le_one
+    · simp only [Set.mem_ofPred_eq] at h1 h2
+      rw [h1] at h2; refine Option.some.inj h2
+  calc ∑' d, F d * P {ω | trialD θ ε tri n x ω = some d}
+      = ∑' a, 1 * P {ω | blackD θ ε n x ω = some a} * ∫⁻ ω, H a ω ∂P := by
+        rw [hstep1, ← hstep3]; refine lintegral_congr fun ω => hstep2 ω
+    _ ≤ ∑' a, P {ω | blackD θ ε n x ω = some a} * c := ENNReal.tsum_le_tsum hstep4
+    _ = (∑' a, P {ω | blackD θ ε n x ω = some a}) * c := ENNReal.tsum_mul_right
+    _ ≤ 1 * c := by gcongr
+    _ = c := one_mul c
+
+open Classical in
+/-- **Lemma 7.9's moment bound.** If first passage from each black point `y` (`1 ≤ y.1`) over the top of `tri y` lands black with mass
+`≤ 1/2`, then `R` trials from `x` (`1 ≤ x.1`), finished within `n` steps, satisfy `E[λ^{#white landings}; finished] ≤ (λ + (1−λ)/2)^R`. -/
+theorem lintegral_gL_chainS (θ : ℤ → ℤ → ℝ) (ε : ℝ) (tri : ℤ × ℤ → ℤ × ℤ × ℝ) {lam : ENNReal} (hlam : lam ≤ 1)
+    (hhalf : ∀ y : ℤ × ℤ, 1 ≤ y.1 → |θ y.1 y.2| ≤ ε →
+      ∑' p : ℕ × ℕ, (if |θ (y.1 + p.1) (y.2 + p.2)| ≤ ε then P (FP ((tri y).2.1 - y.2).toNat p.1 p.2) else 0) ≤ 1 / 2) :
+    ∀ (R n : ℕ) (x : ℤ × ℤ), 1 ≤ x.1 →
+      ∫⁻ ω, gL lam (chainS θ ε tri R n x ω) ∂P ≤ (lam + (1 - lam) * (1 / 2)) ^ R := by
+  intro R
+  induction R with
+  | zero => intro n x _; simp [chainS, gL]
+  | succ R ih =>
+    intro n x hx
+    calc ∫⁻ ω, gL lam (chainS θ ε tri (R + 1) n x ω) ∂P
+        = ∑' d : (ℕ × ℕ) × (ℕ × ℕ), (if |θ (x.1 + d.1.1 + d.2.1) (x.2 + d.1.2 + d.2.2)| ≤ ε then 1 else lam) *
+            P {ω | trialD θ ε tri n x ω = some d} *
+            ∫⁻ ω, gL lam (chainS θ ε tri R (n - d.1.1 - d.2.1) (x.1 + d.1.1 + d.2.1, x.2 + d.1.2 + d.2.2) ω) ∂P := by
+          rw [lintegral_congr fun ω => gL_chainS_succ θ ε tri lam R n x ω]
+          refine lintegral_local_markov (trialD θ ε tri n x) (fun d => d.1.1 + d.2.1) (fun d => n - d.1.1 - d.2.1)
+            (fun d => if |θ (x.1 + d.1.1 + d.2.1) (x.2 + d.1.2 + d.2.2)| ≤ ε then 1 else lam)
+            (fun d ω => gL lam (chainS θ ε tri R (n - d.1.1 - d.2.1) (x.1 + d.1.1 + d.2.1, x.2 + d.1.2 + d.2.2) ω))
+            (fun d ω ω' h hω => trialD_local d ω ω' h hω) fun d ω ω' h => ?_
+          rw [chainS_congr θ ε tri R _ _ h]
+      _ ≤ ∑' d : (ℕ × ℕ) × (ℕ × ℕ), (if |θ (x.1 + d.1.1 + d.2.1) (x.2 + d.1.2 + d.2.2)| ≤ ε then 1 else lam) *
+            P {ω | trialD θ ε tri n x ω = some d} * (lam + (1 - lam) * (1 / 2)) ^ R :=
+          ENNReal.tsum_le_tsum fun d => by gcongr; refine ih _ _ (by simp only; omega)
+      _ = (∑' d : (ℕ × ℕ) × (ℕ × ℕ), (if |θ (x.1 + d.1.1 + d.2.1) (x.2 + d.1.2 + d.2.2)| ≤ ε then 1 else lam) *
+            P {ω | trialD θ ε tri n x ω = some d}) * (lam + (1 - lam) * (1 / 2)) ^ R := ENNReal.tsum_mul_right
+      _ ≤ (lam + (1 - lam) * (1 / 2)) * (lam + (1 - lam) * (1 / 2)) ^ R := by
+          gcongr; refine tsum_trialD_weight_le θ ε tri hlam hhalf n x hx
+      _ = (lam + (1 - lam) * (1 / 2)) ^ (R + 1) := (pow_succ' _ _).symm
 
 end Riemann.Collatz.Tao.Walk

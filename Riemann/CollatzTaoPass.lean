@@ -14,6 +14,8 @@ Props 1.9 and 1.14, comes later.
   `oddSet`, `mem_oddSet`, `Plog` (logarithmic probability), `Plog_nonneg`, `Plog_mono`, `Plog_le_one`, `Plog_and_ge`, the
   hypothesis `Prop111`, and **`B_step`**: under `Prop111`, `B(x^α) ≥ B(x) − C(x^{−c} + log^{−c} x)` for
   `B(x) = P(Reach_x(N_{x^α}) ∧ Syr_min(Pass_x(N_{x^α})) ≤ N₀)`.
+* `558`: `tele_seq`, `rpow_neg_le_log_rpow_neg`, `chain_err_le` (`Σ_j ((z^{α^j})^{−c} + log^{−c} z^{α^j}) ≤ 2/(1−α^{−c})·log^{−c} z`),
+  `Bf`, and **`B_chain`**: under `Prop111 α` with `α > 1`, `B(z^{α^k}) ≥ B(z) − C·log^{−c} z` for all `k` and `N₀`, once `z` is large.
 -/
 
 open Finset
@@ -133,5 +135,89 @@ theorem B_step {α : ℝ} (hα : 1 ≤ α) (h : Prop111 α) : ∃ c : ℝ, 0 < c
   have hcx : 0 ≤ C * x ^ (-c) := le_trans (Plog_nonneg _ _ _) h1
   rw [abs_le] at hE
   nlinarith [hE.1, hE.2]
+
+/-! ## The chain of §3 (`SESSION 558`) -/
+
+theorem tele_seq {B e : ℕ → ℝ} (h : ∀ j, B j - e j ≤ B (j + 1)) : ∀ k, B 0 - ∑ j ∈ range k, e j ≤ B k
+  | 0 => by simp
+  | k + 1 => by
+    have := tele_seq h k
+    rw [sum_range_succ]; linarith [h k]
+
+theorem rpow_neg_le_log_rpow_neg {t c : ℝ} (ht : 1 < t) (hc : 0 < c) : t ^ (-c) ≤ Real.log t ^ (-c) :=
+  Real.rpow_le_rpow_of_nonpos (Real.log_pos ht) (Real.log_le_sub_one_of_pos (by linarith) |>.trans (by linarith))
+    (by linarith)
+
+/-- **The error sum along the chain** `z, z^α, z^{α²}, …` is `≪ log^{−c} z`. -/
+theorem chain_err_le {α c z : ℝ} (hα : 1 < α) (hc : 0 < c) (hz : Real.exp 1 ≤ z) (k : ℕ) :
+    ∑ j ∈ range k, ((z ^ α ^ j) ^ (-c) + Real.log (z ^ α ^ j) ^ (-c)) ≤
+      2 / (1 - α ^ (-c)) * Real.log z ^ (-c) := by
+  have hz1 : 1 < z := lt_of_lt_of_le (by have := Real.add_one_le_exp 1; linarith) hz
+  have hlz : 1 ≤ Real.log z := by rw [← Real.log_exp 1]; refine Real.log_le_log (Real.exp_pos 1) hz
+  have hlz0 : 0 < Real.log z := by linarith
+  have hr0 : 0 < α ^ (-c) := Real.rpow_pos_of_pos (by linarith) _
+  have hr1 : α ^ (-c) < 1 := Real.rpow_lt_one_of_one_lt_of_neg hα (by linarith)
+  have hterm : ∀ j : ℕ, (z ^ α ^ j) ^ (-c) + Real.log (z ^ α ^ j) ^ (-c) ≤ 2 * (Real.log z ^ (-c) * (α ^ (-c)) ^ j) := by
+    intro j
+    have hαj : (1 : ℝ) ≤ α ^ j := one_le_pow₀ hα.le
+    have hzj : 1 < z ^ α ^ j := Real.one_lt_rpow hz1 (by linarith)
+    have hlog : Real.log (z ^ α ^ j) = α ^ j * Real.log z := Real.log_rpow (by linarith) _
+    have h1 := rpow_neg_le_log_rpow_neg hzj hc
+    have h2 : Real.log (z ^ α ^ j) ^ (-c) = Real.log z ^ (-c) * (α ^ (-c)) ^ j := by
+      rw [hlog, Real.mul_rpow (by positivity) hlz0.le, mul_comm, ← Real.rpow_natCast, ← Real.rpow_natCast (α ^ (-c)),
+        ← Real.rpow_mul (by linarith), ← Real.rpow_mul (by linarith), show (j : ℝ) * -c = -c * j by ring]
+    linarith
+  calc ∑ j ∈ range k, ((z ^ α ^ j) ^ (-c) + Real.log (z ^ α ^ j) ^ (-c))
+      ≤ ∑ j ∈ range k, 2 * (Real.log z ^ (-c) * (α ^ (-c)) ^ j) := sum_le_sum fun j _ => hterm j
+    _ = 2 * Real.log z ^ (-c) * ∑ j ∈ range k, (α ^ (-c)) ^ j := by
+        rw [mul_sum]; refine sum_congr rfl fun j _ => by ring
+    _ ≤ 2 * Real.log z ^ (-c) * (1 / (1 - α ^ (-c))) := by
+        refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+        have h1 : 0 < 1 - α ^ (-c) := by linarith
+        have e : ∑ j ∈ range k, (α ^ (-c)) ^ j = (1 - (α ^ (-c)) ^ k) / (1 - α ^ (-c)) := by
+          rw [geom_sum_eq hr1.ne]
+          have h2 : α ^ (-c) - 1 ≠ 0 := by linarith
+          rw [div_eq_div_iff h2 h1.ne']; ring
+        rw [e]
+        refine div_le_div_of_nonneg_right ?_ h1.le
+        have : 0 ≤ (α ^ (-c)) ^ k := by positivity
+        linarith
+    _ = 2 / (1 - α ^ (-c)) * Real.log z ^ (-c) := by ring
+
+/-- `B(t) = P(Reach_t(N_{t^α}) ∧ Syr_min(Pass_t(N_{t^α})) ≤ N₀)`. -/
+noncomputable def Bf (α : ℝ) (N0 : ℕ) (t : ℝ) : ℝ :=
+  Plog (t ^ α) (t ^ α ^ 2) fun N => Reach t N ∧ Low N0 (Pass t N)
+
+/-- **The chain of §3**: under Prop 1.11, `B(z^{α^k}) ≥ B(z) − C·log^{−c} z` for every `k`, once `z` is large. -/
+theorem B_chain {α : ℝ} (hα : 1 < α) (h : Prop111 α) : ∃ c : ℝ, 0 < c ∧ ∃ C x0 : ℝ, 0 ≤ C ∧ ∀ z ≥ x0,
+    Real.exp 1 ≤ z → ∀ (N0 k : ℕ), Bf α N0 z - C * Real.log z ^ (-c) ≤ Bf α N0 (z ^ α ^ k) := by
+  obtain ⟨c, hc, C, x0, hstep⟩ := B_step hα.le h
+  refine ⟨c, hc, max C 0 * (2 / (1 - α ^ (-c))), x0, ?_, fun z hz0 hze N0 k => ?_⟩
+  · have hr1 : α ^ (-c) < 1 := Real.rpow_lt_one_of_one_lt_of_neg hα (by linarith)
+    have : 0 < 1 - α ^ (-c) := by linarith
+    positivity
+  have hz1 : 1 < z := lt_of_lt_of_le (by have := Real.add_one_le_exp 1; linarith) hze
+  have hzj : ∀ j : ℕ, z ≤ z ^ α ^ j := fun j => Real.self_le_rpow_of_one_le hz1.le (one_le_pow₀ hα.le)
+  have hnext : ∀ j : ℕ, (z ^ α ^ j) ^ α = z ^ α ^ (j + 1) := by
+    intro j; rw [← Real.rpow_mul (by linarith), pow_succ]
+  have ht := tele_seq (B := fun j => Bf α N0 (z ^ α ^ j))
+    (e := fun j => C * ((z ^ α ^ j) ^ (-c) + Real.log (z ^ α ^ j) ^ (-c))) (fun j => by
+      have := hstep (z ^ α ^ j) (le_trans hz0 (hzj j)) (by linarith [hzj j]) N0
+      rw [hnext j] at this
+      unfold Bf; rw [← hnext j] at this ⊢; refine this) k
+  simp only [pow_zero, Real.rpow_one] at ht
+  have herr := chain_err_le hα hc hze k
+  have hpos : ∀ j, 0 ≤ (z ^ α ^ j) ^ (-c) + Real.log (z ^ α ^ j) ^ (-c) := fun j => by
+    have := Real.log_nonneg (show (1 : ℝ) ≤ z ^ α ^ j by linarith [hzj j])
+    positivity
+  have hS : ∑ j ∈ range k, C * ((z ^ α ^ j) ^ (-c) + Real.log (z ^ α ^ j) ^ (-c)) ≤
+      max C 0 * (2 / (1 - α ^ (-c))) * Real.log z ^ (-c) := by
+    rw [← mul_sum, mul_assoc]
+    calc C * ∑ j ∈ range k, ((z ^ α ^ j) ^ (-c) + Real.log (z ^ α ^ j) ^ (-c))
+        ≤ max C 0 * ∑ j ∈ range k, ((z ^ α ^ j) ^ (-c) + Real.log (z ^ α ^ j) ^ (-c)) :=
+          mul_le_mul_of_nonneg_right (le_max_left _ _) (sum_nonneg fun j _ => hpos j)
+      _ ≤ max C 0 * (2 / (1 - α ^ (-c)) * Real.log z ^ (-c)) :=
+          mul_le_mul_of_nonneg_left herr (le_max_right _ _)
+  linarith
 
 end Riemann.Collatz.Tao.First

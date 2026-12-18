@@ -486,3 +486,6 @@ import Riemann
 -- 557: Tao §3 setup
 #print axioms Riemann.Collatz.Tao.First.pass_low_mono
 #print axioms Riemann.Collatz.Tao.First.B_step
+-- 558: the §3 chain
+#print axioms Riemann.Collatz.Tao.First.chain_err_le
+#print axioms Riemann.Collatz.Tao.First.B_chain

@@ -4039,3 +4039,14 @@ Strategy: carry out §3 against the hypothesis `Prop111 α`, then prove `Prop111
 3. **Thm 1.6 ⇒ Thm 1.3 (`TaoAlmostBounded`)**. Use `f̃(x) = inf_{N≥x} f(N)`, the zero-density conclusion, and then Collatz versus
    Syracuse (`syr_eq_iterate_collatz`), including even `N` via their odd parts.
 The harmonic-sum estimates (`Σ_{odd N∈[a,b]} 1/N = ½ log(b/a) + O(1/a)`) are needed in steps 1–2 and in §5.
+
+## `558` — chain done; next is the start and the choice of `k`
+
+Remaining for Thm 3.1, first part (`P(Syr_min(N_x) > N₀) ≪ log^{−c} N₀`, `N_x` on `[x, x^α]`):
+* **Trivial case** `x^α ≤ N₀`: every `N ≤ N₀`.
+* **Otherwise** let `k` be least with `x^{α^{−k}} ≤ N₀^{α^{−2}}`, and put `z = x^{α^{−k}}`. Minimality gives `k ≥ 2` and
+  `z > N₀^{α^{−3}}`. Also `z^{α²} ≤ N₀`.
+* **Start**: `B(z) ≥ 1 − C z^{−c}` by `Prop111` (1.19), since `Pass_z ≤ z ≤ N₀` is automatically `Low`.
+* **End**: `z^{α^{k−1}} = x^{1/α}`, and `B(x^{1/α})` is a statement about `N_x`. `Reach ∧ Low(Pass)` implies `Low N₀ N`.
+* **Errors**: `log z ≥ α^{−3} log N₀`, so `C log^{−c} z ≪ log^{−c} N₀`, and `z^{−c} ≤ log^{−c} z`.
+* Small `N₀` (where `z < x₀`) is trivial with a large constant.

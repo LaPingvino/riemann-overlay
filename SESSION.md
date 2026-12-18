@@ -24254,3 +24254,22 @@ three axioms each.
 
 **Might-mean:** §3 is set up against an explicit Prop 1.11 hypothesis. `LEADS 557` lists the telescoping, covering, and Thm 1.3
 steps.
+
+## 558 — the chain of §3
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `557` was pushed as `7919c3f`. This session iterates
+`B_step` along `z, z^α, z^{α²}, …`.
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* `tele_seq`: `B j − e j ≤ B (j+1)` for all `j` gives `B 0 − Σ_{j<k} e j ≤ B k`.
+* `rpow_neg_le_log_rpow_neg`: `t^{−c} ≤ log^{−c} t` for `t > 1`.
+* `chain_err_le`: for `z ≥ e`, `α > 1` and `c > 0`, the chain errors sum to at most `2/(1−α^{−c})·log^{−c} z`. Here
+  `log(z^{α^j}) = α^j log z` and the sum is geometric.
+* `Bf α N₀ t`, and **`B_chain`**: from `Prop111 α` with `α > 1`, `∃ c > 0, C ≥ 0, x₀` such that for `z ≥ x₀`, `z ≥ e`, and all
+  `N₀, k`, `Bf z − C log^{−c} z ≤ Bf (z^{α^k})`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the telescoping of §3 holds under the Prop 1.11 hypothesis. `LEADS 558` lists the start, end, and choice of `k`.

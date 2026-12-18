@@ -140,7 +140,8 @@
   "collatz.lemma710large": "Tao Lemma 7.10, asymptotic window form: for fixed T ≥ 1, a, b, c, τ, h, x, y and δ > 0, for all large s, P(visit to a member of size ≥ s' within τ steps after first passage over s) ≤ 2e^{−2T²} + δ + 441C(20/21)^{b+1} + (y²/(2−y)²)^τ/y^c + 6(2T+1)(2D+1)C'/(x+1)",
   "collatz.fewWhite": "QG is controlled by the chance of few white renewal steps: wprod ≤ (1−2ε²)^{#white renewal steps}, so QG K j l ≤ P(#white ≤ K₀) + (1−2ε²)^{K₀+1} (Tao's step (7.55) → (7.56))",
   "collatz.QGsubmult": "QG is submultiplicative in time: QG(K,j,l) ≤ QG(τ,j,l)·sup_{l''} QG(K−τ, j+τ, l''); hence QG(K,j,l) ≤ (P(#white renewal steps in the first τ ≤ K₀) + (1−2ε²)^{K₀+1})·Bnd",
-  "collatz.QGrest": "Remainder bound from the induction hypothesis: if (max(N−j',1))^A·Qt(N,j',l') ≤ M on (N−m, N], then QG(K, j'', l'') ≤ M(2/K)^A + M(3/4)^{K/2} + (3/4)^K for N − m ≤ j'', K = N − j'' ≥ 2, uniformly in l''"
+  "collatz.QGrest": "Remainder bound from the induction hypothesis: if (max(N−j',1))^A·Qt(N,j',l') ≤ M on (N−m, N], then QG(K, j'', l'') ≤ M(2/K)^A + M(3/4)^{K/2} + (3/4)^K for N − m ≤ j'', K = N − j'' ≥ 2, uniformly in l''",
+  "collatz.exitHalf": "Uniform (7.51): for R ≥ R₀, any phase θ and any member of BlackTris θ ε R containing (j,l) with j ≥ 1, first passage over the triangle's top lands on a black point with probability ≤ 1/2"
  },
  "edges": [
   {
@@ -890,6 +891,14 @@
    ],
    "to": "collatz.QGrest",
    "lean": "Riemann.CollatzTaoWalk:QG_rest_le"
+  },
+  {
+   "from": [
+    "collatz.triFamily",
+    "collatz.windowHalf"
+   ],
+   "to": "collatz.exitHalf",
+   "lean": "Riemann.CollatzTaoWalk:exit_black_le_half"
   }
  ]
 }

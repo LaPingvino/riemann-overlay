@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| Uniform (7.51): exits from a `BlackTris` member land black w.p. `≤ 1/2` | proved (`517`) | `exit_black_le_half` |
 | Remainder from `hM`: `QG(K, j'', ·) ≤ M(2/K)^A + M(3/4)^{K/2} + (3/4)^K` | proved (`516`) | `FP_zero_sub`, `no_FP_zero_sub`, `QG_rest_le` |
 | `QG` submultiplicative in time: `QG(K) ≤ QG(τ)·sup QG(K−τ, j+τ, ·)` | proved (`515`) | `QG_le_mul_sup`, `QG_le_few_white_mul` |
 | `QG ≤ P(#white renewal steps ≤ K₀) + (1−2ε²)^{K₀+1}` | proved (`514`) | `wcount`, `wprod_le_pow_wcount`, `QG_le_few_white` |

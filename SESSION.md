@@ -23437,3 +23437,21 @@ window form. The asymptotic parameter choice is next (`LEADS 512`).
 **Ledger.** Unchanged.
 
 **Might-mean:** with P1–P3 in place, Case 3 is down to P4, the chance of few white steps (`LEADS 516`).
+
+## 517 — uniform (7.51): exits land white at least half the time
+
+**Piece (Joop, 2026-12-18).** "Keep iterating." `516` was pushed as `010f0fd`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms.
+* **`exit_black_le_half`**: `∃ R₀, ∀ R ≥ R₀, ∀ θ ε, ∀ Δ ∈ BlackTris θ ε R, (j,l) ∈ Δ, 1 ≤ j, s = ls − l →
+  Σ_p 1[|θ(j+p₁, l+p₂)| ≤ ε]·P(FP s p₁ p₂) ≤ 1/2`. Each black landing term falls into one of two cases:
+  1. Outside Case 2's window (`p₁ > 3s/10 + R` or `p₂ > s + R`): it is one of `window_half`'s terms.
+  2. Inside the window with `p₂ > s`: `window_near_tri` puts the landing outside `Δ` and within box distance `R` of it, so `BlackTris`'s
+     near-outside clause makes it white, a contradiction.
+  The case `p₂ ≤ s` is null (`FP` needs `s < l'`).
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 105 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the probabilistic input of Lemma 7.9 holds uniformly over Tao's triangle family (`LEADS 517`).

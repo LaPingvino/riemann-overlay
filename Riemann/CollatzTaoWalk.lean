@@ -98,6 +98,9 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `516`: `FP_zero_sub`, `no_FP_zero_sub`, and **`QG_rest_le`** (P3): under the induction hypothesis `hM` on `(N − m, N]`, for `N − m ≤ j''` and
   `K = N − j'' ≥ 2`, `QG(K, j'', l'') ≤ M(2/K)^A + M(3/4)^{K/2} + (3/4)^K` for every `l''`. It uses `QG_le_FP` at level `0` (the next renewal) and
   a split at `K/2`.
+* `517`: **`exit_black_le_half`**: for `R ≥ R₀`, any phase `θ`, any member of `BlackTris θ ε R` containing `(j, l)` (`j ≥ 1`), first passage
+  over its top lands black with probability `≤ 1/2`. Black landings fall outside Case 2's window (`window_near_tri` and `BlackTris`'s white
+  near-outside), and `window_half` bounds that mass.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -3965,5 +3968,34 @@ theorem QG_rest_le {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ �
     rw [ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_add (by positivity) (by positivity)]
     refine add_le_add ((Finset.sum_le_sum fun j' hj' => ENNReal.tsum_le_tsum fun l' => hb j' hj' l').trans hsplit) hrest
   rwa [ENNReal.ofReal_le_ofReal_iff (by positivity)] at htot
+
+/-! ## Uniform (7.51): exits land white at least half the time (`SESSION 517`) -/
+
+open Classical in
+/-- **Uniform (7.51): exits land white at least half the time.** There is `R₀` such that for `R ≥ R₀`, any phase `θ`, any member
+`Δ ∈ BlackTris θ ε R` containing `(j, l)` with `1 ≤ j`, and `s = ls − l`, first passage over `s` lands on a black point
+`(j + j', l + l')` with probability at most `1/2`. -/
+theorem exit_black_le_half : ∃ R0 : ℕ, ∀ R, R0 ≤ R → ∀ (θ : ℤ → ℤ → ℝ) (ε : ℝ) (Δ : ℤ × ℤ × ℝ), Δ ∈ BlackTris θ ε R →
+    ∀ (j l : ℤ), InTri Δ.1 Δ.2.1 Δ.2.2 ε (j, l) → 1 ≤ j → ∀ s : ℕ, (s : ℤ) = Δ.2.1 - l →
+    ∑' p : ℕ × ℕ, (if |θ (j + p.1) (l + p.2)| ≤ ε then P (FP s p.1 p.2) else 0) ≤ 1 / 2 := by
+  obtain ⟨R0, hR0⟩ := window_half
+  refine ⟨R0, fun R hR θ ε Δ hΔ j l h0 hj1 s hs => ?_⟩
+  refine le_trans (ENNReal.tsum_le_tsum fun p => ?_) (hR0 R hR s)
+  by_cases hb : |θ (j + p.1) (l + p.2)| ≤ ε
+  · rw [if_pos hb]
+    by_cases hw : 3 * s / 10 + R + 1 ≤ p.1 ∨ s + R < p.2
+    · rw [if_pos hw]
+    · push Not at hw
+      by_cases hsl : s < p.2
+      · exfalso
+        have ht : 0 ≤ Δ.2.2 := by rw [hΔ.2.1]; refine abs_nonneg _
+        have hst : (Δ.2.1 - l).toNat = s := by omega
+        obtain ⟨hnot, hnear⟩ := window_near_tri (R := R) (j' := p.1) (l' := p.2) ht h0 (by rw [hst]; omega)
+          (by omega) (by omega)
+        have := hΔ.2.2.2 (j + p.1, l + p.2) (by simp only; omega) hnot hnear
+        simp only at this
+        linarith
+      · rw [measure_mono_null (fun ω hω => absurd hω.2.2.2.1 (by omega)) measure_empty]; refine zero_le
+  · rw [if_neg hb]; refine zero_le
 
 end Riemann.Collatz.Tao.Walk

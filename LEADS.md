@@ -3581,3 +3581,16 @@ Take `τ = m − K` with `K = ⌊m/10⌋` in `QG_le_few_white_mul`, and `Bnd` fr
 Choose `K₀ ≍ A/ε²` so that `(1−2ε²)^{K₀+1} ≤ 21^{−A}/2`. P4 must then give `P(wcount_τ ≤ K₀) ≤ 21^{−A}/2` for the walk from a black
 `(j,l) ∈ Δ` with `s > m/log² m`. Next: P4's first input, a uniform (7.51). From any point of a family triangle, first passage over its top
 lands white with probability `≥ 1/2`.
+
+## `517` — the exit input of Lemma 7.9
+
+`exit_black_le_half` is stated in θ-coordinates at renewal points. Through `φ(a, b) = θ(a+1, b+3)`, `wcount`'s white test at a `b = 3` step
+from `(j+t, l+B_t)` is θ's test at the renewal point `(j+t+1, l+B_t+3)`, so whites and triangles live on the same points.
+[inferred] Design for Lemma 7.9:
+* Count trials. A trial is an exit from the canonical triangle of a black renewal point.
+* By strong Markov at the trial's start (events determined by `R t`, factored with `indepFun_R_Rb`), each trial succeeds (white landing) with
+  conditional probability `≥ 1/2`.
+* Then `E[λ^{#successes among the first R trials}] ≤ ((1+λ)/2)^R`, so `P(≤ K₀ successes) ≤ λ^{−K₀}((1+λ)/2)^R` (at `λ = 1/2`: `2^{K₀}(3/4)^R`).
+* The event "fewer than `R` trials within the first `P` renewals" is the deterministic (7.68) part. Outside Lemma 7.10's events, each black
+  point sits in a triangle of size `< s'_p`, and `l` rises by `≥ 3` per renewal, so each exit takes `O(s'_p)` renewals.
+Next is the trial structure on `ω`.

@@ -3897,3 +3897,17 @@ Combining `chi_high_le`, `high_mass_le` and `osc_sq_le`, each restricted law has
 * **Telescoping** from `0.9n ≤ m` to general `m`.
 Possible simplification: choose `E` to encode `F_l < 3^n` and `3^n 2^{−l} ≤ n^{K}` directly, and bound `P(E^c)` by Chernoff on the
 needed windows only.
+
+## `546` — the plan for the rest of Prop 1.14 (simplified events)
+
+These are Tao's events with logarithms replaced by integer thresholds. Fix `c, K`, put `M = n^{c+2+2K}`, and reduce to `m ≥ 0.95n`
+(any constant in `(0.7925, 1)` works; `0.95` leaves room for `p ≤ 0.9n`).
+* **Crossing.** `p` is the first index with `M·2^{S_p} ≥ 3^n`. The event `G_{p,l}` reads `a_0..a_p`:
+  `∀ j < p, M·2^{S_j} < 3^n`, `M·2^{S_p} ≥ 3^n`, `S_p = l`, `∀ j ≤ p, 3^{j+1} ≤ n^c·2^{S_j}` (E1), and `∀ i ≤ p, (3/2)^{a_i+1} ≤ n^K` (E3).
+* **On `G_{p,l}`.** `2^{a_p+1} ≤ (9/4)^{a_p+1} ≤ n^{2K}`, so `2^l < 3^n·n^{−c−2}`. Then `F_l = 2^l Σ_j 3^j 2^{−S_j} ≤ 2^l (p+1) n^c < 3^n`.
+  Also `3^n 2^{−l} ≤ M`.
+* **Bad events.** E1 fails with probability `≤ Σ_j n^{−c}`, by Markov with `t = 1/2` (`E 2^{−S_j} = 3^{−(j+1)}`). E3 fails with
+  probability `≤ n·3·n^{−K}`, by Markov with `t = 3/2` (`E (3/2)^{a+1} = 3`). No crossing by `p₀ = ⌈0.9n⌉` means `5 S_{p₀} < 8n`;
+  Markov with `t = 5/6` (`t/(2−t) = 5/7`) gives `P^{50} ≤ ((6/5)^{80}(5/7)^{45})^n ≤ 0.6^n`.
+* **Assembly.** `osc(L) ≤ Σ_{p ≤ p₀, l} osc(g_{p,l}) + 2·P(bad)`. There are `≤ n·2n` pairs, and each
+  `osc(g_{p,l}) ≤ C (0.05n)^{−A'} M^{1/2}` (by `osc_sq_le`, `high_mass_le`, `chi_high_le`).

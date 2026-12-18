@@ -30,6 +30,9 @@ mixing of `Syrac(ℤ/3^n)`) from Proposition 1.17 (`syracFourierDecay`, `Collatz
   consistency (1.23) on the Fourier side, by marginalising the last `j` coordinates), and **`chi_high_le`**: `ξ·3^m ≠ 0` and
   `n − m ≤ q ≤ n` give `(q − (n−m) + 1)^A·|χ_q((ξ mod 3^q)·2^{−l})| ≤ C`, from `chiT_decay`. Here `ξ mod 3^q = 3^j·t` with `3 ∤ t` and
   `j < n − m`.
+* `546`: `Pr n Ev` (probability on `n` i.i.d. `Geom(2)` coordinates), `Pr_nonneg`, `Pr_mono`, `Pr_le_one`, `Pr_or_le`, `Pr_exists_le`
+  (union bound), **`hasSum_weight_mul_prod`** (`E Π_i t_i^{a_i+1} = Π_i t_i/(2 − t_i)`), `Pr_le_moment` (Markov), and `Pr_castAdd`
+  (an event on the first `p` coordinates has the same probability on `p + q`).
 -/
 
 open Finset
@@ -870,5 +873,129 @@ theorem chi_high_le (A : ℕ) : ∃ C : ℝ, ∀ (n m q : ℕ) (h : q ≤ n) (ξ
   calc (((r + j : ℕ) : ℝ) - ((n - m : ℕ) : ℝ) + 1) ^ A * ‖chiT r ζ‖ ≤ ((r : ℝ) + 1) ^ A * ‖chiT r ζ‖ := by
         gcongr
     _ ≤ C := hb
+
+/-! ## Probability on `Geom(2)` tuples: moments, union bounds, marginals (`SESSION 546`) -/
+
+open Classical in
+/-- Probability of an event on `n` i.i.d. `Geom(2)` coordinates (`P(a_i = k) = 2^{−(k+1)}`). -/
+noncomputable def Pr (n : ℕ) (Ev : (Fin n → ℕ) → Prop) : ℝ := ∑' a : Fin n → ℕ, weight n a * if Ev a then 1 else 0
+
+theorem summable_weight_mul_real {n : ℕ} (c : (Fin n → ℕ) → ℝ) (h0 : ∀ a, 0 ≤ c a) (h1 : ∀ a, c a ≤ 1) :
+    Summable fun a => weight n a * c a :=
+  Summable.of_nonneg_of_le (fun a => mul_nonneg (weight_nonneg n a) (h0 a))
+    (fun a => by have := weight_nonneg n a; nlinarith [h0 a, h1 a]) (hasSum_weight n).summable
+
+theorem Pr_nonneg (n : ℕ) (Ev : (Fin n → ℕ) → Prop) : 0 ≤ Pr n Ev := by
+  classical
+  refine tsum_nonneg fun a => mul_nonneg (weight_nonneg n a) (by split_ifs <;> norm_num)
+
+theorem Pr_mono (n : ℕ) {Ev Ev' : (Fin n → ℕ) → Prop} (h : ∀ a, Ev a → Ev' a) : Pr n Ev ≤ Pr n Ev' := by
+  classical
+  unfold Pr
+  refine Summable.tsum_le_tsum (fun a => ?_) (summable_weight_ite _) (summable_weight_ite _)
+  have := weight_nonneg n a
+  by_cases h1 : Ev a
+  · rw [if_pos h1, if_pos (h a h1)]
+  · rw [if_neg h1]; split_ifs <;> simp [this]
+
+theorem Pr_le_one (n : ℕ) (Ev : (Fin n → ℕ) → Prop) : Pr n Ev ≤ 1 := by
+  classical
+  unfold Pr
+  calc ∑' a : Fin n → ℕ, weight n a * (if Ev a then (1 : ℝ) else 0) ≤ ∑' a : Fin n → ℕ, weight n a :=
+        Summable.tsum_le_tsum (fun a => by have := weight_nonneg n a; split_ifs <;> simp [this])
+          (summable_weight_ite _) (hasSum_weight n).summable
+    _ = 1 := (hasSum_weight n).tsum_eq
+
+theorem Pr_or_le (n : ℕ) (Ev Ev' : (Fin n → ℕ) → Prop) : Pr n (fun a => Ev a ∨ Ev' a) ≤ Pr n Ev + Pr n Ev' := by
+  classical
+  unfold Pr
+  have hS := fun (P : (Fin n → ℕ) → Prop) => summable_weight_mul_real (fun a => if P a then (1 : ℝ) else 0)
+    (fun a => by split_ifs <;> norm_num) (fun a => by split_ifs <;> norm_num)
+  rw [← Summable.tsum_add (hS Ev) (hS Ev')]
+  refine Summable.tsum_le_tsum (fun a => ?_) (hS _) ((hS Ev).add (hS Ev'))
+  have := weight_nonneg n a
+  by_cases h1 : Ev a <;> by_cases h2 : Ev' a <;> simp [h1, h2, this]
+
+/-- The union bound over a finite index set. -/
+theorem Pr_exists_le (n : ℕ) {ι : Type*} (s : Finset ι) (Ev : ι → (Fin n → ℕ) → Prop) :
+    Pr n (fun a => ∃ i ∈ s, Ev i a) ≤ ∑ i ∈ s, Pr n (Ev i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [Pr]
+  | insert x s hx ih =>
+    rw [sum_insert hx]
+    refine le_trans (Pr_mono n (Ev' := fun a => Ev x a ∨ ∃ i ∈ s, Ev i a) fun a ⟨i, hi, h⟩ => ?_)
+      ((Pr_or_le n _ _).trans (by linarith))
+    rcases mem_insert.mp hi with rfl | hi'
+    · refine Or.inl h
+    · refine Or.inr ⟨i, hi', h⟩
+
+theorem hasSum_geom_t {t : ℝ} (h0 : 0 ≤ t) (h2 : t < 2) :
+    HasSum (fun k : ℕ => ((1 : ℝ) / 2) ^ (k + 1) * t ^ (k + 1)) (t / (2 - t)) := by
+  have hr : t / 2 < 1 := by linarith
+  have h := (hasSum_geometric_of_lt_one (by positivity) hr).mul_left (t / 2)
+  have e : t / 2 * (1 - t / 2)⁻¹ = t / (2 - t) := by field_simp
+  rw [e] at h
+  refine h.congr_fun fun k => ?_
+  rw [← mul_pow, pow_succ]; ring
+
+/-- **The product moment**: `E Π_i t_i^{a_i+1} = Π_i t_i/(2 − t_i)` for `0 ≤ t_i < 2`. -/
+theorem hasSum_weight_mul_prod : ∀ (n : ℕ) (t : Fin n → ℝ), (∀ i, 0 ≤ t i) → (∀ i, t i < 2) →
+    HasSum (fun a : Fin n → ℕ => weight n a * ∏ i, t i ^ (a i + 1)) (∏ i, t i / (2 - t i))
+  | 0, t, _, _ => by
+    simp only [univ_eq_empty, prod_empty, mul_one]
+    refine hasSum_weight 0
+  | n + 1, t, h0, h2 => by
+    have ih := hasSum_weight_mul_prod n (fun i => t i.succ) (fun i => h0 _) (fun i => h2 _)
+    have hg := hasSum_geom_t (h0 0) (h2 0)
+    have hn1 : Summable fun k : ℕ => ‖((1 : ℝ) / 2) ^ (k + 1) * t 0 ^ (k + 1)‖ :=
+      hg.summable.congr fun k => by rw [Real.norm_eq_abs, abs_of_nonneg (by have := h0 0; positivity)]
+    have hn2 : Summable fun a : Fin n → ℕ => ‖weight n a * ∏ i, t i.succ ^ (a i + 1)‖ :=
+      ih.summable.congr fun a => by
+        rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (weight_nonneg n a)
+          (prod_nonneg fun i _ => pow_nonneg (h0 _) _))]
+    have hs := summable_mul_of_summable_norm (R := ℝ) hn1 hn2
+    have hprod := HasSum.mul hg ih hs
+    rw [Fin.prod_univ_succ]
+    rw [← (Fin.consEquiv fun _ => ℕ).hasSum_iff]
+    refine hprod.congr_fun fun x => ?_
+    have hx : (Fin.consEquiv fun _ => ℕ) x = Fin.cons x.1 x.2 := rfl
+    simp only [Function.comp, hx, weight_cons, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ]
+    ring
+
+open Classical in
+/-- **Markov's inequality** on tuples: if `f ≥ 1` on the event and `f ≥ 0`, then `P(Ev) ≤ E f`. -/
+theorem Pr_le_moment (n : ℕ) (Ev : (Fin n → ℕ) → Prop) {f : (Fin n → ℕ) → ℝ} (hf0 : ∀ a, 0 ≤ f a)
+    (hf1 : ∀ a, Ev a → 1 ≤ f a) {E : ℝ} (hE : HasSum (fun a => weight n a * f a) E) : Pr n Ev ≤ E := by
+  unfold Pr
+  rw [← hE.tsum_eq]
+  refine Summable.tsum_le_tsum (fun a => ?_) (summable_weight_ite _) hE.summable
+  have := weight_nonneg n a
+  split_ifs with h
+  · rw [mul_one]; nlinarith [hf1 a h]
+  · rw [mul_zero]; refine mul_nonneg this (hf0 a)
+
+open Classical in
+/-- **Marginals**: an event reading only the first `p` coordinates has the same probability on `p + q` coordinates. -/
+theorem Pr_castAdd (p q : ℕ) (Ev : (Fin p → ℕ) → Prop) :
+    Pr (p + q) (fun a => Ev fun i => a (Fin.castAdd q i)) = Pr p Ev := by
+  unfold Pr
+  rw [← (Fin.appendEquiv p q).tsum_eq]
+  have hf : Summable fun u : Fin p → ℕ => ‖weight p u * if Ev u then (1 : ℝ) else 0‖ :=
+    (summable_weight_ite Ev).congr fun u => by
+      rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (weight_nonneg p u) (by split_ifs <;> norm_num))]
+  have hg : Summable fun v : Fin q → ℕ => ‖weight q v‖ :=
+    (hasSum_weight q).summable.congr fun v => by rw [Real.norm_eq_abs, abs_of_nonneg (weight_nonneg q v)]
+  calc ∑' c : (Fin p → ℕ) × (Fin q → ℕ), weight (p + q) ((Fin.appendEquiv p q) c) *
+        (if Ev (fun i => (Fin.appendEquiv p q) c (Fin.castAdd q i)) then (1 : ℝ) else 0)
+      = ∑' c : (Fin p → ℕ) × (Fin q → ℕ), (weight p c.1 * if Ev c.1 then (1 : ℝ) else 0) * weight q c.2 := by
+        refine tsum_congr fun ⟨u, v⟩ => ?_
+        have hA : (Fin.appendEquiv p q) (u, v) = Fin.append u v := rfl
+        simp only [hA, Fin.append_left, weight_append]
+        ring
+    _ = (∑' u : Fin p → ℕ, weight p u * if Ev u then (1 : ℝ) else 0) * ∑' v : Fin q → ℕ, weight q v :=
+        (tsum_mul_tsum_of_summable_norm hf hg).symm
+    _ = ∑' u : Fin p → ℕ, weight p u * if Ev u then (1 : ℝ) else 0 := by
+        rw [(hasSum_weight q).tsum_eq, mul_one]
 
 end Riemann.Collatz.Tao.Mix

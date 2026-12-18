@@ -24009,3 +24009,22 @@ forward indexing. `tval` (`462`) peels from the last coordinate, which suits the
 
 **Might-mean:** for each restricted law, `osc² ≤ C²(q−(n−m)+1)^{−2A}·3^n 2^{−l}` follows from 544–545. `LEADS 545` lists the
 bookkeeping that remains for Prop 1.14.
+
+## 546 — probability on `Geom(2)` tuples
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `545` was pushed as `082ab6f`. Prop 1.14's remaining
+bookkeeping needs tail bounds for the event algebra. `LEADS 546` records a plan with integer thresholds in place of Tao's logarithms.
+
+**Placed in `Riemann/CollatzTaoMix.lean`.** Standard three axioms each.
+* `summable_weight_mul_real`, `Pr n Ev = Σ'_a w(a)·1_{Ev}(a)`, `Pr_nonneg`, `Pr_mono`, `Pr_le_one`, `Pr_or_le`.
+* `Pr_exists_le`: union bound over a `Finset`.
+* `hasSum_geom_t`, and **`hasSum_weight_mul_prod`**: `Σ'_a w(a)·Π_i t_i^{a_i+1} = Π_i t_i/(2 − t_i)` for `0 ≤ t_i < 2`, by induction through
+  `Fin.consEquiv`.
+* `Pr_le_moment`: Markov (`f ≥ 0`, `f ≥ 1` on the event, `E f` as a `HasSum`).
+* `Pr_castAdd`: `Pr (p+q) (Ev ∘ restrict) = Pr p Ev`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the tail bounds of `LEADS 546` reduce to `hasSum_weight_mul_prod` and `Pr_le_moment`.

@@ -443,3 +443,8 @@ import Riemann
 -- 545: χ consistency and the high-frequency bound
 #print axioms Riemann.Collatz.Tao.Mix.chiT_three_pow_mul
 #print axioms Riemann.Collatz.Tao.Mix.chi_high_le
+-- 546: probability on Geom(2) tuples
+#print axioms Riemann.Collatz.Tao.Mix.hasSum_weight_mul_prod
+#print axioms Riemann.Collatz.Tao.Mix.Pr_le_moment
+#print axioms Riemann.Collatz.Tao.Mix.Pr_exists_le
+#print axioms Riemann.Collatz.Tao.Mix.Pr_castAdd

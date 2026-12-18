@@ -399,6 +399,16 @@ ours	Riemann.CollatzTaoMix	theorem	eChar_pow_mul'	(r j : ℕ) (w : ZMod (3 ^ (r 
 ours	Riemann.CollatzTaoMix	theorem	xsN_mod	(r j : ℕ) (a : ℕ → ℕ) : xsN r (r + j) a = xsN r r a	-	Mod `3^r`, `xsN r (r + j)` is `xsN r r`.
 ours	Riemann.CollatzTaoMix	theorem	chiT_three_pow_mul	(r j : ℕ) (y : ZMod (3 ^ (r + j))) : chiT (r + j) (3 ^ j * y) = chiT r (redm (Nat.le_add_right r j) y)	-	**Consistency (1.23) at the level of characteristic functions**: `χ_{r+j}(3^j y) = χ_r(y mod 3^r)`.
 ours	Riemann.CollatzTaoMix	theorem	chi_high_le	(A : ℕ) : ∃ C : ℝ, ∀ (n m q : ℕ) (h : q ≤ n) (ξ : ZMod (3 ^ n)), ξ * 3 ^ m ≠ 0 → n - m ≤ q → ∀ l : ℕ, ((q : ℝ) - (n - m : ℕ) + 1) ^ A * ‖chiT q (redm h ξ * twoInv q ^ l)‖ ≤ C	-	**The high-frequency bound on `χ_q`** (Tao, §6): for every `A` there is `C` such that, when `ξ ∈ ℤ/3^n` has `ξ·3^m ≠ 0` and `n − m ≤ q ≤ n`, `(q − (n − m) + 1)^
+ours	Riemann.CollatzTaoMix	theorem	summable_weight_mul_real	{n : ℕ} (c : (Fin n → ℕ) → ℝ) (h0 : ∀ a, 0 ≤ c a) (h1 : ∀ a, c a ≤ 1) : Summable fun a => weight n a * c a	-	
+ours	Riemann.CollatzTaoMix	theorem	Pr_nonneg	(n : ℕ) (Ev : (Fin n → ℕ) → Prop) : 0 ≤ Pr n Ev	-	
+ours	Riemann.CollatzTaoMix	theorem	Pr_mono	(n : ℕ) {Ev Ev' : (Fin n → ℕ) → Prop} (h : ∀ a, Ev a → Ev' a) : Pr n Ev ≤ Pr n Ev'	-	
+ours	Riemann.CollatzTaoMix	theorem	Pr_le_one	(n : ℕ) (Ev : (Fin n → ℕ) → Prop) : Pr n Ev ≤ 1	-	
+ours	Riemann.CollatzTaoMix	theorem	Pr_or_le	(n : ℕ) (Ev Ev' : (Fin n → ℕ) → Prop) : Pr n (fun a => Ev a ∨ Ev' a) ≤ Pr n Ev + Pr n Ev'	-	
+ours	Riemann.CollatzTaoMix	theorem	Pr_exists_le	(n : ℕ) {ι : Type*} (s : Finset ι) (Ev : ι → (Fin n → ℕ) → Prop) : Pr n (fun a => ∃ i ∈ s, Ev i a) ≤ ∑ i ∈ s, Pr n (Ev i)	-	The union bound over a finite index set.
+ours	Riemann.CollatzTaoMix	theorem	hasSum_geom_t	{t : ℝ} (h0 : 0 ≤ t) (h2 : t < 2) : HasSum (fun k : ℕ => ((1 : ℝ) / 2) ^ (k + 1) * t ^ (k + 1)) (t / (2 - t))	-	
+ours	Riemann.CollatzTaoMix	theorem	hasSum_weight_mul_prod	: ∀ (n : ℕ) (t : Fin n → ℝ), (∀ i, 0 ≤ t i) → (∀ i, t i < 2) → HasSum (fun a : Fin n → ℕ => weight n a * ∏ i, t i ^ (a i + 1)) (∏ i, t i / (2 - t i)) | 0, t, _, _ => by simp only [univ_eq_empty, prod_empty, mul_one] refine hasSum_weight 0 | n + 1, t, h0, h2 => by have ih	-	**The product moment**: `E Π_i t_i^{a_i+1} = Π_i t_i/(2 − t_i)` for `0 ≤ t_i < 2`.
+ours	Riemann.CollatzTaoMix	theorem	Pr_le_moment	(n : ℕ) (Ev : (Fin n → ℕ) → Prop) {f : (Fin n → ℕ) → ℝ} (hf0 : ∀ a, 0 ≤ f a) (hf1 : ∀ a, Ev a → 1 ≤ f a) {E : ℝ} (hE : HasSum (fun a => weight n a * f a) E) : Pr n Ev ≤ E	-	**Markov's inequality** on tuples: if `f ≥ 1` on the event and `f ≥ 0`, then `P(Ev) ≤ E f`.
+ours	Riemann.CollatzTaoMix	theorem	Pr_castAdd	(p q : ℕ) (Ev : (Fin p → ℕ) → Prop) : Pr (p + q) (fun a => Ev fun i => a (Fin.castAdd q i)) = Pr p Ev	-	**Marginals**: an event reading only the first `p` coordinates has the same probability on `p + q` coordinates.
 ours	Riemann.CollatzTaoWalk	theorem	indep	: iIndepFun (fun j (ω : ℕ → ℕ) => ω j) P	-	
 ours	Riemann.CollatzTaoWalk	theorem	law_b	(j s : ℕ) : P {ω | ω j = s} = ENNReal.ofReal (pascal s)	-	
 ours	Riemann.CollatzTaoWalk	theorem	measurable_B	(m : ℕ) : Measurable (B m)	-	

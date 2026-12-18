@@ -373,3 +373,7 @@ import Riemann
 -- 526: renewal gaps
 #print axioms Riemann.Collatz.Tao.Walk.P_not_Gaps
 #print axioms Riemann.Collatz.Tao.Walk.measurableSet_Gaps
+-- 527: after first passage
+#print axioms Riemann.Collatz.Tao.Walk.chainS_finishes
+#print axioms Riemann.Collatz.Tao.Walk.P_FP_inter_shift
+#print axioms Riemann.Collatz.Tao.Walk.fp_few_white_cases

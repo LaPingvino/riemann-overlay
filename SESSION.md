@@ -23623,3 +23623,28 @@ a finite block plan.
 **Ledger.** Unchanged.
 
 **Might-mean:** of `LEADS 525`'s four bad events, two are now bounded (`G2ᶜ` is null, gaps by `P_not_Gaps`).
+
+## 527 — after first passage: gap, few-white chain, or big triangle
+
+**Piece (Joop, 2026-12-18).** "continue". `526` was pushed as `8cad57e`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `chainS_finishes` (525) now takes `Q` and assumes `hsize` only for blocks `q < Q`, with `p + Rr ≤ Q` added to the conclusion's
+  hypotheses.
+* **`P_FP_inter_shift`**: for `A` determined by the first `n` steps, `P(FP s j' l' ∩ {shiftω j' ω ∈ A}) = P(FP s j' l')·P(A)`, from
+  `P_FP_inter_Rb` via `extP`.
+* `Win 𝒯 ε j l j' w s'`: `∃ i ∈ [j', j'+w], ∃ Δ' ∈ 𝒯, 2^{s'}·t' ≤ ε ∧ (j+i, l+B_i) ∈ Δ'`. This is `lemma710_large`'s event.
+* **`fp_few_white_cases`**: with `tri y ∈ 𝒯`, `y ∈ tri y`, `t ≥ 0` for black `y` (`1 ≤ y.1`), block budgets with `τ 0 = 0` and
+  `τ Rr < n₀`, on `FP s j' l' ∩ G2` with `cntW K (j,l) ≤ K₀` and `j' + n₀ ≤ K`, one of these holds:
+  1. `¬ Gaps G n₀ (shiftω j' ω)`;
+  2. `∃ k ≤ K₀, chainS Rr n₀ (j+j', l+l') (shiftω j' ω) = some k`;
+  3. `∃ q < Rr, ω ∈ Win … (τ q + M) (s' q)`.
+  If the first and third fail, then `hsize` holds: a level `≥ s' q` gives `2^{s' q}·t' ≤ 9^{…}2^{level}t' ≤ ε`. `chainS_finishes` then
+  applies from offset `0`, and `chainS_le_cntW` bounds the count by `K₀`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 115 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** P4's event decomposition is complete. What remains is summing over first-passage points and choosing parameters
+(`LEADS 527`).

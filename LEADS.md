@@ -3690,3 +3690,12 @@ from the landing point `(j + j', l + l')` on `shiftω j' ω`, with horizon `n₀
 The first two are bounded after `Σ_{j',l'}`: item 1 via `P_FP_inter_Rb` (or `lintegral_local_markov`), item 2 via `lemma710_large`.
 [inferred] For item 2, a black point `y` at offset `t` has `tri y ∈ BlackTris` with `y ∈ tri y`. If its level `ls − y.2 ≥ s' q`, then
 `2^{s' q}·t' ≤ 2^{ls − y.2}·t' ≤ ε`, which is the window event with `s' = s' q`.
+
+## `527` — the case split after first passage
+
+`fp_few_white_cases` + `P_FP_inter_shift` give, per `(j', l')` with `j' + n₀ ≤ K`:
+`P(FP ∩ {cntW K ≤ K₀} ∩ G2) ≤ P(FP)·n₀(3/4)^G + P(FP)·2^{K₀}(3/4)^{Rr} + Σ_{q<Rr} P(FP ∩ Win_q)`.
+The gap and chain events are determined by `n₀` steps of the shifted path. The chain event uses `P_chainS_few_white` at
+`x₀ = (j+j', l+l')`, which needs `hhalf`.
+Next: sum over `(j', l')` (`Σ P(FP) = 1`, `tsum_FP_eq_one`), with late first passages (`K < j' + n₀`) as a separate term. That gives
+P4 in explicit form; then choose parameters with `lemma710_large` per block.

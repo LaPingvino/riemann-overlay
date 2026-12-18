@@ -125,6 +125,10 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
   `τ (q+1) = τ q + M + s' q / 2 + 1 + G` (`M = (K₀+1)G`), on `G2` with gaps `≤ G` before `n₀`, `cntW n₀ ≤ K₀`, and every black point at
   time `t ≤ τ q + M` having triangle level `< s' q`, a chain started at offset `u ≤ τ p` finishes `Rr` trials if `τ (p + Rr) < n₀`.
 * `526`: **`P_not_Gaps`** (`P(¬ Gaps G W) ≤ W·(3/4)^G` for `1 ≤ G`, by a union bound over `P_no_three`) and `measurableSet_Gaps`.
+* `527`: **`P_FP_inter_shift`** (strong Markov at first passage: `P(FP ∩ {shiftω j' ω ∈ A}) = P(FP)·P(A)` for `A` determined by `n`
+  steps), `Win` (Lemma 7.10's window event), and **`fp_few_white_cases`**: on `FP s j' l' ∩ G2` with `cntW K ≤ K₀` and `j' + n₀ ≤ K`,
+  the shifted path has a gap, or the chain from the landing point finishes with `≤ K₀` whites, or `Win` holds for some block `q < Rr`.
+  `chainS_finishes` now assumes its size bound for blocks `q < Q`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -4788,13 +4792,13 @@ theorem Gaps_mono {G W W' : ℕ} {ω : ℕ → ℕ} (h : Gaps G W ω) (hW : W' �
 /-- **The trial chain finishes (deterministic (7.68)).** Fix block budgets `τ`, `s'` with `σ q = τ q + (K₀+1)G` and
 `τ (q+1) = σ q + s' q / 2 + 1 + G`. Suppose `ω₀ ∈ G2`, renewals come every `G` steps before `n₀`, at most `K₀` white renewal points occur
 before `n₀`, and every black point `x₀ + (t, B_t)` with `t ≤ σ q` has triangle level `< s' q`. Then a chain started at offset `u ≤ τ p`
-finishes its `Rr` trials whenever `τ (p + Rr) < n₀`. -/
+finishes its `Rr` trials whenever `p + Rr ≤ Q` (the size bound is assumed for blocks `q < Q`) and `τ (p + Rr) < n₀`. -/
 theorem chainS_finishes (θ : ℤ → ℤ → ℝ) (ε : ℝ) (tri : ℤ × ℤ → ℤ × ℤ × ℝ) {K0 G M n0 : ℕ} (hM : M = (K0 + 1) * G)
     (τ s' : ℕ → ℕ) (hτ : ∀ q, τ (q + 1) = τ q + M + s' q / 2 + 1 + G) (x0 : ℤ × ℤ) {ω0 : ℕ → ℕ} (hG2 : ω0 ∈ G2)
     (hgap : Gaps G n0 ω0) (hw : cntW θ ε n0 x0 ω0 ≤ K0)
-    (hsize : ∀ q t, t ≤ τ q + M → |θ (x0.1 + t) (x0.2 + B t ω0)| ≤ ε →
+    (Q : ℕ) (hsize : ∀ q t, q < Q → t ≤ τ q + M → |θ (x0.1 + t) (x0.2 + B t ω0)| ≤ ε →
       ((tri (x0.1 + t, x0.2 + B t ω0)).2.1 - (x0.2 + B t ω0)).toNat < s' q) :
-    ∀ Rr p u, u ≤ τ p → τ (p + Rr) < n0 →
+    ∀ Rr p u, u ≤ τ p → p + Rr ≤ Q → τ (p + Rr) < n0 →
       chainS θ ε tri Rr (n0 - u) (x0.1 + u, x0.2 + B u ω0) (shiftω u ω0) ≠ none := by
   have hτmono : ∀ q k, τ q ≤ τ (q + k) := by
     intro q k; induction k with
@@ -4802,9 +4806,9 @@ theorem chainS_finishes (θ : ℤ → ℤ → ℝ) (ε : ℝ) (tri : ℤ × ℤ 
     | succ k ih => rw [← add_assoc, hτ]; omega
   intro Rr
   induction Rr with
-  | zero => intro p u _ _; simp [chainS]
+  | zero => intro p u _ _ _; simp [chainS]
   | succ Rr ih =>
-    intro p u hu hn
+    intro p u hu hQ hn
     have hτp1 : τ (p + 1) ≤ τ (p + (Rr + 1)) := by
       have := hτmono (p + 1) Rr; rwa [show p + 1 + Rr = p + (Rr + 1) by ring] at this
     have hstep := hτ p
@@ -4827,7 +4831,7 @@ theorem chainS_finishes (θ : ℤ → ℤ → ℝ) (ε : ℝ) (tri : ℤ × ℤ 
       have hy2 : x.2 + (B t1 ω : ℤ) = x0.2 + (B (u + t1) ω0 : ℤ) := (Prod.mk.inj hy).2
       have hy1 : x.1 + (t1 : ℤ) = x0.1 + ((u + t1 : ℕ) : ℤ) := (Prod.mk.inj hy).1
       rw [hy1, hy2]
-      refine hsize p (u + t1) (by omega) (by rw [← hy1, ← hy2]; refine hblack)
+      refine hsize p (u + t1) (by omega) (by omega) (by rw [← hy1, ← hy2]; refine hblack)
     -- the exit
     set L := ((tri (x.1 + t1, x.2 + B t1 ω)).2.1 - (x.2 + B t1 ω)).toNat with hLdef
     have hgap2 : Gaps G (n0 - u - t1) (shiftω t1 ω) := by
@@ -4836,7 +4840,8 @@ theorem chainS_finishes (θ : ℤ → ℤ → ℝ) (ε : ℝ) (tri : ℤ × ℤ 
       rwa [show n0 - (u + t1) = n0 - u - t1 by omega] at this
     obtain ⟨e, he, hfp⟩ := fpT_fast (L := L) (G2_shift (G2_shift hG2 u) t1) hgap2 (by omega)
     -- the rest of the chain
-    have hrest := ih (p + 1) (u + t1 + e) (by omega) (by rw [show p + 1 + Rr = p + (Rr + 1) by ring]; refine hn)
+    have hrest := ih (p + 1) (u + t1 + e) (by omega) (by omega)
+      (by rw [show p + 1 + Rr = p + (Rr + 1) by ring]; refine hn)
     have hB2 : B (u + t1 + e) ω0 = B u ω0 + B t1 ω + B e (shiftω t1 ω) := by
       rw [B_shift (u + t1) e ω0, hB1, hω, shiftω_shiftω]
     have hz : ((x0.1 + ((u + t1 + e : ℕ) : ℤ), x0.2 + B (u + t1 + e) ω0) : ℤ × ℤ) =
@@ -4873,5 +4878,87 @@ theorem measurableSet_Gaps (G W : ℕ) : MeasurableSet {ω | Gaps G W ω} := by
   obtain ⟨t, h1, h2, h3⟩ := hω u hu
   refine ⟨t, h1, h2, ?_⟩
   rw [← h t (by omega)]; refine h3
+
+/-! ## After first passage: gap, few-white chain, or big triangle (`SESSION 527`) -/
+
+/-- **Strong Markov at first passage.** For `A` determined by the first `n` steps,
+`P(FP s j' l' ∩ {shiftω j' ω ∈ A}) = P(FP s j' l') · P(A)`. -/
+theorem P_FP_inter_shift (s j' l' n : ℕ) (A : Set (ℕ → ℕ))
+    (hA : ∀ ω ω', (∀ t < n, ω t = ω' t) → ω ∈ A → ω' ∈ A) :
+    P (FP s j' l' ∩ {ω | shiftω j' ω ∈ A}) = P (FP s j' l') * P A := by
+  have h1 : {ω | shiftω j' ω ∈ A} = Rb j' n ⁻¹' {v | extP v ∈ A} := by
+    ext ω
+    simp only [Set.mem_ofPred_eq, Set.mem_preimage]
+    constructor
+    · intro h; refine hA _ _ (fun t ht => (extP_Rb j' n ω t ht).symm) h
+    · intro h; refine hA _ _ (fun t ht => extP_Rb j' n ω t ht) h
+  have h2 : A = Rb 0 n ⁻¹' {v | extP v ∈ A} := by
+    ext ω
+    simp only [Set.mem_preimage, Set.mem_ofPred_eq]
+    have he : ∀ t < n, extP (Rb 0 n ω) t = ω t := fun t ht => by rw [extP_Rb 0 n ω t ht]; simp [shiftω]
+    constructor
+    · intro h; refine hA _ _ (fun t ht => (he t ht).symm) h
+    · intro h; refine hA _ _ he h
+  rw [h1, P_FP_inter_Rb, ← h2]
+
+open Classical in
+/-- Lemma 7.10's window event for block size `s'` and window length `w` after first passage time `j'`. -/
+def Win (𝒯 : Set (ℤ × ℤ × ℝ)) (ε : ℝ) (j l : ℤ) (j' w : ℕ) (s' : ℤ) : Set (ℕ → ℕ) :=
+  {ω | ∃ i, j' ≤ i ∧ i ≤ j' + w ∧ ∃ Δ' ∈ 𝒯, (2 : ℝ) ^ s' * Δ'.2.2 ≤ ε ∧ InTri Δ'.1 Δ'.2.1 Δ'.2.2 ε (j + i, l + B i ω)}
+
+/-- **After first passage, few whites force a gap, a few-white finished chain, or a big triangle.** -/
+theorem fp_few_white_cases (θ : ℤ → ℤ → ℝ) (ε : ℝ) (tri : ℤ × ℤ → ℤ × ℤ × ℝ) (𝒯 : Set (ℤ × ℤ × ℝ))
+    (htri : ∀ y : ℤ × ℤ, 1 ≤ y.1 → |θ y.1 y.2| ≤ ε →
+      tri y ∈ 𝒯 ∧ InTri (tri y).1 (tri y).2.1 (tri y).2.2 ε y ∧ 0 ≤ (tri y).2.2)
+    {K0 G M n0 Rr : ℕ} (hM : M = (K0 + 1) * G) (τ s' : ℕ → ℕ) (hτ : ∀ q, τ (q + 1) = τ q + M + s' q / 2 + 1 + G)
+    (hτ0 : τ 0 = 0) (hn0 : τ Rr < n0) {j l : ℤ} (hj : 1 ≤ j) {s K j' l' : ℕ} {ω : ℕ → ℕ}
+    (hFP : ω ∈ FP s j' l') (hG2 : ω ∈ G2) (hw : cntW θ ε K (j, l) ω ≤ K0) (hK : j' + n0 ≤ K) :
+    ¬ Gaps G n0 (shiftω j' ω) ∨
+      (∃ k ≤ K0, chainS θ ε tri Rr n0 (j + j', l + l') (shiftω j' ω) = some k) ∨
+      ∃ q < Rr, ω ∈ Win 𝒯 ε j l j' (τ q + M) (s' q) := by
+  by_contra hcon
+  push Not at hcon
+  obtain ⟨hgap, hfew, hwin⟩ := hcon
+  have hl' : B j' ω = l' := hFP.2.2.1
+  set ω0 := shiftω j' ω with hω0
+  set x0 : ℤ × ℤ := (j + j', l + l') with hx0
+  -- whites after first passage
+  have hw0 : cntW θ ε n0 x0 ω0 ≤ K0 := by
+    have hs := cntW_add θ ε j' n0 (j, l) ω
+    have hm := cntW_mono θ ε hK (j, l) ω
+    rw [hl'] at hs
+    simp only at hs
+    rw [← hx0, ← hω0] at hs
+    omega
+  -- the size bound from the window complement
+  have hsize : ∀ q t, q < Rr → t ≤ τ q + M → |θ (x0.1 + t) (x0.2 + B t ω0)| ≤ ε →
+      ((tri (x0.1 + t, x0.2 + B t ω0)).2.1 - (x0.2 + B t ω0)).toNat < s' q := by
+    intro q t hq ht hb
+    by_contra hge
+    push Not at hge
+    set y : ℤ × ℤ := (x0.1 + t, x0.2 + B t ω0) with hy
+    obtain ⟨hmem, hin, ht0⟩ := htri y (by simp only [hy, hx0]; omega) hb
+    refine hwin q hq ⟨j' + t, by omega, by omega, tri y, hmem, ?_, ?_⟩
+    · have hlev : ((s' q : ℕ) : ℤ) ≤ (tri y).2.1 - y.2 := by
+        have := hin.2.1; have hy2 : y.2 = x0.2 + B t ω0 := rfl; omega
+      calc (2 : ℝ) ^ ((s' q : ℕ) : ℤ) * (tri y).2.2 ≤ (2 : ℝ) ^ ((tri y).2.1 - y.2) * (tri y).2.2 := by
+            gcongr; norm_num
+        _ ≤ (9 : ℝ) ^ (y.1 - (tri y).1) * (2 : ℝ) ^ ((tri y).2.1 - y.2) * (tri y).2.2 := by
+            have h9 : (1 : ℝ) ≤ (9 : ℝ) ^ (y.1 - (tri y).1) := one_le_zpow₀ (by norm_num) (by have := hin.1; omega)
+            have h2 : 0 ≤ (2 : ℝ) ^ ((tri y).2.1 - y.2) * (tri y).2.2 := by positivity
+            nlinarith
+        _ ≤ ε := hin.2.2
+    · have hB : B (j' + t) ω = l' + B t ω0 := by rw [B_shift, hl']
+      have hpt : ((j + ((j' + t : ℕ) : ℤ), l + B (j' + t) ω) : ℤ × ℤ) = y := by
+        rw [hB, hy, hx0]; push_cast; ring_nf
+      rw [hpt]; refine hin
+  -- the chain finishes
+  have hfin := chainS_finishes θ ε tri hM τ s' hτ x0 (G2_shift hG2 j') hgap hw0 Rr hsize Rr 0 0 (by omega) (by omega)
+    (by simpa using hn0)
+  simp only [Nat.sub_zero, CharP.cast_eq_zero, add_zero, B, Finset.range_zero, Finset.sum_empty] at hfin
+  rw [show shiftω 0 ω0 = ω0 by funext t; simp [shiftω]] at hfin
+  rcases hc : chainS θ ε tri Rr n0 x0 ω0 with _ | k
+  · refine hfin hc
+  · refine hfew k (le_trans (chainS_le_cntW θ ε tri Rr n0 x0 ω0 k hc) hw0) hc
 
 end Riemann.Collatz.Tao.Walk

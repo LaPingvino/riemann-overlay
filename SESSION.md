@@ -23064,3 +23064,22 @@ induction.
 
 **Might-mean:** Case 2 of Prop 7.8 is unconditional for large `m`, given that `ε` is small against the absolute `R₀`. Case 3 and the induction
 remain (`LEADS 495`).
+
+## 496 — Tao's (7.52): triangle depth
+
+**Piece (Joop, 2026-12-18).** The cycle continued. `495` was pushed as `6cc9cdc`. The reboot cleared the scratchpad copy of Tao's paper, so it was
+fetched again from arXiv and re-extracted. Case 3 was read again (`LEADS 496`).
+
+**Placed in `Riemann/CollatzTaoBlack.lean`.** Standard three axioms each.
+* **`taoθ_ge_pow`**: `|θ(j,l)| ≥ 9^{j−1}/3^n` for `3 ∤ ξ` and `2(j−1) < n`. This sharpens `taoθ_ge`: `9^{j−1}` divides `taoPt`'s `val`
+  (`ZMod.val_mul`, `Nat.dvd_mod_iff`), so it divides the nonzero integer `v − 3^n r`.
+* `depth_of_pow_le`: `2^s 9^a ≤ 9^k` gives `100s ≤ 317(k − a)`, using `9^{100} ≤ 2^{317}` (`decide +kernel`).
+* **`tao_tri_depth`**: for `(j,l)` in the triangle with corner `(js, ls)` (`1 ≤ js`, `2(js−1) < n`, `ε ≤ 1`):
+  `100(ls − l) ≤ 317(⌈n/2⌉ + 1 − j)`. This is Tao's (7.52).
+* [inferred] `LEADS 495`'s description of Case 3 (penalties inside the black region) does not match Tao's text. `LEADS 496` replaces it.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 85 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Case 3's input on depth is formal. Its three layers are listed in `LEADS 496`.

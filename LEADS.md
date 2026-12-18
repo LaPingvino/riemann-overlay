@@ -3384,3 +3384,14 @@ Case 3 (`ls − (l−3) > log² m`, Tao's (7.52)): the point is deep inside a tr
 `≳ log² m / log 9` steps, so `Qt` picks up the factor `(1 − 2ε²)` many times, once at each b=3 step inside the black region, and is beaten
 by `m^{−A}`. Inputs: the `InTri` interior (black, `tao_black_triangle`'s second part), `tsum_FP_early_le` (early passage is rare), and the
 per-step penalty `cw`.
+
+## `496` — Case 3 read again; (7.52) placed
+
+[read] `taopdf/tao.txt` 2481–2680 (re-extracted). Case 3 is `s > log² m` inside a triangle. It has three layers:
+* (7.54)'s split at `j[1,k+P] ≥ 0.9m`. This needs `P(j_FP ≥ 0.8m) ≪ e^{−cm}` for `s ≤ 3.17m` (from `tao_tri_depth` and `tsum_FP_late_le`;
+  the Chernoff margin is thin), plus a tail for `P` further renewals.
+* (7.53): `QG_le_FP` iterated `P` more renewals past first passage. Penalties from the `P` landing points multiply.
+* (7.56): at least `10A/ε³` white points among those `P` renewals, except with probability `≤ 10^{−A−2}`. This is Lemma 7.9 (many triangles
+  imply many white points: induction on `R`, using (7.51) at each triangle exit) and Lemma 7.10 (large triangles are rare shortly after a long
+  crossing).
+This replaces the Case 3 sketch in `LEADS 495`. Tao counts white points, not penalties inside the black region.

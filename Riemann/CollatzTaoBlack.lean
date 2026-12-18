@@ -29,6 +29,9 @@ keeps the phase of `9y`, which is where Tao's `3^{2j−2}` comes from. `white_if
 `467`: **`taoθ_red2`** (one pair step with `b` moves `(j,l)` to `(j+1, l+b)`), the grid recursion `QG` (Tao's (7.35)),
 **`pairQ_eq_QG`**, and **`norm_chiT_le_QG`**: `|χ_n(ζ)| ≤ QG ε (taoθ n ζ) (n/2) 1 3`.
 Not yet done: the disjoint-union bookkeeping. Prop 7.3 then needs Tao's Lemma 2.2 (see `LEADS 463`).
+`489`: `nine_pow_le_two_pow`, `window_near_tri`, `tao_window_white` (Case 2's white window next to each triangle).
+`496`: **`taoθ_ge_pow`** (the sharper floor `|θ(j,l)| ≥ 9^{j−1}/3^n`), `depth_of_pow_le` (from `9^{100} ≤ 2^{317}`), and **`tao_tri_depth`**:
+a point `(j,l)` in a triangle with top row `ls` has `100 (ls − l) ≤ 317 (⌈n/2⌉ + 1 − j)`. This is Tao's (7.52) with `317/100 ≥ log 9/log 2`.
 -/
 
 namespace Riemann.Collatz.Tao.Black
@@ -858,5 +861,114 @@ theorem tao_window_white {n : ℕ} {ξ : ZMod (3 ^ n)} (hξ : ¬ 3 ∣ ξ.val) {
   refine ⟨ls, hlls, fun j' l' hj' hl1 hl2 => ?_⟩
   obtain ⟨hnot, hnear⟩ := window_near_tri (abs_nonneg _) hin hj' hl1 hl2
   refine hout (j + j', l + l') (by simp only; omega) hnot hnear
+
+/-! ## Tao's (7.52): triangle depth is at most `(log 9/log 2)·m` (`SESSION 496`) -/
+
+/-- **Sharper floor**: for `3 ∤ ξ` and `2(j−1) < n`, `|θ(j,l)| ≥ 9^{j−1}/3^n`, since `9^{j−1}` divides the numerator. -/
+theorem taoθ_ge_pow {n : ℕ} {ξ : ZMod (3 ^ n)} (hξ : ¬ 3 ∣ ξ.val) {j l : ℤ} (hj : 1 ≤ j)
+    (hjn : 2 * (j - 1) < n) : (9 : ℝ) ^ (j - 1).toNat / (3 : ℝ) ^ n ≤ |taoθ n ξ j l| := by
+  set k := (j - 1).toNat
+  have h9 : 9 ^ k ∣ 3 ^ n := by
+    rw [show (9 : ℕ) = 3 ^ 2 by norm_num, ← pow_mul]
+    refine Nat.pow_dvd_pow 3 (by omega)
+  have h9lt : 9 ^ k < 3 ^ n := by
+    rw [show (9 : ℕ) = 3 ^ 2 by norm_num, ← pow_mul]
+    refine Nat.pow_lt_pow_right (by norm_num) (by omega)
+  set w : ZMod (3 ^ n) := ξ * (((twoU n)⁻¹ ^ (l - 1) : (ZMod (3 ^ n))ˣ) : ZMod (3 ^ n))
+  have hpt : taoPt n ξ j l = ((9 ^ k : ℕ) : ZMod (3 ^ n)) * w := by
+    simp only [taoPt, w]; push_cast; ring
+  have hv : 9 ^ k ∣ (taoPt n ξ j l).val := by
+    rw [hpt, ZMod.val_mul, ZMod.val_natCast, Nat.mod_eq_of_lt h9lt]
+    refine (Nat.dvd_mod_iff h9).mpr (dvd_mul_right _ _)
+  -- nonzero, from `taoθ_ge`'s argument
+  have hge := taoθ_ge hξ hj hjn (l := l)
+  have hv0 : (taoPt n ξ j l).val ≠ 0 := by
+    intro h0
+    simp only [taoθ, h0, Nat.cast_zero, zero_div] at hge
+    have : sfr 0 = 0 := by simp [sfr]
+    rw [this, abs_zero] at hge
+    have : (0 : ℝ) < 1 / 3 ^ n := by positivity
+    linarith
+  have hvlt : (taoPt n ξ j l).val < 3 ^ n := ZMod.val_lt _
+  set v := (taoPt n ξ j l).val
+  have h3 : (0 : ℝ) < 3 ^ n := by positivity
+  simp only [taoθ, sfr]
+  set r := round ((v : ℝ) / 3 ^ n)
+  have hdiff : (v : ℤ) - 3 ^ n * r ≠ 0 := by
+    intro h
+    have : (3 : ℤ) ^ n ∣ (v : ℤ) := ⟨r, by linarith⟩
+    have : (3 : ℤ) ^ n ≤ v := Int.le_of_dvd (by omega) this
+    have : ((3 ^ n : ℕ) : ℤ) ≤ v := by exact_mod_cast this
+    omega
+  have hdvd : ((9 ^ k : ℕ) : ℤ) ∣ (v : ℤ) - 3 ^ n * r := by
+    refine dvd_sub (Int.natCast_dvd_natCast.mpr hv) (Dvd.dvd.mul_right ?_ r)
+    have := Int.natCast_dvd_natCast.mpr h9; push_cast at this ⊢; refine this
+  have hz : ((9 ^ k : ℕ) : ℝ) ≤ |((((v : ℤ) - 3 ^ n * r : ℤ)) : ℝ)| := by
+    rw [← Int.cast_abs]
+    have := Int.le_of_dvd (abs_pos.mpr hdiff) ((dvd_abs _ _).mpr hdvd)
+    exact_mod_cast this
+  rw [show (v : ℝ) / 3 ^ n - r = (((v : ℤ) - 3 ^ n * r : ℤ) : ℝ) / 3 ^ n by push_cast; field_simp,
+    abs_div, abs_of_pos h3]
+  rw [Nat.cast_pow, Nat.cast_ofNat] at hz
+  gcongr
+
+/-- `2^s 9^a ≤ 9^k` forces `100 s ≤ 317 (k − a)`, since `9^{100} ≤ 2^{317}`. -/
+theorem depth_of_pow_le {s a k : ℕ} (h : 2 ^ s * 9 ^ a ≤ 9 ^ k) : 100 * s ≤ 317 * (k - a) := by
+  have ha : a ≤ k := by
+    have : 9 ^ a ≤ 9 ^ k := le_trans (Nat.le_mul_of_pos_left _ (by positivity)) h
+    refine (Nat.pow_le_pow_iff_right (by norm_num)).mp this
+  have h2 : 2 ^ s ≤ 9 ^ (k - a) := by
+    have e : 9 ^ k = 9 ^ (k - a) * 9 ^ a := by rw [← pow_add, Nat.sub_add_cancel ha]
+    rw [e] at h
+    refine Nat.le_of_mul_le_mul_right h (by positivity)
+  by_contra hlt
+  push Not at hlt
+  have h917 : (9 : ℕ) ^ 100 ≤ 2 ^ 317 := by decide +kernel
+  have c1 : 2 ^ (s * 100) ≤ 9 ^ ((k - a) * 100) := by
+    rw [pow_mul, pow_mul]; refine Nat.pow_le_pow_left h2 100
+  have c2 : 9 ^ ((k - a) * 100) ≤ 2 ^ (317 * (k - a)) := by
+    rw [mul_comm, pow_mul, pow_mul]; refine Nat.pow_le_pow_left h917 _
+  have c3 : (2 : ℕ) ^ (317 * (k - a)) < 2 ^ (s * 100) := Nat.pow_lt_pow_right (by norm_num) (by omega)
+  refine absurd (c1.trans c2) (not_le.mpr c3)
+
+/-- **Tao's (7.52) for our triangles**: if `(j, l)` lies in the triangle with corner `(js, ls)` and corner value `|θ(js, ls)|`, with
+`3 ∤ ξ`, `1 ≤ js`, `2(js−1) < n`, `ε ≤ 1`, then `2^{ls−l} 9^{j−1} ≤ 3^n`. Hence `100 (ls − l) ≤ 317 (⌈n/2⌉ + 1 − j)`. -/
+theorem tao_tri_depth {n : ℕ} {ξ : ZMod (3 ^ n)} (hξ : ¬ 3 ∣ ξ.val) {ε : ℝ} (hε1 : ε ≤ 1) {js ls j l : ℤ}
+    (hjs : 1 ≤ js) (hjsn : 2 * (js - 1) < n) (hin : InTri js ls |taoθ n ξ js ls| ε (j, l)) :
+    100 * (ls - l) ≤ 317 * ((n + 1 : ℕ) / 2 + 1 - j) := by
+  obtain ⟨hj, hl, hb⟩ := hin
+  simp only at hj hl hb
+  have hfl := taoθ_ge_pow hξ hjs hjsn (l := ls)
+  set s := (ls - l).toNat
+  set a := (j - 1).toNat
+  set b := (js - 1).toNat
+  have hs : ((s : ℕ) : ℤ) = ls - l := Int.toNat_of_nonneg (by omega)
+  have ha : ((a : ℕ) : ℤ) = j - 1 := Int.toNat_of_nonneg (by omega)
+  have hb' : ((b : ℕ) : ℤ) = js - 1 := Int.toNat_of_nonneg (by omega)
+  have hab : b ≤ a := by omega
+  -- `9^{a−b} 2^s 9^b/3^n ≤ ε ≤ 1`
+  have h1 : (9 : ℝ) ^ (j - js) = (9 : ℝ) ^ (a - b) := by
+    rw [show j - js = ((a - b : ℕ) : ℤ) by push_cast [Nat.cast_sub hab]; omega, zpow_natCast]
+  have h2 : (2 : ℝ) ^ (ls - l) = (2 : ℝ) ^ s := by rw [← hs, zpow_natCast]
+  rw [h1, h2] at hb
+  have hreal : (2 : ℝ) ^ s * 9 ^ a ≤ 3 ^ n := by
+    have hpos : (0 : ℝ) < 3 ^ n := by positivity
+    have e9 : (9 : ℝ) ^ a = 9 ^ (a - b) * 9 ^ b := by rw [← pow_add, Nat.sub_add_cancel hab]
+    have : (9 : ℝ) ^ (a - b) * 2 ^ s * (9 ^ b / 3 ^ n) ≤ 1 :=
+      le_trans (mul_le_mul_of_nonneg_left hfl (by positivity)) (hb.trans hε1)
+    rw [mul_div_assoc', div_le_one hpos] at this
+    rw [e9]; linarith
+  have hnat : 2 ^ s * 9 ^ a ≤ 9 ^ ((n + 1) / 2) := by
+    have h3 : (2 ^ s * 9 ^ a : ℕ) ≤ 3 ^ n := by exact_mod_cast hreal
+    refine h3.trans ?_
+    rw [show (9 : ℕ) = 3 ^ 2 by norm_num, ← pow_mul]
+    refine Nat.pow_le_pow_right (by norm_num) (by omega)
+  have hd := depth_of_pow_le hnat
+  have hak : a ≤ (n + 1) / 2 := by
+    have : 9 ^ a ≤ 9 ^ ((n + 1) / 2) := le_trans (Nat.le_mul_of_pos_left _ (by positivity)) hnat
+    refine (Nat.pow_le_pow_iff_right (by norm_num)).mp this
+  have : ((100 * s : ℕ) : ℤ) ≤ ((317 * ((n + 1) / 2 - a) : ℕ) : ℤ) := by exact_mod_cast hd
+  push_cast [Nat.cast_sub hak] at this
+  omega
 
 end Riemann.Collatz.Tao.Black

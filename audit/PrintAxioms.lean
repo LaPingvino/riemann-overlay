@@ -248,3 +248,7 @@ import Riemann
 -- 495: Case 2 for large m, and for Tao's phase
 #print axioms Riemann.Collatz.Tao.Walk.Qt_case2_large
 #print axioms Riemann.Collatz.Tao.Walk.tao_Qt_case2
+-- 496: Tao (7.52), triangle depth
+#print axioms Riemann.Collatz.Tao.Black.taoθ_ge_pow
+#print axioms Riemann.Collatz.Tao.Black.depth_of_pow_le
+#print axioms Riemann.Collatz.Tao.Black.tao_tri_depth

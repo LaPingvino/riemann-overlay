@@ -127,6 +127,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Late passage beats every power: ∀ A, c > 0, ∃ m₀, ∀ m ≥ m₀, ∀ s with 10s ≤ m, P(no FP over s by step m) ≤ c·m^{−A} (explicitly ≤ 121/40·0.83^m + (m+1)·0.87^m) | `P_no_FP_by_small` (CollatzTaoWalk) |
 | Large-m parameters: Case 1's thresholds (4A log m/(m−1) ≤ ε², 4(3/4)^m m^A ≤ ε²) hold for m ≥ m₁(A,ε); Case 2's 10s ≤ m, exp(η/2)·20/21 ≤ 41/42 and 882·21·C·η(s+1)e^{ηs/2} ≤ ε²/8 hold for m ≥ m₀(A,ε) uniformly in s ≤ log² m | `case2_params` (CollatzTaoWalk) |
 | Tao Prop 7.8 Case 2 for Tao's phase, large m: ∃ R₀, for R ≥ R₀, 1 ≤ R, 18^R ε ≤ 1/100, A, there is m₀ such that for m ≥ m₀ a black (N−m−1, l−3) of taoθ has a triangle top ls with ls−(l−3) ≤ log² m ⇒ Qt(N−m,l) ≤ m^{−A}·M | `tao_Qt_case2` (CollatzTaoWalk) |
+| Tao (7.52) for our triangles: \|θ(j,l)\| ≥ 9^{j−1}/3^n for 3∤ξ, 2(j−1)<n, so a point (j,l) in a triangle with top row ls satisfies 100(ls−l) ≤ 317(⌈n/2⌉+1−j) | `tao_tri_depth` (CollatzTaoBlack) |
 
 ## Proven in the literature, not formalised here
 

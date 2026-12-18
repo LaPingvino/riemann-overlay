@@ -22,6 +22,9 @@ Props 1.9 and 1.14, comes later.
 * `560`: `sum_Icc_inv_le` (`Σ_{a≤m≤b} 1/m ≤ 1/a + log(b/a)`), `oddSet_mass_le`, `num_le_Plog_mul`, `sum_le_sum_cover`,
   `log_two_rpow`, and **`thm31_odd`**: under `Prop111 α`, the odd `m ≤ X` with `Syr_min(m) > N₀` have weight
   `Σ 1/m ≤ C·log^{−c} N₀·(1 + log X)` (Tao's Theorem 3.1, second part, for odd `m`).
+* `561`: `CLow`, `clow_of_low`, `clow_two_pow_mul`, `sum_le_sum_param`, `bad_le_two_odd` (even `N` through their odd parts),
+  `log_succ_le_sum_Icc`, `sum_Icc_one_le`, and **`tao_of_prop111`**: for any `α > 1`, `Prop111 α → TaoAlmostBounded`.
+  Tao's Theorem 1.3 therefore rests on Proposition 1.11 alone.
 -/
 
 open Finset
@@ -651,5 +654,168 @@ theorem thm31_odd {α : ℝ} (hα : 1 < α) (h : Prop111 α) : ∃ c : ℝ, 0 < 
     _ = C * Real.log N0 ^ (-c) * (J + Real.log 2 * (α ^ J - 1)) := by rw [← mul_sum, hsumj]
     _ ≤ C * Real.log N0 ^ (-c) * (K * (1 + Real.log X)) := mul_le_mul_of_nonneg_left htot hL
     _ = C * K * Real.log N0 ^ (-c) * (1 + Real.log X) := by ring
+
+/-! ## Even `N`, the limit, and `TaoAlmostBounded` from Prop 1.11 (`SESSION 561`) -/
+
+open Riemann.Collatz
+
+/-- `Collatz_min(N) ≤ N₀`: some Collatz iterate of `N` is at most `N₀`. -/
+def CLow (N0 N : ℕ) : Prop := ∃ k, collatz^[k] N ≤ N0
+
+/-- On odd numbers, the Syracuse orbit lies inside the Collatz orbit. -/
+theorem clow_of_low {N0 m : ℕ} (hm : m % 2 = 1) (h : Low N0 m) : CLow N0 m := by
+  obtain ⟨i, hi⟩ := h
+  obtain ⟨k, hk⟩ := exists_collatz_iterate_eq_syr i hm
+  refine ⟨k, hk ▸ hi⟩
+
+/-- Halving reaches the odd part, so a low orbit of `m` gives a low orbit of `2^v m`. -/
+theorem clow_two_pow_mul {N0 m : ℕ} (v : ℕ) (h : CLow N0 m) : CLow N0 (2 ^ v * m) := by
+  obtain ⟨k, hk⟩ := h
+  refine ⟨k + v, ?_⟩
+  rw [Function.iterate_add_apply, iterate_collatz_two_pow_mul]; refine hk
+
+/-- A sum over a finset covered by the image of `φ` is at most the sum over the parameters. -/
+theorem sum_le_sum_param {ι : Type*} [DecidableEq ι] {B : Finset ℕ} {P : Finset ι} {φ : ι → ℕ} {g : ℕ → ℝ}
+    (hg : ∀ m, 0 ≤ g m) (hcov : ∀ N ∈ B, ∃ p ∈ P, φ p = N) : ∑ N ∈ B, g N ≤ ∑ p ∈ P, g (φ p) := by
+  classical
+  calc ∑ N ∈ B, g N ≤ ∑ N ∈ B, ∑ p ∈ P, (if φ p = N then g N else 0) := by
+        refine sum_le_sum fun N hN => ?_
+        obtain ⟨p, hp, hpN⟩ := hcov N hN
+        have := single_le_sum (f := fun p => if φ p = N then g N else 0)
+          (fun p _ => by split_ifs <;> simp [hg N]) hp
+        simpa [hpN] using this
+    _ = ∑ p ∈ P, ∑ N ∈ B, (if φ p = N then g N else 0) := sum_comm
+    _ ≤ ∑ p ∈ P, g (φ p) := by
+        refine sum_le_sum fun p _ => ?_
+        rw [sum_ite_eq]; split_ifs <;> simp [hg]
+
+open Classical in
+/-- **From odd to all `N`**: the `N ≤ X` whose Collatz orbit stays above `N₀` weigh at most twice the odd `m ≤ X` whose Syracuse orbit
+stays above `N₀`. -/
+theorem bad_le_two_odd (N0 X : ℕ) :
+    ∑ N ∈ (Icc 1 X).filter (fun N => ¬CLow N0 N), 1 / (N : ℝ) ≤
+      2 * ∑ m ∈ (range (X + 1)).filter (fun m => m % 2 = 1 ∧ ¬Low N0 m), 1 / (m : ℝ) := by
+  set T := (range (X + 1)).filter (fun m => m % 2 = 1 ∧ ¬Low N0 m) with hT
+  have hcov : ∀ N ∈ (Icc 1 X).filter (fun N => ¬CLow N0 N), ∃ p ∈ range (X + 1) ×ˢ T, 2 ^ p.1 * p.2 = N := by
+    intro N hN
+    obtain ⟨hN1, hNX⟩ := mem_Icc.mp (mem_filter.mp hN).1
+    have hbad := (mem_filter.mp hN).2
+    obtain ⟨v, m, hm, rfl⟩ := Nat.exists_eq_two_pow_mul_odd (show N ≠ 0 by omega)
+    have hmo : m % 2 = 1 := Nat.odd_iff.mp hm
+    have hm0 : 0 < m := hm.pos
+    have hvle : v < 2 ^ v := Nat.lt_two_pow_self
+    have h2v : 2 ^ v ≤ 2 ^ v * m := Nat.le_mul_of_pos_right _ hm0
+    have hmle : m ≤ 2 ^ v * m := Nat.le_mul_of_pos_left _ (by positivity)
+    refine ⟨(v, m), mem_product.mpr ⟨mem_range.mpr (by omega), ?_⟩, rfl⟩
+    refine mem_filter.mpr ⟨mem_range.mpr (by omega), hmo, fun hl => hbad (clow_two_pow_mul v (clow_of_low hmo hl))⟩
+  refine (sum_le_sum_param (fun m => by positivity) hcov).trans ?_
+  rw [sum_product]
+  have e : ∀ v ∈ range (X + 1), ∑ m ∈ T, 1 / (((2 ^ v * m : ℕ)) : ℝ) = (1 / 2) ^ v * ∑ m ∈ T, 1 / (m : ℝ) := by
+    intro v _
+    rw [mul_sum]; refine sum_congr rfl fun m _ => ?_
+    push_cast; rw [one_div_pow, one_div_mul_one_div]
+  rw [sum_congr rfl e, ← sum_mul]
+  have hT0 : 0 ≤ ∑ m ∈ T, 1 / (m : ℝ) := sum_nonneg fun _ _ => by positivity
+  refine mul_le_mul_of_nonneg_right ?_ hT0
+  have := geom_sum_eq (show (1 / 2 : ℝ) ≠ 1 by norm_num) (X + 1)
+  rw [this]
+  have : 0 ≤ (1 / 2 : ℝ) ^ (X + 1) := by positivity
+  rw [div_le_iff_of_neg (by norm_num)]; linarith
+
+/-- The harmonic sum is at least `log(X+1)`. -/
+theorem log_succ_le_sum_Icc : ∀ X : ℕ, Real.log (X + 1) ≤ ∑ N ∈ Icc 1 X, 1 / (N : ℝ)
+  | 0 => by simp
+  | X + 1 => by
+    have ih := log_succ_le_sum_Icc X
+    rw [← insert_Icc_right_eq_Icc_add_one (by omega), sum_insert (by simp)]
+    have hX : (0 : ℝ) < X + 1 := by positivity
+    have hstep : Real.log ((X + 1 + 1 : ℝ) / (X + 1)) ≤ 1 / ((X + 1 : ℕ) : ℝ) := by
+      have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < (X + 1 + 1) / (X + 1) by positivity)
+      have e : (X + 1 + 1 : ℝ) / (X + 1) - 1 = 1 / ((X + 1 : ℕ) : ℝ) := by push_cast; field_simp; ring
+      linarith
+    have hlog : Real.log ((X + 1 : ℕ) + 1 : ℝ) = Real.log ((X + 1 + 1 : ℝ) / (X + 1)) + Real.log (X + 1) := by
+      rw [← Real.log_mul (by positivity) (by positivity)]; congr 1; push_cast; field_simp
+    rw [hlog]; push_cast at ih hstep ⊢; linarith
+
+theorem sum_Icc_one_le (X : ℕ) : ∑ N ∈ Icc 1 X, 1 / (N : ℝ) ≤ 1 + Real.log X := by
+  rcases Nat.eq_zero_or_pos X with h0 | hX
+  · subst h0; simp
+  · have := sum_Icc_inv_le (le_refl 1) X hX
+    simpa using this
+
+open Classical in
+set_option maxHeartbeats 1000000 in
+/-- **Tao's Theorem 1.3 from Proposition 1.11**: for any fixed `α > 1`, `Prop111 α` implies `TaoAlmostBounded`. -/
+theorem tao_of_prop111 {α : ℝ} (hα : 1 < α) (h : Prop111 α) : TaoAlmostBounded := by
+  obtain ⟨c, hc, C, hC, hodd⟩ := thm31_odd hα h
+  intro f hf
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  -- choose `N₀` with `C log^{−c} N₀ ≤ ε/8`
+  have hlim : Filter.Tendsto (fun N : ℕ => Real.log N ^ (-c)) Filter.atTop (nhds 0) :=
+    (tendsto_rpow_neg_atTop hc).comp (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
+  have hev : ∀ᶠ N : ℕ in Filter.atTop, C * Real.log N ^ (-c) < ε / 8 ∧ 2 ≤ N := by
+    refine Filter.Eventually.and ?_ (Filter.eventually_ge_atTop 2)
+    have : Filter.Tendsto (fun N : ℕ => C * Real.log N ^ (-c)) Filter.atTop (nhds 0) := by
+      simpa using hlim.const_mul C
+    exact_mod_cast this.eventually (gt_mem_nhds (by positivity))
+  obtain ⟨N0, hN0, hN02⟩ := hev.exists
+  obtain ⟨M, hM⟩ := Filter.eventually_atTop.mp (hf.eventually_ge_atTop (N0 : ℝ))
+  set L := Real.log N0 ^ (-c) with hL
+  have hL0 : 0 ≤ L := Real.rpow_nonneg (Real.log_nonneg (by exact_mod_cast (show 1 ≤ N0 by omega))) _
+  set D := ∑ N ∈ Icc 1 M, 1 / (N : ℝ) with hD
+  have hD0 : 0 ≤ D := sum_nonneg fun _ _ => by positivity
+  set R := 2 * D / ε + 1 / ε + 1 with hR
+  refine ⟨⌈Real.exp R⌉₊ + 1, fun X hX => ?_⟩
+  have hXR : Real.exp R ≤ X := (Nat.le_ceil _).trans (by exact_mod_cast (show ⌈Real.exp R⌉₊ ≤ X by omega))
+  have hX0 : (0 : ℝ) < X := lt_of_lt_of_le (Real.exp_pos R) hXR
+  have hlogX : R ≤ Real.log X := by rw [← Real.log_exp R]; refine Real.log_le_log (Real.exp_pos R) hXR
+  have hR1 : 1 ≤ R := by have : 0 ≤ 2 * D / ε + 1 / ε := by positivity
+                         linarith
+  have hlX0 : 0 < Real.log X := by linarith
+  -- the total, good and bad weights
+  set good : ℕ → Prop := fun N => ∃ k, (collatz^[k] N : ℝ) ≤ f N with hgood
+  set G := ∑ N ∈ (Icc 1 X).filter good, 1 / (N : ℝ) with hG
+  have hsplit := sum_filter_add_sum_filter_not (Icc 1 X) good (fun N => 1 / (N : ℝ))
+  have hbad : ∑ N ∈ (Icc 1 X).filter (fun N => ¬good N), 1 / (N : ℝ) ≤ D + 2 * (C * L * (1 + Real.log X)) := by
+    have hpt : ∀ N ∈ Icc 1 X, (if ¬good N then 1 / (N : ℝ) else 0) ≤
+        (if N ≤ M then 1 / (N : ℝ) else 0) + (if ¬CLow N0 N then 1 / (N : ℝ) else 0) := by
+      intro N _
+      by_cases hg : good N
+      · rw [if_neg (not_not.mpr hg)]; split_ifs <;> positivity
+      · rw [if_pos hg]
+        by_cases hNM : N ≤ M
+        · rw [if_pos hNM]; split_ifs <;> simp
+        · have hcl : ¬CLow N0 N := by
+            rintro ⟨k, hk⟩
+            refine hg ⟨k, le_trans (by exact_mod_cast hk) (hM N (by omega))⟩
+          rw [if_neg hNM, if_pos hcl]; simp
+    rw [sum_filter]
+    refine (sum_le_sum hpt).trans ?_
+    rw [sum_add_distrib, ← sum_filter, ← sum_filter]
+    have h1 : ∑ N ∈ (Icc 1 X).filter (fun N => N ≤ M), 1 / (N : ℝ) ≤ D := by
+      refine sum_le_sum_of_subset_of_nonneg (fun N hN => ?_) fun _ _ _ => by positivity
+      obtain ⟨h1, h2⟩ := mem_filter.mp hN
+      rw [mem_Icc] at h1 ⊢; omega
+    have h2 := (bad_le_two_odd N0 X).trans (mul_le_mul_of_nonneg_left (hodd N0 hN02 X) (by norm_num))
+    linarith
+  have hlow := log_succ_le_sum_Icc X
+  have hup := sum_Icc_one_le X
+  have hlogmono : Real.log X ≤ Real.log (X + 1) := Real.log_le_log hX0 (by linarith)
+  have hCL : C * L < ε / 8 := hN0
+  have hGlo : Real.log X - D - 2 * C * L - 2 * C * L * Real.log X ≤ G := by nlinarith
+  have hGhi : G ≤ 1 + Real.log X := by
+    have : 0 ≤ ∑ N ∈ (Icc 1 X).filter (fun N => ¬good N), 1 / (N : ℝ) := sum_nonneg fun _ _ => by positivity
+    linarith
+  rw [Real.dist_eq, abs_lt]
+  have hεR : 2 * D + 1 + ε ≤ ε * Real.log X := by
+    have : ε * R = 2 * D + 1 + ε := by rw [hR]; field_simp
+    nlinarith
+  constructor
+  · rw [lt_sub_iff_add_lt, lt_div_iff₀ hlX0]
+    have hCLl : 2 * C * L * Real.log X ≤ ε / 4 * Real.log X := by nlinarith
+    nlinarith
+  · rw [sub_lt_iff_lt_add, div_lt_iff₀ hlX0]
+    nlinarith
 
 end Riemann.Collatz.Tao.First

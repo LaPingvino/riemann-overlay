@@ -4072,3 +4072,16 @@ Remaining for Thm 3.1, first part (`P(Syr_min(N_x) > N₀) ≪ log^{−c} N₀`,
    `H(X)/log X → 1` (`harmonic_le_one_add_log`, `log_add_one_le_harmonic`), the ratio has liminf `≥ 1 − 2C log^{−c} N₀`.
    It is also `≤ H(X)/log X → 1`. Let `N₀ → ∞`.
 Result: `Prop111 α → TaoAlmostBounded` for any fixed `α > 1`. Then §5 discharges `Prop111 1.001`.
+
+## `561` — `TaoAlmostBounded` reduced to `Prop111`; §5 is the remaining piece
+
+`tao_of_prop111 : 1 < α → Prop111 α → TaoAlmostBounded`. **Faithfulness of `Prop111`:** (1.19) matches Tao directly
+(`N_y` on odd `[y, y^α]`, `y = x^α, x^{α²}`). For (1.20), our `Pass` sends non-passage to `1`, while Tao's is undefined there. For any
+event `E`, the two event probabilities differ from Tao's by at most the (1.19) terms, so Tao's (1.19)+(1.20) imply `Prop111 α` with
+`C` enlarged. The event form is implied by `d_TV`.
+
+**§5 plan (Prop 1.11 from Props 1.9, 1.14):**
+1. Syracuse affine formula on `Matches`: `Syr^n N = (3^n N + F l)/2^{Σl}`, linked to `xsN`/`syracValue` mod `3^n`.
+2. `N_y mod 2^k`: TV distance from uniform on odd residues `≪ 2^k/y`, via the harmonic estimates above. Feeds `prop19`.
+3. (1.19): a first-passage time is `≈ log(y/x)/log(4/3)` steps; use `Pr_E1_fail`-type bounds on `Ssum`.
+4. Prop 5.2 (approximate formula for `P(Pass_x(N_y) = M)`) and Lemma 5.3; then (1.20) through `prop114`.

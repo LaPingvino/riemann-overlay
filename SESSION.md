@@ -24316,3 +24316,27 @@ blocks `[y_j, y_j^α]` with `y_j = 2^{α^j}` and sums `thm31_block` over them.
 
 **Might-mean:** Thm 3.1 for odd `m` holds under the Prop 1.11 hypothesis. `LEADS 560` lists the even-`N` reduction and the limit
 toward `TaoAlmostBounded`.
+
+## 561 — `TaoAlmostBounded` from Prop 1.11
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `560` was pushed as `faee8e7`. This session passes from odd
+`m` to all `N`, takes the limit, and lands on the project's `TaoAlmostBounded` (`CollatzTao.lean:297`).
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* `CLow N₀ N` (some Collatz iterate `≤ N₀`), `clow_of_low` (Syracuse orbit inside the Collatz orbit, via
+  `exists_collatz_iterate_eq_syr`), `clow_two_pow_mul` (halving reaches the odd part).
+* `sum_le_sum_param`: a sum over a finset covered by `φ`'s image is at most the sum over the parameters (nonnegative weights).
+* `bad_le_two_odd`: `Σ_{N∈[1,X], ¬CLow N₀ N} 1/N ≤ 2·Σ_{m≤X odd, ¬Low N₀ m} 1/m`, from `N = 2^v m` and `Σ 2^{−v} ≤ 2`.
+* `log_succ_le_sum_Icc` (`log(X+1) ≤ Σ_{1≤N≤X} 1/N`), `sum_Icc_one_le` (`≤ 1 + log X`).
+* **`tao_of_prop111`**: `1 < α → Prop111 α → TaoAlmostBounded`. Choose `N₀` with `C log^{−c} N₀ < ε/8`, then `M` with `f ≥ N₀` beyond
+  `M`. The `f`-bad `N ≤ X` are below `M` or `¬CLow N₀`. Take `X` with `log X ≥ 2D/ε + 1/ε + 1`.
+
+**Faithfulness note.** `Prop111` uses `Pass x N = 1` off passage, while Tao leaves it undefined. For each event the difference is at
+most the two (1.19) terms, so Tao's Proposition 1.11 implies `Prop111 α` with a larger `C`. Recorded in `LEADS 561`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Tao's Theorem 1.3, as stated in `TaoAlmostBounded`, holds under the Prop 1.11 hypothesis. §5 (`LEADS 561`) is the
+remaining piece.

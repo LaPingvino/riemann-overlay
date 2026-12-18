@@ -494,3 +494,6 @@ import Riemann
 -- 560: Tao Thm 3.1 for odd m
 #print axioms Riemann.Collatz.Tao.First.oddSet_mass_le
 #print axioms Riemann.Collatz.Tao.First.thm31_odd
+-- 561: TaoAlmostBounded from Prop 1.11
+#print axioms Riemann.Collatz.Tao.First.bad_le_two_odd
+#print axioms Riemann.Collatz.Tao.First.tao_of_prop111

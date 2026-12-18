@@ -345,6 +345,10 @@ ours	Riemann.CollatzTaoHold	theorem	nbw_below	(k : ℕ) (hk : 1 ≤ k) : ∀ T :
 ours	Riemann.CollatzTaoHold	theorem	exp_eighth_le_two	: exp (1 / 8) ≤ 2	-	
 ours	Riemann.CollatzTaoHold	theorem	nbw_le_gauss	(k : ℕ) (hk : 1 ≤ k) (n : ℕ) : nbw k n ≤ 2 / Real.sqrt (k + 1) * (exp (-(((n : ℝ) - 2 * k) ^ 2 / (8 * k))) + exp (-(|(n : ℝ) - 2 * k| / 8)))	-	**Tao's Lemma 2.2 shape for the negative binomial**: `C(n,k)/2^n ≤ (2/√(k+1)) (e^{−(n−2k)²/(8k)} + e^{−|n−2k|/8})`.
 ours	Riemann.CollatzTaoHold	theorem	pc_succ_le_gauss	(m L : ℕ) : pc (m + 1) (L + 1) ≤ 1 / Real.sqrt (2 * m + 2) * (exp (-(((L : ℝ) - 2 * (2 * m + 1)) ^ 2 / (8 * (2 * m + 1)))) + exp (-(|(L : ℝ) - 2 * (2 * m + 1)| / 8)))	-	**The `l`-coordinate's local law, Tao-shaped**: with `k = 2m+1`, `P(b_{[1,m+1]} = L+1) ≤ (1/√(2m+2)) (e^{−(L−2k)²/(8k)} + e^{−|L−2k|/8})`.
+ours	Riemann.CollatzTaoMix	theorem	eChar_eq_one_iff	(n : ℕ) (z : ZMod (3 ^ n)) : eChar n z = 1 ↔ z = 0	-	
+ours	Riemann.CollatzTaoMix	theorem	sum_eChar_mul	(n : ℕ) (ξ : ZMod (3 ^ n)) : ∑ Y : ZMod (3 ^ n), eChar n (ξ * Y) = if ξ = 0 then (3 ^ n : ℂ) else 0	-	**Character orthogonality on `ℤ/3^n`**: `Σ_Y e(ξY) = 3^n·[ξ = 0]`.
+ours	Riemann.CollatzTaoMix	theorem	conj_eChar	(n : ℕ) (z : ZMod (3 ^ n)) : (starRingEnd ℂ) (eChar n z) = eChar n (-z)	-	
+ours	Riemann.CollatzTaoMix	theorem	plancherel	(n : ℕ) (g : ZMod (3 ^ n) → ℝ) : ∑ ξ : ZMod (3 ^ n), ‖fhat n g ξ‖ ^ 2 = 3 ^ n * ∑ Y : ZMod (3 ^ n), g Y ^ 2	-	**Plancherel on `ℤ/3^n`**: `Σ_ξ |ĝ(ξ)|² = 3^n Σ_Y g(Y)²`.
 ours	Riemann.CollatzTaoWalk	theorem	indep	: iIndepFun (fun j (ω : ℕ → ℕ) => ω j) P	-	
 ours	Riemann.CollatzTaoWalk	theorem	law_b	(j s : ℕ) : P {ω | ω j = s} = ENNReal.ofReal (pascal s)	-	
 ours	Riemann.CollatzTaoWalk	theorem	measurable_B	(m : ℕ) : Measurable (B m)	-	

@@ -3826,3 +3826,19 @@ Remaining for `TaoAlmostBounded` (`LEADS 460`, items (a), (c), (d)):
   Then Tao §5: stabilisation (Prop 1.11) and the first-passage argument with logarithmic density (§§3–5). This part is long. First
   step: read Tao §§1.3–5 and list the propositions in order, as was done for §7.
 * **(d) The Syracuse first-passage estimate**, `Syr^n N ≈ (3/4)^n N` for most `N`.
+
+## `539` — Tao §6 opened: the map to Prop 1.14
+
+Tao's chain after 1.17 (read from the paper, v7): Thm 1.3 ⇐ Thm 1.6 (Syracuse form) ⇐ Prop 1.11 (stabilisation of first passage,
+§§3–5, with Prop 1.9 and Lemma 4.1) ⇐ Prop 1.14 (fine-scale mixing, §6) ⇐ Prop 1.17 (done, `538`).
+
+§6, Prop 1.14 from 1.17, in pieces:
+* **M1** (`539`, done): orthogonality and Plancherel on `ℤ/3^n`.
+* **M2**: the projection identity. `g − avg_m g` has transform `ĝ·1[ξ ∉ 3^{n−m}ℤ]`, with `avg_m g(Y) = 3^{m−n} Σ_{Y' ≡ Y (3^m)} g(Y')`.
+  Then Cauchy–Schwarz gives `Osc_{m,n}(g)² ≤ Σ_{ξ ∉ 3^{n−m}ℤ} |ĝ(ξ)|²` (Tao (6.10)).
+* **M3**: the law `syracLaw n Y` of `Syrac(ℤ/3^n)` and its consistency (1.23) under reduction mod `3^m`, which gives the
+  reduction to `0.9n ≤ m ≤ n` by telescoping.
+* **M4**: Chernoff for `a_{[i,j]}` with `a_i ~ Geom(2)` (event `E`, (6.2)–(6.3)), the stopping time `k` (6.6) and `l = a_{[1,k+1]}` (6.8).
+* **M5**: Lemma 6.2 (`F_n` injective; we have `F` on lists) and Corollary 6.3 (3-adic separation under (6.12)–(6.13)).
+* **M6**: the split `X_n = F_{k+1}(a_{k+1..1}) + 3^{k+1}2^{−l}F_{n−k−1}(…)`, independence, Prop 1.17 on the second factor, and the
+  collision bound `3^n Σ_Y P(·)² ≤ n^{O(C_A²)}` on the first.

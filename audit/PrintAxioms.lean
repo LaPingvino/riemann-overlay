@@ -417,3 +417,6 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.QG_anti
 #print axioms Riemann.Collatz.Tao.Walk.chiT_decay
 #print axioms Riemann.Collatz.Tao.Walk.syracFourierDecay
+-- 539: Plancherel on ℤ/3^n
+#print axioms Riemann.Collatz.Tao.Mix.sum_eChar_mul
+#print axioms Riemann.Collatz.Tao.Mix.plancherel

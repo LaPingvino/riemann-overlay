@@ -23,4 +23,5 @@ import Riemann.CollatzTao
 import Riemann.CollatzTaoBlack
 import Riemann.CollatzTaoHold
 import Riemann.CollatzTaoWalk
+import Riemann.CollatzTaoMix
 import Zeta23.PairCeiling.CeilingLaw256

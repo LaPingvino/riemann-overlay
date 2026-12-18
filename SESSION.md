@@ -23872,3 +23872,24 @@ becomes a Lean edge from `collatz.prop78all`. `TOOLKIT.md`'s literature row beco
 
 **Might-mean:** Tao's Prop 1.17 holds in Lean with the standard axioms, for the `SyracFourierDecay` statement checked against the
 paper in `461`. `TaoAlmostBounded` still needs `LEADS 538` (a), (c), (d).
+
+## 539 — Tao §6 opened: Plancherel on `ℤ/3^n`
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `538` was pushed as `42ad5f0`. I read the paper's chain after
+Prop 1.17 (`LEADS 539`). Next comes §6, Prop 1.14 from 1.17, and it needs `L²` Fourier analysis on `ℤ/3^n`. Mathlib's `ZMod.dft` has
+inversion but its Plancherel is not there, so this builds it from `eChar`.
+
+**Placed in the new `Riemann/CollatzTaoMix.lean`** (imported from `Riemann.lean`). Standard three axioms each.
+* `eChar_eq_one_iff`: `e(z) = 1 ↔ z = 0`.
+* **`sum_eChar_mul`**: `Σ_Y e(ξY) = 3^n` if `ξ = 0`, else `0`. Proof: shift invariance gives `(e(ξ) − 1)·S = 0`.
+* `conj_eChar`: `conj e(z) = e(−z)`.
+* `fhat`, and **`plancherel`**: `Σ_ξ ‖ĝ(ξ)‖² = 3^n Σ_Y g(Y)²` for `g : ℤ/3^n → ℝ`.
+
+**Overclaim floor.** `CollatzTaoMix.lean` is new, with `0` flags (`--list`). It enters the floor at `0` via `--update`, and the total
+stays at `203`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** the `L²` tool for Tao (6.10) is in place. `LEADS 539` lists M2–M6.

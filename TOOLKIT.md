@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| Tao Thm 3.1 second part (odd `m`): `Σ_{odd m≤X, Syr_min(m)>N₀} 1/m ≪ log^{−c} N₀·(1+log X)`, from Prop 1.11; harmonic interval bound | proved (`560`) | `thm31_odd`, `sum_Icc_inv_le`, `oddSet_mass_le`, `sum_le_sum_cover` |
 | Tao Thm 3.1 first part: `P(Syr_min(N_x) > N₀) ≪ log^{−c} N₀` per block `[x, x^α]`, from Prop 1.11 | proved (`559`) | `thm31_block` |
 | Tao §3 chain: `B(z^{α^k}) ≥ B(z) − C log^{−c} z` under Prop 1.11 | proved (`558`) | `B_chain`, `chain_err_le`, `tele_seq` |
 | Tao §3 setup: first passage `Pass_x`, logarithmic law `Plog`, Prop 1.11 as hypothesis, one-step inequality | proved (`557`) | `Pass`, `Plog`, `Prop111`, `pass_low_mono`, `B_step` |

@@ -24294,3 +24294,25 @@ chain length and closes the per-block bound.
 **Ledger.** Unchanged.
 
 **Might-mean:** Thm 3.1 per block holds under the Prop 1.11 hypothesis. `LEADS 559` lists the covering and Thm 1.6 steps.
+
+## 560 — Tao's Theorem 3.1, second part (odd `m`), from Prop 1.11
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized". `559` was pushed as `405ca8f`. This session covers `[1, X]` by
+blocks `[y_j, y_j^α]` with `y_j = 2^{α^j}` and sums `thm31_block` over them.
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* `sum_Icc_inv_le`: `Σ_{a≤m≤b} 1/m ≤ 1/a + log(b/a)` for `1 ≤ a ≤ b`, by induction on `b`, using `1 − 1/x ≤ log x`.
+* `oddSet_mass_le`: `Σ_{odd N∈[a,b]} 1/N ≤ 1 + log(b/a)` for `1 ≤ a ≤ b`.
+* `num_le_Plog_mul`: the weighted count of an event in a block is at most `Plog` times the block's mass.
+* `sum_le_sum_cover`: union bound over a finite cover, for nonnegative weights.
+* `log_two_rpow`.
+* **`thm31_odd`**: from `Prop111 α` and `α > 1`, `∃ c > 0, C ≥ 0` with
+  `Σ_{m ≤ X, m odd, ¬Low N₀ m} 1/m ≤ C log^{−c} N₀ (1 + log X)` for all `N₀ ≥ 2` and `X`. The number of blocks `J` is bounded by
+  Bernoulli's inequality: `J − 1 ≤ log X/((α−1) log 2)`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Thm 3.1 for odd `m` holds under the Prop 1.11 hypothesis. `LEADS 560` lists the even-`N` reduction and the limit
+toward `TaoAlmostBounded`.

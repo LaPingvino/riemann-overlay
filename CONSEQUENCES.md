@@ -184,6 +184,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Tao §3 one-step inequality: under Prop 1.11, P(orbit of N_{x^{α²}} reaches x^α then N₀) ≥ P(orbit of N_{x^α} reaches x then N₀) − C(x^{−c} + log^{−c} x) | `B_step` (CollatzTaoPass) |
 | Tao §3 chain: under Prop 1.11, B(z^{α^k}) ≥ B(z) − C log^{−c} z uniformly in k (geometric error sum) | `B_chain` (CollatzTaoPass) |
 | Tao Thm 3.1 (first part), from Prop 1.11: P(Syr_min(N_x) > N₀) ≪ log^{−c} N₀ for N_x logarithmic on odd [x, x^α], uniformly in x | `thm31_block` (CollatzTaoPass) |
+| Tao Thm 3.1 (second part, odd m), from Prop 1.11: Σ_{odd m≤X, Syr_min(m)>N₀} 1/m ≪ log^{−c} N₀ · (1 + log X) | `thm31_odd` (CollatzTaoPass) |
 | Tao's Fourier decay: \|E e(ξ·Syrac(ℤ/3^n)/3^n)\| ≪_A n^(−A) for 3 ∤ ξ (Prop. SyracFourierDecay) | `syracFourierDecay` (CollatzTaoWalk) |
 | High-frequency bound in Tao §6: ξ·3^m ≠ 0 and n−m ≤ q ≤ n give (q−(n−m)+1)^A·\|χ_q((ξ mod 3^q)·2^{−l})\| ≤ C_A, via χ_{r+j}(3^j y) = χ_r(y mod 3^r) and Prop 1.17 | `chi_high_le` (CollatzTaoMix) |
 | Tao §6 per-piece bound: an event on a_0..a_p pinned to S_p = l with F_l < 3^n has Osc_{m,n} ≤ C_A·(q−(n−m)+1)^{−A}·(3^n 2^{−l})^{1/2}, n = p+1+q | `piece_osc_le` (CollatzTaoMix) |

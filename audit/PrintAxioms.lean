@@ -491,3 +491,6 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.First.B_chain
 -- 559: Tao Thm 3.1 per block
 #print axioms Riemann.Collatz.Tao.First.thm31_block
+-- 560: Tao Thm 3.1 for odd m
+#print axioms Riemann.Collatz.Tao.First.oddSet_mass_le
+#print axioms Riemann.Collatz.Tao.First.thm31_odd

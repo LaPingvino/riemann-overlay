@@ -19,6 +19,9 @@ Props 1.9 and 1.14, comes later.
 * `559`: `oddSet_nonempty`, `Plog_add_compl`, `Plog_eq_zero`, `low_of_pass`, `pass_le`, `log_rpow_neg_le`, and **`thm31_block`**:
   under `Prop111 α` with `α > 1`, `P(Syr_min(N) > N₀) ≤ C·log^{−c} N₀` for `N ~ Log(2ℕ+1 ∩ [x, x^α])`, uniformly in `x ≥ 2`
   and `N₀ ≥ 2` (Tao's Theorem 3.1, first part).
+* `560`: `sum_Icc_inv_le` (`Σ_{a≤m≤b} 1/m ≤ 1/a + log(b/a)`), `oddSet_mass_le`, `num_le_Plog_mul`, `sum_le_sum_cover`,
+  `log_two_rpow`, and **`thm31_odd`**: under `Prop111 α`, the odd `m ≤ X` with `Syr_min(m) > N₀` have weight
+  `Σ 1/m ≤ C·log^{−c} N₀·(1 + log X)` (Tao's Theorem 3.1, second part, for odd `m`).
 -/
 
 open Finset
@@ -441,5 +444,212 @@ theorem thm31_block {α : ℝ} (hα : 1 < α) (h : Prop111 α) : ∃ c : ℝ, 0 
         rw [← mul_assoc]
         refine mul_le_mul_of_nonneg_right ?_ (Real.rpow_nonneg hL0.le _)
         push_cast; refine le_max_left _ _
+
+/-! ## Theorem 3.1, second part: covering `[1, X]` by blocks (`SESSION 560`) -/
+
+/-- Harmonic sums over an interval: `Σ_{a ≤ m ≤ b} 1/m ≤ 1/a + log(b/a)`. -/
+theorem sum_Icc_inv_le {a : ℕ} (ha : 1 ≤ a) : ∀ b : ℕ, a ≤ b →
+    ∑ m ∈ Icc a b, 1 / (m : ℝ) ≤ 1 / a + Real.log (b / a)
+  | b, hb => by
+    induction b, hb using Nat.le_induction with
+    | base => simp
+    | succ b hab ih =>
+      have ha0 : (0 : ℝ) < a := by exact_mod_cast ha
+      have hb0 : (0 : ℝ) < b := by exact_mod_cast (show 0 < b by omega)
+      rw [← insert_Icc_right_eq_Icc_add_one (by omega), sum_insert (by simp), add_comm]
+      have hstep : 1 / ((b + 1 : ℕ) : ℝ) ≤ Real.log ((b + 1 : ℕ) / b) := by
+        have h := Real.one_sub_inv_le_log_of_pos (show (0 : ℝ) < ((b + 1 : ℕ) : ℝ) / b by positivity)
+        have e : 1 - (((b + 1 : ℕ) : ℝ) / b)⁻¹ = 1 / ((b + 1 : ℕ) : ℝ) := by
+          rw [inv_div]; push_cast; field_simp; ring
+        linarith
+      have hlog : Real.log ((b + 1 : ℕ) / a) = Real.log ((b + 1 : ℕ) / b) + Real.log (b / a) := by
+        rw [← Real.log_mul (by positivity) (by positivity)]; congr 1; field_simp
+      rw [hlog]; linarith
+
+/-- The logarithmic mass of a block: `Σ_{odd N ∈ [a,b]} 1/N ≤ 1 + log(b/a)` for `1 ≤ a ≤ b`. -/
+theorem oddSet_mass_le {a b : ℝ} (ha : 1 ≤ a) (hab : a ≤ b) :
+    ∑ N ∈ oddSet a b, 1 / (N : ℝ) ≤ 1 + Real.log (b / a) := by
+  have hb0 : 0 ≤ b := by linarith
+  have hsub : oddSet a b ⊆ Icc ⌈a⌉₊ ⌊b⌋₊ := by
+    intro N hN
+    obtain ⟨-, h1, h2⟩ := (mem_oddSet hb0).mp hN
+    rw [mem_Icc]; refine ⟨Nat.ceil_le.mpr h1, Nat.le_floor h2⟩
+  have hca : 1 ≤ ⌈a⌉₊ := Nat.one_le_iff_ne_zero.mpr (by
+    intro h; have := Nat.le_ceil a; rw [h] at this; push_cast at this; linarith)
+  have hcar : a ≤ (⌈a⌉₊ : ℝ) := Nat.le_ceil a
+  have hfb : (⌊b⌋₊ : ℝ) ≤ b := Nat.floor_le hb0
+  have hmono : ∑ N ∈ oddSet a b, 1 / (N : ℝ) ≤ ∑ m ∈ Icc ⌈a⌉₊ ⌊b⌋₊, 1 / (m : ℝ) :=
+    sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ => by positivity
+  rcases le_or_gt ⌈a⌉₊ ⌊b⌋₊ with hle | hlt
+  · have h := sum_Icc_inv_le hca _ hle
+    have hca0 : (0 : ℝ) < ⌈a⌉₊ := by exact_mod_cast hca
+    have hfb0 : (0 : ℝ) < ⌊b⌋₊ := by exact_mod_cast (show 0 < ⌊b⌋₊ by omega)
+    have h1 : 1 / (⌈a⌉₊ : ℝ) ≤ 1 := by rw [div_le_one hca0]; exact_mod_cast hca
+    have h2 : Real.log (⌊b⌋₊ / ⌈a⌉₊) ≤ Real.log (b / a) :=
+      Real.log_le_log (by positivity) (div_le_div₀ hb0 hfb (by linarith) hcar)
+    linarith
+  · rw [Icc_eq_empty (by omega), sum_empty] at hmono
+    have : 0 ≤ Real.log (b / a) := Real.log_nonneg (by rw [le_div_iff₀ (by linarith)]; linarith)
+    linarith
+
+open Classical in
+/-- The weighted count of an event in a block is at most `Plog · mass`. -/
+theorem num_le_Plog_mul (a b : ℝ) (P : ℕ → Prop) :
+    ∑ N ∈ oddSet a b, (if P N then 1 / (N : ℝ) else 0) ≤ Plog a b P * ∑ N ∈ oddSet a b, 1 / (N : ℝ) := by
+  have hle : ∑ N ∈ oddSet a b, (if P N then 1 / (N : ℝ) else 0) ≤ ∑ N ∈ oddSet a b, 1 / (N : ℝ) :=
+    sum_le_sum fun N _ => by by_cases h : P N <;> simp [h]
+  have hnn : 0 ≤ ∑ N ∈ oddSet a b, (if P N then 1 / (N : ℝ) else 0) :=
+    sum_nonneg fun N _ => by split_ifs <;> positivity
+  have hW : 0 ≤ ∑ N ∈ oddSet a b, 1 / (N : ℝ) := sum_nonneg fun N _ => by positivity
+  rcases hW.eq_or_lt with h0 | hpos
+  · rw [← h0, mul_zero]; linarith
+  · unfold Plog; rw [div_mul_cancel₀ _ hpos.ne']
+
+/-- Union bound for a finite cover by finsets, for nonnegative weights. -/
+theorem sum_le_sum_cover {T : Finset ℕ} {J : ℕ} {S : ℕ → Finset ℕ} {g : ℕ → ℝ} (hg : ∀ m, 0 ≤ g m)
+    (hcov : ∀ m ∈ T, ∃ j < J, m ∈ S j) : ∑ m ∈ T, g m ≤ ∑ j ∈ range J, ∑ m ∈ S j, g m := by
+  classical
+  calc ∑ m ∈ T, g m ≤ ∑ m ∈ T, ∑ j ∈ range J, (if m ∈ S j then g m else 0) := by
+        refine sum_le_sum fun m hm => ?_
+        obtain ⟨j, hj, hmj⟩ := hcov m hm
+        have := single_le_sum (f := fun j => if m ∈ S j then g m else 0)
+          (fun j _ => by split_ifs <;> simp [hg m]) (mem_range.mpr hj)
+        simpa [hmj] using this
+    _ = ∑ j ∈ range J, ∑ m ∈ T, (if m ∈ S j then g m else 0) := sum_comm
+    _ ≤ ∑ j ∈ range J, ∑ m ∈ S j, g m := by
+        refine sum_le_sum fun j _ => ?_
+        rw [← sum_filter]
+        refine sum_le_sum_of_subset_of_nonneg (fun m hm => (mem_filter.mp hm).2) fun m _ _ => hg m
+
+theorem log_two_rpow (t : ℝ) : Real.log ((2 : ℝ) ^ t) = t * Real.log 2 := Real.log_rpow (by norm_num) t
+
+open Classical in
+set_option maxHeartbeats 1000000 in
+/-- **Tao's Theorem 3.1, second part** (from Prop 1.11): the odd `m ≤ X` whose Syracuse orbit stays above `N₀` have
+logarithmic weight `≤ C·log^{−c} N₀·(1 + log X)`. -/
+theorem thm31_odd {α : ℝ} (hα : 1 < α) (h : Prop111 α) : ∃ c : ℝ, 0 < c ∧ ∃ C : ℝ, 0 ≤ C ∧
+    ∀ N0 : ℕ, 2 ≤ N0 → ∀ X : ℕ,
+      ∑ m ∈ (range (X + 1)).filter (fun m => m % 2 = 1 ∧ ¬Low N0 m), 1 / (m : ℝ) ≤
+        C * Real.log N0 ^ (-c) * (1 + Real.log X) := by
+  obtain ⟨c, hc, C, hC, hblk⟩ := thm31_block hα h
+  have hα0 : 0 < α := by linarith
+  have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  set K := 1 + 1 / ((α - 1) * Real.log 2) + α with hK
+  have hK0 : 0 ≤ K := by have : 0 < (α - 1) * Real.log 2 := by nlinarith
+                         positivity
+  refine ⟨c, hc, C * K, mul_nonneg hC hK0, fun N0 hN0 X => ?_⟩
+  have hN0R : (2 : ℝ) ≤ N0 := by exact_mod_cast hN0
+  have hL : 0 ≤ C * Real.log N0 ^ (-c) := mul_nonneg hC (Real.rpow_nonneg (Real.log_nonneg (by linarith)) _)
+  set T := (range (X + 1)).filter (fun m => m % 2 = 1 ∧ ¬Low N0 m) with hT
+  have hT3 : ∀ m ∈ T, 3 ≤ m ∧ m ≤ X := by
+    intro m hm
+    obtain ⟨hmX, hodd, hlow⟩ := by simpa [hT] using hm
+    refine ⟨?_, by omega⟩
+    by_contra h3; push Not at h3
+    exact_mod_cast hlow (low_of_le (by omega))
+  rcases lt_or_ge X 2 with hX2 | hX2
+  · have : T = ∅ := by
+      refine eq_empty_of_forall_notMem fun m hm => ?_
+      have := hT3 m hm; omega
+    rw [this, sum_empty]
+    have : 0 ≤ 1 + Real.log X := by
+      have := Real.log_natCast_nonneg X; linarith
+    nlinarith [mul_nonneg hL this, mul_nonneg hC hK0]
+  have hXR : (2 : ℝ) ≤ X := by exact_mod_cast hX2
+  have hlX : 0 < Real.log X := Real.log_pos (by linarith)
+  set y : ℕ → ℝ := fun j => (2 : ℝ) ^ α ^ j with hy
+  have hyα : ∀ j, y j ^ α = y (j + 1) := fun j => by
+    simp only [hy]; rw [← Real.rpow_mul (by norm_num), pow_succ]
+  have hy2 : ∀ j, 2 ≤ y j := fun j => by
+    simp only [hy]
+    calc (2 : ℝ) = 2 ^ (1 : ℝ) := by norm_num
+      _ ≤ 2 ^ α ^ j := Real.rpow_le_rpow_of_exponent_le (by norm_num) (one_le_pow₀ hα.le)
+  have hlogy : ∀ j, Real.log (y j) = α ^ j * Real.log 2 := fun j => log_two_rpow _
+  have hex : ∃ J, (X : ℝ) ≤ y J := by
+    obtain ⟨J, hJ⟩ := pow_unbounded_of_one_lt (Real.log X / Real.log 2) hα
+    refine ⟨J, ?_⟩
+    rw [div_lt_iff₀ hl2] at hJ
+    rw [← Real.log_le_log_iff (by linarith) (by linarith [hy2 J]), hlogy]; linarith
+  classical
+  set J := Nat.find hex with hJdef
+  have hJX : (X : ℝ) ≤ y J := Nat.find_spec hex
+  rcases Nat.eq_zero_or_pos J with hJ0 | hJ1
+  · have : T = ∅ := by
+      refine eq_empty_of_forall_notMem fun m hm => ?_
+      have h3 := hT3 m hm
+      rw [hJ0] at hJX
+      simp only [hy, pow_zero, Real.rpow_one] at hJX
+      have : (m : ℝ) ≤ X := by exact_mod_cast h3.2
+      have : (3 : ℝ) ≤ m := by exact_mod_cast h3.1
+      linarith
+    rw [this, sum_empty]
+    nlinarith [mul_nonneg hL hlX.le, mul_nonneg hC hK0, mul_nonneg (mul_nonneg hC hK0) (Real.rpow_nonneg
+      (Real.log_nonneg (by linarith : (1 : ℝ) ≤ N0)) (-c))]
+  set S : ℕ → Finset ℕ := fun j => (oddSet (y j) (y j ^ α)).filter fun m => ¬Low N0 m with hS
+  have hcov : ∀ m ∈ T, ∃ j < J, m ∈ S j := by
+    intro m hm
+    obtain ⟨h3, hmX⟩ := hT3 m hm
+    have hodd : m % 2 = 1 := (mem_filter.mp hm).2.1
+    have hbad : ¬Low N0 m := (mem_filter.mp hm).2.2
+    have hmR : (m : ℝ) ≤ X := by exact_mod_cast hmX
+    have hm3 : (3 : ℝ) ≤ m := by exact_mod_cast h3
+    have hexm : ∃ k, (m : ℝ) ≤ y k := ⟨J, hmR.trans hJX⟩
+    set k := Nat.find hexm with hkdef
+    have hk : (m : ℝ) ≤ y k := Nat.find_spec hexm
+    have hkJ : k ≤ J := Nat.find_min' hexm (hmR.trans hJX)
+    have hk1 : 1 ≤ k := by
+      by_contra h0; push Not at h0
+      have : k = 0 := by omega
+      rw [this] at hk; simp only [hy, pow_zero, Real.rpow_one] at hk; linarith
+    have hkm : ¬(m : ℝ) ≤ y (k - 1) := Nat.find_min hexm (by omega)
+    push Not at hkm
+    have hyk1 : (1 : ℝ) ≤ y (k - 1) := by linarith [hy2 (k - 1)]
+    have hyk2 : 0 ≤ y (k - 1) ^ α := by linarith [Real.self_le_rpow_of_one_le hyk1 hα.le]
+    refine ⟨k - 1, by omega, mem_filter.mpr ⟨(mem_oddSet hyk2).mpr ⟨hodd, hkm.le, ?_⟩, hbad⟩⟩
+    rw [hyα, show k - 1 + 1 = k by omega]; refine hk
+  have hblock : ∀ j, ∑ m ∈ S j, 1 / (m : ℝ) ≤ C * Real.log N0 ^ (-c) * (1 + (α - 1) * Real.log 2 * α ^ j) := by
+    intro j
+    have h1 : ∑ m ∈ S j, 1 / (m : ℝ) = ∑ m ∈ oddSet (y j) (y j ^ α), (if ¬Low N0 m then 1 / (m : ℝ) else 0) := by
+      simp only [hS]; rw [sum_filter]
+    rw [h1]
+    refine le_trans (le_of_eq (sum_congr rfl fun N _ => by congr)) ((num_le_Plog_mul (y j) (y j ^ α) fun N => ¬Low N0 N).trans ?_)
+    have hP := hblk N0 hN0 (y j) (hy2 j)
+    have hyj : 1 ≤ y j := by linarith [hy2 j]
+    have hW := oddSet_mass_le hyj (Real.self_le_rpow_of_one_le hyj hα.le)
+    have hratio : Real.log (y j ^ α / y j) = (α - 1) * Real.log 2 * α ^ j := by
+      rw [Real.log_div (by positivity) (by linarith), Real.log_rpow (by linarith), hlogy]; ring
+    rw [hratio] at hW
+    have hWn : 0 ≤ ∑ N ∈ oddSet (y j) (y j ^ α), 1 / (N : ℝ) := sum_nonneg fun _ _ => by positivity
+    calc Plog (y j) (y j ^ α) (fun N => ¬Low N0 N) * ∑ N ∈ oddSet (y j) (y j ^ α), 1 / (N : ℝ)
+        ≤ C * Real.log N0 ^ (-c) * ∑ N ∈ oddSet (y j) (y j ^ α), 1 / (N : ℝ) :=
+          mul_le_mul_of_nonneg_right hP hWn
+      _ ≤ C * Real.log N0 ^ (-c) * (1 + (α - 1) * Real.log 2 * α ^ j) := mul_le_mul_of_nonneg_left hW hL
+  have hsumj : ∑ j ∈ range J, (1 + (α - 1) * Real.log 2 * α ^ j) = J + Real.log 2 * (α ^ J - 1) := by
+    rw [sum_add_distrib, ← mul_sum, ← geom_sum_mul]; simp; ring
+  -- bounds on `J`
+  have hprev : ¬(X : ℝ) ≤ y (J - 1) := Nat.find_min hex (by omega)
+  push Not at hprev
+  have hprevl : α ^ (J - 1) * Real.log 2 < Real.log X := by
+    rw [← hlogy]; refine Real.log_lt_log (by linarith [hy2 (J - 1)]) hprev
+  have hbern : 1 + ((J - 1 : ℕ) : ℝ) * (α - 1) ≤ α ^ (J - 1) := by
+    have := one_add_mul_le_pow (show (-2 : ℝ) ≤ α - 1 by linarith) (J - 1)
+    rwa [show 1 + (α - 1) = α by ring] at this
+  have hJc : ((J - 1 : ℕ) : ℝ) = J - 1 := by rw [Nat.cast_sub hJ1]; simp
+  rw [hJc] at hbern
+  have hαJ : α ^ J = α * α ^ (J - 1) := by rw [← pow_succ']; congr 1; omega
+  have hd : 0 < (α - 1) * Real.log 2 := mul_pos (by linarith) hl2
+  have hJb : (J : ℝ) - 1 ≤ Real.log X / ((α - 1) * Real.log 2) := by
+    rw [le_div_iff₀ hd]; nlinarith
+  have htot : (J : ℝ) + Real.log 2 * (α ^ J - 1) ≤ K * (1 + Real.log X) := by
+    have h1 : Real.log 2 * α ^ J ≤ α * Real.log X := by rw [hαJ]; nlinarith
+    have h2 : Real.log X / ((α - 1) * Real.log 2) = 1 / ((α - 1) * Real.log 2) * Real.log X := by ring
+    have h3 : 0 ≤ 1 / ((α - 1) * Real.log 2) := by positivity
+    rw [hK]; nlinarith
+  calc ∑ m ∈ T, 1 / (m : ℝ) ≤ ∑ j ∈ range J, ∑ m ∈ S j, 1 / (m : ℝ) :=
+        sum_le_sum_cover (fun m => by positivity) hcov
+    _ ≤ ∑ j ∈ range J, C * Real.log N0 ^ (-c) * (1 + (α - 1) * Real.log 2 * α ^ j) := sum_le_sum fun j _ => hblock j
+    _ = C * Real.log N0 ^ (-c) * (J + Real.log 2 * (α ^ J - 1)) := by rw [← mul_sum, hsumj]
+    _ ≤ C * Real.log N0 ^ (-c) * (K * (1 + Real.log X)) := mul_le_mul_of_nonneg_left htot hL
+    _ = C * K * Real.log N0 ^ (-c) * (1 + Real.log X) := by ring
 
 end Riemann.Collatz.Tao.First

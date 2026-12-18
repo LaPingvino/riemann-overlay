@@ -4060,3 +4060,15 @@ Remaining for Thm 3.1, first part (`P(Syr_min(N_x) > N₀) ≪ log^{−c} N₀`,
 * **Thm 1.6 ⇒ Thm 1.3**: needs a check of `TaoAlmostBounded`'s exact form at `CollatzTao.lean:297` (Collatz versus Syracuse, even
   `N`, log density). Read it before planning.
 * §5 (`Prop111`) still to do.
+
+## `560` — Thm 3.1 for odd `m` done (from `Prop111`); next is `TaoAlmostBounded` from `Prop111`
+
+`TaoAlmostBounded` (`CollatzTao.lean:297`): for `f → ∞`,
+`(Σ_{N ≤ X, ∃k collatz^[k] N ≤ f N} 1/N)/log X → 1`. Plan:
+1. **Even `N`**: for `N = 2^v·m` with `m` odd, `m` is on the Collatz orbit of `N`, and the Syracuse orbit of `m` lies inside its
+   Collatz orbit (`syr_eq_iterate_collatz`). So Collatz-bad `N ≤ X` gives Syracuse-bad odd part `m ≤ X/2^v`, and
+   `Σ_{bad N≤X} 1/N ≤ Σ_v 2^{−v} Σ_{bad odd m≤X} 1/m ≤ 2·thm31_odd`.
+2. **Limit**: for `N₀` fixed, `f N ≥ N₀` for `N ≥ M`. So the bad weight is `≤ H(M) + 2C log^{−c} N₀ (1 + log X)`. Since
+   `H(X)/log X → 1` (`harmonic_le_one_add_log`, `log_add_one_le_harmonic`), the ratio has liminf `≥ 1 − 2C log^{−c} N₀`.
+   It is also `≤ H(X)/log X → 1`. Let `N₀ → ∞`.
+Result: `Prop111 α → TaoAlmostBounded` for any fixed `α > 1`. Then §5 discharges `Prop111 1.001`.

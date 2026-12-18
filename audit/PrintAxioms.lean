@@ -412,3 +412,8 @@ import Riemann
 -- 537: (7.37) on the full strip
 #print axioms Riemann.Collatz.Tao.Walk.Qt_row_one
 #print axioms Riemann.Collatz.Tao.Walk.prop78_tao_all
+-- 538: Tao's Prop 1.17
+#print axioms Riemann.Collatz.Tao.Walk.QG_succ_le
+#print axioms Riemann.Collatz.Tao.Walk.QG_anti
+#print axioms Riemann.Collatz.Tao.Walk.chiT_decay
+#print axioms Riemann.Collatz.Tao.Walk.syracFourierDecay

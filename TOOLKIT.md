@@ -267,7 +267,7 @@ them is a Beal counterexample.
 | Tao's `Q` recursion (`M_n ≤ Q_n`) and the change of variables (reduction mod 9 keeps the phase of `9y`) | proved (`466`) | `pairMaj_le_pairQ`, `sfr_red_red`, `white_iff_taoθ` |
 | Lemma 7.4 for Tao's own `θ` (`3 ∤ ξ`, `2(j−1) < n`) | proved (`465`) | `tao_black_triangle`, `taoθ_isPhase`, `taoθ_ge` |
 | Tao (7.5) majorant and Lemma 7.2 (white `b = 3` point: `|f| ≤ 1 − 2ε²`) | proved (`463`) | `norm_chiT_le_pairMaj`, `norm_pairSum_one_le_of_white` |
-| Tao's Fourier decay for `Syrac(ℤ/3^n)` | literature; stated as `SyracFourierDecay` | — |
+| **Tao's Fourier decay for `Syrac(ℤ/3^n)`** (Prop 1.17) | **proved (`538`)** | `syracFourierDecay`, `chiT_decay`, `QG_anti` |
 | Tao 2019: almost all orbits attain almost bounded values | literature | — | *(2026-12-17, `460`: stated as `TaoAlmostBounded`; first layer built in `CollatzTao.lean`)*
 | The conjecture | open | `CollatzConjecture` |
 

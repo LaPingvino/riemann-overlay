@@ -516,11 +516,11 @@
    "lean": "Riemann.CollatzTao:syr_iterate_zmod"
   },
   {
-   "from": [],
+   "from": [
+    "collatz.prop78all"
+   ],
    "to": "collatz.fourierDecay",
-   "source": "Tao, arXiv:1909.03562, Prop. 1.17",
-   "grade": "RECALL",
-   "couldFall": "hard: after Lemma 7.4 (deterministic, next), Prop 7.3 needs Tao's Lemma 2.2, a 2-D lattice local limit / Chernoff bound for the holding time Hold (mean (4,16)), and that is absent from Mathlib. A numeric check for n ≤ 6 decays: 0.577 → 0.096 (SESSION 460)"
+   "lean": "Riemann.CollatzTaoWalk:syracFourierDecay"
   },
   {
    "from": [

@@ -160,6 +160,10 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
   `m ≥ m₀`, with `C = (m₀+1)^A`.
 * `537`: `Qt_row_one` (`Qt(N,1,l) ≤ 2·c` whenever `Qt(N,2,·) ≤ c`, by one step of (7.35) and `cw ≥ 1/2`) and **`prop78_tao_all`**:
   the bound of `prop78_tao` for `1 ≤ j ≤ N`, with constant `2^{A+1}·C + 1`.
+* `538`: `summable_pascal_mul`, `QG_succ_le` and `QG_anti` (`QG` decreases in the horizon), **`chiT_decay`**
+  (`(n+1)^A·‖χ_n(ζ)‖ ≤ C` for `3 ∤ ζ.val`) and **`syracFourierDecay : SyracFourierDecay`**, Tao's Proposition 1.17. The chain is
+  `syracChar_eq_chiT`, `norm_chiT_le_QG`, `QG_anti` (horizon `n/2` down to `⌈n/2⌉ − 1`), `QG ≤ 2·Qt` (`cw ≥ 1/2`), and
+  `prop78_tao_all` at `N = ⌈n/2⌉`, `j = 1`, with `R = R₀ + 1` and `ε = 1/(100·18^R)`.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -5958,5 +5962,147 @@ theorem prop78_tao_all : ∃ R0 : ℕ, ∀ R, R0 ≤ R → 1 ≤ R → ∀ (A : 
         · refine hQ.1
     _ = 2 ^ (A + 1) * C := by field_simp; ring
     _ ≤ 2 ^ (A + 1) * C + 1 := by linarith
+
+/-! ## Tao's Proposition 1.17: Fourier decay of the Syracuse random variable (`SESSION 538`) -/
+
+theorem summable_pascal_mul {g : ℕ → ℝ} (h0 : ∀ b, 0 ≤ g b) (h1 : ∀ b, g b ≤ 1) :
+    Summable fun b => pascal b * g b :=
+  Summable.of_nonneg_of_le (fun b => mul_nonneg (pascal_nonneg b) (h0 b))
+    (fun b => by have := pascal_nonneg b; nlinarith [h1 b]) Riemann.Collatz.Tao.Hold.hasSum_pascal.summable
+
+/-- One more step of the walk only lowers `QG`: `QG (K+1) ≤ QG K`, since the weights `cwb` are at most `1`. -/
+theorem QG_succ_le {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) :
+    ∀ (K : ℕ) (j l : ℤ), QG ε φ (K + 1) j l ≤ QG ε φ K j l
+  | 0, j, l => by
+    rw [QG_succ_pascal hε hε1]
+    show _ ≤ (1 : ℝ)
+    have hS : Summable fun b : ℕ => pascal b * (cwb ε φ j l b * QG ε φ 0 (j + 1) (l + b)) :=
+      summable_pascal_mul (fun b => mul_nonneg (cwb_bounds hε hε1 φ j l b).1 (QG_bounds hε hε1 φ 0 _ _).1)
+        (fun b => by
+          have h1 := cwb_bounds hε hε1 φ j l b; have h2 := QG_bounds hε hε1 φ 0 (j + 1) (l + b); nlinarith)
+    calc ∑' b : ℕ, pascal b * cwb ε φ j l b * QG ε φ 0 (j + 1) (l + b)
+        = ∑' b : ℕ, pascal b * (cwb ε φ j l b * QG ε φ 0 (j + 1) (l + b)) := tsum_congr fun b => by ring
+      _ ≤ ∑' b : ℕ, pascal b := by
+          refine Summable.tsum_le_tsum (fun b => ?_) hS Riemann.Collatz.Tao.Hold.hasSum_pascal.summable
+          have h1 := cwb_bounds hε hε1 φ j l b; have h2 := QG_bounds hε hε1 φ 0 (j + 1) (l + b)
+          have hp := pascal_nonneg b
+          have : cwb ε φ j l b * QG ε φ 0 (j + 1) (l + b) ≤ 1 := by nlinarith
+          nlinarith
+      _ = 1 := Riemann.Collatz.Tao.Hold.hasSum_pascal.tsum_eq
+  | K + 1, j, l => by
+    rw [QG_succ_pascal hε hε1 φ (K + 1), QG_succ_pascal hε hε1 φ K]
+    have hS : ∀ K' : ℕ, Summable fun b : ℕ => pascal b * (cwb ε φ j l b * QG ε φ K' (j + 1) (l + b)) := fun K' =>
+      summable_pascal_mul (fun b => mul_nonneg (cwb_bounds hε hε1 φ j l b).1 (QG_bounds hε hε1 φ K' _ _).1)
+        (fun b => by
+          have h1 := cwb_bounds hε hε1 φ j l b; have h2 := QG_bounds hε hε1 φ K' (j + 1) (l + b); nlinarith)
+    calc ∑' b : ℕ, pascal b * cwb ε φ j l b * QG ε φ (K + 1) (j + 1) (l + b)
+        = ∑' b : ℕ, pascal b * (cwb ε φ j l b * QG ε φ (K + 1) (j + 1) (l + b)) := tsum_congr fun b => by ring
+      _ ≤ ∑' b : ℕ, pascal b * (cwb ε φ j l b * QG ε φ K (j + 1) (l + b)) := by
+          refine Summable.tsum_le_tsum (fun b => ?_) (hS (K + 1)) (hS K)
+          have h1 := cwb_bounds hε hε1 φ j l b
+          have ih := QG_succ_le hε hε1 φ K (j + 1) (l + b)
+          have hp := pascal_nonneg b
+          gcongr
+          · refine h1.1
+      _ = ∑' b : ℕ, pascal b * cwb ε φ j l b * QG ε φ K (j + 1) (l + b) := tsum_congr fun b => by ring
+
+theorem QG_anti {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1 / 2) (φ : ℤ → ℤ → ℝ) {K K' : ℕ} (h : K ≤ K') (j l : ℤ) :
+    QG ε φ K' j l ≤ QG ε φ K j l := by
+  induction K', h using Nat.le_induction with
+  | base => rfl
+  | succ K' _ ih => refine (QG_succ_le hε hε1 φ K' j l).trans ih
+
+/-- **Fourier decay for Tao's value** (Tao's Prop 7.1/7.3 in our setting): for every `A`, a constant `C` bounds
+`(n + 1)^A·‖χ_n(ζ)‖` over all `n` and all `ζ ∈ ℤ/3^n` with `3 ∤ ζ`. -/
+theorem chiT_decay (A : ℕ) : ∃ C : ℝ, ∀ (n : ℕ) (ζ : ZMod (3 ^ n)), ¬ 3 ∣ ζ.val →
+    ((n : ℝ) + 1) ^ A * ‖Riemann.Collatz.Tao.chiT n ζ‖ ≤ C := by
+  obtain ⟨R0, hP⟩ := prop78_tao_all
+  set Rr : ℕ := R0 + 1 with hRr
+  have h18 : (1 : ℝ) ≤ 18 ^ Rr := one_le_pow₀ (by norm_num)
+  set ε : ℝ := 1 / (100 * 18 ^ Rr) with hεdef
+  have hε : 0 < ε := by positivity
+  have hε1 : ε ≤ 1 / 2 := by
+    rw [hεdef, div_le_div_iff₀ (by positivity) (by norm_num)]; nlinarith
+  have hRε : (18 : ℝ) ^ Rr * ε ≤ 1 / 100 := by
+    rw [hεdef]; field_simp; norm_num
+  obtain ⟨C, hC⟩ := hP Rr (by omega) (by omega) A hε hε1 hRε
+  have hC0 : 0 ≤ C := by
+    have h := hC (n := 1) (ξ := 1) (by decide) 1 (by norm_num) (by norm_num) 1 le_rfl le_rfl 0
+    have hQ := Qt_bounds hε.le hε1 (taoθ 1 1) 1 1 0
+    have : 0 ≤ (max ((1 : ℕ) - ((1 : ℕ) : ℝ)) 1) ^ A := by positivity
+    nlinarith
+  refine ⟨max (8 ^ A * (2 * C)) 1, fun n ζ hζ => ?_⟩
+  have h1 := Riemann.Collatz.Tao.Black.norm_chiT_le_QG hε.le hε1 n ζ
+  rcases Nat.eq_zero_or_pos n with hn | hn
+  · subst hn
+    have hQ := QG_bounds hε.le hε1 (taoθ 0 ζ) (0 / 2) 1 3
+    simp only [Nat.cast_zero, zero_add, one_pow, one_mul]
+    refine le_trans (h1.trans hQ.2) (le_max_right _ _)
+  set N : ℕ := (n + 1) / 2 with hN
+  have hN1 : 1 ≤ N := by omega
+  have h2 : QG ε (taoθ n ζ) (n / 2) 1 3 ≤ QG ε (taoθ n ζ) (N - 1) 1 3 := QG_anti hε.le hε1 _ (by omega) 1 3
+  have hcw : 1 / 2 ≤ cw ε (taoθ n ζ) (((1 : ℕ) : ℤ) - 1) (3 - 3) := by
+    unfold cw; split_ifs <;> nlinarith
+  have hQ := QG_bounds hε.le hε1 (taoθ n ζ) (N - 1) 1 3
+  have h3 : QG ε (taoθ n ζ) (N - 1) 1 3 ≤ 2 * Qt ε (taoθ n ζ) N 1 3 := by
+    unfold Qt
+    have hm := mul_le_mul_of_nonneg_right hcw hQ.1
+    have e : (((1 : ℕ) : ℤ)) = 1 := by norm_num
+    rw [e] at hm ⊢
+    calc QG ε (taoθ n ζ) (N - 1) 1 3 = 2 * (1 / 2 * QG ε (taoθ n ζ) (N - 1) 1 3) := by ring
+      _ ≤ 2 * (cw ε (taoθ n ζ) (1 - 1) (3 - 3) * QG ε (taoθ n ζ) (N - 1) 1 3) := by gcongr
+  have h4 := hC hζ N (by omega) (by omega) 1 le_rfl hN1 3
+  have h2N : (n : ℝ) ≤ 2 * N := by
+    have : n ≤ 2 * N := by omega
+    exact_mod_cast this
+  have hmax : (n : ℝ) + 1 ≤ 8 * max ((N : ℝ) - ((1 : ℕ) : ℝ)) 1 := by
+    have ha := le_max_left ((N : ℝ) - ((1 : ℕ) : ℝ)) 1
+    have hb := le_max_right ((N : ℝ) - ((1 : ℕ) : ℝ)) 1
+    push_cast at ha hb ⊢
+    by_cases h7 : n ≤ 7
+    · have : (n : ℝ) ≤ 7 := by exact_mod_cast h7
+      linarith
+    · push Not at h7
+      have : (8 : ℝ) ≤ n := by exact_mod_cast h7
+      linarith
+  have hpow : ((n : ℝ) + 1) ^ A ≤ 8 ^ A * (max ((N : ℝ) - ((1 : ℕ) : ℝ)) 1) ^ A := by
+    rw [← mul_pow]; gcongr
+  have hQt := Qt_bounds hε.le hε1 (taoθ n ζ) N 1 3
+  have hnorm : ‖Riemann.Collatz.Tao.chiT n ζ‖ ≤ 2 * Qt ε (taoθ n ζ) N 1 3 := (h1.trans h2).trans h3
+  refine le_trans ?_ (le_max_left _ _)
+  calc ((n : ℝ) + 1) ^ A * ‖Riemann.Collatz.Tao.chiT n ζ‖
+      ≤ (8 ^ A * (max ((N : ℝ) - ((1 : ℕ) : ℝ)) 1) ^ A) * (2 * Qt ε (taoθ n ζ) N 1 3) := by
+        gcongr
+    _ = 8 ^ A * (2 * ((max ((N : ℝ) - ((1 : ℕ) : ℝ)) 1) ^ A * Qt ε (taoθ n ζ) N 1 3)) := by ring
+    _ ≤ 8 ^ A * (2 * C) := by gcongr
+
+/-- **Tao's Proposition 1.17** (Fourier decay of the Syracuse random variable). -/
+theorem syracFourierDecay : Riemann.Collatz.Tao.SyracFourierDecay := by
+  intro A hA
+  obtain ⟨C, hC⟩ := chiT_decay ⌈A⌉₊
+  refine ⟨C, fun n hn ξ hξ => ?_⟩
+  rw [Riemann.Collatz.Tao.syracChar_eq_chiT]
+  have hζ : ¬ 3 ∣ ((ξ : ZMod (3 ^ n))).val := by
+    intro h3
+    refine hξ ?_
+    have hv := ZMod.val_intCast (n := 3 ^ n) ξ
+    have h3' : (3 : ℤ) ∣ (((ξ : ZMod (3 ^ n))).val : ℤ) := by exact_mod_cast h3
+    rw [hv] at h3'
+    have hm : (3 : ℤ) ∣ ((3 ^ n : ℕ) : ℤ) := by
+      push_cast; refine dvd_pow_self 3 (by omega)
+    have := Int.emod_add_mul_ediv ξ ((3 ^ n : ℕ) : ℤ)
+    rw [← this]
+    refine dvd_add h3' (dvd_mul_of_dvd_left hm _)
+  have h := hC n _ hζ
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hnpos : (0 : ℝ) < n := by linarith
+  have hpow : (n : ℝ) ^ A ≤ ((n : ℝ) + 1) ^ ⌈A⌉₊ := by
+    calc (n : ℝ) ^ A ≤ (n : ℝ) ^ (⌈A⌉₊ : ℝ) := Real.rpow_le_rpow_of_exponent_le hn1 (Nat.le_ceil A)
+      _ = (n : ℝ) ^ ⌈A⌉₊ := Real.rpow_natCast _ _
+      _ ≤ ((n : ℝ) + 1) ^ ⌈A⌉₊ := by gcongr; linarith
+  have hnA : 0 < (n : ℝ) ^ A := Real.rpow_pos_of_pos hnpos A
+  rw [Real.rpow_neg hnpos.le, ← div_eq_mul_inv, le_div_iff₀ hnA]
+  have hnn := norm_nonneg (Riemann.Collatz.Tao.chiT n (ξ : ZMod (3 ^ n)))
+  nlinarith
 
 end Riemann.Collatz.Tao.Walk

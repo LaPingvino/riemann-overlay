@@ -23848,3 +23848,27 @@ next checks against Tao's text and the route to Prop 7.3.
 **Ledger.** Unchanged.
 
 **Might-mean:** (7.37) holds on rows `1 ≤ j ≤ N` of the strip. `LEADS 537` lists the link to (7.36) as the next piece.
+
+## 538 — Tao's Proposition 1.17 (Fourier decay of `Syrac(ℤ/3^n)`)
+
+**Piece (Joop, 2026-12-18).** `/loop` "continue until Tao formalized, unless leads for better results remain". `537` was pushed as
+`fb83545`. `norm_chiT_le_QG` (`467`) already bounds the characteristic function by `QG ε (taoθ n ζ) (n/2) 1 3`, so (7.37) feeds
+`SyracFourierDecay` directly.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `summable_pascal_mul`; `QG_succ_le`: `QG (K+1) j l ≤ QG K j l`; `QG_anti`: `K ≤ K' → QG K' ≤ QG K`.
+* **`chiT_decay`**: `∀ A : ℕ, ∃ C, ∀ n ζ, ¬ 3 ∣ ζ.val → (n+1)^A·‖chiT n ζ‖ ≤ C`. It fixes `R = R₀ + 1`, `ε = 1/(100·18^R)`, and
+  `N = (n+1)/2`. Then `‖χ‖ ≤ QG(n/2) ≤ QG(N−1) ≤ 2·Qt(N, 1, 3)`, and `prop78_tao_all` applies. `n + 1 ≤ 8·max(N−1, 1)` converts the
+  power.
+* **`syracFourierDecay : SyracFourierDecay`** (`∀ A > 0, ∃ C, ∀ n ≥ 1, ∀ ξ : ℤ, ¬ 3 ∣ ξ → ‖syracChar n ξ‖ ≤ C·n^{−A}`), from
+  `syracChar_eq_chiT` and `chiT_decay ⌈A⌉₊`. `3 ∤ ξ` passes to `(ξ : ZMod 3^n).val` through `ZMod.val_intCast`.
+
+`CollatzTao.lean`'s module docstring now points to the proof. `consequences.json`: the `RECALL` edge into `collatz.fourierDecay`
+becomes a Lean edge from `collatz.prop78all`. `TOOLKIT.md`'s literature row becomes a proved row.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** Tao's Prop 1.17 holds in Lean with the standard axioms, for the `SyracFourierDecay` statement checked against the
+paper in `461`. `TaoAlmostBounded` still needs `LEADS 538` (a), (c), (d).

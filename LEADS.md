@@ -3813,3 +3813,16 @@ Next:
    recursion, which was set up in `CollatzTaoHold` (sessions ~455–470).
 2. Weights: our white factor `1 − 2ε²` against Tao's `exp(−ε³)`. Since `1 − 2ε² ≤ exp(−ε³)` for `0 ≤ ε ≤ 1/2`, our `Qt` dominates
    Tao's `Q` termwise only in the other direction, so the comparison must be read off the CollatzTaoHold derivation of (7.10).
+
+## `538` — Prop 1.17 proved; what is next
+
+`syracFourierDecay : SyracFourierDecay`. The `RECALL` edge `→ collatz.fourierDecay` (since `460`) is now a Lean edge from
+`collatz.prop78all`. The weight question in `LEADS 537` item 2 is moot: `norm_chiT_le_QG` bounds `χ_n` by our own `QG`, so Tao's
+`exp(−ε³)` normalization does not enter.
+
+Remaining for `TaoAlmostBounded` (`LEADS 460`, items (a), (c), (d)):
+* **(a) Consistency.** `Syrac(ℤ/3^n) mod 3^m` has the law of `Syrac(ℤ/3^m)`.
+* **(c) Mixing ⇒ the theorem.** Fourier inversion on `ℤ/3^n` turns 1.17 into total-variation closeness to uniform (Tao Prop 1.14).
+  Then Tao §5: stabilisation (Prop 1.11) and the first-passage argument with logarithmic density (§§3–5). This part is long. First
+  step: read Tao §§1.3–5 and list the propositions in order, as was done for §7.
+* **(d) The Syracuse first-passage estimate**, `Syr^n N ≈ (3/4)^n N` for most `N`.

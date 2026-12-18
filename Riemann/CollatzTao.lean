@@ -12,7 +12,8 @@ This file builds the first layer of his argument.
   `syr_iterate_zmod`: `Syr^n N mod 3^n` depends only on the valuation vector. This is the bridge to `Syrac(ℤ/3^n)`.
 * `syracValue`, `syracChar`: Tao's Syracuse random variable and its characteristic function.
   `SyracFourierDecay`: Tao's Fourier decay, his main technical proposition, stated as a Prop.
-  `TaoAlmostBounded`: his theorem, stated as a Prop. **Neither is proved here.**
+  `TaoAlmostBounded`: his theorem, stated as a Prop. **Neither is proved in this file.** (`538`: `SyracFourierDecay` is
+  proved as `syracFourierDecay` in `CollatzTaoWalk.lean`.)
 
 `461`: `syr_mod_three` (the parity of `ν₂(3n+1)` fixes `Syr n mod 3`); `hasSum_weight` (the geometric
 weights sum to `1`); `norm_syracChar_le` and `syracChar_zero`. The statements were checked against the paper (v7, §1) by a

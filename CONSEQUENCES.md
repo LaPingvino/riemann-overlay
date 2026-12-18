@@ -168,6 +168,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | The step of Tao's Prop 7.8: for Tao's phase, the bound max(N−j',1)^A·Qt ≤ M on (N−m, N] gives Qt(N−m, l) ≤ m^{−A}·M at every l (N−m ≥ 2) for all large m, combining Cases 1, 2, 3 | `Qt_step_tao` (CollatzTaoWalk) |
 | Tao's Proposition 7.8, (7.41), for Tao's phase: for R large, every A and ε small (18^R ε ≤ 1/100), there is C with max(N−j,1)^A·Qt ε (taoθ n ξ) N j l ≤ C for all n, ξ with 3 ∤ ξ, 2(N−1) < n ≤ 2N, 2 ≤ j ≤ N, and all l | `prop78_tao` (CollatzTaoWalk) |
 | Tao's (7.37) for his phase on the full strip: max(N−j,1)^A·Qt ε (taoθ n ξ) N j l ≤ C for 1 ≤ j ≤ N, 2(N−1) < n ≤ 2N, all l | `prop78_tao_all` (CollatzTaoWalk) |
+| Tao's Fourier decay: \|E e(ξ·Syrac(ℤ/3^n)/3^n)\| ≪_A n^(−A) for 3 ∤ ξ (Prop. SyracFourierDecay) | `syracFourierDecay` (CollatzTaoWalk) |
 
 ## Proven in the literature, not formalised here
 
@@ -175,7 +176,6 @@ true: each claim is unrefereed, and its status column says what has been built.
 |---|---|---|
 | Tao: almost all Collatz orbits attain almost bounded values. For any f with f(N) → ∞, Col_min(N) < f(N) for almost all N, in logarithmic density | Tao, arXiv:1909.03562 (2019); Forum Math. Pi 10 (2022) [RECALL] | medium: a long probabilistic argument (3-adic mixing of Syracuse random variables); a real formalisation project. Neither OpenAI's tree (d8a83e95) nor this pin's Mathlib mentions Collatz [read, grep 455] |
 | Tao: almost all Collatz orbits attain almost bounded values. For any f with f(N) → ∞, Col_min(N) < f(N) for almost all N, in logarithmic density | Tao, arXiv:1909.03562, §§1.3–5: 3-adic mixing, then stabilisation and a first-passage argument [RECALL] | medium: the reduction is long but elementary probability once Fourier decay is in |
-| Tao's Fourier decay: \|E e(ξ·Syrac(ℤ/3^n)/3^n)\| ≪_A n^(−A) for 3 ∤ ξ (Prop. SyracFourierDecay) | Tao, arXiv:1909.03562, Prop. 1.17 [RECALL] | hard: after Lemma 7.4 (deterministic, next), Prop 7.3 needs Tao's Lemma 2.2, a 2-D lattice local limit / Chernoff bound for the holding time Hold (mean (4,16)), and that is absent from Mathlib. A numeric check for n ≤ 6 decays: 0.577 → 0.096 (SESSION 460) |
 
 ## Cheapest next to formalise
 

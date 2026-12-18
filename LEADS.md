@@ -3464,3 +3464,10 @@ Lemma 7.10's counting uses `tsum_FP_time_le` (sup) on a window of width `T√s`.
 counting is next: for an `s'`-separated set `Σ ⊆ ℤ` and radius `D`, combine `tsum_FP_time_le` (each step has mass `≤ C/√j`, and `j ≳ s/8` inside
 the window) with at most `(2T√(s+1)/s' + 1)(2D+1)` window steps near `Σ`. The result is `P(dist(j_FP, Σ) ≤ D) ≤ 2e^{−2T²} + C D (T/s' + 1/√s) + tails`,
 taking `T = √(log s')`.
+
+## `505` — Lemma 7.10's counting step
+
+`sum_FP_near_sep` with `J₀, J₁ = (s ∓ 4T√(s+1))/4` and `fp_conc_early`/`fp_conc_late` at `u = T/√(s+1)` gives
+`P(j_FP within D of S) ≲ (2D+1)(T/s' + 1/√s)·C' + 2e^{−2T²} + run tail`. Next is the geometric side of Lemma 7.10: when the walk lands
+in a large triangle `Δ'`, the first-passage time is within `D` of its corner time `j_{Δ'}`. The corner times of distinct large triangles
+form a separated set: by `tri_unique`, distinct triangles do not share points, and `tao_tri_depth` bounds their size from below.

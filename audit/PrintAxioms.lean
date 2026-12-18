@@ -286,3 +286,8 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.Walk.chernoff_high
 #print axioms Riemann.Collatz.Tao.Walk.fp_conc_late
 #print axioms Riemann.Collatz.Tao.Walk.fp_conc_early
+-- 505: first passage near a separated set
+#print axioms Riemann.Collatz.Tao.Walk.card_sep_le
+#print axioms Riemann.Collatz.Tao.Walk.card_near_sep
+#print axioms Riemann.Collatz.Tao.Walk.sum_FP_on_le
+#print axioms Riemann.Collatz.Tao.Walk.sum_FP_near_sep

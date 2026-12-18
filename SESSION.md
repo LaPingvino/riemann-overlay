@@ -23226,3 +23226,21 @@ scale `√s` needs Chernoff at `y → 1`. There, `tsum_FP_late_le`'s geometric s
 
 **Might-mean:** the first-passage time is within `T√s` of `s/4` except with probability `e^{−cT²}`. Lemma 7.10's counting needs this and the
 sup bound (`LEADS 504`).
+
+## 505 — first passage near a separated set (Lemma 7.10's counting)
+
+**Piece (Joop, 2026-12-18).** "Keep iterating." `504` was pushed as `ea1a553`.
+
+**Placed in `Riemann/CollatzTaoWalk.lean`.** Standard three axioms each.
+* `card_sep_le`: an `s'`-separated `S ⊆ ℕ` has `≤ L/s' + 1` points in `[a, a+L]`. The map `σ ↦ (σ−a)/s'` is injective (`Nat.add_div_right`).
+* `card_near_sep`: the times in `(J₀, J₁)` within `D` of `S` lie in a `biUnion` of `Icc (σ−D) (σ+D)` over the relevant `σ`, giving
+  `≤ ((J₁+2D−J₀)/s' + 1)(2D+1)`.
+* `sum_FP_on_le`: for a finite set of times `T`, `Σ_{j∈T} P(j_FP = j)` is at most `#(T ∩ (J₀,J₁))·C'/√(J₀+2)` (`tsum_FP_time_le`) plus the early
+  tail up to `J₀` plus the late tail from `J₁`.
+* **`sum_FP_near_sep`**: the two combined.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` 93 edges, `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** with `504`'s tails, first passage rarely lands near a sparse set of times. The geometry that produces such a set is next (`LEADS 505`).

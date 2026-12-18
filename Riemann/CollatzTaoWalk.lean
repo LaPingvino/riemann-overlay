@@ -71,6 +71,9 @@ Prop 7.8 argues with stopping times (first passage over a level) on this space, 
 * `504`: `two_mul_le_log_sub_log`, `log_one_add_ge`, `neg_log_one_sub_le`, `chernoff_low`, `chernoff_high`, **`fp_conc_late`**
   (`P(j_FP ≥ J) ≤ e^{−u(4i₀−s) + 2su²} + i₀(3/4)^{J−i₀}`), and **`fp_conc_early`** (`P(j_FP ≤ J) ≤ e^{−u(s+1−4J) + 2(s+1)u²}` for `4J ≤ s+1`).
   At `u = T/√s` both tails are `e^{−cT²}`, which is concentration of the first-passage time at scale `√s`.
+* `505`: `card_sep_le` (an `s'`-separated set has `≤ L/s' + 1` points in `[a, a+L]`), `card_near_sep` (`≤ ((J₁+2D−J₀)/s' + 1)(2D+1)` times
+  in `(J₀, J₁)` lie within `D` of it), `sum_FP_on_le` (`P(j_FP ∈ T)` splits into early tail, window count times the sup bound, and late tail),
+  and **`sum_FP_near_sep`**, the counting step of Tao's Lemma 7.10.
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -3128,5 +3131,95 @@ theorem fp_conc_early (s J : ℕ) (hJ : 4 * J ≤ s + 1) {u : ℝ} (hu0 : 0 ≤ 
       ENNReal.ofReal (Real.exp (-(u * ((s : ℝ) + 1 - 4 * J)) + 2 * ((s : ℝ) + 1) * u ^ 2)) := by
   refine (tsum_FP_early_le s J (y := 1 + u) (by linarith) (by linarith)).trans (ENNReal.ofReal_le_ofReal ?_)
   refine chernoff_high hu0 hu hJ
+
+/-! ## First passage near a separated set, Lemma 7.10's counting (`SESSION 505`) -/
+
+/-- An `s'`-separated set has at most `L/s' + 1` points in `[a, a+L]`: `σ ↦ (σ − a)/s'` is injective on it. -/
+theorem card_sep_le (S : Finset ℕ) {s' : ℕ} (hs' : 0 < s') (hsep : ∀ a ∈ S, ∀ b ∈ S, a < b → a + s' ≤ b) (a L : ℕ) :
+    (S.filter fun σ => a ≤ σ ∧ σ ≤ a + L).card ≤ L / s' + 1 := by
+  have h := Finset.card_le_card_of_injOn (fun σ => (σ - a) / s') (s := S.filter fun σ => a ≤ σ ∧ σ ≤ a + L)
+    (t := range (L / s' + 1)) ?_ ?_
+  · simpa using h
+  · intro σ hσ
+    simp only [coe_filter, Set.mem_ofPred_eq] at hσ
+    simp only [coe_range, Set.mem_Iio]
+    have := Nat.div_le_div_right (c := s') (show σ - a ≤ L by omega)
+    omega
+  · intro x hx y hy hxy
+    simp only [coe_filter, Set.mem_ofPred_eq] at hx hy
+    simp only at hxy
+    by_contra hne
+    rcases Nat.lt_or_gt_of_ne hne with h | h
+    · have hs := hsep x hx.1 y hy.1 h
+      have : (x - a) / s' + 1 ≤ (y - a) / s' := by
+        rw [← Nat.add_div_right _ hs']; refine Nat.div_le_div_right (by omega)
+      omega
+    · have hs := hsep y hy.1 x hx.1 h
+      have : (y - a) / s' + 1 ≤ (x - a) / s' := by
+        rw [← Nat.add_div_right _ hs']; refine Nat.div_le_div_right (by omega)
+      omega
+
+/-- **Times near a separated set**: at most `((J₁ + 2D − J₀)/s' + 1)(2D + 1)` times in `(J₀, J₁)` lie within `D` of an
+`s'`-separated set. -/
+theorem card_near_sep (S : Finset ℕ) {s' : ℕ} (hs' : 0 < s') (hsep : ∀ a ∈ S, ∀ b ∈ S, a < b → a + s' ≤ b)
+    (J0 J1 D : ℕ) :
+    ((Ioo J0 J1).filter fun j => ∃ σ ∈ S, j ≤ σ + D ∧ σ ≤ j + D).card ≤ ((J1 + 2 * D - J0) / s' + 1) * (2 * D + 1) := by
+  set T := S.filter fun σ => J0 - D ≤ σ ∧ σ ≤ J0 - D + (J1 + 2 * D - J0)
+  have hsub : ((Ioo J0 J1).filter fun j => ∃ σ ∈ S, j ≤ σ + D ∧ σ ≤ j + D) ⊆ T.biUnion fun σ => Icc (σ - D) (σ + D) := by
+    intro j hj
+    simp only [Finset.mem_filter, Finset.mem_Ioo] at hj
+    obtain ⟨⟨h0, h1⟩, σ, hσ, hjσ, hσj⟩ := hj
+    refine Finset.mem_biUnion.mpr ⟨σ, ?_, ?_⟩
+    · simp only [T, Finset.mem_filter]; refine ⟨hσ, by omega, by omega⟩
+    · simp only [Finset.mem_Icc]; omega
+  refine (Finset.card_le_card hsub).trans (Finset.card_biUnion_le.trans ?_)
+  calc ∑ σ ∈ T, (Icc (σ - D) (σ + D)).card ≤ ∑ _σ ∈ T, (2 * D + 1) :=
+        Finset.sum_le_sum fun σ _ => by rw [Nat.card_Icc]; omega
+    _ = T.card * (2 * D + 1) := by rw [Finset.sum_const, smul_eq_mul]
+    _ ≤ _ := Nat.mul_le_mul_right _ (card_sep_le S hs' hsep _ _)
+
+/-- **First passage on a set of times**: for any finite set `T` of times, `P(j_FP ∈ T)` is at most the early tail up to `J₀`,
+plus `#(T ∩ (J₀, J₁))` times the sup bound at `J₀ + 1`, plus the late tail from `J₁`. -/
+theorem sum_FP_on_le (s J0 J1 : ℕ) (T : Finset ℕ) :
+    ∑ j ∈ T, ∑' l, P (FP s j l) ≤
+      ((T.filter fun j => J0 < j ∧ j < J1).card : ENNReal) *
+          ENNReal.ofReal (185220 * Real.sqrt 2 * Chold / Real.sqrt (J0 + 2)) +
+        ∑ j ∈ range (J0 + 1), ∑' l, P (FP s j l) + ∑' j, ∑' l, (if J1 ≤ j then P (FP s j l) else 0) := by
+  set f : ℕ → ENNReal := fun j => ∑' l, P (FP s j l)
+  rw [← Finset.sum_filter_add_sum_filter_not T (fun j => J0 < j ∧ j < J1)]
+  rw [add_assoc]
+  refine add_le_add ?_ ?_
+  · rw [← nsmul_eq_mul]
+    refine Finset.sum_le_card_nsmul _ _ _ fun j hj => ?_
+    simp only [Finset.mem_filter] at hj
+    refine (tsum_FP_time_le s j).trans (ENNReal.ofReal_le_ofReal ?_)
+    have hC : 0 ≤ Chold := tsum_nonneg fun p => mul_nonneg (hold_nonneg _ _) (by positivity)
+    have hj' : (J0 : ℝ) + 2 ≤ j + 1 := by have : J0 + 1 ≤ j := hj.2.1; exact_mod_cast (by omega : J0 + 2 ≤ j + 1)
+    gcongr
+  · rw [← Finset.sum_filter_add_sum_filter_not _ (fun j => j ≤ J0)]
+    refine add_le_add ?_ ?_
+    · refine Finset.sum_le_sum_of_subset_of_nonneg (fun j hj => ?_) fun _ _ _ => zero_le
+      simp only [Finset.mem_filter] at hj; refine Finset.mem_range.mpr (by omega)
+    · calc ∑ j ∈ (T.filter fun j => ¬(J0 < j ∧ j < J1)).filter (fun j => ¬j ≤ J0), f j
+          = ∑ j ∈ (T.filter fun j => ¬(J0 < j ∧ j < J1)).filter (fun j => ¬j ≤ J0),
+              ∑' l, (if J1 ≤ j then P (FP s j l) else 0) :=
+            Finset.sum_congr rfl fun j hj => by
+              simp only [Finset.mem_filter] at hj
+              simp only [f]; refine tsum_congr fun l => by rw [if_pos (by omega)]
+        _ ≤ _ := ENNReal.sum_le_tsum _
+
+/-- **First passage near a separated set** (the counting step of Tao's Lemma 7.10): for an `s'`-separated set `S` and
+radius `D`, `P(j_FP` within `D` of `S) ≤ ((J₁ + 2D − J₀)/s' + 1)(2D+1) · C'/√(J₀+2)` plus the early and late tails. -/
+theorem sum_FP_near_sep (s J0 J1 D : ℕ) (S : Finset ℕ) {s' : ℕ} (hs' : 0 < s')
+    (hsep : ∀ a ∈ S, ∀ b ∈ S, a < b → a + s' ≤ b) (K : ℕ) :
+    ∑ j ∈ (range K).filter (fun j => ∃ σ ∈ S, j ≤ σ + D ∧ σ ≤ j + D), ∑' l, P (FP s j l) ≤
+      ((((J1 + 2 * D - J0) / s' + 1) * (2 * D + 1) : ℕ) : ENNReal) *
+          ENNReal.ofReal (185220 * Real.sqrt 2 * Chold / Real.sqrt (J0 + 2)) +
+        ∑ j ∈ range (J0 + 1), ∑' l, P (FP s j l) + ∑' j, ∑' l, (if J1 ≤ j then P (FP s j l) else 0) := by
+  refine (sum_FP_on_le s J0 J1 _).trans ?_
+  gcongr
+  refine (Finset.card_le_card fun j hj => ?_).trans (card_near_sep S hs' hsep J0 J1 D)
+  simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Ioo] at hj ⊢
+  refine ⟨⟨hj.2.1, hj.2.2⟩, hj.1.2⟩
 
 end Riemann.Collatz.Tao.Walk

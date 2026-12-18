@@ -135,6 +135,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Tao (7.48) in time with its Gaussian: Σ_l P(FP s j l) ≤ 1905120·√2·C·G(s+3−4j, j+1)/√(j+1), G(x,V) = e^{−x²/(64V)} + e^{−\|x\|/400} | `tsum_FP_time_gauss` (CollatzTaoWalk) |
 | Late first passage, sharp form: P(j_FP ≥ J) ≤ P(B_{i₀} ≤ s) + i₀·(3/4)^{J−i₀} (split at the last renewal; B monotone) | `tsum_FP_late_sharp` (CollatzTaoWalk) |
 | First passage concentrates at scale √s: P(j_FP ≥ J) ≤ e^{−u(4i₀−s)+2su²} + i₀(3/4)^{J−i₀} and P(j_FP ≤ J) ≤ e^{−u(s+1−4J)+2(s+1)u²} (4J ≤ s+1), for 0 < u ≤ 1/2 (Chernoff at y = 1 ∓ u; log(1+x)−log(1−x) ≥ 2x) | `fp_conc_late` (CollatzTaoWalk) |
+| First passage near an s'-separated set S (radius D): P(j_FP within D of S) ≤ ((J₁+2D−J₀)/s'+1)(2D+1)·C'/√(J₀+2) + P(j_FP ≤ J₀) + P(j_FP ≥ J₁) (Lemma 7.10's counting step) | `sum_FP_near_sep` (CollatzTaoWalk) |
 
 ## Proven in the literature, not formalised here
 

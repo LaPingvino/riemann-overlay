@@ -579,3 +579,7 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.First.sz_hMlo
 #print axioms Riemann.Collatz.Tao.First.sz_hhi
 #print axioms Riemann.Collatz.Tao.First.sz_hD2
+-- 587: error terms for Tao's parameters
+#print axioms Riemann.Collatz.Tao.First.tao_hB
+#print axioms Riemann.Collatz.Tao.First.tao_hε
+#print axioms Riemann.Collatz.Tao.First.tao_Pd

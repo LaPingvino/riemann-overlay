@@ -221,6 +221,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Tao §6 assembled (parametric): Osc_{m,n}(law of X_n) ≤ P·L·C_A·√M/(m−P+1)^A + 2·(P/D + 3P/K + (u/(2−u))^P/u^{L₀}) under explicit parameter constraints | `osc_law_le` (CollatzTaoMix) |
 | Tao Prop 1.14 near the top ((1.28) for 0.99n ≤ m ≤ n): Osc_{m,n}(Syrac(ℤ/3^n)) ≪_A n^{−A} | `prop114_high` (CollatzTaoMix) |
 | Tao Prop 1.14 (fine-scale mixing of Syrac): for every A, Osc_{m,n}(Syrac(ℤ/3^n)) ≪_A m^{−A} for 1 ≤ m ≤ n | `prop114` (CollatzTaoMix) |
+| Error terms for Tao's parameters: c ≤ B = 1 + 2 log Λ, ε = B(2n0 e^{−λ²/(32n0)} + K/m0) with K from Prop 1.14, and P(Dev_{n0}) ≤ 2n0 e^{−λ²/(32n0)} + 2·16^{n0}/(aW) + 2(16/27)^{n0} on each block | `tao_hε` (CollatzTaoPass) |
 
 ## Proven in the literature, not formalised here
 

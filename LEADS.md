@@ -4324,3 +4324,12 @@ constants suffice: `log 2 < 7/10`, `1/4 ≤ log(4/3) ≤ 1/3` and `log 3 ≤ (8/
    `ε = B(2n₀e^{−λ²/(32n₀)} + K/m₀)` (`Pr_dev_uniform` with `k·e^{−λ²/(32k)}` increasing in `k`, which needs `λ ≤ 4m₀`; then
    `prop114` with `A = 1`), and `P(Dev)` from `plog_dev_le` with `k' = ⌊log x/2⌋`. Each should be `O(log^{−1/5} x)`.
 3. The triangle inequality between the blocks, then `Prop111` for `α` with `α³ ≤ 201/200`.
+
+## `587` — all error inputs are explicit; asymptotics remain
+
+What is left is real analysis in `u = log x`:
+1. Plug `tao_hB`, `tao_hε`, `tao_Pd` and `sz_*` into `pass_block_approx` to get `|P_block − κZ| ≤ err(α, x)`, explicit.
+2. Bound `err ≤ C(α)·u^{−2/5}`. The dominant terms are `D/W₀ ≍ (λ + 1)/((α − 1)u)` and `B·K/m₀ ≍ (λ + 1)/((α − 1)u)`. The rest
+   are `e^{−(3/16)u^{1/5}}` (since `λ²/(32n₀) ≥ (3/16)u^{1/5}` from `n₀ ≤ u/6`), `(16/27)^{n₀}`, `16^{n₀}/x^β` and `δ`, each
+   below `u^{−3}` eventually.
+3. `TaoBig α x` eventually. Then (1.20) with `c = 2/5`, and `Prop111` together with `eq119`.

@@ -24827,3 +24827,24 @@ and the size hypotheses of `First.pass_block_approx` are checked.
 
 **Might-mean:** in the regime `First.TaoBig`, both blocks meet the hypotheses of `First.pass_block_approx`. `LEADS 586` lists
 the error terms and the final comparison.
+
+## 587 — (1.20): the error terms for Tao's parameters
+
+**Piece (Joop, 2026-12-20).** `/loop` "continue until Tao formalized". `586` was pushed as `a7230e5`. The three error inputs of
+`First.pass_block_approx` are bounded for Tao's parameters in the regime `First.TaoBig`.
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* `tao_hB`: `c ≤ 1 + 2 log Λ` on `ℤ/3^k` for `k ≤ n₀`. This combines `First.cfun_le` with `First.sz_hMlo`, which makes the first
+  term at most `1`.
+* `tao_lam_le` (`λ ≤ 4m₀`) and `dev_tail_mono` (`2k e^{−λ²/(32k)}` increases in `k`).
+* **`tao_hε`**: with `K` from `prop114` at `A = 1`, `B(P(Dev_k) + Osc_{m₀,k}) ≤ B(2n₀e^{−λ²/(32n₀)} + K/m₀)` for
+  `k ∈ [m₀, n₀]`. `K` does not depend on `x`.
+* **`tao_Pd`**: on the block `[x^β, x^{βα}]`, `P(Dev_{n₀}) ≤ 2n₀e^{−λ²/(32n₀)} + 2·16^{n₀}/(aW) + 2(16/27)^{n₀}`. This is
+  `First.plog_dev_le` at `k' = 4n₀`, using `16^{n₀} ≤ x^{2/5} ≤ x^β`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** every input of `First.pass_block_approx` is now explicit for Tao's parameters. `LEADS 587` covers the
+asymptotics in `u = log x`.

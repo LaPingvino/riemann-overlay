@@ -94,6 +94,8 @@ Props 1.9 and 1.14, comes later.
 * `586`: Tao's parameters `lamP` (`λ = log^{3/5} x`), `LamP` (`Λ = 2Γ²`), `n0P` ((5.1)), `m0P` ((5.2)), the regime `TaoBig`,
   and the size hypotheses of `pass_block_approx` for every block `[x^β, x^{βα}]` with `α ≤ β`, `βα ≤ α³ ≤ 201/200`
   (`sz_m0`, `sz_hm`, `sz_ha4`, `sz_h2m`, `sz_hb`, `sz_ha2`, `sz_hab`, `sz_hMlo`, `sz_hlo`, `sz_hhi`, `sz_hW0`, `sz_hD2`).
+* `587`: `tao_hB` (`c ≤ 1 + 2 log Λ`), `tao_lam_le` (`λ ≤ 4m₀`), `dev_tail_mono`, **`tao_hε`** (`ε = B(2n₀e^{−λ²/(32n₀)} + K/m₀)`
+  with `K` from Prop 1.14) and **`tao_Pd`** (`P(Dev_{n₀}) ≤ 2n₀e^{−λ²/(32n₀)} + 2·16^{n₀}/(aW) + 2(16/27)^{n₀}`).
 -/
 
 open Finset
@@ -3583,5 +3585,125 @@ theorem sz_hD2 : 2 * (2 * Real.log ((2 : ℝ) ^ (lamP x + 1) * LamP x) / Real.lo
   nlinarith
 
 end sizes
+
+/-! ## (1.20): the error terms for Tao's parameters (`SESSION 587`) -/
+
+section errs
+variable {α β x : ℝ} (hα : 1 < α) (hα3 : α ^ 3 ≤ 201 / 200) (hβ : α ≤ β) (hβα : β * α ≤ α ^ 3) (h : TaoBig α x)
+include hα hα3 hβ hβα h
+
+/-- The sup bound on `c` for Tao's parameters: `c ≤ 1 + 2 log Λ` on `ℤ/3^k` for every `k ≤ n₀`. -/
+theorem tao_hB {E : Set ℕ} : ∀ k ≤ n0P x, ∀ X, cfun x (m0P α x) (LamP x) E k X ≤ 1 + 2 * Real.log (LamP x) := by
+  intro k hk X
+  obtain ⟨hx, -, -⟩ := id h
+  have hlam0 := (taoBig_facts hα hα3 hβ hβα h).2.2.2.2.1
+  have hΛ1 : 1 ≤ LamP x := by
+    have h1 : (1 : ℝ) ≤ (2 : ℝ) ^ (lamP x + 1) := Real.one_le_rpow (by norm_num) (by linarith)
+    unfold LamP; nlinarith
+  refine (cfun_le hx hΛ1 X).trans ?_
+  have hM := sz_hMlo hα hα3 hβ hβα h
+  have h3 : (3 : ℝ) ^ k ≤ 3 ^ n0P x := pow_le_pow_right₀ (by norm_num) hk
+  have hu : (0 : ℝ) < (4 / 3 : ℝ) ^ m0P α x * x := by positivity
+  have : (3 : ℝ) ^ k * LamP x / ((4 / 3 : ℝ) ^ m0P α x * x) ≤ 1 := by
+    rw [div_le_one hu]
+    rw [le_div_iff₀ (LamP_pos x)] at hM
+    have := mul_le_mul_of_nonneg_right h3 (LamP_pos x).le
+    nlinarith [pow_pos (by norm_num : (0 : ℝ) < 3) (n0P x)]
+  linarith
+
+/-- `λ ≤ 4m₀` in the regime `TaoBig`. -/
+theorem tao_lam_le : lamP x ≤ 4 * (m0P α x : ℝ) := by
+  obtain ⟨-, hs, hl⟩ := id h
+  have hm := (taoBig_facts hα hα3 hβ hβα h).2.2.2.2.2.1
+  linarith
+
+end errs
+
+/-- `k·e^{−c/k}` is increasing: `2k e^{−λ²/(32k)} ≤ 2n e^{−λ²/(32n)}` for `1 ≤ k ≤ n`. -/
+theorem dev_tail_mono {k n : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) (lam : ℝ) :
+    2 * (k : ℝ) * Real.exp (-(lam ^ 2 / (32 * k))) ≤ 2 * n * Real.exp (-(lam ^ 2 / (32 * n))) := by
+  have hk0 : (0 : ℝ) < k := by exact_mod_cast hk
+  have hkn' : (k : ℝ) ≤ n := by exact_mod_cast hkn
+  have he : Real.exp (-(lam ^ 2 / (32 * k))) ≤ Real.exp (-(lam ^ 2 / (32 * n))) := by
+    refine Real.exp_le_exp.mpr (neg_le_neg ?_)
+    refine div_le_div_of_nonneg_left (sq_nonneg _) (by positivity) (by linarith)
+  have := mul_le_mul hkn' he (Real.exp_pos _).le (by linarith)
+  linarith
+
+/-- **The error `ε` for Tao's parameters**: with `K` from Prop 1.14 (`A = 1`) and `B = 1 + 2 log Λ`, every `k ∈ [m₀, n₀]`
+has `B(P(Dev_k) + Osc_{m₀,k}) ≤ B(2n₀e^{−λ²/(32n₀)} + K/m₀)`. -/
+theorem tao_hε : ∃ K : ℝ, 0 ≤ K ∧ ∀ {α β x : ℝ}, 1 < α → α ^ 3 ≤ 201 / 200 → α ≤ β → β * α ≤ α ^ 3 →
+    TaoBig α x → ∀ k (hk : m0P α x ≤ k), k ≤ n0P x →
+      (1 + 2 * Real.log (LamP x)) * (Pr k (DevEv (lamP x)) + osc hk (glaw k fun _ => True)) ≤
+        (1 + 2 * Real.log (LamP x)) * (2 * n0P x * Real.exp (-(lamP x ^ 2 / (32 * n0P x))) + K / m0P α x) := by
+  obtain ⟨K, hK⟩ := prop114 1
+  have hK0 : 0 ≤ K := by
+    have := hK 1 1 le_rfl le_rfl
+    refine le_trans (mul_nonneg (by norm_num) (sum_nonneg fun Y _ => abs_nonneg _)) this
+  refine ⟨K, hK0, fun {α β x} hα hα3 hβ hβα h k hk hkn => ?_⟩
+  have hlam0 := (taoBig_facts hα hα3 hβ hβα h).2.2.2.2.1
+  have hm1 := sz_m0 hα hα3 hβ hβα h
+  have hΛ1 : 1 ≤ LamP x := by
+    have h1 : (1 : ℝ) ≤ (2 : ℝ) ^ (lamP x + 1) := Real.one_le_rpow (by norm_num) (by linarith)
+    unfold LamP; nlinarith
+  have hB0 : 0 ≤ 1 + 2 * Real.log (LamP x) := by have := Real.log_nonneg hΛ1; linarith
+  refine mul_le_mul_of_nonneg_left (add_le_add ?_ ?_) hB0
+  · have hk1 : 1 ≤ k := le_trans hm1 hk
+    have hmk : (m0P α x : ℝ) ≤ k := by exact_mod_cast hk
+    have hl4 : lamP x ≤ 4 * (k : ℝ) := by linarith [tao_lam_le hα hα3 hβ hβα h]
+    refine (Pr_dev_uniform hlam0 hl4).trans (dev_tail_mono hk1 hkn _)
+  · have hm0 : (0 : ℝ) < m0P α x := by exact_mod_cast hm1
+    have := hK k (m0P α x) hk hm1
+    rw [pow_one] at this
+    rw [le_div_iff₀ hm0, mul_comm]; refine this
+
+/-- **`P(Dev_{n₀})` on a block for Tao's parameters**: with `k' = 4n₀`,
+`P(Dev_{n₀}) ≤ 2n₀e^{−λ²/(32n₀)} + 2·16^{n₀}/(aW) + 2(16/27)^{n₀}`. -/
+theorem tao_Pd {α β x : ℝ} (hα : 1 < α) (hα3 : α ^ 3 ≤ 201 / 200) (hβ : α ≤ β) (hβα : β * α ≤ α ^ 3)
+    (h : TaoBig α x) :
+    Plog (x ^ β) (x ^ (β * α)) (fun N => DevEv (lamP x) (vvec (n0P x) N)) ≤
+      2 * n0P x * Real.exp (-(lamP x ^ 2 / (32 * n0P x))) +
+        2 * ((16 : ℝ) ^ n0P x / (x ^ β * ∑ N ∈ oddSet (x ^ β) (x ^ (β * α)), 1 / (N : ℝ))) +
+        2 * (16 / 27 : ℝ) ^ n0P x := by
+  obtain ⟨hx, hs, hl⟩ := id h
+  obtain ⟨hu, -, -, -, hlam0, -, -, hn0, hn1, -⟩ := taoBig_facts hα hα3 hβ hβα h
+  obtain ⟨hl2a, hl2⟩ := log_two_bounds
+  have hn1' : 1 ≤ n0P x := by
+    have : Real.log x / (10 * Real.log 2) - 1 ≥ 1 := by
+      rw [ge_iff_le, le_sub_iff_add_le, le_div_iff₀ (by linarith)]; nlinarith
+    have : (1 : ℝ) ≤ n0P x := by linarith
+    exact_mod_cast this
+  have h16 : (2 : ℝ) ^ (4 * n0P x) = 16 ^ n0P x := by rw [pow_mul]; norm_num
+  have hpow : (2 : ℝ) ^ (4 * n0P x) ≤ x ^ β := by
+    rw [← Real.log_le_log_iff (by positivity) (by positivity), Real.log_pow, Real.log_rpow hx]
+    have : (n0P x : ℝ) * (4 * Real.log 2) ≤ 2 * Real.log x / 5 := by
+      have := mul_le_mul_of_nonneg_right hn1 (by linarith : (0 : ℝ) ≤ 4 * Real.log 2)
+      have e : Real.log x / (10 * Real.log 2) * (4 * Real.log 2) = 2 * Real.log x / 5 := by field_simp; ring
+      linarith
+    push_cast
+    have hβ1 : 1 ≤ β := by linarith
+    nlinarith
+  have hb2 : x ^ β + x ^ β ≤ x ^ (β * α) := by
+    have hsplit : x ^ (β * α) = x ^ β * x ^ (β * (α - 1)) := by rw [← Real.rpow_add hx]; ring_nf
+    have h2 : 2 ≤ x ^ (β * (α - 1)) := by
+      rw [← Real.log_le_log_iff (by norm_num) (by positivity), Real.log_rpow hx]
+      have := (taoBig_facts hα hα3 hβ hβα h).2.2.2.2.2.2.2.2.2
+      nlinarith
+    rw [hsplit]; nlinarith [Real.rpow_pos_of_pos hx β]
+  have hl4 : lamP x ≤ 4 * (n0P x : ℝ) := by
+    have := tao_lam_le hα hα3 hβ hβα h
+    have : (m0P α x : ℝ) ≤ n0P x := by
+      have hm := (taoBig_facts hα hα3 hβ hβα h).2.2.2.2.2.2.1
+      have hsu := (taoBig_facts hα hα3 hβ hβα h).2.1
+      have : (α - 1) * Real.log x / 100 ≤ Real.log x / (10 * Real.log 2) - 1 := by
+        rw [le_sub_iff_add_le, le_div_iff₀ (by linarith)]; nlinarith
+      linarith
+    linarith
+  have := plog_dev_le (n := n0P x) (k := 4 * n0P x) (by omega) hpow (by linarith) hlam0 hl4
+  rw [h16] at this
+  have e : (3 : ℝ) ^ n0P x * (2 / 3 : ℝ) ^ (4 * n0P x) = (16 / 27 : ℝ) ^ n0P x := by
+    rw [pow_mul, ← mul_pow]; norm_num
+  rw [e] at this
+  refine this
 
 end Riemann.Collatz.Tao.First

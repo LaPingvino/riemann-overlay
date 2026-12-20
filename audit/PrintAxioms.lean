@@ -571,3 +571,11 @@ import Riemann
 -- 584: one block of Prop 5.2
 #print axioms Riemann.Collatz.Tao.First.pass_block_approx
 #print axioms Riemann.Collatz.Tao.First.Zval_le
+-- 586: Tao's parameters and the size hypotheses
+#print axioms Riemann.Collatz.Tao.First.taoBig_facts
+#print axioms Riemann.Collatz.Tao.First.sz_hm
+#print axioms Riemann.Collatz.Tao.First.sz_h2m
+#print axioms Riemann.Collatz.Tao.First.sz_hb
+#print axioms Riemann.Collatz.Tao.First.sz_hMlo
+#print axioms Riemann.Collatz.Tao.First.sz_hhi
+#print axioms Riemann.Collatz.Tao.First.sz_hD2

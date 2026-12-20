@@ -24806,3 +24806,24 @@ while the deviation bound wants `λ² ≫ log x · log log x`. `LEADS 585` recor
 **Ledger.** Unchanged.
 
 **Might-mean:** with `λ = log^{0.6} x`, each term of `First.pass_block_approx` is `O(log^{−c} x)` (`LEADS 585`).
+
+## 586 — (1.20): Tao's parameters and the size hypotheses
+
+**Piece (Joop, 2026-12-20).** `/loop` "continue until Tao formalized". `585` was pushed as `57c5c44`. The parameters are fixed
+and the size hypotheses of `First.pass_block_approx` are checked.
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* Definitions: `lamP x = log^{3/5} x`, `LamP x = 2Γ²` with `Γ = 2^{λ+1}`, `n0P x = ⌊log x/(10 log 2)⌋` (Tao's (5.1)),
+  `m0P α x = ⌊(α − 1) log x/100⌋` (Tao's (5.2)). `TaoBig α x` is the regime `(α − 1) log x ≥ 1000` with
+  `λ + 1 ≤ (α − 1) log x/10⁴`.
+* `log_two_bounds`, `log43_bounds` and `log_three_le` give the numeric constants. `taoBig_facts` gives the linear bounds on
+  `m₀`, `n₀` and the block exponents. `log_Gam`, `log_LamP` and `log_GLam` give the logarithms of `Γ`, `Λ` and `G`.
+* The size hypotheses `sz_m0`, `sz_hm`, `sz_ha4`, `sz_h2m`, `sz_hb`, `sz_ha2`, `sz_hab`, `sz_hMlo`, `sz_hlo`, `sz_hhi`, `sz_hW0`
+  and `sz_hD2` hold for a block `[x^β, x^{βα}]` with `α ≤ β` and `βα ≤ α³ ≤ 201/200`. Each is a comparison of logarithms.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** in the regime `First.TaoBig`, both blocks meet the hypotheses of `First.pass_block_approx`. `LEADS 586` lists
+the error terms and the final comparison.

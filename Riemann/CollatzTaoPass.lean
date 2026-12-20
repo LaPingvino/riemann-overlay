@@ -91,6 +91,9 @@ Props 1.9 and 1.14, comes later.
   `|P(Pass ∈ E) − κZ| ≤ κ(ε + δ(B + ε)) + D(1 + δ)(B + ε)/W₀ + (n₀ + 2)P(Dev)`, with `Z` independent of the block).
 * `585`: `pass_block_approx` restated. `Z` is now bounded through the block itself (`Z ≤ log(4/3) + W·P(Dev) + ε`, from the
   lower half of the sandwich and `P ≤ 1`, given `2D ≤ κW₀`) instead of by the sup bound `B` on `c`.
+* `586`: Tao's parameters `lamP` (`λ = log^{3/5} x`), `LamP` (`Λ = 2Γ²`), `n0P` ((5.1)), `m0P` ((5.2)), the regime `TaoBig`,
+  and the size hypotheses of `pass_block_approx` for every block `[x^β, x^{βα}]` with `α ≤ β`, `βα ≤ α³ ≤ 201/200`
+  (`sz_m0`, `sz_hm`, `sz_ha4`, `sz_h2m`, `sz_hb`, `sz_ha2`, `sz_hab`, `sz_hMlo`, `sz_hlo`, `sz_hhi`, `sz_hW0`, `sz_hD2`).
 -/
 
 open Finset
@@ -3323,5 +3326,262 @@ theorem pass_block_approx {x lam Λ a b B ε : ℝ} {m0 n0 : ℕ} {E : Set ℕ}
       refine mul_nonneg (mul_nonneg hD0 (by linarith)) (by linarith)) hW0 hWW0
   have e2 : (1 + ((n0 : ℝ) + 1)) * Pd = ((n0 : ℝ) + 2) * Pd := by ring
   linarith
+
+/-! ## (1.20): Tao's parameters and the size hypotheses (`SESSION 586`) -/
+
+/-- Tao's deviation scale `λ = log^{3/5} x`. -/
+noncomputable def lamP (x : ℝ) : ℝ := Real.log x ^ (3 / 5 : ℝ)
+
+/-- The window width `Λ = 2Γ²`, with `Γ = 2^{λ+1}`. -/
+noncomputable def LamP (x : ℝ) : ℝ := 2 * ((2 : ℝ) ^ (lamP x + 1)) ^ 2
+
+/-- Tao's (5.1): `n₀ = ⌊log x/(10 log 2)⌋`. -/
+noncomputable def n0P (x : ℝ) : ℕ := ⌊Real.log x / (10 * Real.log 2)⌋₊
+
+/-- Tao's (5.2): `m₀ = ⌊(α − 1) log x/100⌋`. -/
+noncomputable def m0P (α x : ℝ) : ℕ := ⌊(α - 1) * Real.log x / 100⌋₊
+
+/-- The size regime for the parameters: `(α − 1) log x ≥ 1000` and `λ + 1 ≤ (α − 1) log x/10⁴`. -/
+def TaoBig (α x : ℝ) : Prop := 0 < x ∧ 1000 ≤ (α - 1) * Real.log x ∧ lamP x + 1 ≤ (α - 1) * Real.log x / 10000
+
+theorem log_two_bounds : 69 / 100 < Real.log 2 ∧ Real.log 2 < 7 / 10 := by
+  constructor
+  · have := Real.log_two_gt_d9; linarith
+  · have := Real.log_two_lt_d9; linarith
+
+theorem log43_bounds : 1 / 4 ≤ Real.log (4 / 3 : ℝ) ∧ Real.log (4 / 3 : ℝ) ≤ 1 / 3 := by
+  constructor
+  · have := Real.one_sub_inv_le_log_of_pos (by norm_num : (0 : ℝ) < 4 / 3); norm_num at this ⊢; linarith
+  · have := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 4 / 3); norm_num at this ⊢; linarith
+
+theorem log_three_le : Real.log 3 ≤ 8 / 5 * Real.log 2 := by
+  have h : Real.log ((3 : ℝ) ^ 5) ≤ Real.log ((2 : ℝ) ^ 8) := Real.log_le_log (by norm_num) (by norm_num)
+  rw [Real.log_pow, Real.log_pow] at h
+  push_cast at h
+  linarith
+
+/-- The numeric facts behind every size hypothesis, in the regime `TaoBig`. -/
+theorem taoBig_facts {α β x : ℝ} (hα : 1 < α) (hα3 : α ^ 3 ≤ 201 / 200) (hβ : α ≤ β) (hβα : β * α ≤ α ^ 3)
+    (h : TaoBig α x) :
+    200000 ≤ Real.log x ∧ (α - 1) * Real.log x ≤ Real.log x / 200 ∧ (α - 1) * Real.log x ≤ (β - 1) * Real.log x ∧
+      (β * α - 1) * Real.log x ≤ Real.log x / 200 ∧ 0 ≤ lamP x ∧
+      (α - 1) * Real.log x / 100 - 1 < m0P α x ∧ (m0P α x : ℝ) ≤ (α - 1) * Real.log x / 100 ∧
+      Real.log x / (10 * Real.log 2) - 1 < n0P x ∧ (n0P x : ℝ) ≤ Real.log x / (10 * Real.log 2) ∧
+      (α - 1) * Real.log x ≤ β * (α - 1) * Real.log x := by
+  obtain ⟨hx, hs, hl⟩ := h
+  have hα1 : α - 1 ≤ 1 / 200 := by nlinarith [sq_nonneg (α - 1)]
+  have hu0 : 0 < Real.log x := by
+    by_contra hc; push Not at hc; nlinarith
+  have hs' : (α - 1) * Real.log x ≤ Real.log x / 200 := by nlinarith
+  have hl2 := log_two_bounds
+  have hlam0 : 0 ≤ lamP x := Real.rpow_nonneg hu0.le _
+  refine ⟨by nlinarith, hs', by nlinarith, ?_, hlam0, ?_, ?_, ?_, ?_, by nlinarith⟩
+  · have : β * α - 1 ≤ α ^ 3 - 1 := by linarith
+    have : β * α - 1 ≤ 1 / 200 := by linarith
+    nlinarith
+  · unfold m0P; have := Nat.lt_floor_add_one ((α - 1) * Real.log x / 100); linarith
+  · unfold m0P; refine Nat.floor_le (by positivity)
+  · unfold n0P; have := Nat.lt_floor_add_one (Real.log x / (10 * Real.log 2)); linarith
+  · unfold n0P; refine Nat.floor_le (div_nonneg hu0.le (by linarith))
+
+theorem log_Gam (x : ℝ) : Real.log ((2 : ℝ) ^ (lamP x + 1)) = (lamP x + 1) * Real.log 2 :=
+  Real.log_rpow (by norm_num) _
+
+theorem log_LamP (x : ℝ) : Real.log (LamP x) = Real.log 2 + 2 * ((lamP x + 1) * Real.log 2) := by
+  unfold LamP
+  rw [Real.log_mul (by norm_num) (by positivity), Real.log_pow, log_Gam]; push_cast; ring
+
+theorem log_GLam (x : ℝ) :
+    Real.log ((2 : ℝ) ^ (lamP x + 1) * LamP x) = Real.log 2 + 3 * ((lamP x + 1) * Real.log 2) := by
+  rw [Real.log_mul (by positivity) (by unfold LamP; positivity), log_Gam, log_LamP]; ring
+
+theorem LamP_pos (x : ℝ) : 0 < LamP x := by unfold LamP; positivity
+
+theorem one_le_GLam {x : ℝ} (h : 0 ≤ lamP x) : 1 ≤ (2 : ℝ) ^ (lamP x + 1) * LamP x := by
+  have h1 : (1 : ℝ) ≤ (2 : ℝ) ^ (lamP x + 1) := Real.one_le_rpow (by norm_num) (by linarith)
+  have : (1 : ℝ) ≤ LamP x := by unfold LamP; nlinarith
+  nlinarith
+
+section sizes
+variable {α β x : ℝ} (hα : 1 < α) (hα3 : α ^ 3 ≤ 201 / 200) (hβ : α ≤ β) (hβα : β * α ≤ α ^ 3) (h : TaoBig α x)
+include hα hα3 hβ hβα h
+
+theorem sz_m0 : 1 ≤ m0P α x := by
+  obtain ⟨-, hs, -⟩ := id h
+  have := (taoBig_facts hα hα3 hβ hβα h).2.2.2.2.2.1
+  have : (0 : ℝ) < m0P α x := by linarith
+  exact_mod_cast this
+
+theorem sz_hm : LamP x * ((2 : ℝ) ^ (lamP x + 1)) ^ 2 < (4 / 3 : ℝ) ^ m0P α x := by
+  obtain ⟨hx, hs, hl⟩ := id h
+  obtain ⟨-, -, -, -, hlam0, hm0, -⟩ := taoBig_facts hα hα3 hβ hβα h
+  obtain ⟨-, hl2⟩ := log_two_bounds
+  obtain ⟨hL, -⟩ := log43_bounds
+  rw [← Real.log_lt_log_iff (by unfold LamP; positivity) (by positivity), Real.log_mul (LamP_pos x).ne'
+    (by positivity), Real.log_pow, Real.log_pow, log_LamP, log_Gam]
+  push_cast
+  have e1 : (lamP x + 1) * Real.log 2 ≤ (α - 1) * Real.log x / 10000 * (7 / 10) :=
+    mul_le_mul hl hl2.le (Real.log_nonneg (by norm_num)) (by positivity)
+  have e2 : ((α - 1) * Real.log x / 100 - 1) * (1 / 4) ≤ (m0P α x : ℝ) * Real.log (4 / 3) := by
+    have : 0 ≤ (m0P α x : ℝ) := Nat.cast_nonneg _
+    nlinarith
+  nlinarith
+
+theorem sz_ha4 : (4 : ℝ) ^ n0P x ≤ x ^ β := by
+  obtain ⟨hx, -, -⟩ := id h
+  obtain ⟨hu, -, -, -, -, -, -, -, hn1, -⟩ := taoBig_facts hα hα3 hβ hβα h
+  obtain ⟨hl2a, -⟩ := log_two_bounds
+  rw [← Real.log_le_log_iff (by positivity) (by positivity), Real.log_pow, Real.log_rpow hx]
+  have h4 : Real.log 4 = 2 * Real.log 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]; push_cast; ring
+  rw [h4]
+  have : (n0P x : ℝ) * (2 * Real.log 2) ≤ Real.log x / 5 := by
+    have := mul_le_mul_of_nonneg_right hn1 (by linarith : (0 : ℝ) ≤ 2 * Real.log 2)
+    have e : Real.log x / (10 * Real.log 2) * (2 * Real.log 2) = Real.log x / 5 := by field_simp; ring
+    linarith
+  nlinarith
+
+theorem sz_h2m : (2 : ℝ) ^ (lamP x + 1) * LamP x * ((4 / 3 : ℝ) ^ (2 * m0P α x) * x) < x ^ β := by
+  obtain ⟨hx, hs, hl⟩ := id h
+  obtain ⟨hu, -, hsβ, -, hlam0, -, hm1, -⟩ := taoBig_facts hα hα3 hβ hβα h
+  obtain ⟨-, hl2⟩ := log_two_bounds
+  obtain ⟨-, hL⟩ := log43_bounds
+  rw [← Real.log_lt_log_iff (by unfold LamP; positivity) (by positivity), Real.log_mul (by unfold LamP; positivity)
+    (by positivity), log_GLam, Real.log_mul (by positivity) hx.ne', Real.log_pow, Real.log_rpow hx]
+  push_cast
+  have e1 : (lamP x + 1) * Real.log 2 ≤ (α - 1) * Real.log x / 10000 * (7 / 10) :=
+    mul_le_mul hl hl2.le (Real.log_nonneg (by norm_num)) (by positivity)
+  have e2 : 2 * (m0P α x : ℝ) * Real.log (4 / 3) ≤ 2 * ((α - 1) * Real.log x / 100) * (1 / 3) := by
+    have : 0 ≤ Real.log (4 / 3 : ℝ) := Real.log_nonneg (by norm_num)
+    have : 0 ≤ (m0P α x : ℝ) := Nat.cast_nonneg _
+    nlinarith
+  nlinarith
+
+theorem sz_hb : (2 : ℝ) ^ (lamP x + 1) * x ^ (β * α) ≤ (4 / 3 : ℝ) ^ n0P x * x := by
+  obtain ⟨hx, hs, hl⟩ := id h
+  obtain ⟨hu, hsu, -, hβu, hlam0, -, -, hn0, -⟩ := taoBig_facts hα hα3 hβ hβα h
+  obtain ⟨hl2a, hl2⟩ := log_two_bounds
+  obtain ⟨hL, -⟩ := log43_bounds
+  rw [← Real.log_le_log_iff (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
+    log_Gam, Real.log_rpow hx, Real.log_mul (by positivity) hx.ne', Real.log_pow]
+  have e1 : (lamP x + 1) * Real.log 2 ≤ (α - 1) * Real.log x / 10000 * (7 / 10) :=
+    mul_le_mul hl hl2.le (Real.log_nonneg (by norm_num)) (by positivity)
+  have hn : Real.log x / 7 - 1 ≤ (n0P x : ℝ) := by
+    have : Real.log x / 7 ≤ Real.log x / (10 * Real.log 2) :=
+      div_le_div_of_nonneg_left (by linarith) (by positivity) (by linarith)
+    linarith
+  have e2 : (Real.log x / 7 - 1) * (1 / 4) ≤ (n0P x : ℝ) * Real.log (4 / 3) := by
+    have : 0 ≤ Real.log x / 7 - 1 := by linarith
+    nlinarith
+  nlinarith
+
+theorem sz_ha2 : 2 ≤ x ^ β := by
+  obtain ⟨hx, -, -⟩ := id h
+  obtain ⟨hu, -⟩ := taoBig_facts hα hα3 hβ hβα h
+  obtain ⟨-, hl2⟩ := log_two_bounds
+  rw [← Real.log_le_log_iff (by norm_num) (by positivity), Real.log_rpow hx]
+  nlinarith
+
+theorem sz_hab : x ^ β + 2 ≤ x ^ (β * α) := by
+  obtain ⟨hx, hs, -⟩ := id h
+  obtain ⟨hu, -, -, -, -, -, -, -, -, hsb⟩ := taoBig_facts hα hα3 hβ hβα h
+  have ha2 := sz_ha2 hα hα3 hβ hβα h
+  have hsplit : x ^ (β * α) = x ^ β * x ^ (β * (α - 1)) := by
+    rw [← Real.rpow_add hx]; ring_nf
+  have h2 : 2 ≤ x ^ (β * (α - 1)) := by
+    obtain ⟨-, hl2⟩ := log_two_bounds
+    rw [← Real.log_le_log_iff (by norm_num) (by positivity), Real.log_rpow hx]
+    nlinarith
+  rw [hsplit]; nlinarith
+
+theorem sz_hMlo : 2 * 3 ^ n0P x ≤ (4 / 3 : ℝ) ^ m0P α x * x / LamP x := by
+  obtain ⟨hx, hs, hl⟩ := id h
+  obtain ⟨hu, -, -, -, hlam0, -, -, -, hn1, -⟩ := taoBig_facts hα hα3 hβ hβα h
+  obtain ⟨hl2a, hl2⟩ := log_two_bounds
+  rw [le_div_iff₀ (LamP_pos x), ← Real.log_le_log_iff (by unfold LamP; positivity) (by positivity),
+    Real.log_mul (by positivity) (LamP_pos x).ne', Real.log_mul (by norm_num) (by positivity), Real.log_pow,
+    log_LamP, Real.log_mul (by positivity) hx.ne', Real.log_pow]
+  have e1 : (lamP x + 1) * Real.log 2 ≤ (α - 1) * Real.log x / 10000 * (7 / 10) :=
+    mul_le_mul hl hl2.le (Real.log_nonneg (by norm_num)) (by positivity)
+  have e3 : (n0P x : ℝ) * Real.log 3 ≤ 4 * Real.log x / 25 := by
+    have h3 := log_three_le
+    have : (n0P x : ℝ) * Real.log 3 ≤ Real.log x / (10 * Real.log 2) * (8 / 5 * Real.log 2) :=
+      mul_le_mul hn1 h3 (Real.log_nonneg (by norm_num)) (by positivity)
+    have e : Real.log x / (10 * Real.log 2) * (8 / 5 * Real.log 2) = 4 * Real.log x / 25 := by field_simp; ring
+    linarith
+  have e4 : 0 ≤ (m0P α x : ℝ) * Real.log (4 / 3) := mul_nonneg (Nat.cast_nonneg _) (Real.log_nonneg (by norm_num))
+  nlinarith
+
+theorem sz_hlo : ((2 * m0P α x : ℕ) : ℝ) ≤
+    Real.log ((2 : ℝ) ^ (lamP x + 1) * LamP x * x ^ β / x) / Real.log (4 / 3) := by
+  obtain ⟨hx, hs, hl⟩ := id h
+  obtain ⟨hu, -, hsβ, -, hlam0, -, hm1, -⟩ := taoBig_facts hα hα3 hβ hβα h
+  obtain ⟨-, hL⟩ := log43_bounds
+  have hL0 : 0 < Real.log (4 / 3 : ℝ) := Real.log_pos (by norm_num)
+  rw [le_div_iff₀ hL0, Real.log_div (by unfold LamP; positivity) hx.ne', Real.log_mul (by unfold LamP; positivity)
+    (by positivity), log_GLam, Real.log_rpow hx]
+  push_cast
+  have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have e2 : 2 * (m0P α x : ℝ) * Real.log (4 / 3) ≤ 2 * ((α - 1) * Real.log x / 100) * (1 / 3) := by
+    have : 0 ≤ (m0P α x : ℝ) := Nat.cast_nonneg _
+    nlinarith
+  have : 0 ≤ (lamP x + 1) * Real.log 2 := by positivity
+  nlinarith
+
+theorem sz_hhi : Real.log (x ^ (β * α) / ((2 : ℝ) ^ (lamP x + 1) * LamP x) / x) / Real.log (4 / 3) ≤ n0P x := by
+  obtain ⟨hx, hs, hl⟩ := id h
+  obtain ⟨hu, -, -, hβu, hlam0, -, -, hn0, -⟩ := taoBig_facts hα hα3 hβ hβα h
+  obtain ⟨hl2a, hl2⟩ := log_two_bounds
+  obtain ⟨hL, -⟩ := log43_bounds
+  have hL0 : 0 < Real.log (4 / 3 : ℝ) := Real.log_pos (by norm_num)
+  rw [div_le_iff₀ hL0, Real.log_div (by unfold LamP; positivity) hx.ne', Real.log_div (by positivity)
+    (by unfold LamP; positivity), log_GLam, Real.log_rpow hx]
+  have hn : Real.log x / 7 - 1 ≤ (n0P x : ℝ) := by
+    have : Real.log x / 7 ≤ Real.log x / (10 * Real.log 2) :=
+      div_le_div_of_nonneg_left (by linarith) (by positivity) (by linarith)
+    linarith
+  have e2 : (Real.log x / 7 - 1) * (1 / 4) ≤ (n0P x : ℝ) * Real.log (4 / 3) := by
+    have : 0 ≤ Real.log x / 7 - 1 := by linarith
+    nlinarith
+  have : 0 ≤ (lamP x + 1) * Real.log 2 := by positivity
+  nlinarith
+
+theorem sz_hW0 : 0 < Real.log (x ^ (β * α) / x ^ β) / 2 - 1 / x ^ β := by
+  obtain ⟨hx, hs, -⟩ := id h
+  obtain ⟨hu, -, -, -, -, -, -, -, -, hsb⟩ := taoBig_facts hα hα3 hβ hβα h
+  have ha2 := sz_ha2 hα hα3 hβ hβα h
+  rw [Real.log_div (by positivity) (by positivity), Real.log_rpow hx, Real.log_rpow hx]
+  have : 1 / x ^ β ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) ha2
+  nlinarith
+
+theorem sz_hD2 : 2 * (2 * Real.log ((2 : ℝ) ^ (lamP x + 1) * LamP x) / Real.log (4 / 3) + 1 +
+      2 / Real.log (4 / 3) / x ^ β) ≤ 2 / Real.log (4 / 3) * (Real.log (x ^ (β * α) / x ^ β) / 2 - 1 / x ^ β) := by
+  obtain ⟨hx, hs, hl⟩ := id h
+  obtain ⟨hu, -, -, -, hlam0, -, -, -, -, hsb⟩ := taoBig_facts hα hα3 hβ hβα h
+  obtain ⟨-, hl2⟩ := log_two_bounds
+  obtain ⟨hL, hL3⟩ := log43_bounds
+  have hL0 : 0 < Real.log (4 / 3 : ℝ) := Real.log_pos (by norm_num)
+  have ha2 := sz_ha2 hα hα3 hβ hβα h
+  have hia : 1 / x ^ β ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) ha2
+  have hia0 : 0 < 1 / x ^ β := by positivity
+  rw [log_GLam, Real.log_div (x := x ^ (β * α)) (y := x ^ β) (by positivity) (by positivity), Real.log_rpow hx,
+    Real.log_rpow hx]
+  have e1 : (lamP x + 1) * Real.log 2 ≤ (α - 1) * Real.log x / 10000 * (7 / 10) :=
+    mul_le_mul hl hl2.le (Real.log_nonneg (by norm_num)) (by positivity)
+  -- multiply through by `log(4/3) > 0`
+  rw [← mul_le_mul_iff_of_pos_left hL0]
+  have l1 : Real.log (4 / 3) * (2 * (2 * (Real.log 2 + 3 * ((lamP x + 1) * Real.log 2)) / Real.log (4 / 3) + 1 +
+      2 / Real.log (4 / 3) / x ^ β)) =
+      4 * (Real.log 2 + 3 * ((lamP x + 1) * Real.log 2)) + 2 * Real.log (4 / 3) + 4 * (1 / x ^ β) := by
+    field_simp; ring
+  have l2 : Real.log (4 / 3) * (2 / Real.log (4 / 3) * ((β * α * Real.log x - β * Real.log x) / 2 - 1 / x ^ β)) =
+      (β * α * Real.log x - β * Real.log x) - 2 * (1 / x ^ β) := by
+    field_simp
+  rw [l1, l2]
+  have hba : β * α * Real.log x - β * Real.log x = β * (α - 1) * Real.log x := by ring
+  rw [hba]
+  nlinarith
+
+end sizes
 
 end Riemann.Collatz.Tao.First

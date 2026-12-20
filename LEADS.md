@@ -4314,3 +4314,13 @@ conflict. The fix, now in `pass_block_approx`: bound `Z` through the block, usin
 `Z ≤ log(4/3) + W·P(Dev) + ε = O(1)`. The `D` term becomes `O(λ/log x)`, and `λ = log^{0.6} x` works:
 `D/W₀ = O(log^{−0.4} x)`, `ε = B(P(Dev_k) + Osc) = O(λ(e^{−c log^{0.2} x} + 1/m₀))` (`prop114` with `A = 1`), and
 `(n₀ + 2)P(Dev) = O(log² x · e^{−c log^{0.2} x})`.
+
+## `586` — the size hypotheses hold in the regime `TaoBig`
+
+Every size hypothesis of `pass_block_approx` holds on both blocks (`β = α` and `β = α²`) under `TaoBig α x`. The crude
+constants suffice: `log 2 < 7/10`, `1/4 ≤ log(4/3) ≤ 1/3` and `log 3 ≤ (8/5) log 2` (from `3⁵ ≤ 2⁸`). Remaining for (1.20):
+1. `TaoBig α x` holds eventually: `λ + 1 = log^{3/5} x + 1 ≤ (α − 1) log x/10⁴` for large `x`.
+2. The error terms, with `B = 1 + 2 log Λ` (`cfun_le`, using `sz_hMlo` for the first term),
+   `ε = B(2n₀e^{−λ²/(32n₀)} + K/m₀)` (`Pr_dev_uniform` with `k·e^{−λ²/(32k)}` increasing in `k`, which needs `λ ≤ 4m₀`; then
+   `prop114` with `A = 1`), and `P(Dev)` from `plog_dev_le` with `k' = ⌊log x/2⌋`. Each should be `O(log^{−1/5} x)`.
+3. The triangle inequality between the blocks, then `Prop111` for `α` with `α³ ≤ 201/200`.

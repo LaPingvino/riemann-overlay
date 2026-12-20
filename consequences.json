@@ -212,7 +212,8 @@
   "collatz.windowLoc": "Window location: off Dev_{n0} with N ≥ 4^{n0}, Syr^{n−m0}N ∈ E' forces N ≤ ΓΛ(4/3)^n x and (4/3)^n x ≤ ΓΛN; and for ΓΛa ≤ (4/3)^n x ≤ b/(ΓΛ) the affine preimages of (v ∉ Dev, M ∈ E') lie in [a, b]",
   "collatz.passBlock": "P(Pass_x ∈ E) on a block [a,b] between #I(W^{−1}(Z−ε) − P(Dev)) and #R(1+δ)W^{−1}(Z+ε) + P(Dev), with R, I the steps n ∈ [2m0, n0] where (4/3)^n x lies within ΓΛ of the block; only size and error hypotheses remain",
   "collatz.passApprox": "Approximation from the block sandwich: with both step counts within D of κW (κ = 2/log(4/3), W ≈ log(b/a)/2 ± 1/a, counts ≈ log(b/a)/log(4/3) ± (2 log G/log(4/3) + 1)), |P(Pass ∈ E) − κZ| ≤ κ(ε + δ(B+ε)) + D(1+δ)(B+ε)/W + (1 + R_max)P(Dev)",
-  "collatz.passBlockApprox": "One block of Prop 5.2: under size hypotheses, |P_[a,b](Pass_x ∈ E) − (2/log(4/3)) Z| ≤ κ(ε + δ(B+ε)) + D(1+δ)(B+ε)/W0 + (n0+2) P(Dev), where Z = Zval x m0 Λ E does not depend on the block"
+  "collatz.passBlockApprox": "One block of Prop 5.2: under size hypotheses, |P_[a,b](Pass_x ∈ E) − (2/log(4/3)) Z| ≤ κ(ε + δ(B+ε)) + D(1+δ)(B+ε)/W0 + (n0+2) P(Dev), where Z = Zval x m0 Λ E does not depend on the block",
+  "collatz.taoSizes": "Tao's parameters λ = log^{3/5} x, Λ = 2Γ², n0 = ⌊log x/(10 log 2)⌋, m0 = ⌊(α−1) log x/100⌋ satisfy every size hypothesis of pass_block_approx on each block [x^β, x^{βα}] (α ≤ β, βα ≤ α³ ≤ 201/200) once (α−1) log x ≥ 1000 and λ + 1 ≤ (α−1) log x/10⁴"
  },
  "edges": [
   {
@@ -1462,6 +1463,13 @@
    ],
    "to": "collatz.passBlockApprox",
    "lean": "Riemann.CollatzTaoPass:pass_block_approx"
+  },
+  {
+   "from": [
+    "collatz.passBlockApprox"
+   ],
+   "to": "collatz.taoSizes",
+   "lean": "Riemann.CollatzTaoPass:sz_hD2"
   }
  ]
 }

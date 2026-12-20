@@ -4305,3 +4305,12 @@ the same `λ, Λ, m₀, n₀` (so the same `Z`), then use the triangle inequalit
   (`α³ − 1 < log(4/3)/(10 log 2) ≈ 0.0415`).
 * Errors: `B = 1 + 2 log Λ` (`cfun_le`, first term `≤ 1`), `ε` from `Pr_dev_uniform` and `prop114`,
   `δ ≤ 2·3^{n₀}Λ/x`, `D/W₀ = O(log^{0.6} x/log x)`, `(n₀ + 2)P(Dev)` from `plog_dev_le`. All are `O(log^{−c} x)`.
+
+## `585` — correction to `584`: `Z ≤ B` was too lossy
+
+`LEADS 584` said all error terms are `O(log^{−c} x)`. That was wrong for `D(1 + δ)(B + ε)/W₀`. With `B ≍ log Λ ≍ λ` and
+`D ≍ λ`, the term is `≍ λ²/log x`. `P(Dev) ≤ 2n₀e^{−λ²/(32n₀)}` needs `λ² ≫ log x · log log x`, so the two requirements
+conflict. The fix, now in `pass_block_approx`: bound `Z` through the block, using `#I ≥ κW/2` (when `2D ≤ κW₀`) and `P ≤ 1`, so
+`Z ≤ log(4/3) + W·P(Dev) + ε = O(1)`. The `D` term becomes `O(λ/log x)`, and `λ = log^{0.6} x` works:
+`D/W₀ = O(log^{−0.4} x)`, `ε = B(P(Dev_k) + Osc) = O(λ(e^{−c log^{0.2} x} + 1/m₀))` (`prop114` with `A = 1`), and
+`(n₀ + 2)P(Dev) = O(log² x · e^{−c log^{0.2} x})`.

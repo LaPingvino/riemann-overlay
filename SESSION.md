@@ -24789,3 +24789,20 @@ pieces of `580`–`583` are combined into one theorem per block.
 
 **Might-mean:** (1.20) follows from `First.pass_block_approx` on both blocks once the parameters are fixed. `LEADS 584` lists
 the size and error checks.
+
+## 585 — (1.20): `pass_block_approx` bounds `Z` through the block
+
+**Piece (Joop, 2026-12-20).** `/loop` "continue until Tao formalized". `584` was pushed as `fb61322`. While planning the
+parameters, I found that the error term of `584` was too large for the planned parameters. It carried `D·B/W₀ ≍ λ²/log x`,
+while the deviation bound wants `λ² ≫ log x · log log x`. `LEADS 585` records the correction.
+
+**Changed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms.
+* `First.pass_block_approx` drops `0 ≤ B` and gains `2D ≤ κW₀`. `Z` is bounded by `Z₁ = log(4/3) + (log(b/a)/2 + 1/a)P(Dev) + ε`,
+  from the lower half of the sandwich, `#I ≥ κW/2` and `Plog_le_one`. `Z₁` replaces `B` in the error term. `B` now appears
+  only inside `ε`, where it multiplies `P(Dev_k) + Osc`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** with `λ = log^{0.6} x`, each term of `First.pass_block_approx` is `O(log^{−c} x)` (`LEADS 585`).

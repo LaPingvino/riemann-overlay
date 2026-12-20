@@ -89,6 +89,8 @@ Props 1.9 and 1.14, comes later.
   `|P − κZ| ≤ κ(ε + δ(B + ε)) + D(1 + δ)(B + ε)/W + (1 + R_max)P(Dev)` when both counts are within `D` of `κW`).
 * `584`: `Zval_nonneg`, `Zval_le` (`Z ≤ B`, as an average of `c`), and **`pass_block_approx`** (one block:
   `|P(Pass ∈ E) − κZ| ≤ κ(ε + δ(B + ε)) + D(1 + δ)(B + ε)/W₀ + (n₀ + 2)P(Dev)`, with `Z` independent of the block).
+* `585`: `pass_block_approx` restated. `Z` is now bounded through the block itself (`Z ≤ log(4/3) + W·P(Dev) + ε`, from the
+  lower half of the sandwich and `P ≤ 1`, given `2D ≤ κW₀`) instead of by the sup bound `B` on `c`.
 -/
 
 open Finset
@@ -3215,8 +3217,9 @@ theorem Zval_le {x Λ B : ℝ} {m0 k : ℕ} {E : Set ℕ} (h : m0 ≤ k) (hB0 : 
 
 open Classical in
 /-- **One block of Prop 5.2**: under the size hypotheses of `First.pass_block`, with `G = 2^{λ+1}Λ`, `κ = 2/log(4/3)`,
-`δ = 2·3^{n₀}Λ/((4/3)^{m₀}x)`, `D = 2 log G/log(4/3) + 1 + κ/a` and `W₀ = log(b/a)/2 − 1/a > 0`,
-`|P(Pass_x ∈ E) − κZ| ≤ κ(ε + δ(B + ε)) + D(1 + δ)(B + ε)/W₀ + (n₀ + 2)P(Dev_{n₀})`. -/
+`δ = 2·3^{n₀}Λ/((4/3)^{m₀}x)`, `D = 2 log G/log(4/3) + 1 + κ/a`, `W₀ = log(b/a)/2 − 1/a > 0` and `2D ≤ κW₀`,
+`|P(Pass_x ∈ E) − κZ| ≤ κ(ε + δ(Z₁ + ε)) + D(1 + δ)(Z₁ + ε)/W₀ + (n₀ + 2)P(Dev_{n₀})`, where
+`Z₁ = log(4/3) + (log(b/a)/2 + 1/a)P(Dev_{n₀}) + ε` bounds `Z` through the lower half of the sandwich (`P ≤ 1`). -/
 theorem pass_block_approx {x lam Λ a b B ε : ℝ} {m0 n0 : ℕ} {E : Set ℕ}
     (hx : 0 < x) (hlam : 0 ≤ lam) (hm0 : 1 ≤ m0)
     (hΛ : 4 / 3 * ((2 : ℝ) ^ (lam + 1)) ^ 2 ≤ Λ) (hm : Λ * ((2 : ℝ) ^ (lam + 1)) ^ 2 < (4 / 3 : ℝ) ^ m0)
@@ -3226,12 +3229,14 @@ theorem pass_block_approx {x lam Λ a b B ε : ℝ} {m0 n0 : ℕ} {E : Set ℕ}
     (hlo : ((2 * m0 : ℕ) : ℝ) ≤ Real.log ((2 : ℝ) ^ (lam + 1) * Λ * a / x) / Real.log (4 / 3))
     (hhi : Real.log (b / ((2 : ℝ) ^ (lam + 1) * Λ) / x) / Real.log (4 / 3) ≤ n0)
     (hW0 : 0 < Real.log (b / a) / 2 - 1 / a)
-    (hB0 : 0 ≤ B) (hB : ∀ k ≤ n0, ∀ X, cfun x m0 Λ E k X ≤ B) (hε0 : 0 ≤ ε)
+    (hD2 : 2 * (2 * Real.log ((2 : ℝ) ^ (lam + 1) * Λ) / Real.log (4 / 3) + 1 + 2 / Real.log (4 / 3) / a) ≤
+      2 / Real.log (4 / 3) * (Real.log (b / a) / 2 - 1 / a))
+    (hB : ∀ k ≤ n0, ∀ X, cfun x m0 Λ E k X ≤ B) (hε0 : 0 ≤ ε)
     (hε : ∀ k (h : m0 ≤ k), k ≤ n0 → B * (Pr k (DevEv lam) + osc h (glaw k fun _ => True)) ≤ ε) :
     |Plog a b (fun N => Pass x N ∈ E) - 2 / Real.log (4 / 3) * Zval x m0 Λ E| ≤
-      2 / Real.log (4 / 3) * (ε + 2 * 3 ^ n0 * Λ / ((4 / 3 : ℝ) ^ m0 * x) * (B + ε)) +
+      2 / Real.log (4 / 3) * (ε + 2 * 3 ^ n0 * Λ / ((4 / 3 : ℝ) ^ m0 * x) * (Real.log (4 / 3) + (Real.log (b / a) / 2 + 1 / a) * Plog a b (fun N => DevEv lam (vvec n0 N)) + ε + ε)) +
         (2 * Real.log ((2 : ℝ) ^ (lam + 1) * Λ) / Real.log (4 / 3) + 1 + 2 / Real.log (4 / 3) / a) *
-          (1 + 2 * 3 ^ n0 * Λ / ((4 / 3 : ℝ) ^ m0 * x)) * (B + ε) / (Real.log (b / a) / 2 - 1 / a) +
+          (1 + 2 * 3 ^ n0 * Λ / ((4 / 3 : ℝ) ^ m0 * x)) * (Real.log (4 / 3) + (Real.log (b / a) / 2 + 1 / a) * Plog a b (fun N => DevEv lam (vvec n0 N)) + ε + ε) / (Real.log (b / a) / 2 - 1 / a) +
         ((n0 : ℝ) + 2) * Plog a b (fun N => DevEv lam (vvec n0 N)) := by
   set G := (2 : ℝ) ^ (lam + 1) * Λ with hG
   set L := Real.log (4 / 3 : ℝ) with hLdef
@@ -3287,26 +3292,35 @@ theorem pass_block_approx {x lam Λ a b B ε : ℝ} {m0 n0 : ℕ} {E : Set ℕ}
     rw [abs_le]; constructor <;> linarith
   have hδ0 : 0 ≤ δ := by positivity
   have hPd0 : 0 ≤ Pd := Plog_nonneg _ _ _
-  have hZB : Zval x m0 Λ E ≤ B := Zval_le (le_refl m0) hB0 (hB m0 (by
-    by_contra hc; push Not at hc
-    have : (4 : ℝ) ^ n0 < 4 ^ m0 := pow_lt_pow_right₀ (by norm_num) hc
-    have h43 : (4 / 3 : ℝ) ^ (2 * m0) * x ≤ G * ((4 / 3 : ℝ) ^ (2 * m0) * x) :=
-      le_mul_of_one_le_left (by positivity) hG1
-    have : (4 / 3 : ℝ) ^ (2 * m0) * x < a := by linarith
-    -- `a ≤ b` and `G b ≤ (4/3)^{n₀} x` force `(4/3)^{n₀} > (4/3)^{2m₀}`, hence `n₀ ≥ 2m₀ ≥ m₀`
-    have hbx : b ≤ (4 / 3 : ℝ) ^ n0 * x := le_trans (le_mul_of_one_le_left hb0.le hΓ1) hb
-    have : (4 / 3 : ℝ) ^ (2 * m0) < (4 / 3 : ℝ) ^ n0 := by
-      have := lt_of_lt_of_le this (by linarith : a ≤ b)
-      have := lt_of_lt_of_le this hbx
-      refine lt_of_mul_lt_mul_right this hx.le
-    have := (pow_lt_pow_iff_right₀ (by norm_num : (1 : ℝ) < 4 / 3)).mp this
-    omega))
+  have hZB : Zval x m0 Λ E ≤ L + (Real.log (b / a) / 2 + 1 / a) * Pd + ε := by
+    have hκW : 2 * D ≤ 2 / L * W := hD2.trans (mul_le_mul_of_nonneg_left hWW0 (by positivity))
+    have hcIpos : 2 / L * W / 2 ≤ (cI : ℝ) := by linarith [(abs_le.mp hDI).1]
+    have hWt : W * (W⁻¹ * (Zval x m0 Λ E - ε) - Pd) = (Zval x m0 Λ E - ε) - W * Pd := by
+      rw [mul_sub, ← mul_assoc, mul_inv_cancel₀ hW.ne', one_mul]
+    have hWtL : W * (W⁻¹ * (Zval x m0 Λ E - ε) - Pd) ≤ L := by
+      rcases le_or_gt (W⁻¹ * (Zval x m0 Λ E - ε) - Pd) 0 with h0 | h0
+      · have := mul_nonpos_of_nonneg_of_nonpos hW.le h0
+        linarith
+      · have h1 : 2 / L * W / 2 * (W⁻¹ * (Zval x m0 Λ E - ε) - Pd) ≤ 1 :=
+          (mul_le_mul_of_nonneg_right hcIpos h0.le).trans (hlow.trans (Plog_le_one _ _ _))
+        have e : 2 / L * W / 2 * (W⁻¹ * (Zval x m0 Λ E - ε) - Pd) =
+            W * (W⁻¹ * (Zval x m0 Λ E - ε) - Pd) / L := by ring
+        rw [e, div_le_one hL] at h1
+        refine h1
+    have hWPd : W * Pd ≤ (Real.log (b / a) / 2 + 1 / a) * Pd :=
+      mul_le_mul_of_nonneg_right (by linarith [hWn.2]) hPd0
+    linarith
   have h := approx_of_sandwich (P := Plog a b (fun N => Pass x N ∈ E)) (κ := 2 / L) (Pd := Pd)
     (Plog_nonneg _ _ _) (by positivity) hW (Zval_nonneg _ _ _ _) hZB hε0 hδ0 hPd0 (Nat.cast_nonneg _) hIR hRmax
     hDI hDR hlow hup
   have hD0 : 0 ≤ D := (abs_nonneg _).trans hDI
-  have hWdiv : D * (1 + δ) * (B + ε) / W ≤ D * (1 + δ) * (B + ε) / W0 :=
-    div_le_div_of_nonneg_left (by positivity) hW0 hWW0
+  have hWdiv : D * (1 + δ) * (L + (Real.log (b / a) / 2 + 1 / a) * Pd + ε + ε) / W ≤ D * (1 + δ) * (L + (Real.log (b / a) / 2 + 1 / a) * Pd + ε + ε) / W0 :=
+    div_le_div_of_nonneg_left (by
+      have hWup : 0 ≤ Real.log (b / a) / 2 + 1 / a := by
+        have : 0 < 1 / a := by positivity
+        linarith
+      have := mul_nonneg hWup hPd0
+      refine mul_nonneg (mul_nonneg hD0 (by linarith)) (by linarith)) hW0 hWW0
   have e2 : (1 + ((n0 : ℝ) + 1)) * Pd = ((n0 : ℝ) + 2) * Pd := by ring
   linarith
 

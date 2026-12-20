@@ -4333,3 +4333,13 @@ What is left is real analysis in `u = log x`:
    are `e^{−(3/16)u^{1/5}}` (since `λ²/(32n₀) ≥ (3/16)u^{1/5}` from `n₀ ≤ u/6`), `(16/27)^{n₀}`, `16^{n₀}/x^β` and `δ`, each
    below `u^{−3}` eventually.
 3. `TaoBig α x` eventually. Then (1.20) with `c = 2/5`, and `Prop111` together with `eq119`.
+
+## `588` — one block with an explicit rate; regime conditions remain
+
+`tao_block` needs, for large `x` (with `u = log x`):
+1. `TaoBig α x`: `1000 ≤ (α − 1)u` and `u^{3/5} + 1 ≤ (α − 1)u/10⁴`.
+2. `2n₀e^{−λ²/(32n₀)} ≤ 1/(3u²)`. Use `λ²/(32n₀) ≥ (3/16)u^{1/5}` and `e^{−t} ≤ N!/t^N`.
+3. `2·16^{n₀}/x + 2(16/27)^{n₀} ≤ 1/(3u²)`. Here `16^{n₀} ≤ x^{2/5}` and `(16/27)^{n₀} ≤ e^{−n₀/2}`, with `n₀ ≥ u/7 − 1`.
+4. `δ = 2·3^{n₀}Λ/((4/3)^{m₀}x) ≤ 1/u`. Here `3^{n₀} ≤ x^{4/25}` and `Λ = exp(O(u^{3/5}))`.
+5. `(λ + 2)(1/u² + 200K/((α − 1)u)) ≤ 1/9`.
+Then `(λ + 2)/((α − 1)u) ≤ 3u^{−2/5}/(α − 1)`, and the triangle inequality gives (1.20) with `c = 2/5`.

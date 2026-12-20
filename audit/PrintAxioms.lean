@@ -583,3 +583,5 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.First.tao_hB
 #print axioms Riemann.Collatz.Tao.First.tao_hε
 #print axioms Riemann.Collatz.Tao.First.tao_Pd
+-- 588: one block for Tao's parameters
+#print axioms Riemann.Collatz.Tao.First.tao_block

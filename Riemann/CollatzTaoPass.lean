@@ -96,6 +96,8 @@ Props 1.9 and 1.14, comes later.
   (`sz_m0`, `sz_hm`, `sz_ha4`, `sz_h2m`, `sz_hb`, `sz_ha2`, `sz_hab`, `sz_hMlo`, `sz_hlo`, `sz_hhi`, `sz_hW0`, `sz_hD2`).
 * `587`: `tao_hB` (`c ≤ 1 + 2 log Λ`), `tao_lam_le` (`λ ≤ 4m₀`), `dev_tail_mono`, **`tao_hε`** (`ε = B(2n₀e^{−λ²/(32n₀)} + K/m₀)`
   with `K` from Prop 1.14) and **`tao_Pd`** (`P(Dev_{n₀}) ≤ 2n₀e^{−λ²/(32n₀)} + 2·16^{n₀}/(aW) + 2(16/27)^{n₀}`).
+* `588`: `block_arith` and **`tao_block`** (an absolute `K` such that, in the regime `TaoBig` plus four smallness conditions,
+  each block has `|P(Pass ∈ E) − κZ| ≤ (600 + 4800K)(λ + 2)/((α − 1) log x)`).
 -/
 
 open Finset
@@ -3705,5 +3707,190 @@ theorem tao_Pd {α β x : ℝ} (hα : 1 < α) (hα3 : α ^ 3 ≤ 201 / 200) (hβ
     rw [pow_mul, ← mul_pow]; norm_num
   rw [e] at this
   refine this
+
+/-! ## (1.20): one block for Tao's parameters, with an explicit rate (`SESSION 588`) -/
+
+/-- The arithmetic behind `tao_block`. -/
+theorem block_arith {κ ε δ Zb D W0 n Pd ℓ s u K : ℝ} (hκ : κ ≤ 8) (hε0 : 0 ≤ ε)
+    (hε : ε ≤ 3 * ((ℓ + 2) * (1 / u ^ 2 + 200 * K / s))) (hδ0 : 0 ≤ δ) (hδ : δ ≤ 1 / u) (hZb0 : 0 ≤ Zb) (hZb : Zb ≤ 2)
+    (hD0 : 0 ≤ D) (hD : D ≤ 28 * (ℓ + 1)) (hW0 : s / 4 ≤ W0) (hT3 : (n + 2) * Pd ≤ 1 / u) (hs : 0 < s) (hsu : s ≤ u)
+    (hℓ : 0 ≤ ℓ) (hK : 0 ≤ K) (hu : 1 ≤ u) :
+    κ * (ε + δ * Zb) + D * (1 + δ) * Zb / W0 + (n + 2) * Pd ≤ (600 + 4800 * K) * (ℓ + 2) / s := by
+  have hu0 : 0 < u := by linarith
+  have hW0p : 0 < W0 := by linarith
+  have hδ1 : δ ≤ 1 := hδ.trans (by rw [div_le_one hu0]; linarith)
+  set r := (ℓ + 2) / s with hr
+  have hr0 : 0 ≤ r := by positivity
+  have hinvu : 1 / u ≤ r := by
+    rw [hr, div_le_div_iff₀ hu0 hs]; nlinarith
+  have hu2 : 1 / u ^ 2 ≤ 1 / u := one_div_le_one_div_of_le hu0 (by nlinarith)
+  have hℓu : (ℓ + 2) * (1 / u) ≤ (ℓ + 2) * r := mul_le_mul_of_nonneg_left hinvu (by linarith)
+  have h1 : (ℓ + 2) * (1 / u ^ 2) ≤ r := by
+    have : (ℓ + 2) * (1 / u ^ 2) ≤ (ℓ + 2) * (1 / u) := mul_le_mul_of_nonneg_left hu2 (by linarith)
+    have e : (ℓ + 2) * (1 / u) = (ℓ + 2) / u := by ring
+    have : (ℓ + 2) / u ≤ r := by rw [hr]; refine div_le_div_of_nonneg_left (by linarith) hs hsu
+    linarith
+  have hK2 : (ℓ + 2) * (200 * K / s) = 200 * K * r := by rw [hr]; ring
+  have he1 : (ℓ + 2) * (1 / u ^ 2 + 200 * K / s) ≤ r + 200 * K * r := by rw [mul_add, hK2]; linarith
+  have T1 : κ * (ε + δ * Zb) ≤ 8 * (3 * (r + 200 * K * r) + 2 * r) := by
+    have hδZ : δ * Zb ≤ 1 / u * 2 := mul_le_mul hδ hZb hZb0 (by positivity)
+    calc κ * (ε + δ * Zb) ≤ 8 * (ε + δ * Zb) := mul_le_mul_of_nonneg_right hκ (by positivity)
+      _ ≤ 8 * (3 * (r + 200 * K * r) + 2 * r) := by
+          refine mul_le_mul_of_nonneg_left ?_ (by norm_num); nlinarith
+  have T2 : D * (1 + δ) * Zb / W0 ≤ 448 * r := by
+    have hnum : D * (1 + δ) * Zb ≤ 28 * (ℓ + 1) * 2 * 2 :=
+      mul_le_mul (mul_le_mul hD (by linarith) (by linarith) (by positivity)) hZb hZb0 (by positivity)
+    calc D * (1 + δ) * Zb / W0 ≤ 28 * (ℓ + 1) * 2 * 2 / W0 := div_le_div_of_nonneg_right hnum hW0p.le
+      _ ≤ 28 * (ℓ + 1) * 2 * 2 / (s / 4) := div_le_div_of_nonneg_left (by positivity) (by positivity) hW0
+      _ = 448 * ((ℓ + 1) / s) := by field_simp; ring
+      _ ≤ 448 * r := by
+          refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
+          rw [hr]; refine div_le_div_of_nonneg_right (by linarith) hs.le
+  have e : (600 + 4800 * K) * (ℓ + 2) / s = (600 + 4800 * K) * r := by rw [hr]; ring
+  rw [e]
+  have : 0 ≤ K * r := mul_nonneg hK hr0
+  nlinarith
+
+/-- **One block for Tao's parameters**: there is an absolute `K ≥ 0` (from Prop 1.14) such that, in the regime `TaoBig α x`
+plus four smallness conditions, each block `[x^β, x^{βα}]` has
+`|P(Pass_x ∈ E) − κZ| ≤ (600 + 4800K)(λ + 2)/((α − 1) log x)`, with `Z` independent of the block. -/
+theorem tao_block : ∃ K : ℝ, 0 ≤ K ∧ ∀ {α β x : ℝ}, 1 < α → α ^ 3 ≤ 201 / 200 → α ≤ β → β * α ≤ α ^ 3 →
+    TaoBig α x →
+    2 * (n0P x : ℝ) * Real.exp (-(lamP x ^ 2 / (32 * n0P x))) ≤ 1 / (3 * Real.log x ^ 2) →
+    2 * (16 : ℝ) ^ n0P x / x + 2 * (16 / 27 : ℝ) ^ n0P x ≤ 1 / (3 * Real.log x ^ 2) →
+    2 * 3 ^ n0P x * LamP x / ((4 / 3 : ℝ) ^ m0P α x * x) ≤ 1 / Real.log x →
+    (lamP x + 2) * (1 / Real.log x ^ 2 + 200 * K / ((α - 1) * Real.log x)) ≤ 1 / 9 →
+    ∀ E : Set ℕ, |Plog (x ^ β) (x ^ (β * α)) (fun N => Pass x N ∈ E) -
+      2 / Real.log (4 / 3) * Zval x (m0P α x) (LamP x) E| ≤
+      (600 + 4800 * K) * (lamP x + 2) / ((α - 1) * Real.log x) := by
+  obtain ⟨K, hK0, hKε⟩ := tao_hε
+  refine ⟨K, hK0, fun {α β x} hα hα3 hβ hβα h hR2 hR3 hR4 hR5 E => ?_⟩
+  obtain ⟨hx, hs, hl⟩ := id h
+  obtain ⟨hu, hsu, hsβ, hβu, hlam0, hm0, hm1, hn0, hn1, hsb⟩ := taoBig_facts hα hα3 hβ hβα h
+  obtain ⟨hl2a, hl2⟩ := log_two_bounds
+  obtain ⟨hL4, hL3⟩ := log43_bounds
+  set u := Real.log x with hudef
+  set s := (α - 1) * u with hsdef
+  set ℓ := lamP x with hℓ
+  set L := Real.log (4 / 3 : ℝ) with hLdef
+  have hL0 : 0 < L := by linarith
+  have hu0 : 0 < u := by linarith
+  have hs0 : 0 < s := by linarith
+  have hsu' : s ≤ u := by linarith
+  have hΛ1 : 1 ≤ LamP x := by
+    have h1 : (1 : ℝ) ≤ (2 : ℝ) ^ (ℓ + 1) := Real.one_le_rpow (by norm_num) (by linarith)
+    have := one_le_pow₀ (n := 2) h1
+    unfold LamP; linarith
+  set B := 1 + 2 * Real.log (LamP x) with hBdef
+  set e := 2 * (n0P x : ℝ) * Real.exp (-(ℓ ^ 2 / (32 * n0P x))) with hedef
+  have he0 : 0 ≤ e := by positivity
+  have hm1' : (0 : ℝ) < m0P α x := by exact_mod_cast sz_m0 hα hα3 hβ hβα h
+  set ε := B * (e + K / m0P α x) with hεdef
+  have hB0 : 1 ≤ B := by have := Real.log_nonneg hΛ1; linarith
+  have hBle : B ≤ 3 * (ℓ + 2) := by
+    rw [hBdef, log_LamP]
+    have : (ℓ + 1) * Real.log 2 ≤ (ℓ + 1) * (7 / 10) := mul_le_mul_of_nonneg_left hl2.le (by linarith)
+    linarith
+  have hKm : K / m0P α x ≤ 200 * K / s := by
+    have : s / 200 ≤ (m0P α x : ℝ) := by linarith
+    rw [show 200 * K / s = K / (s / 200) by field_simp]
+    refine div_le_div_of_nonneg_left hK0 (by positivity) this
+  set e1 := (ℓ + 2) * (1 / u ^ 2 + 200 * K / s) with he1
+  have hε0 : 0 ≤ ε := by positivity
+  have hεle : ε ≤ 3 * e1 := by
+    have h1 : e + K / m0P α x ≤ 1 / u ^ 2 + 200 * K / s := by
+      have : 1 / (3 * u ^ 2) ≤ 1 / u ^ 2 := one_div_le_one_div_of_le (by positivity) (by have := sq_nonneg u; linarith)
+      linarith
+    calc ε ≤ 3 * (ℓ + 2) * (e + K / m0P α x) := mul_le_mul_of_nonneg_right hBle (by positivity)
+      _ ≤ 3 * (ℓ + 2) * (1 / u ^ 2 + 200 * K / s) := mul_le_mul_of_nonneg_left h1 (by positivity)
+      _ = 3 * e1 := by rw [he1]; ring
+  have hε3 : ε ≤ 1 / 3 := by linarith
+  -- the block
+  have ha2 := sz_ha2 hα hα3 hβ hβα h
+  have hlogba : Real.log (x ^ (β * α) / x ^ β) = β * (α - 1) * u := by
+    rw [Real.log_div (by positivity) (by positivity), Real.log_rpow hx, Real.log_rpow hx]; ring
+  have hia : 1 / x ^ β ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) ha2
+  have hia0 : 0 < 1 / x ^ β := by positivity
+  set W0 := Real.log (x ^ (β * α) / x ^ β) / 2 - 1 / x ^ β with hW0def
+  have hW0 : s / 4 ≤ W0 := by rw [hW0def, hlogba]; linarith
+  -- `P(Dev)`
+  have hPd := tao_Pd hα hα3 hβ hβα h
+  set Pd := Plog (x ^ β) (x ^ (β * α)) (fun N => DevEv ℓ (vvec (n0P x) N)) with hPddef
+  have hPd0 : 0 ≤ Pd := Plog_nonneg _ _ _
+  have hWn := abs_le.mp (oddSet_mass_near ha2 (sz_hab hα hα3 hβ hβα h))
+  set W := ∑ N ∈ oddSet (x ^ β) (x ^ (β * α)), 1 / (N : ℝ) with hWdef
+  have hW1 : 1 ≤ W := by
+    have : W0 ≤ W := by rw [hW0def]; linarith [hWn.1]
+    linarith
+  have hxβ : x ≤ x ^ β := by
+    have hx1 : 1 ≤ x := by
+      by_contra hc; push Not at hc
+      have := Real.log_nonpos hx.le hc.le; linarith
+    calc x = x ^ (1 : ℝ) := (Real.rpow_one x).symm
+      _ ≤ x ^ β := Real.rpow_le_rpow_of_exponent_le hx1 (by linarith)
+  have h16 : (16 : ℝ) ^ n0P x / (x ^ β * W) ≤ (16 : ℝ) ^ n0P x / x := by
+    refine div_le_div_of_nonneg_left (by positivity) hx ?_
+    calc x ≤ x ^ β := hxβ
+      _ ≤ x ^ β * W := le_mul_of_one_le_right (by positivity) hW1
+  have hPdle : Pd ≤ 2 / (3 * u ^ 2) := by
+    have : Pd ≤ e + 2 * ((16 : ℝ) ^ n0P x / x) + 2 * (16 / 27 : ℝ) ^ n0P x := by linarith
+    have e2 : 2 / (3 * u ^ 2) = 1 / (3 * u ^ 2) + 1 / (3 * u ^ 2) := by ring
+    rw [e2]
+    have : 2 * ((16 : ℝ) ^ n0P x / x) = 2 * (16 : ℝ) ^ n0P x / x := by ring
+    linarith
+  have hWup : Real.log (x ^ (β * α) / x ^ β) / 2 + 1 / x ^ β ≤ u := by
+    rw [hlogba]
+    have e : β * (α - 1) * u = (β * α - 1) * u - (β - 1) * u := by ring
+    have : 0 ≤ (β - 1) * u := mul_nonneg (by linarith) hu0.le
+    linarith
+  have hWupPd : (Real.log (x ^ (β * α) / x ^ β) / 2 + 1 / x ^ β) * Pd ≤ 1 / 3 := by
+    calc (Real.log (x ^ (β * α) / x ^ β) / 2 + 1 / x ^ β) * Pd ≤ u * (2 / (3 * u ^ 2)) :=
+          mul_le_mul hWup hPdle hPd0 hu0.le
+      _ = 2 / (3 * u) := by field_simp
+      _ ≤ 1 / 3 := by rw [div_le_div_iff₀ (by positivity) (by norm_num)]; linarith
+  set Zb := L + (Real.log (x ^ (β * α) / x ^ β) / 2 + 1 / x ^ β) * Pd + ε + ε with hZbdef
+  have hZb0 : 0 ≤ Zb := by
+    have : 0 ≤ (Real.log (x ^ (β * α) / x ^ β) / 2 + 1 / x ^ β) * Pd := mul_nonneg (by rw [hlogba]; linarith) hPd0
+    linarith
+  have hZb : Zb ≤ 2 := by linarith
+  -- `δ`, `D`
+  set δ := 2 * 3 ^ n0P x * LamP x / ((4 / 3 : ℝ) ^ m0P α x * x) with hδdef
+  have hδ0 : 0 ≤ δ := by have := LamP_pos x; positivity
+  have hδ1 : δ ≤ 1 / u := hR4
+  have hδ1' : δ ≤ 1 := hδ1.trans (by rw [div_le_one hu0]; linarith)
+  set D := 2 * Real.log ((2 : ℝ) ^ (ℓ + 1) * LamP x) / L + 1 + 2 / L / x ^ β with hDdef
+  have hlG0 : 0 ≤ Real.log ((2 : ℝ) ^ (ℓ + 1) * LamP x) := Real.log_nonneg (one_le_GLam hlam0)
+  have hκ : 2 / L ≤ 8 := by rw [div_le_iff₀ hL0]; linarith
+  have hκ0 : 0 ≤ 2 / L := by positivity
+  have hD0 : 0 ≤ D := by positivity
+  have hD : D ≤ 28 * (ℓ + 1) := by
+    have h1 : 2 * Real.log ((2 : ℝ) ^ (ℓ + 1) * LamP x) / L ≤ 8 * Real.log ((2 : ℝ) ^ (ℓ + 1) * LamP x) := by
+      rw [div_le_iff₀ hL0]
+      have := mul_le_mul_of_nonneg_left hL4 hlG0
+      linarith
+    have h2 : Real.log ((2 : ℝ) ^ (ℓ + 1) * LamP x) ≤ 7 / 10 + 3 * ((ℓ + 1) * (7 / 10)) := by
+      rw [log_GLam]
+      have : (ℓ + 1) * Real.log 2 ≤ (ℓ + 1) * (7 / 10) := mul_le_mul_of_nonneg_left hl2.le (by linarith)
+      linarith
+    have h3 : 2 / L / x ^ β ≤ 4 := by
+      rw [div_div, div_le_iff₀ (by positivity)]
+      have := mul_le_mul hL4 ha2 (by norm_num) hL0.le
+      linarith
+    linarith
+  -- assemble
+  have hmain := pass_block_approx (E := E) (B := B) (ε := ε) hx hlam0 (sz_m0 hα hα3 hβ hβα h)
+    (by unfold LamP; have := sq_nonneg ((2 : ℝ) ^ (ℓ + 1)); linarith) (sz_hm hα hα3 hβ hβα h) (sz_ha4 hα hα3 hβ hβα h)
+    (sz_h2m hα hα3 hβ hβα h) (sz_hb hα hα3 hβ hβα h) ha2 (sz_hab hα hα3 hβ hβα h) (sz_hMlo hα hα3 hβ hβα h)
+    (sz_hlo hα hα3 hβ hβα h) (sz_hhi hα hα3 hβ hβα h) (sz_hW0 hα hα3 hβ hβα h) (sz_hD2 hα hα3 hβ hβα h)
+    (tao_hB hα hα3 hβ hβα h) hε0 (fun k hk hkn => hKε hα hα3 hβ hβα h k hk hkn)
+  refine hmain.trans ?_
+  have T3 : ((n0P x : ℝ) + 2) * Pd ≤ 1 / u := by
+    have hn : (n0P x : ℝ) + 2 ≤ u := by
+      have : u / (10 * Real.log 2) ≤ u / 6 := div_le_div_of_nonneg_left hu0.le (by norm_num) (by linarith)
+      linarith
+    calc ((n0P x : ℝ) + 2) * Pd ≤ u * (2 / (3 * u ^ 2)) := mul_le_mul hn hPdle hPd0 hu0.le
+      _ = 2 / (3 * u) := by field_simp
+      _ ≤ 1 / u := by rw [div_le_div_iff₀ (by positivity) hu0]; linarith
+  refine block_arith hκ hε0 hεle hδ0 hδ1 hZb0 hZb hD0 hD hW0 T3 hs0 hsu' hlam0 hK0 (by linarith)
 
 end Riemann.Collatz.Tao.First

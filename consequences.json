@@ -214,7 +214,8 @@
   "collatz.passApprox": "Approximation from the block sandwich: with both step counts within D of κW (κ = 2/log(4/3), W ≈ log(b/a)/2 ± 1/a, counts ≈ log(b/a)/log(4/3) ± (2 log G/log(4/3) + 1)), |P(Pass ∈ E) − κZ| ≤ κ(ε + δ(B+ε)) + D(1+δ)(B+ε)/W + (1 + R_max)P(Dev)",
   "collatz.passBlockApprox": "One block of Prop 5.2: under size hypotheses, |P_[a,b](Pass_x ∈ E) − (2/log(4/3)) Z| ≤ κ(ε + δ(B+ε)) + D(1+δ)(B+ε)/W0 + (n0+2) P(Dev), where Z = Zval x m0 Λ E does not depend on the block",
   "collatz.taoSizes": "Tao's parameters λ = log^{3/5} x, Λ = 2Γ², n0 = ⌊log x/(10 log 2)⌋, m0 = ⌊(α−1) log x/100⌋ satisfy every size hypothesis of pass_block_approx on each block [x^β, x^{βα}] (α ≤ β, βα ≤ α³ ≤ 201/200) once (α−1) log x ≥ 1000 and λ + 1 ≤ (α−1) log x/10⁴",
-  "collatz.taoErrors": "Error terms for Tao's parameters: c ≤ B = 1 + 2 log Λ, ε = B(2n0 e^{−λ²/(32n0)} + K/m0) with K from Prop 1.14, and P(Dev_{n0}) ≤ 2n0 e^{−λ²/(32n0)} + 2·16^{n0}/(aW) + 2(16/27)^{n0} on each block"
+  "collatz.taoErrors": "Error terms for Tao's parameters: c ≤ B = 1 + 2 log Λ, ε = B(2n0 e^{−λ²/(32n0)} + K/m0) with K from Prop 1.14, and P(Dev_{n0}) ≤ 2n0 e^{−λ²/(32n0)} + 2·16^{n0}/(aW) + 2(16/27)^{n0} on each block",
+  "collatz.taoBlock": "One block for Tao's parameters: an absolute K with |P_[x^β, x^{βα}](Pass_x ∈ E) − (2/log(4/3)) Z| ≤ (600 + 4800K)(λ + 2)/((α − 1) log x) in the regime TaoBig plus four smallness conditions, Z independent of the block"
  },
  "edges": [
   {
@@ -1479,6 +1480,15 @@
    ],
    "to": "collatz.taoErrors",
    "lean": "Riemann.CollatzTaoPass:tao_hε"
+  },
+  {
+   "from": [
+    "collatz.passBlockApprox",
+    "collatz.taoSizes",
+    "collatz.taoErrors"
+   ],
+   "to": "collatz.taoBlock",
+   "lean": "Riemann.CollatzTaoPass:tao_block"
   }
  ]
 }

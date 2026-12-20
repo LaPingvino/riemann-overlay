@@ -222,6 +222,7 @@ true: each claim is unrefereed, and its status column says what has been built.
 | Tao Prop 1.14 near the top ((1.28) for 0.99n ≤ m ≤ n): Osc_{m,n}(Syrac(ℤ/3^n)) ≪_A n^{−A} | `prop114_high` (CollatzTaoMix) |
 | Tao Prop 1.14 (fine-scale mixing of Syrac): for every A, Osc_{m,n}(Syrac(ℤ/3^n)) ≪_A m^{−A} for 1 ≤ m ≤ n | `prop114` (CollatzTaoMix) |
 | Error terms for Tao's parameters: c ≤ B = 1 + 2 log Λ, ε = B(2n0 e^{−λ²/(32n0)} + K/m0) with K from Prop 1.14, and P(Dev_{n0}) ≤ 2n0 e^{−λ²/(32n0)} + 2·16^{n0}/(aW) + 2(16/27)^{n0} on each block | `tao_hε` (CollatzTaoPass) |
+| One block for Tao's parameters: an absolute K with \|P_[x^β, x^{βα}](Pass_x ∈ E) − (2/log(4/3)) Z\| ≤ (600 + 4800K)(λ + 2)/((α − 1) log x) in the regime TaoBig plus four smallness conditions, Z independent of the block | `tao_block` (CollatzTaoPass) |
 
 ## Proven in the literature, not formalised here
 

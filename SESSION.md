@@ -24848,3 +24848,21 @@ the error terms and the final comparison.
 
 **Might-mean:** every input of `First.pass_block_approx` is now explicit for Tao's parameters. `LEADS 587` covers the
 asymptotics in `u = log x`.
+
+## 588 — (1.20): one block for Tao's parameters, with an explicit rate
+
+**Piece (Joop, 2026-12-20).** `/loop` "continue until Tao formalized". `587` was pushed as `c4b898f`. The bounds of `586`–`587`
+are fed into `First.pass_block_approx`, and its error is simplified to one rate.
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* `block_arith`: the arithmetic step. With `κ ≤ 8`, `ε ≤ 3(λ + 2)(1/u² + 200K/s)`, `δ ≤ 1/u`, `0 ≤ Z₁ ≤ 2`, `D ≤ 28(λ + 1)`,
+  `W₀ ≥ s/4` and `(n₀ + 2)P(Dev) ≤ 1/u`, the error of `First.pass_block_approx` is at most `(600 + 4800K)(λ + 2)/s`.
+* **`tao_block`**: there is an absolute `K ≥ 0` (from `prop114`) such that, in the regime `First.TaoBig` with four smallness
+  conditions, each block `[x^β, x^{βα}]` with `α ≤ β` and `βα ≤ α³ ≤ 201/200` has
+  `|P(Pass ∈ E) − κZ| ≤ (600 + 4800K)(λ + 2)/((α − 1) log x)`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** (1.20) follows from `First.tao_block` once the regime holds for large `x`. `LEADS 588` lists the five conditions.

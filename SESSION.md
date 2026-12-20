@@ -24769,3 +24769,23 @@ comparison of the two blocks and the parameter choice.
 
 **Might-mean:** each block gives `κZ` up to an explicit error (`First.approx_of_sandwich`). `LEADS 583` covers the per-block
 theorem and the parameter choice.
+
+## 584 — (1.20): one block of Prop 5.2 as `|P − κZ| ≤ err`
+
+**Piece (Joop, 2026-12-20).** The user resumed the loop ("continue until Tao formalized"). `583` was pushed as `022df6c`. The
+pieces of `580`–`583` are combined into one theorem per block.
+
+**Placed in `Riemann/CollatzTaoPass.lean`.** Standard three axioms each.
+* `Zval_nonneg` and `Zval_le`: `0 ≤ Z`, and `Z ≤ B` when `c ≤ B` on `ℤ/3^k` for some `k ≥ m₀`. `Z` is an average of `c` against
+  `avgm` of the law (`First.sum_cfun_avgm`, `sum_abs_avgm_le`, `Pr_le_one`).
+* **`pass_block_approx`**: under the size hypotheses of `First.pass_block`, with the step range inside `[2m₀, n₀]` and
+  `W₀ = log(b/a)/2 − 1/a > 0`,
+  `|P(Pass ∈ E) − κZ| ≤ κ(ε + δ(B + ε)) + D(1 + δ)(B + ε)/W₀ + (n₀ + 2)P(Dev_{n₀})`, where `κ = 2/log(4/3)` and
+  `D = 2 log G/log(4/3) + 1 + κ/a`. `Z` depends on `x, m₀, Λ, E` but not on `[a, b]`.
+
+**Guards.** `lake build` exit 0. `statement_index` refreshed. `consequences.json` `--check` green. `session_gate` 16/16 green.
+
+**Ledger.** Unchanged.
+
+**Might-mean:** (1.20) follows from `First.pass_block_approx` on both blocks once the parameters are fixed. `LEADS 584` lists
+the size and error checks.

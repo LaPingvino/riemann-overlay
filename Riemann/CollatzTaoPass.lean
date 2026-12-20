@@ -87,6 +87,8 @@ Props 1.9 and 1.14, comes later.
 * `583`: `oddSet_mass_near` (`|W − log(b/a)/2| ≤ 1/a`), `card_inner_ge` and `card_outer_le` (the two step counts within
   `(2 log G)/log(4/3) + 1` of `log(b/a)/log(4/3)`), and **`approx_of_sandwich`** (the bounds of `pass_block` give
   `|P − κZ| ≤ κ(ε + δ(B + ε)) + D(1 + δ)(B + ε)/W + (1 + R_max)P(Dev)` when both counts are within `D` of `κW`).
+* `584`: `Zval_nonneg`, `Zval_le` (`Z ≤ B`, as an average of `c`), and **`pass_block_approx`** (one block:
+  `|P(Pass ∈ E) − κZ| ≤ κ(ε + δ(B + ε)) + D(1 + δ)(B + ε)/W₀ + (n₀ + 2)P(Dev)`, with `Z` independent of the block).
 -/
 
 open Finset
@@ -3187,5 +3189,125 @@ theorem approx_of_sandwich {P κ W Z B ε δ Pd D cI cR Rmax : ℝ} (hP : 0 ≤ 
       nlinarith
     have h5 : Pd ≤ (1 + Rmax) * Pd := by nlinarith
     linarith
+
+/-! ## (1.20): one block of Prop 5.2 as `|P − κZ| ≤ err` (`SESSION 584`) -/
+
+theorem Zval_nonneg (x : ℝ) (m0 : ℕ) (Λ : ℝ) (E : Set ℕ) : 0 ≤ Zval x m0 Λ E := by
+  unfold Zval
+  refine sum_nonneg fun M _ => div_nonneg (mul_nonneg (by positivity) (glaw_nonneg _ _ _)) (Nat.cast_nonneg _)
+
+/-- `Z ≤ B` whenever `c ≤ B` on `ℤ/3^k` for some `k ≥ m₀`: `Z` is an average of `c` (`First.sum_cfun_avgm`). -/
+theorem Zval_le {x Λ B : ℝ} {m0 k : ℕ} {E : Set ℕ} (h : m0 ≤ k) (hB0 : 0 ≤ B) (hB : ∀ X, cfun x m0 Λ E k X ≤ B) :
+    Zval x m0 Λ E ≤ B := by
+  rw [← sum_cfun_avgm h]
+  calc ∑ X, cfun x m0 Λ E k X * avgm h (glaw k fun _ => True) X
+      ≤ ∑ X, B * |avgm h (glaw k fun _ => True) X| := sum_le_sum fun X _ => by
+        calc cfun x m0 Λ E k X * avgm h (glaw k fun _ => True) X
+            ≤ cfun x m0 Λ E k X * |avgm h (glaw k fun _ => True) X| :=
+              mul_le_mul_of_nonneg_left (le_abs_self _) (cfun_nonneg _ _ _ _ _ _)
+          _ ≤ B * |avgm h (glaw k fun _ => True) X| := mul_le_mul_of_nonneg_right (hB X) (abs_nonneg _)
+    _ = B * ∑ X, |avgm h (glaw k fun _ => True) X| := by rw [mul_sum]
+    _ ≤ B * ∑ X, |glaw k (fun _ => True) X| := mul_le_mul_of_nonneg_left (sum_abs_avgm_le h _) hB0
+    _ = B * Pr k (fun _ => True) := by
+        rw [← sum_glaw]; congr 1; refine sum_congr rfl fun X _ => abs_of_nonneg (glaw_nonneg _ _ _)
+    _ ≤ B * 1 := mul_le_mul_of_nonneg_left (Pr_le_one _ _) hB0
+    _ = B := mul_one B
+
+open Classical in
+/-- **One block of Prop 5.2**: under the size hypotheses of `First.pass_block`, with `G = 2^{λ+1}Λ`, `κ = 2/log(4/3)`,
+`δ = 2·3^{n₀}Λ/((4/3)^{m₀}x)`, `D = 2 log G/log(4/3) + 1 + κ/a` and `W₀ = log(b/a)/2 − 1/a > 0`,
+`|P(Pass_x ∈ E) − κZ| ≤ κ(ε + δ(B + ε)) + D(1 + δ)(B + ε)/W₀ + (n₀ + 2)P(Dev_{n₀})`. -/
+theorem pass_block_approx {x lam Λ a b B ε : ℝ} {m0 n0 : ℕ} {E : Set ℕ}
+    (hx : 0 < x) (hlam : 0 ≤ lam) (hm0 : 1 ≤ m0)
+    (hΛ : 4 / 3 * ((2 : ℝ) ^ (lam + 1)) ^ 2 ≤ Λ) (hm : Λ * ((2 : ℝ) ^ (lam + 1)) ^ 2 < (4 / 3 : ℝ) ^ m0)
+    (ha4 : (4 : ℝ) ^ n0 ≤ a) (h2m : (2 : ℝ) ^ (lam + 1) * Λ * ((4 / 3 : ℝ) ^ (2 * m0) * x) < a)
+    (hb : (2 : ℝ) ^ (lam + 1) * b ≤ (4 / 3 : ℝ) ^ n0 * x) (ha2 : 2 ≤ a) (hab : a + 2 ≤ b)
+    (hMlo : 2 * 3 ^ n0 ≤ (4 / 3 : ℝ) ^ m0 * x / Λ)
+    (hlo : ((2 * m0 : ℕ) : ℝ) ≤ Real.log ((2 : ℝ) ^ (lam + 1) * Λ * a / x) / Real.log (4 / 3))
+    (hhi : Real.log (b / ((2 : ℝ) ^ (lam + 1) * Λ) / x) / Real.log (4 / 3) ≤ n0)
+    (hW0 : 0 < Real.log (b / a) / 2 - 1 / a)
+    (hB0 : 0 ≤ B) (hB : ∀ k ≤ n0, ∀ X, cfun x m0 Λ E k X ≤ B) (hε0 : 0 ≤ ε)
+    (hε : ∀ k (h : m0 ≤ k), k ≤ n0 → B * (Pr k (DevEv lam) + osc h (glaw k fun _ => True)) ≤ ε) :
+    |Plog a b (fun N => Pass x N ∈ E) - 2 / Real.log (4 / 3) * Zval x m0 Λ E| ≤
+      2 / Real.log (4 / 3) * (ε + 2 * 3 ^ n0 * Λ / ((4 / 3 : ℝ) ^ m0 * x) * (B + ε)) +
+        (2 * Real.log ((2 : ℝ) ^ (lam + 1) * Λ) / Real.log (4 / 3) + 1 + 2 / Real.log (4 / 3) / a) *
+          (1 + 2 * 3 ^ n0 * Λ / ((4 / 3 : ℝ) ^ m0 * x)) * (B + ε) / (Real.log (b / a) / 2 - 1 / a) +
+        ((n0 : ℝ) + 2) * Plog a b (fun N => DevEv lam (vvec n0 N)) := by
+  set G := (2 : ℝ) ^ (lam + 1) * Λ with hG
+  set L := Real.log (4 / 3 : ℝ) with hLdef
+  set W := ∑ N ∈ oddSet a b, 1 / (N : ℝ) with hWdef
+  set W0 := Real.log (b / a) / 2 - 1 / a with hW0def
+  set δ := 2 * 3 ^ n0 * Λ / ((4 / 3 : ℝ) ^ m0 * x) with hδdef
+  set Pd := Plog a b (fun N => DevEv lam (vvec n0 N)) with hPd
+  set D := 2 * Real.log G / L + 1 + 2 / L / a with hD
+  have hL : 0 < L := Real.log_pos (by norm_num)
+  have hΓ1 : (1 : ℝ) ≤ (2 : ℝ) ^ (lam + 1) := Real.one_le_rpow (by norm_num) (by linarith)
+  have hΛ1 : 1 ≤ Λ := by nlinarith
+  have hG1 : 1 ≤ G := by nlinarith
+  have ha0 : 0 < a := by linarith
+  have hb0 : 0 < b := by linarith
+  have hWn := abs_le.mp (oddSet_mass_near ha2 hab)
+  have hWW0 : W0 ≤ W := by rw [hW0def]; linarith [hWn.1]
+  have hW : 0 < W := lt_of_lt_of_le hW0 hWW0
+  obtain ⟨hlow, hup⟩ := pass_block (E := E) (B := B) (ε := ε) hx hlam hm0 hΛ hm ha4 h2m hb (by linarith) hMlo hB hε
+  set cI : ℕ := ((Icc (2 * m0) n0).filter fun n => (2 : ℝ) ^ (lam + 1) * Λ * a ≤ (4 / 3 : ℝ) ^ n * x ∧
+        (2 : ℝ) ^ (lam + 1) * Λ * ((4 / 3 : ℝ) ^ n * x) ≤ b).card with hcI
+  set cR : ℕ := ((Icc (2 * m0) n0).filter fun n => a ≤ (2 : ℝ) ^ (lam + 1) * Λ * ((4 / 3 : ℝ) ^ n * x) ∧
+          (4 / 3 : ℝ) ^ n * x ≤ (2 : ℝ) ^ (lam + 1) * Λ * b).card with hcR
+  have hIge := card_inner_ge (lo := 2 * m0) (hi := n0) hx (by linarith) ha0 hb0 hlo hhi
+  have hRle := card_outer_le (Icc (2 * m0) n0) hx hG1 ha0 (by linarith : a ≤ b)
+  have hIR : (cI : ℝ) ≤ cR := by
+    have : cI ≤ cR := card_le_card fun n hn => by
+      obtain ⟨h0, h1, h2⟩ := mem_filter.mp hn
+      have ht : 0 < (4 / 3 : ℝ) ^ n * x := by positivity
+      refine mem_filter.mpr ⟨h0, ?_, ?_⟩
+      · have : a ≤ G * a := le_mul_of_one_le_left ha0.le hG1
+        have : (4 / 3 : ℝ) ^ n * x ≤ G * ((4 / 3 : ℝ) ^ n * x) := le_mul_of_one_le_left ht.le hG1
+        linarith
+      · have : (4 / 3 : ℝ) ^ n * x ≤ G * ((4 / 3 : ℝ) ^ n * x) := le_mul_of_one_le_left ht.le hG1
+        have : b ≤ G * b := le_mul_of_one_le_left hb0.le hG1
+        linarith
+    exact_mod_cast this
+  have hRmax : (cR : ℝ) ≤ n0 + 1 := by
+    have : cR ≤ n0 + 1 := (card_filter_le _ _).trans (by rw [Nat.card_Icc]; omega)
+    exact_mod_cast this
+  have hκW1 : 2 / L * W ≤ Real.log (b / a) / L + 2 / L / a := by
+    have := mul_le_mul_of_nonneg_left hWn.2 (by positivity : (0 : ℝ) ≤ 2 / L)
+    have e : 2 / L * (Real.log (b / a) / 2 + 1 / a) = Real.log (b / a) / L + 2 / L / a := by field_simp
+    linarith
+  have hκW2 : Real.log (b / a) / L - 2 / L / a ≤ 2 / L * W := by
+    have := mul_le_mul_of_nonneg_left hWn.1 (by positivity : (0 : ℝ) ≤ 2 / L)
+    have e : 2 / L * (Real.log (b / a) / 2 - 1 / a) = Real.log (b / a) / L - 2 / L / a := by field_simp
+    linarith
+  have esplit1 : (Real.log (b / a) - 2 * Real.log G) / L = Real.log (b / a) / L - 2 * Real.log G / L := by ring
+  have esplit2 : (Real.log (b / a) + 2 * Real.log G) / L = Real.log (b / a) / L + 2 * Real.log G / L := by ring
+  have hDI : |(cI : ℝ) - 2 / L * W| ≤ D := by
+    rw [abs_le]; constructor <;> linarith
+  have hDR : |(cR : ℝ) - 2 / L * W| ≤ D := by
+    rw [abs_le]; constructor <;> linarith
+  have hδ0 : 0 ≤ δ := by positivity
+  have hPd0 : 0 ≤ Pd := Plog_nonneg _ _ _
+  have hZB : Zval x m0 Λ E ≤ B := Zval_le (le_refl m0) hB0 (hB m0 (by
+    by_contra hc; push Not at hc
+    have : (4 : ℝ) ^ n0 < 4 ^ m0 := pow_lt_pow_right₀ (by norm_num) hc
+    have h43 : (4 / 3 : ℝ) ^ (2 * m0) * x ≤ G * ((4 / 3 : ℝ) ^ (2 * m0) * x) :=
+      le_mul_of_one_le_left (by positivity) hG1
+    have : (4 / 3 : ℝ) ^ (2 * m0) * x < a := by linarith
+    -- `a ≤ b` and `G b ≤ (4/3)^{n₀} x` force `(4/3)^{n₀} > (4/3)^{2m₀}`, hence `n₀ ≥ 2m₀ ≥ m₀`
+    have hbx : b ≤ (4 / 3 : ℝ) ^ n0 * x := le_trans (le_mul_of_one_le_left hb0.le hΓ1) hb
+    have : (4 / 3 : ℝ) ^ (2 * m0) < (4 / 3 : ℝ) ^ n0 := by
+      have := lt_of_lt_of_le this (by linarith : a ≤ b)
+      have := lt_of_lt_of_le this hbx
+      refine lt_of_mul_lt_mul_right this hx.le
+    have := (pow_lt_pow_iff_right₀ (by norm_num : (1 : ℝ) < 4 / 3)).mp this
+    omega))
+  have h := approx_of_sandwich (P := Plog a b (fun N => Pass x N ∈ E)) (κ := 2 / L) (Pd := Pd)
+    (Plog_nonneg _ _ _) (by positivity) hW (Zval_nonneg _ _ _ _) hZB hε0 hδ0 hPd0 (Nat.cast_nonneg _) hIR hRmax
+    hDI hDR hlow hup
+  have hD0 : 0 ≤ D := (abs_nonneg _).trans hDI
+  have hWdiv : D * (1 + δ) * (B + ε) / W ≤ D * (1 + δ) * (B + ε) / W0 :=
+    div_le_div_of_nonneg_left (by positivity) hW0 hWW0
+  have e2 : (1 + ((n0 : ℝ) + 1)) * Pd = ((n0 : ℝ) + 2) * Pd := by ring
+  linarith
 
 end Riemann.Collatz.Tao.First

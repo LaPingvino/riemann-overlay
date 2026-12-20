@@ -196,6 +196,7 @@ them is a Beal counterexample.
 | Syrac weights sum to 1; `‖syracChar‖ ≤ 1` | proved (`461`) | `hasSum_weight`, `norm_syracChar_le` |
 | Tao's pairing identity and the `b = 3` cancellation `|G| = 2|cos|` | proved (`462`) | `chiT_pair`, `norm_pairSum_one`, `syracChar_eq_chiT` |
 | Tao Lemma 7.4: black points form triangles with white `R`-neighbourhoods (for an abstract phase field) | proved (`464`) | `black_triangle`, `claim_star` |
+| One block: `|P(Pass ∈ E) − κZ| ≤ err` with `Z` block-independent; `0 ≤ Z ≤ B` | proved (`584`) | `pass_block_approx`, `Zval_le`, `Zval_nonneg` |
 | `|W − log(b/a)/2| ≤ 1/a`; step counts `log(b/a)/log(4/3) ± (2 log G/log(4/3) + 1)`; sandwich ⇒ `|P − κZ| ≤ …` | proved (`583`) | `oddSet_mass_near`, `card_inner_ge`, `card_outer_le`, `approx_of_sandwich` |
 | Block bound with explicit index sets `{n : (4/3)^n x within ΓΛ of [a,b]}`; counting naturals in real intervals | proved (`582`) | `pass_block`, `card_le_of_mem_Icc_real`, `card_ge_of_Icc_real`, `le_pow43_iff` |
 | Where window events sit (`N ≍ (4/3)^n x` up to `ΓΛ`); preimage window for `ΓΛa ≤ (4/3)^n x ≤ b/(ΓΛ)` | proved (`581`) | `window_location`, `preimage_window`, `pow_bounds_of_not_dev` |

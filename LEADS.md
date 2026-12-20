@@ -4294,3 +4294,14 @@ With `κ = 2/log(4/3)` and `G = ΓΛ`, `oddSet_mass_near` together with `card_in
 `cfun_le`). Next, one theorem per block, `|P_block(Pass ∈ E) − κZ| ≤ err(x)`, with `Z` independent of the block. Then (1.20)
 follows from the triangle inequality, once the parameters are chosen so that `err(x) ≤ C log^{−c} x`:
 `λ ≍ log^{0.6} x`, `Λ = (4/3)Γ²·2`, `m₀ ≍ (α−1) log x/100`, `n₀ = ⌊log x/(10 log 2)⌋`.
+
+## `584` — the per-block theorem holds; the parameters remain
+
+`pass_block_approx` is stated for a general block `[a, b]`. For (1.20), apply it to `[x^α, x^{α²}]` and `[x^{α²}, x^{α³}]` with
+the same `λ, Λ, m₀, n₀` (so the same `Z`), then use the triangle inequality. What is left is real analysis on the parameters:
+* `λ = log^{0.6} x`, `Λ = (8/3)·4^{λ+1}` (so `hΛ` holds with room), `G = 2^{λ+1}Λ = exp(O(log^{0.6} x))`.
+* `m₀ = ⌊(α−1) log x/100⌋` and `n₀ = ⌊log x/(10 log 2)⌋`. Check `hm`, `ha4`, `h2m`, `hb`, `hMlo`, `hlo`, `hhi`, `hW0` for
+  large `x`. The binding pair is `h2m`, which needs `G(4/3)^{2m₀} < x^{α−1}`, and `hb`, which needs `Gx^{α³} ≤ (4/3)^{n₀}x`
+  (`α³ − 1 < log(4/3)/(10 log 2) ≈ 0.0415`).
+* Errors: `B = 1 + 2 log Λ` (`cfun_le`, first term `≤ 1`), `ε` from `Pr_dev_uniform` and `prop114`,
+  `δ ≤ 2·3^{n₀}Λ/x`, `D/W₀ = O(log^{0.6} x/log x)`, `(n₀ + 2)P(Dev)` from `plog_dev_le`. All are `O(log^{−c} x)`.

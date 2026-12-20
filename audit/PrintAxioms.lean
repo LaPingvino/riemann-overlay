@@ -568,3 +568,6 @@ import Riemann
 #print axioms Riemann.Collatz.Tao.First.card_inner_ge
 #print axioms Riemann.Collatz.Tao.First.card_outer_le
 #print axioms Riemann.Collatz.Tao.First.approx_of_sandwich
+-- 584: one block of Prop 5.2
+#print axioms Riemann.Collatz.Tao.First.pass_block_approx
+#print axioms Riemann.Collatz.Tao.First.Zval_le
